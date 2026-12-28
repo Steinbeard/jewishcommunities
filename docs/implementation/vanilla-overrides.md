@@ -48,12 +48,13 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (139)
+## Single definitions (160)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
 | Our file | Vanilla file | Replaced | Script that mentions it |
 |---|---|---|---|
+| `common/activities/guest_invite_rules/kehillah_feast_invite_rules.txt` | `common/activities/guest_invite_rules/activity_invite_rules.txt` | `activity_invite_rule_merchants_restricted_range`, `activity_invite_rule_fellow_vassals` | - |
 | `common/buildings/special_buildings/zz_kehillah_temple_in_jerusalem_override.txt` | `common/buildings/special_buildings/00_special_buildings.txt` | `temple_in_jerusalem_01` | - |
 | `common/casus_belli_types/kehillah_tributary_independence_override.txt` | `common/casus_belli_types/00_tributarize.txt` | `tributary_independence_war` | - |
 | `common/character_interactions/kehillah_charter_petition_interactions.txt` | `common/character_interactions/00_modifiy_vassal_contract.txt` | `subject_modify_tributary_contract_interaction` | - |
@@ -72,6 +73,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/culture/name_lists/kehillah_khazar_kabarism_patch.txt` | `common/culture/name_lists/00_turkic.txt` | `name_list_khazar` | - |
 | `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
 | `common/customizable_localization/kehillah_council_title_override.txt` | `common/customizable_localization/00_divinity_custom_loc.txt` | `GetActualBishopTitle`, `GetActualBishopTitlePossessive` | - |
+| `common/customizable_localization/kehillah_form_of_address_custom_loc.txt` | `common/customizable_localization/00_greeting_custom_loc.txt` | `FormOfAddressForLiege` | `kehillah_build_kosher_overrides.py` |
 | `common/customizable_localization/kehillah_imprison_decline_override.txt` | `common/customizable_localization/00_interactions_custom_loc.txt` | `ImprisonCharacterDeclineSummary` | - |
 | `common/customizable_localization/kehillah_kosher_food_custom_loc.txt` | `common/customizable_localization/00_food_custom_loc.txt` | `RegionalEdibleAnimal`, `RegionalEdibleMeat`, `GetExpensiveMeal`, `GetExpensiveMealAlt` | `kehillah_build_kosher_overrides.py` |
 | `common/decisions/dlc_decisions/pam/zz_kehillah_tenet_stance_override.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_permit_tenet_decision`, `pam_prohibit_tenet_decision` | - |
@@ -81,7 +83,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/districts/kehillah_temple_district_overrides.txt` | `common/districts/holding_districts.txt` | `temple_holding_district` | - |
 | `common/event_backgrounds/kehillah_event_backgrounds.txt` | `common/event_backgrounds/01_event_backgrounds.txt` | `holy_site_jerusalem` | - |
 | `common/event_themes/kehillah_pilgrimage_theme.txt` | `common/event_themes/00_event_themes.txt` | `pilgrimage_destination` | - |
-| `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning` | - |
+| `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning`, `feast_activity` | - |
 | `common/important_actions/kehillah_inheritance_actions_override.txt` | `common/important_actions/00_inheritance_actions.txt` | `action_no_heir`, `action_no_player_heir_but_replacement_exists_gameover_risk`, `action_primary_heir_wrong_dynasty_no_replacement_exists`, `action_primary_heir_wrong_dynasty_but_replacement_exists` | - |
 | `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine`, `temple_authority_kohanim_doctrine` | - |
 | `common/religion/faith_types/kehillah_jewish_visual_faith_overrides.txt` | `common/religion/faith_types/00_faith_types.txt` | `haymanot`, `malabarism` | - |
@@ -117,6 +119,17 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_triggers/zz_kehillah_passive_rite_learning_override.txt` | `common/scripted_triggers/passive_rite_learning_triggers.txt` | `passive_rite_learning_doctrine_is_learnable_trigger` | - |
 | `common/traits/kehillah_cleric_trait_override.txt` | `common/traits/00_traits.txt` | `cleric` | - |
 | `events/activities/feast_activity/kehillah_feast_opening_events.txt` | `events/activities/feast_activity/feast_events.txt` | `feast.2001` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/coronation_activity/coronation_events_1.txt` | `coronation_events.1012` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/feast_default_events_axel.txt` | `feast_default_axel.1001` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/feast_events.txt` | `feast.2003`, `feast.7002`, `feast.7101` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/feast_events_ewan.txt` | `feast_events_ewan.0801` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/feast_events_flavor.txt` | `feast_events_flavor.0002` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/main_events/feast_default_events.txt` | `feast_default.5020`, `feast_default.6003`, `feast_default.6231` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/main_events/feast_lifestyle_events.txt` | `feast_lifestyle.1003`, `feast_lifestyle.2004` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/main_events/feast_main_befriend_events.txt` | `feast_main_befriend.1001` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/main_events/feast_main_live_fowl_events.txt` | `feast_main_live_fowl.0003`, `feast_main_live_fowl.9002` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/activities/feast_activity/main_events/feast_main_stew_flood_events.txt` | `feast_main_stew_flood.0003` | `kehillah_build_kosher_overrides.py` |
+| `events/activities/feast_activity/kehillah_feast_table_events.txt` | `events/dlc/pam/pam_ritual_celebrations_events.txt` | `pam_ritual_celebrations_events.0001` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/feast_activity/main_events/kehillah_kosher_feast_default_events.txt` | `events/activities/feast_activity/main_events/feast_default_events.txt` | `feast_default.5005`, `feast_default.6510` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/hunt_activity/kehillah_kosher_hunt_events.txt` | `events/activities/hunt_activity/hunt_events.txt` | `hunt.4004` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/tour_activity/kehillah_kosher_tour_events.txt` | `events/activities/tour_activity/tour_phase_cultural_festival.txt` | `cultural_festival.2020` | `kehillah_build_kosher_overrides.py` |
@@ -141,7 +154,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (148)
+## Localization keys (157)
 
 English text of vanilla's that this mod replaces.
 
@@ -151,12 +164,13 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/ha_levi_dynasty_names_l_english.yml` | `localization/english/historical_characters_l_english.yml` | `dynn_Gaon` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ce1/ce1_feast_l_english.yml` | `feast.7205.b` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ep2/pulse actions/feast_pulse_actions_l_english.yml` | `excellent_food_title` | - |
+| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activities_l_english.yml` | `activity_feast_desc`, `activity_feast_courtly_opinion_desc`, `activity_invite_rule_fellow_vassals` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activity_pulse_actions_l_english.yml` | `activity_pulse_action_lauded_food`, `activity_pulse_action_guest_of_honor_impressed`, `activity_pulse_action_ridiculed_food` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_alex_l_english.yml` | `feast_default_alex.200.desc` | - |
-| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_l_english.yml` | `feast_default.9002.desc_roughed_up`, `feast_default.8001.desc.compassionate` | - |
+| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_l_english.yml` | `feast_default.9002.desc_roughed_up`, `feast_default.8001.desc.compassionate`, `feast_default.1007.a` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_laurence_l_english.yml` | `feast_default_laurence.100.desc` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_events_ewan_l_english.yml` | `feast_events_ewan.0201.desc.meat.dramatic_snap`, `feast_events_ewan.0201.desc.meat.sink_teeth`, `feast_events_ewan.0201.desc.meat.lick`, `feast_events_ewan.0801.desc.temperate`, `feast_events_ewan.0801.desc.generous`, `feast_events_ewan.0401.desc.target_personality.fallback` | - |
-| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_events_l_english.yml` | `feast.1503.desc`, `feast.7101.desc`, `feast_food_bad`, `feast.7002.neutral`, `feast.7202.adventurer_loot` | - |
+| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_events_l_english.yml` | `feast.1503.desc`, `feast.7101.desc`, `feast_food_bad`, `feast.7002.neutral`, `feast.7202.adventurer_loot`, `feast_food_bad_desc`, `feast_food_normal_desc`, `feast_courses_bad_desc`, `feast_courses_normal_desc`, `feast_courses_good_desc` | - |
 | `localization/english/replace/kehillah_coronation_l_english.yml` | `localization/english/dlc/ach/dlc_ach_coronation_events_6_l_english.yml` | `coronation_events.6123.desc_intro`, `coronation_events.6123.desc_low_populace` | - |
 | `localization/english/replace/kehillah_council_notices_l_english.yml` | `localization/english/council_l_english.yml` | `councillor_leaving_court_generic_fallback_notification` | - |
 | `localization/english/replace/kehillah_death_screen_l_english.yml` | `localization/english/gui/succession_event_window_l_english.yml` | `SUCCESSION_EVENT_WINDOW_HEIR_DESC`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_AGE_CHILD`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_MIND_LUNATIC`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_LIFESTYLE_ADMINISTRATOR`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_BENEVOLENT`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_DOMINANT`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_SUBMISSIVE`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_ARROGANT`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_CHASTE`, `SUCCESSION_EVENT_WINDOW_HEIR_USELESS`, `SUCCESSION_EVENT_WINDOW_HEIR_MILITARY`, `SUCCESSION_EVENT_WINDOW_HEIR_LEARNING`, `SUCCESSION_EVENT_WINDOW_HEIR_STEWARDSHIP`, `SUCCESSION_EVENT_WINDOW_HEIR_DIPLOMACY`, `SUCCESSION_EVENT_WINDOW_HEIR_STRONG_AND_SMART`, `SUCCESSION_EVENT_WINDOW_HEIR_WEAK_AND_DUMB`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_GLUTTON_GREEDY`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_CONTENT_ARBITRARY`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_COMPASSIONATE`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_ARROGANT`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_HUMBLE`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_ARBITRARY`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_LUSTFUL`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_CONTENT`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_CALLOUS`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_WRATHFUL`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_GENEROUS`, `SUCCESSION_EVENT_WINDOW_HEIR_GENDER`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_ADMINISTRATOR`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_ERUDITE`, `SUCCESSION_EVENT_WINDOW_HEIR_UNIMPRESSIVE`, `SUCCESSION_EVENT_WINDOW_HEIR_FRIENDS`, `SUCCESSION_EVENT_WINDOW_HEIR_TYRANT`, `SUCCESSION_EVENT_WINDOW_HEIR_RICH`, `SUCCESSION_EVENT_WINDOW_HEIR_CHILDREN`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_LIFESTYLE_ERUDITE`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_LIFESTYLE_FAMILY_FIRST`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_LIFESTYLE_GENERAL`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_LIFESTYLE_REVELER`, `SUCCESSION_EVENT_WINDOW_DEAD_OUTRO_PERSONALITY_WRATHFUL`, `SUCCESSION_EVENT_WINDOW_HEIR_UNDERAGE`, `SUCCESSION_EVENT_WINDOW_HEIR_TRAIT_VARANGIAN` | - |
