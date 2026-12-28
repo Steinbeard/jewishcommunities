@@ -15,6 +15,9 @@ numbers, and a commit.
 - Replace `kehillah_din_argument_{a,b,c}_uncapped_value`. No base, no traits. The answer's skill comes from the case
   (each answer names Learning, Diplomacy or Stewardship), not from the letter.
 - Skill: +1.25 a point, at most +50 (skill 40). Preparation +10. Clamp 5 to 95.
+  **Changed 2026-12-28 (Daniel: "it became thoughtless to just select your best skill"):** +1.5 a point up to
+  skill 10, then +0.5 a point, at most +30 (skill 40). Skill 8 gives 12, 16 gives 18, 25 gives 23. Not played. The
+  chance of a strong judge is lower by up to 20 points, so study (the book cited and its depth) weighs more.
 - Ruling holds: +10 for having read the cited book, +5 a depth, each commentary +1 to +4 by standing, skill, preparation.
 - Exceptional ruling: +5 a depth, each commentary 0 to +3 by standing. Never for a lesser book or no book.
 - Unpersuasive: the rest. The `random_list` in `kehillah_din_roll_argument_effect` gets these three weights; the middling
