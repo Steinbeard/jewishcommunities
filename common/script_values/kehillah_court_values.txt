@@ -24,6 +24,14 @@ kehillah_court_pressure_base_growth = 1
 # 0.5 a family; a hard nature counts half what a head's did, since about
 # twice as many people are now looked at.
 kehillah_court_pressure_per_member = 0.2
+# 2026-12-27, after the first long run: a crowd settles more of its quarrels
+# among itself. The first ten adults count in full, the next ten for two
+# fifths, the rest for a fifth: 8 count as 8, 13 as 11.2, 22 as 14.4, 36 as
+# 17.2, 69 as 23.8. Hard natures and rivalries shrink by the same share.
+# docs/implementation/2026-12-27-balance-after-the-first-long-run.md
+kehillah_court_pressure_crowd_step = 10
+kehillah_court_pressure_crowd_second = 0.4
+kehillah_court_pressure_crowd_rest = 0.2
 # A member who is greedy, arrogant, stubborn, vengeful or wrathful.
 kehillah_court_pressure_per_hard_head = 0.25
 # Each pair of members who are rivals.
@@ -55,7 +63,8 @@ kehillah_court_pressure_start = {
 # (Daniel): was 30, beside a plain suggestion that showed from game start;
 # the suggestion is gone, and the domain tab's dial shows the build-up.
 kehillah_court_pressure_alert = 50
-# Above this, the court loses standing each quarter.
+# Above this, the court loses standing each quarter, down to Heeded and no
+# further (2026-12-27): being swamped alone does not make it Ignored.
 kehillah_court_pressure_high = 75
 
 # --- Pressure: relief per ruling -------------------------------------
@@ -144,6 +153,40 @@ kehillah_court_authority_cap_value = {
 	}
 }
 
+# Scope: the Kehillah leader. The adult members, each counted for what he adds
+# in a crowd.
+kehillah_court_pressure_counted_members_value = {
+	value = kehillah_employment_adults_value
+	if = {
+		limit = { kehillah_employment_adults_value > kehillah_court_pressure_crowd_step }
+		value = kehillah_court_pressure_crowd_step
+		add = {
+			value = kehillah_employment_adults_value
+			subtract = kehillah_court_pressure_crowd_step
+			max = kehillah_court_pressure_crowd_step
+			multiply = kehillah_court_pressure_crowd_second
+		}
+		add = {
+			value = kehillah_employment_adults_value
+			subtract = kehillah_court_pressure_crowd_step
+			subtract = kehillah_court_pressure_crowd_step
+			min = 0
+			multiply = kehillah_court_pressure_crowd_rest
+		}
+	}
+}
+# Scope: the Kehillah leader. The part of one member's quarrels that reaches the
+# court: 1 up to ten members, 0.65 at 22, 0.48 at 36, 0.34 at 69. Kept on the
+# title each quarter as kehillah_court_member_share, for the tooltip's names.
+kehillah_court_pressure_member_share_value = {
+	value = 1
+	if = {
+		limit = { kehillah_employment_adults_value > kehillah_court_pressure_crowd_step }
+		value = kehillah_court_pressure_counted_members_value
+		divide = kehillah_employment_adults_value
+	}
+}
+
 # Scope: the Kehillah leader. What the community's families add to it in a
 # quarter, before the scale: their number, the heads who are slow to settle
 # and the rivalries between heads. One value, so the tooltip's families line
@@ -173,6 +216,8 @@ kehillah_court_pressure_families_growth_value = {
 			}
 		}
 	}
+	# The larger the community, the less each of them adds.
+	multiply = kehillah_court_pressure_member_share_value
 }
 
 # Scope: the Kehillah leader. The Dayyan's part, 0 when he is not preparing.
@@ -248,13 +293,14 @@ kehillah_court_session_relief_stability_value = {
 	}
 }
 
-# Scope: the Kehillah leader. Yearly percent chance that an eligible AI
-# leader convenes: rarely with little waiting, keenly with much.
+# Scope: the Kehillah leader. Percent chance that an eligible AI leader
+# convenes: rarely with little waiting, keenly with much. 2026-12-27: asked
+# twice a year (kehillah_bet_din_ai_on_actions.txt), and 1.2 a point, was 0.8.
 kehillah_court_ai_yearly_chance_value = {
 	value = 10
 	add = {
 		value = kehillah_court_pressure_value
-		multiply = 0.8
+		multiply = 1.2
 	}
 	max = 90
 }
@@ -410,7 +456,7 @@ kehillah_court_pressure_yearly_prepared_value = {
 # Scope: the community's title. The number of adult members alone.
 kehillah_court_pressure_yearly_number_value = {
 	value = 0
-	holder ?= { add = kehillah_employment_adults_value }
+	holder ?= { add = kehillah_court_pressure_counted_members_value }
 	multiply = kehillah_court_pressure_per_member
 	multiply = kehillah_court_pressure_year_scale
 	multiply = 10
@@ -437,6 +483,12 @@ kehillah_court_pressure_yearly_head_value = {
 				value = kehillah_court_pressure_per_rival_pair
 				multiply = 0.5
 			}
+		}
+		# In a crowd each adds less: the share of the last quarter, with which the
+		# list itself was made. Not reckoned here, once for every name shown.
+		if = {
+			limit = { court_owner.primary_title ?= { has_variable = kehillah_court_member_share } }
+			multiply = court_owner.primary_title.var:kehillah_court_member_share
 		}
 	}
 	multiply = kehillah_court_pressure_year_scale
