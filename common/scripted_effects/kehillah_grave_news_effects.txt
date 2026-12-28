@@ -6,28 +6,95 @@
 # the same news in that time stays a line in the feed. An AI leader gets nothing.
 # =====================================================================
 
-# As kehillah_notify_region_players_effect, but an event. Scope: the leader who was attacked.
-kehillah_grave_news_attack_effect = {
+# 2026-12-28 (Daniel): what befalls ANOTHER community -- an attack on its quarter, an expulsion, a
+# persecution -- is an event for a player who leads a Kehillah when that community's leader is in
+# his diplomatic range, and a line in the feed when he is not. The three kinds share one rest of
+# sixty days: a second piece of such news within it is a line. Whoever leads no Kehillah is told
+# nothing here.
+#
+# Scope: the leader it befell.
+#   EVENT        kehillah_grave_news.0001 (attack), .0002 (rising), .0005 (expulsion), .0006
+#                (persecution)
+#   TYPE TITLE DESC   the line in the feed
+# For .0005 and .0006 also save, before the call: scope:kehillah_news_what (a flag, which picks the
+# words) and scope:kehillah_news_ruler (the ruler responsible), or clear the latter.
+kehillah_grave_news_effect = {
 	save_scope_as = kehillah_news_leader
-	primary_title = { save_scope_as = kehillah_news_title }
+	primary_title ?= { save_scope_as = kehillah_news_title }
 	every_player = {
 		limit = {
 			NOT = { this = scope:kehillah_news_leader }
 			NOT = { has_character_flag = kehillah_news_skip }
 			government_has_flag = government_is_kehillah
+		}
+		kehillah_grave_news_tell_effect = { EVENT = $EVENT$ TYPE = $TYPE$ TITLE = $TITLE$ DESC = $DESC$ }
+	}
+}
+
+# Scope: one player who leads a Kehillah; the scopes above saved.
+kehillah_grave_news_tell_effect = {
+	if = {
+		limit = {
 			in_diplomatic_range = scope:kehillah_news_leader
+			NOT = { has_character_flag = kehillah_grave_news_told }
+		}
+		add_character_flag = { flag = kehillah_grave_news_told days = 60 }
+		trigger_event = $EVENT$
+	}
+	else = {
+		send_interface_message = {
+			type = $TYPE$
+			title = $TITLE$
+			desc = $DESC$
+			left_icon = scope:kehillah_news_leader
+		}
+	}
+}
+
+# Scope: a ruler who has just banned Jews from his whole realm (kehillah_expulsion_proclaim_effect).
+# One piece of news for each player, however many communities the edict drives out: told by one of
+# them in his range, or else by any. Those who live under the ruler have the edict itself.
+kehillah_grave_news_realm_edict_effect = {
+	save_scope_as = kehillah_news_ruler
+	save_scope_value_as = { name = kehillah_news_what value = flag:edict_realm }
+	every_player = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			NOT = { kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_news_ruler } }
+		}
+		save_scope_as = kehillah_news_hearer
+		clear_saved_scope = kehillah_news_leader
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				has_variable = kehillah_expulsion_host
+				var:kehillah_expulsion_host = scope:kehillah_news_ruler
+				holder = { in_diplomatic_range = scope:kehillah_news_hearer }
+			}
+			save_scope_as = kehillah_news_title
+			holder = { save_scope_as = kehillah_news_leader }
 		}
 		if = {
-			limit = { NOT = { has_character_flag = kehillah_grave_news_attack } }
-			add_character_flag = { flag = kehillah_grave_news_attack days = 60 }
-			trigger_event = $EVENT$
+			limit = { NOT = { exists = scope:kehillah_news_leader } }
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					exists = holder
+					has_variable = kehillah_expulsion_host
+					var:kehillah_expulsion_host = scope:kehillah_news_ruler
+				}
+				save_scope_as = kehillah_news_title
+				holder = { save_scope_as = kehillah_news_leader }
+			}
 		}
-		else = {
-			send_interface_message = {
-				type = msg_kehillah_news_violence_bad
-				title = $TITLE$
-				desc = $DESC$
-				left_icon = scope:kehillah_news_leader
+		if = {
+			limit = { exists = scope:kehillah_news_leader }
+			kehillah_grave_news_tell_effect = {
+				EVENT = kehillah_grave_news.0005
+				TYPE = msg_kehillah_news_law_bad
+				TITLE = kehillah_news_edict_realm_t
+				DESC = kehillah_news_edict_realm_d
 			}
 		}
 	}
