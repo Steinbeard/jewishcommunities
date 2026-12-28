@@ -62,16 +62,25 @@ kehillah_sent.0100 = {
 		scope:kehillah_sm_man ?= { is_alive = yes }
 		scope:kehillah_sm_lord ?= { is_alive = yes }
 	}
-	immediate = { kehillah_sm_pick_student_effect = yes }
+	immediate = {
+		kehillah_sm_pick_student_effect = yes
+		# Worked out once here: tested in the option itself, the library check
+		# inside these triggers floods error.log while the letter is open
+		# (tester, 2026-12-28).
+		if = {
+			limit = {
+				exists = scope:kehillah_sm_judge
+				kehillah_sefer_can_write_trigger = yes
+				kehillah_spark_can_hold_responsa_trigger = yes
+			}
+			save_scope_value_as = { name = kehillah_sm_can_take_cases value = yes }
+		}
+	}
 
 	# His cases, for a book of our own; the answers take our evenings.
 	option = {
 		name = kehillah_sent.0100.a
-		trigger = {
-			exists = scope:kehillah_sm_judge
-			kehillah_sefer_can_write_trigger = yes
-			kehillah_spark_can_hold_responsa_trigger = yes
-		}
+		trigger = { exists = scope:kehillah_sm_can_take_cases }
 		custom_tooltip = kehillah_sent.0100.a.tt
 		hidden_effect = { trigger_event = { id = kehillah_spark.0007 days = 1 } }
 		kehillah_sm_follows_us_effect = yes

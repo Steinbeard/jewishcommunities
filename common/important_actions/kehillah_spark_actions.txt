@@ -3,7 +3,7 @@
 # choice as the Write a Sefer decision.
 action_kehillah_spark_ready = {
 	type = alert
-	icon = action_take_decision
+	icon = action_inspiration
 	priority = 120
 
 	check_create_action = {
@@ -32,4 +32,35 @@ action_kehillah_spark_ready = {
 	effect = {
 		scope:decision = { open_view_data = decision_detail }
 	}
+}
+
+# 2026-12-28: the toast says an inspiration needs something and is then gone. While one waits (and
+# none is ready, which has the alert above), a quiet alert says where to look. An action's effect
+# may only open the game's own windows, so the click opens the character window, where the Learning
+# button is.
+action_kehillah_spark_waits = {
+	type = alert
+	icon = action_inspiration
+	priority = 30
+
+	check_create_action = {
+		if = {
+			limit = {
+				is_adult = yes
+				kehillah_sefer_can_write_trigger = yes
+				kehillah_has_waiting_spark_trigger = yes
+				NOT = { kehillah_has_ready_spark_trigger = yes }
+			}
+			try_create_important_action = {
+				important_action_type = action_kehillah_spark_waits
+				actor = root
+			}
+		}
+	}
+
+	effect = {
+		scope:actor = { open_view_data = character }
+	}
+
+	unimportant = { always = yes }
 }

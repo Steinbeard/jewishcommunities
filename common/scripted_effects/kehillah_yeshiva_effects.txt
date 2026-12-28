@@ -175,7 +175,7 @@ kehillah_found_yeshiva_effect = {
 	trigger_event = { id = kehillah_yeshiva.0010 days = { 180 400 } }
 	trigger_event = { id = kehillah_yeshiva.0010 days = { 700 1100 } }
 	# Community news (2026-10-12): the region hears of a new yeshiva.
-	kehillah_notify_region_players_effect = {
+	kehillah_notify_dealings_players_effect = {
 		TYPE = msg_kehillah_news_study
 		TITLE = kehillah_news_yeshiva_founded_t
 		DESC = kehillah_news_yeshiva_founded_d
@@ -360,7 +360,7 @@ kehillah_yeshiva_check_tier_effect = {
 			# across the region.
 			if = {
 				limit = { kehillah_yeshiva_rank_value >= 2 }
-				kehillah_notify_region_players_effect = {
+				kehillah_notify_dealings_players_effect = {
 					TYPE = msg_kehillah_news_study
 					TITLE = kehillah_news_yeshiva_tier_t
 					DESC = kehillah_news_yeshiva_tier_d
@@ -525,7 +525,6 @@ kehillah_yeshiva_enroll_effect = {
 	if = {
 		limit = { exists = scope:kehillah_new_chavruta }
 		hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_new_chavruta } }
-		add_to_list = kehillah_new_chavruta_pairs
 	}
 	debug_log = "kehillah_yeshiva_enroll_effect: a student enrolled"
 }
@@ -1173,7 +1172,10 @@ kehillah_yeshiva_graduation_effect = {
 						left_icon = scope:kehillah_valedictorian
 					}
 				}
-				else = {
+				# A class of one whom the player taught himself: he has just read of the
+				# ordination (kehillah_disciple_milestone_news_effect).
+				else_if = {
+					limit = { NOT = { scope:kehillah_valedictorian = { has_relation_kehillah_rebbe = scope:kehillah_tick_leader } } }
 					send_interface_message = {
 						type = msg_kehillah_yeshiva_milestone
 						title = kehillah_yeshiva_msg_class_t
@@ -1425,8 +1427,10 @@ kehillah_yeshiva_keep_home_effect = {
 
 # Scope: a player Kehillah leader, in the tick. The quarter's newcomers
 # (list kehillah_new_enrolees, filled by kehillah_yeshiva_enroll_effect):
-# one by name, or a busy quarter in one line; and, on a quiet quarter,
-# each new chavruta pair.
+# one by name, or a busy quarter in one line.
+# 2026-12-28 (Daniel: "prune Yeshiva notifications so you don't get notified of every new
+# chavruta"): a lone newcomer is news only if he came from afar or is the leader's kin; no word
+# of study pairs. A player who gets a partner of his own has kehillah_learn_torah_journey.0030.
 kehillah_yeshiva_newcomer_news_effect = {
 	set_variable = { name = kehillah_new_student_count value = 0 }
 	every_in_list = {
@@ -1437,8 +1441,7 @@ kehillah_yeshiva_newcomer_news_effect = {
 		list = kehillah_new_enrolees
 		save_scope_as = kehillah_msg_talmid
 	}
-	# 2026-10-15: at most one arrival notice and one chavruta notice a
-	# year (kehillah_yeshiva_news_*_days).
+	# 2026-10-15: at most one arrival notice a year (kehillah_yeshiva_news_*_days).
 	if = {
 		limit = {
 			var:kehillah_new_student_count > kehillah_yeshiva_quiet_news_max
@@ -1456,7 +1459,13 @@ kehillah_yeshiva_newcomer_news_effect = {
 		limit = { var:kehillah_new_student_count <= kehillah_yeshiva_quiet_news_max }
 		every_in_list = {
 			list = kehillah_new_enrolees
-			limit = { NOT = { scope:kehillah_tick_leader.primary_title = { has_variable = kehillah_yeshiva_news_cd_arrival } } }
+			limit = {
+				NOT = { scope:kehillah_tick_leader.primary_title = { has_variable = kehillah_yeshiva_news_cd_arrival } }
+				OR = {
+					has_character_flag = kehillah_visiting_student
+					is_close_or_extended_family_of = scope:kehillah_tick_leader
+				}
+			}
 			save_scope_as = kehillah_msg_talmid
 			scope:kehillah_tick_leader.primary_title = { set_variable = { name = kehillah_yeshiva_news_cd_arrival value = yes days = kehillah_yeshiva_news_arrival_days } }
 			if = {
@@ -1477,28 +1486,6 @@ kehillah_yeshiva_newcomer_news_effect = {
 						title = kehillah_yeshiva_msg_arrival_t
 						desc = kehillah_yeshiva_msg_arrival_d
 						left_icon = scope:kehillah_msg_talmid
-					}
-				}
-			}
-		}
-		every_in_list = {
-			list = kehillah_new_chavruta_pairs
-			limit = { NOT = { scope:kehillah_tick_leader.primary_title = { has_variable = kehillah_yeshiva_news_cd_chavruta } } }
-			save_scope_as = kehillah_msg_talmid
-			random_relation = {
-				type = kehillah_chavruta
-				save_scope_as = kehillah_msg_chavruta
-			}
-			if = {
-				limit = { exists = scope:kehillah_msg_chavruta }
-				scope:kehillah_tick_leader.primary_title = { set_variable = { name = kehillah_yeshiva_news_cd_chavruta value = yes days = kehillah_yeshiva_news_chavruta_days } }
-				scope:kehillah_tick_leader = {
-					send_interface_message = {
-						type = msg_kehillah_yeshiva_chavruta
-						title = kehillah_yeshiva_msg_chavruta_t
-						desc = kehillah_yeshiva_msg_chavruta_d
-						left_icon = scope:kehillah_msg_talmid
-						right_icon = scope:kehillah_msg_chavruta
 					}
 				}
 			}
@@ -1546,6 +1533,7 @@ kehillah_yeshiva_record_work_effect = {
 		if = {
 			limit = {
 				is_ai = no
+				scope:kehillah_msg_talmid = { kehillah_yeshiva_own_student_trigger = { LEADER = scope:kehillah_tick_leader } }
 				NOT = { scope:kehillah_tick_title = { has_variable = kehillah_yeshiva_news_cd_work } }
 			}
 			scope:kehillah_tick_title = { set_variable = { name = kehillah_yeshiva_news_cd_work value = yes days = kehillah_yeshiva_news_work_days } }
@@ -1573,6 +1561,7 @@ kehillah_yeshiva_track_mastery_news_effect = {
 			if = {
 				limit = {
 					is_ai = no
+					scope:kehillah_msg_talmid = { kehillah_yeshiva_own_student_trigger = { LEADER = scope:kehillah_tick_leader } }
 					NOT = { scope:kehillah_tick_title = { has_variable = kehillah_yeshiva_news_cd_track } }
 				}
 				scope:kehillah_tick_title = { set_variable = { name = kehillah_yeshiva_news_cd_track value = yes days = kehillah_yeshiva_news_track_days } }
