@@ -58,6 +58,8 @@ No Danger number changed. Every term of `kehillah_danger_value` now stands on ex
 
 The total now stands beside the yearly chance. Each card's tooltip lists its own terms. The four-pip meters of the street and the church have a longer scale (60 and 45, were 40 and 35), since they hold more. The approved picture had four pressures, the lord and a total; the shields stay as two cards, because their buttons (walls, watch, Bet Din) are there.
 
+**When this is merged with master of 28 December:** master has a new Danger term, `kehillah_danger_own_people_value`. Add its `if` block from `kehillah_danger_value` to `kehillah_safety_cat_street_value`, or the cards no longer add up.
+
 ## Choices and departures
 
 - **The hearing runs for every realm**, also where no player lives. The evaluation suggested a hidden roll there. One path is simpler to test.
