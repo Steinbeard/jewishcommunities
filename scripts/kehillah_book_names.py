@@ -93,6 +93,7 @@ def barred():
 
 
 def of_kind(pool): return [p for p, row in N.PATTERNS_OF_KIND.items() if pool in row[2]]
+def of_acronym(pool): return [p for p, row in N.PATTERNS_OF_ACRONYM.items() if pool in row[2]] + of_kind(pool) + list(N.PATTERNS_BOTH)
 
 
 def draw(var, ids, t):
@@ -106,20 +107,27 @@ def effects(chain, one_of, forms):
            "# put back and another drawn. A phrase of two words has the second in var:kehillah_title_phrase_of.",
            "# var:kehillah_title_own: his own name is free for it; var:kehillah_title_told: so is its subject.",
            "kehillah_title_offers_effect = {",
-           *(f"\tremove_variable = kehillah_title_{v}" for v in ("pattern", "phrase", "phrase_of", "own", "told")),
+           *(f"\tremove_variable = kehillah_title_{v}" for v in ("pattern", "pattern_of", "phrase", "phrase_of", "own", "told")),
            "\tif = {", "\t\tlimit = { var:kehillah_sefer_my_latest_work ?= { kehillah_book_author_name_free_trigger = yes } }", "\t\tset_variable = kehillah_title_own", "\t}",
            "\tif = { limit = { kehillah_title_from_subject_trigger = yes } set_variable = kehillah_title_told }",
            "\twhile = {", "\t\tcount = 20", "\t\tif = {", "\t\t\tlimit = { NOT = { has_variable = kehillah_title_pattern } }",
            "\t\t\tkehillah_title_draw_pattern_effect = yes",
-           "\t\t\tif = { limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern }", "\t\t}",
+           "\t\t\tif = { limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern remove_variable = kehillah_title_pattern_of }", "\t\t}",
            "\t\tif = {", "\t\t\tlimit = { NOT = { has_variable = kehillah_title_phrase } }", "\t\t\tkehillah_title_draw_phrase_effect = yes",
            "\t\t\tif = {", "\t\t\t\tlimit = { kehillah_title_phrase_taken_trigger = yes }", "\t\t\t\tremove_variable = kehillah_title_phrase",
            "\t\t\t\tremove_variable = kehillah_title_phrase_of", "\t\t\t}", "\t\t}", "\t}", "}",
-           "# One time in three an opening that suits this kind of book, else any.", "kehillah_title_draw_pattern_effect = {",
+           "# One time in three an opening that suits this kind of book, else any. If he is known by his initials, half the",
+           "# openings go before those: \"Hiddushei ha-Rashba\" (var:kehillah_title_pattern_of, a flag of the name).", "kehillah_title_draw_pattern_effect = {",
+           *(f"\tif = {{ limit = {{ has_nickname = nick_kehillah_{n} NOT = {{ has_variable = kehillah_rt }} }} set_variable = {{ name = kehillah_rt value = flag:rt_{n} }} }}" for n in ("rashi", "rambam")),
+           "\tif = {", "\t\tlimit = { has_variable = kehillah_rt }",
+           "\t\trandom = { chance = 50 set_variable = { name = kehillah_title_pattern_of value = var:kehillah_rt } }", "\t}",
+           "\tif = {", "\t\tlimit = { has_variable = kehillah_title_pattern_of }", "\t\tkehillah_title_draw_acronym_effect = yes", "\t}", "\telse = { kehillah_title_draw_name_effect = yes }", "}",
+           "kehillah_title_draw_name_effect = {",
            "\trandom_list = {", "\t\t2 = {", *draw("kehillah_title_pattern", N.PATTERNS, "\t\t\t"), "\t\t}", "\t\t1 = {"]
     asks = {pool: one_of(f"var:kehillah_title_form ?= flag:{f}" for f in forms if N.POOL_OF_FORM[f] == pool) for pool in N.PHRASES}
     out += ["\t\t" + line for line in chain([(asks[pool], draw("kehillah_title_pattern", of_kind(pool), "")) for pool in asks])]
-    out += ["\t\t}", "\t}", "}", "# One picked by hand, or two words put together.", "kehillah_title_draw_phrase_effect = {"]
+    out += ["\t\t}", "\t}", "}", "kehillah_title_draw_acronym_effect = {", *chain([(asks[pool], draw("kehillah_title_pattern", of_acronym(pool), "")) for pool in asks]), "}"]
+    out += ["# One picked by hand, or two words put together.", "kehillah_title_draw_phrase_effect = {"]
     rows = []
     for pool, phrases in N.PHRASES.items():
         body = ["random_list = {", "\t1 = {", *draw("kehillah_title_phrase", phrases, "\t\t"), "\t}",
@@ -161,14 +169,14 @@ def triggers(one_of):
 
 
 def loc():
-    tables = [N.PATTERNS, N.PATTERNS_OF_KIND, *N.PHRASES.values(), HEADS, *TAILS.values()]
+    tables = [N.PATTERNS, N.PATTERNS_OF_KIND, N.PATTERNS_OF_ACRONYM, *N.PHRASES.values(), HEADS, *TAILS.values()]
     return [f' kehillah_title_{kind}_{i}:0 "{words[k]}"' for table in tables for i, words in table.items() for k, kind in enumerate("pg")]
 
 
 def how_many():
     """What there is to choose from, for the build note."""
     hand = sum(map(len, N.PHRASES.values()))
-    return {"openings": len(N.PATTERNS), "openings of a kind": len(N.PATTERNS_OF_KIND), "by hand": hand, "put together": len(composed()) - len(barred())}
+    return {"openings": len(N.PATTERNS), "openings of a kind": len(N.PATTERNS_OF_KIND), "before initials": len(N.PATTERNS_OF_ACRONYM), "by hand": hand, "put together": len(composed()) - len(barred())}
 
 
 if __name__ == "__main__": print(json.dumps(how_many()))

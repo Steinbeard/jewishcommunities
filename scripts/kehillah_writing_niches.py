@@ -314,6 +314,17 @@ PHRASES = {
                "minhagot": ("Minhagei Avot", "Customs of the Fathers"), "shaarei_tefillah": ("Sha'arei Tefillah", "Gates of Prayer"),
                "mateh": ("Mateh Moshe", "Staff of Moses")},
 }
+# These stand only before a name of initials ("Sefer ha-Ra'avyah", "Tosafot ha-Rosh"), and so do those above for their
+# kinds ("Hiddushei ha-Rashba") and two of PATTERNS ("Kitvei ha-Ramban"): kehillah_acronyms.py.
+PATTERNS_OF_ACRONYM = {
+    "pt_sefer": ("Sefer", "The Book of", tuple(PHRASES)), "pt_perush": ("Perush", "The Commentary of", ("scripture", "talmud")),
+    "pt_tosafot": ("Tosafot", "The Additions of", ("talmud",)), "pt_sheelot": ("She'elot u-Teshuvot", "The Questions and Answers of", ("law",)),
+    "pt_kitzur": ("Kitzur", "The Abridgement of", ("law",)), "pt_iggeret": ("Iggeret", "The Letter of", ("law", "thought", "devotion")),
+    "pt_yesodot": ("Yesodot", "The Foundations of", ("thought", "hidden")), "pt_piyyutei": ("Piyyutei", "The Liturgical Poems of", ("poetry",)),
+    "pt_siddur": ("Siddur", "The Prayer Book of", ("prayer",)), "pt_mahzor": ("Mahzor", "The Festival Prayer Book of", ("prayer",)),
+    "pt_mikhtavei": ("Mikhtavei", "The Epistles of", ("history", "language")), "pt_dikduk": ("Dikduk", "The Grammar Book of", ("language",)),
+}
+PATTERNS_BOTH = ("pt_kitvei", "pt_likutei")
 POOL_OF_FORM = {"torah": "scripture", "midrash": "scripture", "talmud": "talmud", "yerushalmi": "talmud", "law": "law",
                 "responsa": "law", "scriptural_law": "law", "systematic_dialogue": "thought", "disputation": "thought",
                 "dialogue": "thought", "translation": "thought", "mystical": "hidden", "ethics": "devotion",

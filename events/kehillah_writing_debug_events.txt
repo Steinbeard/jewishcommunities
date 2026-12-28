@@ -202,3 +202,51 @@ kehillah_writing_debug.10 = {
 		debug_log = "kehillah_writing_debug.10 END"
 	}
 }
+
+# 2026-12-28: names made of initials (kehillah_acronym_effects.txt).
+# .11 every author of a book written in this game earns his now, and each is logged; then the names two men share.
+# .12 a book of the player's becomes Celebrated in his rite: he earns his, with the notice.
+kehillah_writing_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_writing_debug.11 START"
+		every_in_global_list = {
+			variable = kehillah_books
+			var:kehillah_bk_author ?= { kehillah_acronym_earn_effect = { NOTICE = no } }
+		}
+		every_in_global_list = {
+			variable = kehillah_acronym_men
+			if = {
+				limit = { is_alive = yes }
+				debug_log = "kehillah_writing_debug.11 living: [THIS.Char.GetFullNameNoTooltip] | [THIS.Char.GetNicknameNoTooltip]"
+			}
+			else = { debug_log = "kehillah_writing_debug.11 dead: [THIS.Char.GetFullNameNoTooltip] | [THIS.Char.GetNicknameNoTooltip]" }
+		}
+		every_in_global_list = {
+			variable = kehillah_books
+			if = {
+				limit = { var:kehillah_bk_author ?= { NOT = { is_target_in_global_variable_list = { name = kehillah_acronym_men target = this } } } }
+				var:kehillah_bk_author = { debug_log = "kehillah_writing_debug.11 without: [THIS.Char.GetFullNameNoTooltip]" }
+			}
+		}
+		debug_log = "kehillah_writing_debug.11 END"
+	}
+}
+kehillah_writing_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = var:kehillah_sefer_my_latest_work }
+			var:kehillah_sefer_my_latest_work = { save_scope_as = kehillah_bk }
+			rite = {
+				save_scope_as = kehillah_standing_rite
+				add_to_variable_map = { name = kehillah_standing key = scope:kehillah_bk value = 6 }
+				kehillah_standing_announce_book_effect = { DIRECTION = rise }
+			}
+			debug_log = "kehillah_writing_debug.12 is called: [ROOT.Char.GetFullNameNoTooltip]"
+		}
+		else = { debug_log = "kehillah_writing_debug.12 FAILED: he has written no book" }
+	}
+}

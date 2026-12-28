@@ -55,7 +55,7 @@ class BookNames(unittest.TestCase):
         self.assertNotIn("kehillah_titles_used", MADE)
         self.assertIn("limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern", offers)
         self.assertIn("limit = { kehillah_title_phrase_taken_trigger = yes } remove_variable = kehillah_title_phrase remove_variable = kehillah_title_phrase_of", offers)
-        drawn = body(MADE, "kehillah_title_draw_pattern_effect")
+        drawn = body(MADE, "kehillah_title_draw_name_effect")
         for p in niches.PATTERNS: self.assertEqual(drawn.count(f"value = flag:{p} }}"), 1, p)
         # "Iggerot Isaac" is a book of letters: an opening that says what the book is goes on such books only.
         for p, (*_, pools) in niches.PATTERNS_OF_KIND.items():

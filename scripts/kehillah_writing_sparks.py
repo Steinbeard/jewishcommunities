@@ -1070,6 +1070,7 @@ def effects() -> str:
             "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }",
             "\telse_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }",
             "\telse_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }",
+            "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_pattern_of } }",
             "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_phrase_of } }", "}"]
 
     out += ["", "# ---- Saves from before 2026-12-21 ----",

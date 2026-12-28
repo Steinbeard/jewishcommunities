@@ -1,0 +1,128 @@
+﻿# Names made of initials, as Rashi and the Rambam have them (2026-12-28, Daniel).
+# An author is given one when a book of his becomes Celebrated in some rite
+# (kehillah_standing_announce_effect). From then on some of his books are called by it: "Hiddushei
+# ha-Rashbam" (kehillah_title_draw_pattern_effect). The names themselves, the letters and the rules
+# they are made by: scripts/kehillah_acronyms.py. global list kehillah_acronym_men: who has one.
+
+# Scope: the author, alive or dead. NOTICE: yes, or no when many are named at once.
+kehillah_acronym_earn_effect = {
+	if = {
+		limit = { kehillah_acronym_can_earn_trigger = yes }
+		save_scope_as = kehillah_rt_man
+		kehillah_acronym_letters_effect = yes
+		set_local_variable = { name = kehillah_rt_tries value = 0 }
+		while = {
+			count = 12
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = kehillah_acronym_men target = this } } }
+				kehillah_acronym_draw_effect = yes
+			}
+		}
+		if = {
+			limit = {
+				always = $NOTICE$
+				is_target_in_global_variable_list = { name = kehillah_acronym_men target = this }
+			}
+			kehillah_acronym_notice_effect = yes
+		}
+		clear_saved_scope = kehillah_rt_man
+	}
+}
+
+# Scope: the author. The first rule is the usual one; the others need less, and are rarer. A man whose father
+# nobody knows has only those (Daniel, 2026-12-28: no father is made up for him in the middle of a game).
+kehillah_acronym_draw_effect = {
+	random_list = {
+		# Moshe ben Maimon, the Rambam.
+		70 = {
+			trigger = { exists = father }
+			kehillah_acronym_ben_effect = yes
+		}
+		# Shlomo Yitzhaki, Rashi; David Kimhi, the Radak.
+		10 = {
+			trigger = { exists = father }
+			kehillah_acronym_short_effect = yes
+		}
+		# Rabbenu Nissim, the Ran.
+		10 = { kehillah_acronym_rabbenu_effect = yes }
+		# Morenu ha-Rav Rabbi Meir, Maharam.
+		10 = { kehillah_acronym_mahar_effect = yes }
+		# Zerachya ha-Levi, the Razah.
+		20 = {
+			trigger = { has_trait = levite }
+			kehillah_acronym_levi_effect = yes
+		}
+	}
+	change_local_variable = { name = kehillah_rt_tries add = 1 }
+}
+
+# Scope: the author. N: the name. Somebody has it already: another is drawn. Three times; then two men
+# share one, as there were two Ris and three Ra'avads.
+kehillah_acronym_take_effect = {
+	if = {
+		limit = {
+			OR = {
+				local_var:kehillah_rt_tries >= 3
+				NOT = {
+					any_in_global_list = {
+						variable = kehillah_acronym_men
+						has_nickname = nick_kehillah_rt_$N$
+					}
+				}
+			}
+		}
+		give_nickname = nick_kehillah_rt_$N$
+		add_to_global_variable_list = { name = kehillah_acronym_men target = this }
+		if = {
+			limit = { is_alive = yes }
+			set_variable = { name = kehillah_rt value = flag:rt_$N$ }
+		}
+	}
+}
+
+# Scope: the author. He is told himself; of another man, the players of the rite that celebrates his book.
+kehillah_acronym_notice_effect = {
+	if = {
+		limit = { is_alive = yes is_ai = no }
+		send_interface_toast = {
+			type = msg_kehillah_sefer
+			title = kehillah_rt_mine_t
+			desc = kehillah_rt_mine_d
+			left_icon = this
+		}
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_standing_rite }
+		every_player = {
+			limit = { rite ?= scope:kehillah_standing_rite }
+			send_interface_message = {
+				type = msg_kehillah_sefer
+				title = kehillah_rt_other_t
+				desc = kehillah_rt_other_d
+				left_icon = scope:kehillah_rt_man
+			}
+		}
+	}
+}
+
+# Scope: none, once in a game. Authors whose books were Celebrated before there were such names.
+kehillah_acronyms_carry_over_effect = {
+	every_in_global_list = {
+		variable = kehillah_books
+		limit = { var:kehillah_bk_author ?= { kehillah_acronym_can_earn_trigger = yes } }
+		save_temporary_scope_as = kehillah_rt_book
+		if = {
+			limit = {
+				religion:judaism_religion = {
+					any_faith = {
+						any_faith_rite = {
+							kehillah_map_has_trigger = { MAP = kehillah_standing KEY = scope:kehillah_rt_book }
+							"variable_map(kehillah_standing|scope:kehillah_rt_book)" >= 6
+						}
+					}
+				}
+			}
+			var:kehillah_bk_author = { kehillah_acronym_earn_effect = { NOTICE = no } }
+		}
+	}
+}

@@ -6092,6 +6092,7 @@ kehillah_book_name_from_subject_effect = {
 # var:kehillah_title_own: his own name is free for it; var:kehillah_title_told: so is its subject.
 kehillah_title_offers_effect = {
 	remove_variable = kehillah_title_pattern
+	remove_variable = kehillah_title_pattern_of
 	remove_variable = kehillah_title_phrase
 	remove_variable = kehillah_title_phrase_of
 	remove_variable = kehillah_title_own
@@ -6106,7 +6107,7 @@ kehillah_title_offers_effect = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_title_pattern } }
 			kehillah_title_draw_pattern_effect = yes
-			if = { limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern }
+			if = { limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern remove_variable = kehillah_title_pattern_of }
 		}
 		if = {
 			limit = { NOT = { has_variable = kehillah_title_phrase } }
@@ -6119,8 +6120,22 @@ kehillah_title_offers_effect = {
 		}
 	}
 }
-# One time in three an opening that suits this kind of book, else any.
+# One time in three an opening that suits this kind of book, else any. If he is known by his initials, half the
+# openings go before those: "Hiddushei ha-Rashba" (var:kehillah_title_pattern_of, a flag of the name).
 kehillah_title_draw_pattern_effect = {
+	if = { limit = { has_nickname = nick_kehillah_rashi NOT = { has_variable = kehillah_rt } } set_variable = { name = kehillah_rt value = flag:rt_rashi } }
+	if = { limit = { has_nickname = nick_kehillah_rambam NOT = { has_variable = kehillah_rt } } set_variable = { name = kehillah_rt value = flag:rt_rambam } }
+	if = {
+		limit = { has_variable = kehillah_rt }
+		random = { chance = 50 set_variable = { name = kehillah_title_pattern_of value = var:kehillah_rt } }
+	}
+	if = {
+		limit = { has_variable = kehillah_title_pattern_of }
+		kehillah_title_draw_acronym_effect = yes
+	}
+	else = { kehillah_title_draw_name_effect = yes }
+}
+kehillah_title_draw_name_effect = {
 	random_list = {
 		2 = {
 			random_list = {
@@ -6252,6 +6267,132 @@ kehillah_title_draw_pattern_effect = {
 					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_minhagei } }
 				}
 			}
+		}
+	}
+}
+kehillah_title_draw_acronym_effect = {
+	if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:torah var:kehillah_title_form ?= flag:midrash } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perush } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_derashot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perushei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_midreshei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:talmud var:kehillah_title_form ?= flag:yerushalmi } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perush } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tosafot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perushei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hiddushei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_shitat } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:law var:kehillah_title_form ?= flag:responsa var:kehillah_title_form ?= flag:scriptural_law } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sheelot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitzur } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggeret } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_teshuvot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_piskei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hilkhot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:dialogue var:kehillah_title_form ?= flag:systematic_dialogue var:kehillah_title_form ?= flag:disputation var:kehillah_title_form ?= flag:translation } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggeret } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_yesodot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_maamarei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hegyonei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_title_form ?= flag:mystical }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_yesodot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hegyonei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_razei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sodot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:ethics var:kehillah_title_form ?= flag:devotion } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggeret } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_derashot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tzavaat } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_title_form ?= flag:poetry }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_piyyutei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_shirei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_zemirot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kinot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:chronicle var:kehillah_title_form ?= flag:tradition_history } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_mikhtavei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_toledot } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_megillat } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_title_form ?= flag:grammar }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_mikhtavei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_dikduk } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_dikdukei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_leshon } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:kehillah_title_form ?= flag:minhag var:kehillah_title_form ?= flag:siddur } }
+		random_list = {
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sefer } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_siddur } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_mahzor } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tefillat } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_minhagei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
 		}
 	}
 }
@@ -6629,6 +6770,7 @@ kehillah_title_give_slot_effect = {
 	if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }
 	else_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }
 	else_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }
+	if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_pattern_of } }
 	if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_phrase_of } }
 }
 
