@@ -85,7 +85,9 @@ def build():
             "            }", "        }", "    }", "}",
             "", "# Character scope. Learning that a teaching exists does not endorse it.",
             "kehillah_tenet_starting_familiarity_effect = {", "    if = {",
-            "        limit = {", "            is_playable_character = yes", "            is_jewish_character_trigger = yes",
+            "        limit = {",
+            "            # The mark also tells members from newcomers (kehillah_founding.0001).",
+            "            kehillah_playable_or_community_member_trigger = yes", "            is_jewish_character_trigger = yes",
             "            NOT = { var:kehillah_tenet_familiarity_faith ?= faith }", "        }",
             "        set_variable = { name = kehillah_tenet_familiarity_faith value = faith }"]
     tenets = sorted(set(t for matrix in (KNOWN, PERMITTED, PROHIBITED) for values in matrix.values() for t in values))
@@ -103,7 +105,7 @@ kehillah_tenet_polish_new_game = {{
     effect = {{
         set_global_variable = {{ name = {VERSION} value = yes }}
         every_living_character = {{
-            limit = {{ is_playable_character = yes is_jewish_character_trigger = yes }}
+            limit = {{ kehillah_playable_or_community_member_trigger = yes is_jewish_character_trigger = yes }}
             kehillah_tenet_starting_familiarity_effect = yes
             # A harmless second check after all after-lobby assignments finish.
             trigger_event = {{ id = kehillah_tenet_polish_debug.0003 days = 1 }}

@@ -49,7 +49,7 @@ class TenetPolish(unittest.TestCase):
         self.assertNotIn("set_tenet_status", text)
         self.assertIn("NOT = { knows_tenet", text)
         self.assertIn("status = unknown", text)
-        self.assertIn("is_playable_character = yes", text)
+        self.assertIn("kehillah_playable_or_community_member_trigger = yes", text)
         self.assertIn("var:kehillah_tenet_familiarity_faith ?= faith", text)
 
     def test_old_save_repair_preserves_explicit_council_statuses(self):
