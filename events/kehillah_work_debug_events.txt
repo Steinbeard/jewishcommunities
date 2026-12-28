@@ -28,6 +28,13 @@
 #   .64       which job, which part of it, how it goes (debug.log)
 #   .65/.66   a loan of ours: what became of the money / the day it is due
 #             (make one with .31 and lend)
+#   .70-.73   Taxes in hand (.37): its three towns, and the one he stands in,
+#             remember that we squeezed / spared them / took what was owed / forget
+#   .74-.77   Taxes in hand: What Is Owed, with the clerk's theft proved / our
+#             half told to the lord / one town squeezed / two towns squeezed
+#   .1111 .1112 .1121 .1122 .1131 .1132 .1191   Goods in hand (.32): that scene
+#   .1211-.1214 .1221 .1222 .1231 .1232 .1291   Taxes in hand: that scene
+#   .1911 .1921 .1931 .1991                     Accounts in hand (.35): that scene
 #   .20       one ordinary draw of the board
 #   .21       log the cast, the pillars' rungs, and every contract
 # =====================================================================
@@ -951,5 +958,289 @@ kehillah_work_debug.66 = {
 			trigger_event = kehillah_job.2504
 		}
 		else = { debug_log = "kehillah_work_debug.66: nobody owes us" }
+	}
+}
+
+# --- Taxes, accounts and goods (2026-12-27).
+kehillah_work_debug.70 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_towns_effect = { HOW = squeezed }
+	}
+}
+kehillah_work_debug.71 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_towns_effect = { HOW = spared }
+	}
+}
+kehillah_work_debug.72 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_towns_effect = { HOW = fair }
+	}
+}
+kehillah_work_debug.73 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_load_effect = { KIND = taxes }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			scope:kehillah_ct.var:kehillah_ct_place ?= {
+				if = { limit = { has_variable = kehillah_job_tax_memory } remove_variable = kehillah_job_tax_memory }
+			}
+			scope:kehillah_ct.var:kehillah_ct_place2 ?= {
+				if = { limit = { has_variable = kehillah_job_tax_memory } remove_variable = kehillah_job_tax_memory }
+			}
+			scope:kehillah_ct.var:kehillah_ct_place3 ?= {
+				if = { limit = { has_variable = kehillah_job_tax_memory } remove_variable = kehillah_job_tax_memory }
+			}
+			scope:kehillah_job_county = {
+				if = { limit = { has_variable = kehillah_job_tax_memory } remove_variable = kehillah_job_tax_memory }
+			}
+		}
+	}
+}
+kehillah_work_debug.74 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_load_effect = { KIND = taxes }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			scope:kehillah_ct = {
+				set_variable = { name = kehillah_job_stage value = 4 }
+				set_variable = { name = kehillah_ct_worth value = 3 }
+				set_variable = { name = kehillah_job_clerk_fate value = flag:clerk_proved }
+			}
+			trigger_event = kehillah_job.0900
+		}
+	}
+}
+kehillah_work_debug.75 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_load_effect = { KIND = taxes }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			scope:kehillah_ct = {
+				set_variable = { name = kehillah_job_stage value = 4 }
+				set_variable = { name = kehillah_ct_worth value = 3 }
+				set_variable = { name = kehillah_job_clerk_fate value = flag:clerk_shared }
+				set_variable = kehillah_job_clerk_talked
+			}
+			trigger_event = kehillah_job.0900
+		}
+	}
+}
+kehillah_work_debug.76 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_load_effect = { KIND = taxes }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			scope:kehillah_ct = {
+				set_variable = { name = kehillah_job_stage value = 4 }
+				set_variable = { name = kehillah_ct_worth value = 3 }
+				set_variable = { name = kehillah_job_squeezed value = 1 }
+				set_variable = { name = kehillah_job_squeezed_town value = scope:kehillah_job_county }
+			}
+			trigger_event = kehillah_job.0900
+		}
+	}
+}
+kehillah_work_debug.77 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_load_effect = { KIND = taxes }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			scope:kehillah_ct = {
+				set_variable = { name = kehillah_job_stage value = 4 }
+				set_variable = { name = kehillah_ct_worth value = 3 }
+				set_variable = { name = kehillah_job_squeezed value = 2 }
+				set_variable = { name = kehillah_job_squeezed_town value = scope:kehillah_job_county }
+			}
+			trigger_event = kehillah_job.0900
+		}
+	}
+}
+kehillah_work_debug.1111 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1111 }
+	}
+}
+kehillah_work_debug.1112 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1112 }
+	}
+}
+kehillah_work_debug.1121 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1121 }
+	}
+}
+kehillah_work_debug.1122 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1122 }
+	}
+}
+kehillah_work_debug.1131 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1131 }
+	}
+}
+kehillah_work_debug.1132 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1132 }
+	}
+}
+kehillah_work_debug.1191 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = goods SCENE = 1191 }
+	}
+}
+kehillah_work_debug.1211 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1211 }
+	}
+}
+kehillah_work_debug.1212 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1212 }
+	}
+}
+kehillah_work_debug.1213 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1213 }
+	}
+}
+kehillah_work_debug.1214 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1214 }
+	}
+}
+kehillah_work_debug.1221 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1221 }
+	}
+}
+kehillah_work_debug.1222 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1222 }
+	}
+}
+kehillah_work_debug.1231 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1231 }
+	}
+}
+kehillah_work_debug.1232 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1232 }
+	}
+}
+kehillah_work_debug.1291 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = taxes SCENE = 1291 }
+	}
+}
+kehillah_work_debug.1911 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = audit SCENE = 1911 }
+	}
+}
+kehillah_work_debug.1921 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = audit SCENE = 1921 }
+	}
+}
+kehillah_work_debug.1931 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = audit SCENE = 1931 }
+	}
+}
+kehillah_work_debug.1991 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_job_debug_scene_effect = { KIND = audit SCENE = 1991 }
 	}
 }

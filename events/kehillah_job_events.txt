@@ -274,6 +274,8 @@ kehillah_job.0010 = {
 	}
 	lower_right_portrait = {
 		trigger = {
+			# The texts of these name nobody else.
+			scope:kehillah_ct = { kehillah_job_wants_steward_trigger = no }
 			scope:kehillah_ct_person ?= {
 				is_alive = yes
 				NOR = {
@@ -836,6 +838,35 @@ kehillah_job.0900 = {
 			}
 			desc = kehillah_job.0900.desc_other
 		}
+		# How the taxes were got.
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:taxes has_variable = kehillah_job_squeezed } exists = scope:kehillah_job_angry_town scope:kehillah_ct_lord = { kehillah_job_likes_hard_trigger = yes } }
+				desc = kehillah_job.0900.squeezed_liked
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:taxes has_variable = kehillah_job_squeezed } exists = scope:kehillah_job_angry_town scope:kehillah_ct_lord = { kehillah_job_minds_hard_trigger = yes } }
+				desc = kehillah_job.0900.squeezed_minded
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:taxes has_variable = kehillah_job_squeezed } exists = scope:kehillah_job_angry_town scope:kehillah_ct = { var:kehillah_job_squeezed >= 2 } }
+				desc = kehillah_job.0900.squeezed_twice
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:taxes has_variable = kehillah_job_squeezed } exists = scope:kehillah_job_angry_town }
+				desc = kehillah_job.0900.squeezed_once
+			}
+			desc = kehillah_job_nothing
+		}
+		# What became of the clerk.
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { var:kehillah_job_clerk_fate ?= flag:clerk_proved } exists = scope:kehillah_job_folk }
+			desc = kehillah_job.0900.clerk_proved
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_clerk_talked } exists = scope:kehillah_job_folk }
+			desc = kehillah_job.0900.clerk_talked
+		}
 		# He offers a book instead of the fee.
 		triggered_desc = {
 			trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_prize has_variable = kehillah_ct_prize_seized } }
@@ -860,7 +891,22 @@ kehillah_job.0900 = {
 		}
 		animation = personality_rational
 	}
-	lower_right_portrait = { trigger = { exists = scope:kehillah_ct_shown } character = scope:kehillah_ct_shown }
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_ct_shown }
+		character = scope:kehillah_ct_shown
+		triggered_animation = {
+			trigger = {
+				scope:kehillah_ct = {
+					OR = {
+						var:kehillah_job_clerk_fate ?= flag:clerk_proved
+						has_variable = kehillah_job_found_thief
+					}
+				}
+			}
+			animation = shame
+		}
+		animation = idle
+	}
 
 	trigger = { kehillah_ct_chain_trigger = yes }
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
@@ -883,8 +929,31 @@ kehillah_job.0900 = {
 				}
 				kehillah_job_pick_councillor_effect = { HOST = scope:kehillah_ct_lord POST = steward }
 			}
-			# Whoever the work was about, for the portrait.
+			kehillah_job_clerk_talks_effect = yes
+			# Whoever the work was about, for the portrait; of these three kinds, only
+			# whom the text speaks of.
 			if = {
+				limit = { scope:kehillah_ct = { kehillah_job_wants_steward_trigger = yes } }
+				if = {
+					limit = {
+						scope:kehillah_job_folk ?= { is_alive = yes }
+						scope:kehillah_ct = { kehillah_job_folk_spoken_of_trigger = yes }
+					}
+					scope:kehillah_job_folk = { save_scope_as = kehillah_ct_shown }
+				}
+				else_if = {
+					limit = {
+						scope:kehillah_job_x ?= { is_alive = yes NOT = { this = scope:kehillah_ct_lord } }
+						scope:kehillah_ct = {
+							has_variable = kehillah_job_found_thief
+							var:kehillah_job_thief ?= flag:steward
+							var:kehillah_ct_worth >= kehillah_ct_good_worth
+						}
+					}
+					scope:kehillah_job_x = { save_scope_as = kehillah_ct_shown }
+				}
+			}
+			else_if = {
 				limit = { scope:kehillah_job_folk ?= { is_alive = yes } }
 				scope:kehillah_job_folk = { save_scope_as = kehillah_ct_shown }
 			}
@@ -911,6 +980,8 @@ kehillah_job.0900 = {
 		name = kehillah_job.0900.a
 		trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } }
 		kehillah_ct_pupil_learned_effect = yes
+		kehillah_job_settle_effect = yes
+		kehillah_job_fee_told_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_paid }
 	}
 	option = {
@@ -922,6 +993,7 @@ kehillah_job.0900 = {
 		}
 		show_as_unavailable = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth kehillah_ct_worth_favor_trigger = yes } }
 		kehillah_ct_pupil_learned_effect = yes
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_favor }
 	}
 	option = {
@@ -933,6 +1005,7 @@ kehillah_job.0900 = {
 			}
 		}
 		kehillah_ct_pupil_learned_effect = yes
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_own }
 	}
 	option = {
@@ -944,6 +1017,7 @@ kehillah_job.0900 = {
 			}
 		}
 		kehillah_ct_pupil_learned_effect = yes
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_own }
 	}
 	option = {
@@ -988,6 +1062,7 @@ kehillah_job.0900 = {
 			}
 		}
 		kehillah_ct_pupil_learned_effect = yes
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_own }
 	}
 	option = {
@@ -1026,6 +1101,7 @@ kehillah_job.0900 = {
 	option = {
 		name = kehillah_job.0900.e
 		trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_prize } }
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_book }
 	}
 	option = {
@@ -1036,11 +1112,14 @@ kehillah_job.0900 = {
 				var:kehillah_ct_worth < kehillah_ct_good_worth
 			}
 		}
+		kehillah_job_settle_effect = yes
+		kehillah_job_fee_told_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_half }
 	}
 	option = {
 		name = kehillah_job.0900.d
 		trigger = { scope:kehillah_ct = { var:kehillah_ct_worth < kehillah_ct_fair_worth } }
+		kehillah_job_settle_effect = yes
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_failed }
 	}
 }
@@ -1187,6 +1266,22 @@ kehillah_job.0910 = {
 		hidden_effect = { scope:kehillah_ct_lord = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_job_protector_outlook } } }
 	}
 }
+# The same, when he is at home again (2026-12-27).
+kehillah_job.0911 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		government_has_flag = government_is_kehillah
+		scope:kehillah_ct_lord ?= { is_alive = yes }
+	}
+	immediate = {
+		if = {
+			limit = { kehillah_away_from_study_trigger = yes }
+			trigger_event = { id = kehillah_job.0911 days = { 10 15 } }
+		}
+		else = { trigger_event = kehillah_job.0910 }
+	}
+}
 
 # =====================================================================
 # THE SCENES
@@ -1197,7 +1292,17 @@ kehillah_job.0910 = {
 kehillah_job.1111 = {
 	type = character_event
 	title = kehillah_job.1111.t
-	desc = kehillah_job.1111.desc
+	desc = {
+		desc = kehillah_job.1111.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = gdp_artisan_street }
 	left_portrait = { character = root animation = thinking }
@@ -1210,9 +1315,10 @@ kehillah_job.1111 = {
 	}
 	lower_left_portrait = {
 		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_job_own
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1222,26 +1328,45 @@ kehillah_job.1111 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = location }
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
 		name = kehillah_job.1111.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1111.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1111.a WIN = kehillah_job_well_effect LOSE = kehillah_job_1111_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1111.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1111.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		trigger = {
+			treasury_or_gold >= kehillah_job_tiny_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_job_tiny_cost_value
+		kehillah_job_twice_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1111.b EASE = known_friend EASE2 = known_foe WIN = kehillah_job_1111_b_won_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
 		name = kehillah_job.1111.c
 		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
+			scope:kehillah_ct_contact = { can_add_hook = { type = favor_hook target = root } }
 		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
 		kehillah_job_well_effect = yes
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kehillah_ct_contact = { add_hook = { type = favor_hook target = root } }
+	}
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1111.d_self
+					}
+					desc = kehillah_job.1111.d
+				}
+			}
+		}
+		kehillah_job_sly_effect = yes
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1111.d WIN = kehillah_job_1111_d_won_effect LOSE = kehillah_job_1111_d_lost_effect }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -1250,18 +1375,22 @@ kehillah_job.1111 = {
 kehillah_job.1112 = {
 	type = character_event
 	title = kehillah_job.1112.t
-	desc = kehillah_job.1112.desc
+	desc = {
+		desc = kehillah_job.1112.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = market }
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_cynical }
 	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_contact ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_contact
-	}
-	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
@@ -1280,16 +1409,26 @@ kehillah_job.1112 = {
 	}
 	option = {
 		name = kehillah_job.1112.a
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1112.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1112.a WIN = kehillah_job_1111_d_won_effect LOSE = kehillah_job_1112_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1112.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1112.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_twice_eased_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1112.b EASE = known_friend EASE2 = known_foe WIN = kehillah_job_1111_b_won_effect LOSE = kehillah_job_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1112.c
-		kehillah_job_slow_effect = yes
+		kehillah_job_time_effect = yes
 		kehillah_job_well_effect = yes
+	}
+	option = {
+		name = kehillah_job.1112.d
+		trigger = {
+			treasury_or_gold >= kehillah_ct_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_ct_cost_value
+		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -1298,7 +1437,15 @@ kehillah_job.1112 = {
 kehillah_job.1121 = {
 	type = character_event
 	title = kehillah_job.1121.t
-	desc = kehillah_job.1121.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { has_variable = kehillah_job_troubled } }
+				desc = kehillah_job.1121.desc_wet
+			}
+			desc = kehillah_job.1121.desc
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = ep2_travel_settlement }
 	left_portrait = { character = root animation = thinking }
@@ -1311,9 +1458,10 @@ kehillah_job.1121 = {
 	}
 	lower_left_portrait = {
 		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_job_own
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1323,12 +1471,14 @@ kehillah_job.1121 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = location }
+			kehillah_job_pick_own_effect = { SKILL = martial }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
 		name = kehillah_job.1121.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1121.a WIN = kehillah_job_well_effect LOSE = kehillah_job_1121_a_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1121.a WIN = kehillah_job_well_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
 		name = kehillah_job.1121.b
@@ -1336,11 +1486,27 @@ kehillah_job.1121 = {
 	}
 	option = {
 		name = kehillah_job.1121.c
-		trigger = {
-			NOT = { has_trait = paranoid }
+		kehillah_job_same_effect = yes
+		kehillah_job_early_effect = yes
+		random = {
+			chance = 40
+			kehillah_job_trouble_effect = yes
 		}
-		custom_tooltip = kehillah_job_same_tt
-		add_stress = minor_stress_loss
+	}
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1121.d_self
+					}
+					desc = kehillah_job.1121.d
+				}
+			}
+		}
+		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = martial KEY = kehillah_job.1121.d WIN = kehillah_job_1121_d_won_effect LOSE = kehillah_job_1121_d_lost_effect }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -1353,18 +1519,18 @@ kehillah_job.1122 = {
 	theme = travel_stewardship
 	override_background = { reference = ep3_city_gate }
 	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_job_folk animation = personality_greedy }
 	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_contact ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_contact
-	}
-	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
+		}
+		character = scope:kehillah_job_own
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1373,18 +1539,33 @@ kehillah_job.1122 = {
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
 	immediate = {
 		hidden_effect = {
-			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = location }
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
 		name = kehillah_job.1122.a
-		kehillah_job_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1122.a EASE = liked WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		trigger = {
+			treasury_or_gold >= kehillah_job_tiny_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_job_tiny_cost_value
+		kehillah_job_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1122.a EASE = liked WIN = kehillah_job_well_effect LOSE = kehillah_job_1112_a_lost_effect }
 	}
 	option = {
-		name = kehillah_job.1122.b
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1122.b_self
+					}
+					desc = kehillah_job.1122.b
+				}
+			}
+		}
 		kehillah_job_sly_effect = yes
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1122.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1122.b WIN = kehillah_job_1122_b_won_effect LOSE = kehillah_job_1122_b_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1122.c
@@ -1395,6 +1576,15 @@ kehillah_job.1122 = {
 		remove_treasury_or_gold = kehillah_ct_small_cost_value
 		kehillah_job_well_effect = yes
 	}
+	option = {
+		name = kehillah_job.1122.d
+		kehillah_job_time_effect = yes
+		kehillah_job_well_effect = yes
+		random = {
+			chance = 35
+			kehillah_job_trouble_effect = yes
+		}
+	}
 	after = {
 		kehillah_job_onward_effect = yes
 	}
@@ -1404,7 +1594,7 @@ kehillah_job.1131 = {
 	title = kehillah_job.1131.t
 	desc = kehillah_job.1131.desc
 	theme = travel_stewardship
-	override_background = { reference = gdp_western_merchant_domicile }
+	override_background = { reference = gdp_merchant_domicile }
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_job_x animation = steward }
 	lower_right_portrait = {
@@ -1426,11 +1616,13 @@ kehillah_job.1131 = {
 	}
 	option = {
 		name = kehillah_job.1131.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1131.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_fee_down_effect = yes
+		kehillah_job_well_effect = yes
+		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 	}
 	option = {
 		name = kehillah_job.1131.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1131.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1131.b WIN = kehillah_job_1131_b_won_effect LOSE = kehillah_job_badly_effect }
 	}
 	option = {
 		name = kehillah_job.1131.c
@@ -1441,6 +1633,7 @@ kehillah_job.1131 = {
 		remove_treasury_or_gold = kehillah_ct_small_cost_value
 		kehillah_job_well_effect = yes
 		kehillah_job_sly_effect = yes
+		kehillah_job_outlook_better_effect = yes
 		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
 	}
 	after = {
@@ -1474,20 +1667,16 @@ kehillah_job.1132 = {
 	}
 	option = {
 		name = kehillah_job.1132.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1132.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1132.a WIN = kehillah_job_1132_a_won_effect LOSE = kehillah_job_1132_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1132.b
 		kehillah_job_sly_effect = yes
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1132.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1132.b WIN = kehillah_job_1132_b_won_effect LOSE = kehillah_job_caught_effect }
 	}
 	option = {
 		name = kehillah_job.1132.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_cost_value
+		kehillah_job_fee_far_down_effect = yes
 		kehillah_job_very_well_effect = yes
 		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
 	}
@@ -1500,7 +1689,7 @@ kehillah_job.1191 = {
 	title = kehillah_job.1191.t
 	desc = kehillah_job.1191.desc
 	theme = travel_stewardship
-	override_background = { reference = gdp_mena_merchant_domicile }
+	override_background = { reference = gdp_merchant_domicile }
 	left_portrait = { character = root animation = shock }
 	lower_right_portrait = {
 		trigger = {
@@ -1542,7 +1731,44 @@ kehillah_job.1191 = {
 kehillah_job.1211 = {
 	type = character_event
 	title = kehillah_job.1211.t
-	desc = kehillah_job.1211.desc
+	desc = {
+		desc = kehillah_job.1211.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = village }
 	left_portrait = { character = root animation = thinking }
@@ -1565,32 +1791,78 @@ kehillah_job.1211 = {
 	}
 	option = {
 		name = kehillah_job.1211.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1211.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_town_test_effect = { SKILL = stewardship KEY = kehillah_job.1211.a WIN = kehillah_job_well_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
 		name = kehillah_job.1211.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1211.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		trigger = {
+			treasury_or_gold >= kehillah_job_tiny_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_job_tiny_cost_value
+		kehillah_job_twice_eased_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1211.b EASE = known_friend EASE2 = known_foe WIN = kehillah_job_1211_b_won_effect LOSE = kehillah_job_badly_effect }
 	}
 	option = {
 		name = kehillah_job.1211.c
-		custom_tooltip = kehillah_job_same_tt
+		kehillah_job_same_effect = yes
+		kehillah_job_fee_down_effect = yes
 		kehillah_job_soft_effect = yes
 		kehillah_job_county_spared_effect = yes
 	}
 	option = {
 		name = kehillah_job.1211.d
 		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
 		kehillah_job_hard_effect = yes
 		kehillah_job_county_squeezed_effect = yes
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
 kehillah_job.1212 = {
 	type = character_event
 	title = kehillah_job.1212.t
-	desc = kehillah_job.1212.desc
+	desc = {
+		desc = kehillah_job.1212.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = gdp_smithy_workshop }
 	left_portrait = { character = root animation = thinking }
@@ -1601,6 +1873,13 @@ kehillah_job.1212 = {
 		}
 		character = scope:kehillah_ct_lord
 	}
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
+		}
+		character = scope:kehillah_job_own
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -1608,16 +1887,28 @@ kehillah_job.1212 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			kehillah_job_pick_own_effect = { SKILL = martial }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
-		name = kehillah_job.1212.a
-		kehillah_job_test_effect = { WHO = root SKILL = martial KEY = kehillah_job.1212.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1212.a_self
+					}
+					desc = kehillah_job.1212.a
+				}
+			}
+		}
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = martial KEY = kehillah_job.1212.a WIN = kehillah_job_1212_a_won_effect LOSE = kehillah_job_1212_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1212.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1212.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1212.b WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
 	}
 	option = {
 		name = kehillah_job.1212.c
@@ -1633,17 +1924,214 @@ kehillah_job.1212 = {
 	option = {
 		name = kehillah_job.1212.d
 		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
 		kehillah_job_hard_effect = yes
 		kehillah_job_county_squeezed_effect = yes
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
+		kehillah_job_onward_effect = yes
+	}
+}
+# A town where we collected before: once in a job, in any of the three.
+kehillah_job.1213 = {
+	type = character_event
+	title = kehillah_job.1213.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.1213.desc_lately
+			}
+			desc = kehillah_job.1213.desc
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+	}
+	theme = travel_stewardship
+	override_background = { reference = village }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	lower_right_portrait = {
+		trigger = {
+			scope:kehillah_ct_lord ?= { is_alive = yes }
+		}
+		character = scope:kehillah_ct_lord
+	}
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
+		}
+		character = scope:kehillah_job_own
+	}
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		hidden_effect = {
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
+			scope:kehillah_ct = { set_variable = kehillah_job_town_scene }
+		}
+		kehillah_job_show_effect = yes
+	}
+	option = {
+		name = kehillah_job.1213.a
+		trigger = {
+			treasury_or_gold >= kehillah_ct_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_ct_cost_value
+		kehillah_job_well_effect = yes
+		kehillah_job_soft_effect = yes
+		kehillah_job_town_made_good_effect = { TOWN = scope:kehillah_job_county }
+	}
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1213.b_self
+					}
+					desc = kehillah_job.1213.b
+				}
+			}
+		}
+		hidden_effect = { kehillah_job_town_remembers_effect = { HOW = squeezed } }
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1213.b WIN = kehillah_job_very_well_effect LOSE = kehillah_job_1213_b_lost_effect }
+	}
+	option = {
+		name = kehillah_job.1213.c
+		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
+		kehillah_job_hard_effect = yes
+		kehillah_job_county_squeezed_effect = yes
+	}
+	option = {
+		name = kehillah_job.1213.d
+		kehillah_job_same_effect = yes
+		kehillah_job_fee_down_effect = yes
+		kehillah_job_town_made_good_effect = { TOWN = scope:kehillah_job_county }
+	}
+	after = {
+		kehillah_job_town_after_effect = yes
+		kehillah_job_onward_effect = yes
+	}
+}
+kehillah_job.1214 = {
+	type = character_event
+	title = kehillah_job.1214.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.1214.desc_spared
+			}
+			desc = kehillah_job.1214.desc
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+	}
+	theme = travel_stewardship
+	override_background = { reference = village }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	lower_right_portrait = {
+		trigger = {
+			scope:kehillah_ct_lord ?= { is_alive = yes }
+		}
+		character = scope:kehillah_ct_lord
+	}
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		hidden_effect = {
+			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			scope:kehillah_ct = { set_variable = kehillah_job_town_scene }
+		}
+		kehillah_job_show_effect = yes
+	}
+	option = {
+		name = kehillah_job.1214.a
+		kehillah_job_same_effect = yes
+		kehillah_job_county_spared_effect = yes
+	}
+	option = {
+		name = kehillah_job.1214.b
+		trigger = {
+			treasury_or_gold >= kehillah_ct_small_cost_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = kehillah_ct_small_cost_value
+		kehillah_job_well_effect = yes
+	}
+	option = {
+		name = kehillah_job.1214.c
+		kehillah_job_town_test_effect = { SKILL = diplomacy KEY = kehillah_job.1214.c WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
+	}
+	option = {
+		name = kehillah_job.1214.d
+		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
+		kehillah_job_hard_effect = yes
+		kehillah_job_county_squeezed_effect = yes
+		add_stress = minor_stress_gain
+	}
+	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
 kehillah_job.1221 = {
 	type = character_event
 	title = kehillah_job.1221.t
-	desc = kehillah_job.1221.desc
+	desc = {
+		desc = kehillah_job.1221.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = farmland }
 	left_portrait = { character = root animation = thinking }
@@ -1653,13 +2141,6 @@ kehillah_job.1221 = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
 		character = scope:kehillah_job_folk
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1693,6 +2174,7 @@ kehillah_job.1221 = {
 		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -25 } }
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
@@ -1713,17 +2195,38 @@ kehillah_job.1222 = {
 			trigger = { kehillah_job_manner_trigger = { HOW = sly } }
 			desc = kehillah_job.1222.more_3
 		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
 	}
 	theme = travel_stewardship
 	override_background = { reference = ep2_travel_settlement }
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -1736,35 +2239,71 @@ kehillah_job.1222 = {
 	}
 	option = {
 		name = kehillah_job.1222.a
-		kehillah_job_twice_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1222.a EASE = soft EASE2 = not_hard WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_town_test_effect = { SKILL = diplomacy KEY = kehillah_job.1222.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1222.b
-		kehillah_job_eased_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1222.b EASE = not_soft WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_well_effect = yes
 	}
 	option = {
 		name = kehillah_job.1222.c
 		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
 		kehillah_job_hard_effect = yes
 		kehillah_job_county_squeezed_effect = yes
 	}
 	option = {
 		name = kehillah_job.1222.d
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
+		kehillah_job_fee_far_down_effect = yes
 		kehillah_job_well_effect = yes
+		kehillah_job_soft_effect = yes
+		kehillah_job_county_spared_effect = yes
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
 kehillah_job.1231 = {
 	type = character_event
 	title = kehillah_job.1231.t
-	desc = kehillah_job.1231.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { current_month >= 8 }
+				desc = kehillah_job.1231.desc_autumn
+			}
+			desc = kehillah_job.1231.desc
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = farmland }
 	left_portrait = { character = root animation = worry }
@@ -1787,11 +2326,11 @@ kehillah_job.1231 = {
 	}
 	option = {
 		name = kehillah_job.1231.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1231.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_town_test_effect = { SKILL = stewardship KEY = kehillah_job.1231.a WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
 	}
 	option = {
 		name = kehillah_job.1231.b
-		kehillah_job_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1231.b EASE = liked WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1231.b EASE = liked WIN = kehillah_job_1231_b_won_effect LOSE = kehillah_job_1231_b_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1231.c
@@ -1808,18 +2347,54 @@ kehillah_job.1231 = {
 	option = {
 		name = kehillah_job.1231.d
 		kehillah_job_well_effect = yes
+		kehillah_job_early_effect = yes
 		kehillah_job_hard_effect = yes
 		kehillah_job_county_squeezed_effect = yes
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_job_squeezed_prosperity }
 		add_stress = minor_stress_gain
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
 kehillah_job.1232 = {
 	type = character_event
 	title = kehillah_job.1232.t
-	desc = kehillah_job.1232.desc
+	desc = {
+		desc = kehillah_job.1232.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_clerk_clue } }
+			desc = kehillah_job.1232.more_1
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_squeezed_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+				desc = kehillah_job.town_squeezed
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_spared_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = spared } }
+				desc = kehillah_job.town_spared
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } kehillah_job_town_lately_trigger = yes }
+				desc = kehillah_job.town_fair_lately
+			}
+			triggered_desc = {
+				trigger = { kehillah_job_town_trigger = { HOW = fair } }
+				desc = kehillah_job.town_fair
+			}
+			desc = kehillah_job_nothing
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = tavern }
 	left_portrait = { character = root animation = thinking }
@@ -1830,6 +2405,13 @@ kehillah_job.1232 = {
 		}
 		character = scope:kehillah_ct_lord
 	}
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
+		}
+		character = scope:kehillah_job_own
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -1837,40 +2419,71 @@ kehillah_job.1232 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
-		name = kehillah_job.1232.a
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1232.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1232.a_self
+					}
+					desc = kehillah_job.1232.a
+				}
+			}
+		}
+		kehillah_job_sly_effect = yes
+		kehillah_job_eased_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1232.a EASE = clerk_clue WIN = kehillah_job_1232_a_won_effect LOSE = kehillah_job_1232_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1232.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1232.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1232.b WIN = kehillah_job_1232_b_won_effect LOSE = kehillah_job_1232_b_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1232.c
 		kehillah_job_badly_effect = yes
 		kehillah_job_sly_effect = yes
 		add_treasury_or_gold = kehillah_ct_cost_value
+		custom_tooltip = kehillah_job_clerk_shared_tt
+		hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_clerk_fate value = flag:clerk_shared } } }
+	}
+	option = {
+		name = kehillah_job.1232.d
+		kehillah_job_same_effect = yes
+		kehillah_job_soft_effect = yes
+		kehillah_job_taxes_friend_effect = yes
 	}
 	after = {
+		kehillah_job_town_after_effect = yes
 		kehillah_job_onward_effect = yes
 	}
 }
 kehillah_job.1291 = {
 	type = character_event
 	title = kehillah_job.1291.t
-	desc = kehillah_job.1291.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { has_variable = kehillah_job_squeezed_town } }
+				desc = kehillah_job.1291.desc_squeezed
+			}
+			desc = kehillah_job.1291.desc
+		}
+	}
 	theme = travel_stewardship
 	override_background = { reference = ep2_travel_settlement_hills }
 	left_portrait = { character = root animation = fear }
 	right_portrait = { character = scope:kehillah_job_folk animation = fear }
-	lower_right_portrait = {
+	lower_left_portrait = {
 		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
+			exists = scope:kehillah_job_own
+			NOT = { scope:kehillah_job_own = root }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_job_own
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1879,27 +2492,43 @@ kehillah_job.1291 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			kehillah_job_pick_own_effect = { SKILL = martial }
+			kehillah_job_find_angry_town_effect = yes
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
-		name = kehillah_job.1291.a
-		kehillah_job_test_effect = { WHO = root SKILL = martial KEY = kehillah_job.1291.a WIN = kehillah_job_well_effect LOSE = kehillah_job_1291_a_lost_effect }
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1291.a_self
+					}
+					desc = kehillah_job.1291.a
+				}
+			}
+		}
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = martial KEY = kehillah_job.1291.a WIN = kehillah_job_1291_a_won_effect LOSE = kehillah_job_1291_a_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1291.b
-		kehillah_job_twice_eased_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1291.b EASE = soft EASE2 = not_hard WIN = kehillah_job_well_effect LOSE = kehillah_job_1291_a_lost_effect }
+		kehillah_job_town_test_effect = { SKILL = diplomacy KEY = kehillah_job.1291.b WIN = kehillah_job_1291_b_won_effect LOSE = kehillah_job_1291_b_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1291.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_cost_value
-		}
-		show_as_unavailable = { always = yes }
 		kehillah_job_badly_effect = yes
-		remove_treasury_or_gold = kehillah_ct_cost_value
+		kehillah_job_soft_effect = yes
+		kehillah_job_town_made_good_effect = { TOWN = scope:kehillah_job_angry_town }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_job_spared_stability }
 	}
 	after = {
+		hidden_effect = {
+			if = {
+				limit = { scope:kehillah_ct ?= { has_variable = kehillah_job_town_marked } }
+				scope:kehillah_ct = { remove_variable = kehillah_job_town_marked }
+			}
+		}
 		kehillah_job_onward_effect = yes
 	}
 }
@@ -2846,7 +3475,17 @@ kehillah_job.1891 = {
 kehillah_job.1911 = {
 	type = character_event
 	title = kehillah_job.1911.t
-	desc = kehillah_job.1911.desc
+	desc = {
+		desc = kehillah_job.1911.desc
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend } }
+			desc = kehillah_job.known_friend
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_job_folk_known } scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe } }
+			desc = kehillah_job.known_foe
+		}
+	}
 	theme = stewardship
 	override_background = { reference = study }
 	left_portrait = { character = root animation = thinking }
@@ -2873,29 +3512,45 @@ kehillah_job.1911 = {
 			kehillah_job_pick_councillor_effect = { HOST = scope:kehillah_ct_lord POST = steward }
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
 			kehillah_job_choose_thief_effect = yes
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
 		name = kehillah_job.1911.a
 		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_books } }
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_books } }
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1911.a WIN = kehillah_job_1911_a_won_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1911.a WIN = kehillah_job_1911_a_won_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
-		name = kehillah_job.1911.b
-		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_talk } }
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1911.b_self
+					}
+					desc = kehillah_job.1911.b
+				}
+			}
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1911.b WIN = kehillah_job_1911_b_won_effect LOSE = kehillah_job_lost_effect }
+		trigger = {
+			treasury_or_gold >= kehillah_job_tiny_cost_value
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_talk } }
+		}
+		remove_treasury_or_gold = kehillah_job_tiny_cost_value
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1911.b WIN = kehillah_job_1911_b_won_effect LOSE = kehillah_job_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1911.c
 		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_supper } }
+			treasury_or_gold >= kehillah_ct_small_cost_value
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_supper } }
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1911.c WIN = kehillah_job_1911_c_won_effect LOSE = kehillah_job_lost_effect }
+		remove_treasury_or_gold = kehillah_ct_small_cost_value
+		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1911.c WIN = kehillah_job_1911_c_won_effect LOSE = kehillah_job_same_effect }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -2953,13 +3608,6 @@ kehillah_job.1921 = {
 		}
 		character = scope:kehillah_job_folk
 	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
-	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -2968,35 +3616,61 @@ kehillah_job.1921 = {
 		hidden_effect = {
 			kehillah_job_pick_councillor_effect = { HOST = scope:kehillah_ct_lord POST = steward }
 			kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = scope:kehillah_ct_lord.capital_province }
+			kehillah_job_pick_own_effect = { SKILL = intrigue }
 		}
 		kehillah_job_show_effect = yes
 	}
 	option = {
 		name = kehillah_job.1921.a
 		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_books } }
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_books } }
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1921.a WIN = kehillah_job_1911_a_won_effect LOSE = kehillah_job_lost_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1921.a WIN = kehillah_job_1911_a_won_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
-		name = kehillah_job.1921.b
-		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_talk } }
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_job_own = root }
+						desc = kehillah_job.1921.b_self
+					}
+					desc = kehillah_job.1921.b
+				}
+			}
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1921.b WIN = kehillah_job_1911_b_won_effect LOSE = kehillah_job_lost_effect }
+		trigger = {
+			treasury_or_gold >= kehillah_job_tiny_cost_value
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_talk } }
+		}
+		remove_treasury_or_gold = kehillah_job_tiny_cost_value
+		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = intrigue KEY = kehillah_job.1921.b WIN = kehillah_job_1911_b_won_effect LOSE = kehillah_job_lost_effect }
 	}
 	option = {
 		name = kehillah_job.1921.c
 		trigger = {
-			NOT = { scope:kehillah_ct = { has_variable = kehillah_job_clue_supper } }
+			treasury_or_gold >= kehillah_ct_small_cost_value
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_clue_supper } }
 		}
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1921.c WIN = kehillah_job_1911_c_won_effect LOSE = kehillah_job_lost_effect }
+		remove_treasury_or_gold = kehillah_ct_small_cost_value
+		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1921.c WIN = kehillah_job_1911_c_won_effect LOSE = kehillah_job_same_effect }
 	}
 	option = {
 		name = kehillah_job.1921.d
-		custom_tooltip = kehillah_job_same_tt
+		trigger = {
+			kehillah_job_any_clue_trigger = yes
+		}
+		kehillah_job_same_effect = yes
+		kehillah_job_early_effect = yes
+	}
+	option = {
+		name = kehillah_job.1921.e
+		trigger = {
+			kehillah_job_any_clue_trigger = no
+		}
 		kehillah_job_sly_effect = yes
-		add_stress = minor_stress_gain
+		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1921.e WIN = kehillah_job_1921_e_won_effect LOSE = kehillah_job_lost_effect }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -3075,6 +3749,7 @@ kehillah_job.1931 = {
 	option = {
 		name = kehillah_job.1931.a
 		custom_tooltip = kehillah_job_accuse_tt
+		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
 		hidden_effect = { kehillah_job_accuse_effect = { WHO = steward } }
 	}
 	option = {
@@ -3130,16 +3805,17 @@ kehillah_job.1991 = {
 	}
 	option = {
 		name = kehillah_job.1991.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1991.a WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
+		kehillah_job_time_effect = yes
+		kehillah_job_same_effect = yes
 	}
 	option = {
 		name = kehillah_job.1991.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1991.b WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
+		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1991.b WIN = kehillah_job_1991_b_won_effect LOSE = kehillah_job_badly_effect }
 	}
 	option = {
 		name = kehillah_job.1991.c
-		custom_tooltip = kehillah_job_same_tt
-		add_stress = minor_stress_gain
+		kehillah_job_same_effect = yes
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 	}
 	after = {
 		kehillah_job_onward_effect = yes

@@ -1,0 +1,622 @@
+﻿# =====================================================================
+# TAXES, ACCOUNTS AND GOODS: what each choice costs (2026-12-27).
+# docs/implementation/2026-12-27-taxes-accounts-goods-pass.md
+#
+# On the contract, besides what kehillah_job_effects.txt lists:
+#   kehillah_job_fee            steps by which the fee is larger or smaller
+#   kehillah_job_late           weeks lost, or saved if below 0
+#   kehillah_job_squeezed       how many towns were squeezed in this job
+#   kehillah_job_squeezed_town  the last of them (a county)
+#   kehillah_job_town_marked    the town we stand in has its memory already
+#   kehillah_job_town_scene     a town that remembers us had its scene in this job
+#   kehillah_job_clerk_clue     the clerk talked about his debts
+#   kehillah_job_clerk_fate     flag: clerk_proved or clerk_shared
+#   kehillah_job_clerk_talked   he told the lord about our half
+#   kehillah_job_folk_kept      whoever was made for the job stays in the world
+#   kehillah_job_folk_known     and was met in an earlier job
+# On the county: kehillah_job_tax_memory (flag: town_squeezed, town_spared or
+#   town_fair), _tax_who (the community's title), _tax_year; for 25 years.
+# On our title: kehillah_job_known_goods, _taxes, _audit: whom we know there.
+# On him: kehillah_job_knows_us (flag: known_friend or known_foe), _home.
+# =====================================================================
+
+# --- 1. THE COINS. Scope: the leader, in a scene.
+kehillah_job_count_effect = {
+	scope:kehillah_ct = {
+		if = {
+			limit = { NOT = { has_variable = $VAR$ } }
+			set_variable = { name = $VAR$ value = 0 }
+		}
+		change_variable = { name = $VAR$ add = $BY$ }
+	}
+}
+kehillah_job_fee_up_effect = {
+	custom_tooltip = kehillah_job_fee_up_tt
+	hidden_effect = { kehillah_job_count_effect = { VAR = kehillah_job_fee BY = 1 } }
+}
+kehillah_job_fee_down_effect = {
+	custom_tooltip = kehillah_job_fee_down_tt
+	hidden_effect = { kehillah_job_count_effect = { VAR = kehillah_job_fee BY = -1 } }
+}
+kehillah_job_fee_far_down_effect = {
+	custom_tooltip = kehillah_job_fee_far_down_tt
+	hidden_effect = { kehillah_job_count_effect = { VAR = kehillah_job_fee BY = -2 } }
+}
+# Weeks: he waits, and takes it off the fee. In a war he minds it more.
+kehillah_job_time_effect = {
+	custom_tooltip = kehillah_job_time_tt
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why ?= flag:taxwar } }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	}
+	else = {
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
+	}
+	hidden_effect = {
+		scope:kehillah_ct = { set_variable = kehillah_job_slow }
+		kehillah_job_count_effect = { VAR = kehillah_job_late BY = 1 }
+	}
+}
+kehillah_job_early_effect = {
+	custom_tooltip = kehillah_job_early_tt
+	hidden_effect = { kehillah_job_count_effect = { VAR = kehillah_job_late BY = -1 } }
+}
+# More than was planned, out of the chest; where it is empty, out of the fee.
+kehillah_job_pay_more_effect = {
+	if = {
+		limit = { treasury_or_gold >= kehillah_ct_small_cost_value }
+		remove_treasury_or_gold = kehillah_ct_small_cost_value
+	}
+	else = { kehillah_job_fee_down_effect = yes }
+}
+
+# --- 2. ONE OF OUR OWN. Whoever of ours is better at it than the leader; if
+# nobody is, the leader does it. Saves scope:kehillah_job_own.
+kehillah_job_pick_own_effect = {
+	clear_saved_scope = kehillah_job_own
+	ordered_courtier = {
+		limit = {
+			kehillah_job_own_trigger = yes
+			$SKILL$ > root.$SKILL$
+		}
+		order_by = $SKILL$
+		save_scope_as = kehillah_job_own
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_job_own } }
+		save_scope_as = kehillah_job_own
+	}
+}
+kehillah_job_own_hurt_effect = {
+	scope:kehillah_job_own = { increase_wounds_effect = { REASON = fight } }
+}
+
+# --- 3. A ROLL THAT A TOWN DECIDES: what it remembers, and what it has heard.
+kehillah_job_town_test_effect = {
+	root = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				modifier = {
+					add = kehillah_job_ease_town_glad_value
+					kehillah_job_ease_town_glad_trigger = yes
+					desc = kehillah_job_ease_town_glad
+				}
+				modifier = {
+					add = kehillah_job_ease_town_angry_value
+					kehillah_job_ease_town_angry_trigger = yes
+					desc = kehillah_job_ease_town_angry
+				}
+				modifier = {
+					add = kehillah_job_ease_soft_value
+					kehillah_job_ease_soft_trigger = yes
+					desc = kehillah_job_ease_soft
+				}
+				modifier = {
+					add = kehillah_job_ease_not_hard_value
+					kehillah_job_ease_not_hard_trigger = yes
+					desc = kehillah_job_ease_not_hard
+				}
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = $KEY$.win
+					left_icon = root
+					right_icon = scope:kehillah_ct_lord
+					$WIN$ = yes
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = $KEY$.lose
+					left_icon = root
+					right_icon = scope:kehillah_ct_lord
+					$LOSE$ = yes
+				}
+			}
+		}
+	}
+}
+
+# --- 4. THE TOWNS REMEMBER.
+kehillah_job_town_remembers_effect = {
+	scope:kehillah_job_county = {
+		set_variable = { name = kehillah_job_tax_memory value = flag:town_$HOW$ years = 25 }
+		set_variable = { name = kehillah_job_tax_who value = root.primary_title years = 25 }
+		set_variable = { name = kehillah_job_tax_year value = { value = current_year } years = 25 }
+	}
+	scope:kehillah_ct = { set_variable = kehillah_job_town_marked }
+}
+# Quick, certain and without a coin spent. What it costs: the town for years, its
+# lord, our own peace, and trouble on the road.
+kehillah_job_county_squeezed_effect = {
+	custom_tooltip = kehillah_job_town_squeezed_tt
+	scope:kehillah_job_county = {
+		if = {
+			limit = { has_county_modifier = kehillah_job_spared_modifier }
+			remove_county_modifier = kehillah_job_spared_modifier
+		}
+		if = {
+			limit = { has_county_modifier = kehillah_job_squeezed_modifier }
+			remove_county_modifier = kehillah_job_squeezed_modifier
+		}
+		add_county_modifier = { modifier = kehillah_job_squeezed_modifier years = 5 }
+		if = {
+			limit = {
+				holder ?= {
+					is_alive = yes
+					NOT = { this = scope:kehillah_ct_lord }
+					NOT = { this = root }
+				}
+			}
+			holder = { add_opinion = { target = root modifier = angry_opinion opinion = -10 } }
+		}
+	}
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_job_squeezed_stability }
+	# The first may pass; the second time they are waiting for us.
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_squeezed } }
+		kehillah_job_trouble_effect = yes
+	}
+	else = {
+		random = {
+			chance = 50
+			kehillah_job_trouble_effect = yes
+		}
+	}
+	hidden_effect = {
+		kehillah_job_count_effect = { VAR = kehillah_job_squeezed BY = 1 }
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_squeezed_town value = scope:kehillah_job_county } }
+		kehillah_job_town_remembers_effect = { HOW = squeezed }
+	}
+}
+kehillah_job_county_spared_effect = {
+	custom_tooltip = kehillah_job_town_spared_tt
+	scope:kehillah_job_county = {
+		if = {
+			limit = { has_county_modifier = kehillah_job_squeezed_modifier }
+			remove_county_modifier = kehillah_job_squeezed_modifier
+		}
+		if = {
+			limit = { has_county_modifier = kehillah_job_spared_modifier }
+			remove_county_modifier = kehillah_job_spared_modifier
+		}
+		add_county_modifier = { modifier = kehillah_job_spared_modifier years = 5 }
+	}
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_job_spared_stability }
+	hidden_effect = { kehillah_job_town_remembers_effect = { HOW = spared } }
+}
+# What was taken is given back. $TOWN$: a county.
+kehillah_job_town_made_good_effect = {
+	custom_tooltip = kehillah_job_town_made_good_tt
+	$TOWN$ = {
+		if = {
+			limit = { has_county_modifier = kehillah_job_squeezed_modifier }
+			remove_county_modifier = kehillah_job_squeezed_modifier
+		}
+	}
+	hidden_effect = {
+		$TOWN$ = {
+			set_variable = { name = kehillah_job_tax_memory value = flag:town_fair years = 25 }
+			set_variable = { name = kehillah_job_tax_who value = root.primary_title years = 25 }
+			set_variable = { name = kehillah_job_tax_year value = { value = current_year } years = 25 }
+		}
+		scope:kehillah_ct = { set_variable = kehillah_job_town_marked }
+	}
+}
+# After every scene in a town: we took what was owed, unless it was marked otherwise.
+kehillah_job_town_after_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				exists = scope:kehillah_ct
+				exists = scope:kehillah_job_county
+				scope:kehillah_ct = { NOT = { has_variable = kehillah_job_town_marked } }
+			}
+			kehillah_job_town_remembers_effect = { HOW = fair }
+		}
+		if = {
+			limit = { scope:kehillah_ct ?= { has_variable = kehillah_job_town_marked } }
+			scope:kehillah_ct = { remove_variable = kehillah_job_town_marked }
+		}
+	}
+}
+# Those who wait on the road: from the town we were hard on, or from this one.
+kehillah_job_find_angry_town_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_squeezed_town } }
+		scope:kehillah_ct.var:kehillah_job_squeezed_town = { save_scope_as = kehillah_job_angry_town }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_job_county }
+		scope:kehillah_job_county = { save_scope_as = kehillah_job_angry_town }
+	}
+}
+
+# --- 5. PEOPLE WE KNOW. Whoever was made for a job stays, if we made a friend or
+# an enemy of him. $KIND$: goods, taxes, audit. $HOW$: friend, foe.
+kehillah_job_keep_folk_effect = {
+	custom_tooltip = kehillah_job_folk_$HOW$_tt
+	hidden_effect = {
+		scope:kehillah_job_folk ?= {
+			set_variable = { name = kehillah_job_knows_us value = flag:known_$HOW$ }
+			set_variable = { name = kehillah_job_home value = root.location }
+			kehillah_job_feels_$HOW$_effect = yes
+		}
+		if = {
+			limit = { exists = scope:kehillah_job_folk }
+			scope:kehillah_ct = { set_variable = kehillah_job_folk_kept }
+			primary_title = { set_variable = { name = kehillah_job_known_$KIND$ value = scope:kehillah_job_folk } }
+		}
+	}
+}
+kehillah_job_feels_friend_effect = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+kehillah_job_feels_foe_effect = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+kehillah_job_goods_friend_effect = { kehillah_job_keep_folk_effect = { KIND = goods HOW = friend } }
+kehillah_job_goods_foe_effect = { kehillah_job_keep_folk_effect = { KIND = goods HOW = foe } }
+kehillah_job_taxes_friend_effect = { kehillah_job_keep_folk_effect = { KIND = taxes HOW = friend } }
+kehillah_job_taxes_foe_effect = { kehillah_job_keep_folk_effect = { KIND = taxes HOW = foe } }
+kehillah_job_audit_foe_effect = { kehillah_job_keep_folk_effect = { KIND = audit HOW = foe } }
+# Before somebody new is made (kehillah_job_make_folk_effect).
+kehillah_job_meet_again_effect = {
+	clear_saved_scope = kehillah_job_folk
+	if = {
+		limit = {
+			scope:kehillah_ct = { var:kehillah_job ?= flag:goods }
+			primary_title.var:kehillah_job_known_goods ?= {
+				kehillah_job_known_here_trigger = yes
+				var:kehillah_job_home ?= root.location
+			}
+		}
+		primary_title.var:kehillah_job_known_goods = { save_scope_as = kehillah_job_folk }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct = { var:kehillah_job ?= flag:taxes }
+			primary_title.var:kehillah_job_known_taxes ?= {
+				kehillah_job_known_here_trigger = yes
+				is_courtier_of = scope:kehillah_ct_lord
+			}
+		}
+		primary_title.var:kehillah_job_known_taxes = { save_scope_as = kehillah_job_folk }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct = { var:kehillah_job ?= flag:audit }
+			primary_title.var:kehillah_job_known_audit ?= {
+				kehillah_job_known_here_trigger = yes
+				is_courtier_of = scope:kehillah_ct_lord
+			}
+		}
+		primary_title.var:kehillah_job_known_audit = { save_scope_as = kehillah_job_folk }
+	}
+	if = {
+		limit = { exists = scope:kehillah_job_folk }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_folk value = scope:kehillah_job_folk }
+			set_variable = kehillah_job_folk_known
+		}
+	}
+}
+# Scope: the contract, over. He goes, or he stays in the world.
+kehillah_job_folk_leaves_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_variable = kehillah_job_folk_kept
+				has_variable = kehillah_job_folk_known
+			}
+			# A proven thief is not met again.
+			NOT = { var:kehillah_job_clerk_fate ?= flag:clerk_proved }
+			NOT = {
+				has_variable = kehillah_job_found_thief
+				var:kehillah_job_thief ?= flag:cellar
+			}
+		}
+		if = {
+			limit = {
+				NOT = { var:kehillah_job ?= flag:goods }
+				task_contract_employer ?= { is_alive = yes is_landed = yes }
+				var:kehillah_job_folk ?= {
+					is_alive = yes
+					is_pool_character = yes
+				}
+			}
+			task_contract_employer = { add_courtier = scope:kehillah_job_over.var:kehillah_job_folk }
+		}
+	}
+	else = { var:kehillah_job_folk ?= { silent_disappearance_effect = yes } }
+}
+
+# --- 6. GOODS: what comes of each roll.
+kehillah_job_1111_a_lost_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_job_pay_more_effect = yes
+}
+kehillah_job_1111_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_goods_friend_effect = yes
+}
+kehillah_job_1111_d_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_fee_up_effect = yes
+}
+kehillah_job_1111_d_lost_effect = {
+	kehillah_job_badly_effect = yes
+	scope:kehillah_ct_contact = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+	kehillah_job_goods_foe_effect = yes
+}
+kehillah_job_1112_a_lost_effect = {
+	kehillah_job_same_effect = yes
+	kehillah_job_pay_more_effect = yes
+}
+kehillah_job_1121_d_won_effect = {
+	kehillah_job_well_effect = yes
+	add_dread = minor_dread_gain
+}
+kehillah_job_1121_d_lost_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_job_goods_foe_effect = yes
+}
+kehillah_job_1122_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_early_effect = yes
+}
+kehillah_job_1122_b_lost_effect = {
+	kehillah_job_lost_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
+}
+kehillah_job_1131_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_fee_up_effect = yes
+}
+kehillah_job_1132_a_won_effect = {
+	kehillah_job_well_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 10 } }
+}
+kehillah_job_1132_a_lost_effect = {
+	kehillah_job_same_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
+}
+kehillah_job_1132_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_fee_up_effect = yes
+}
+
+# --- 7. THE TAXES.
+kehillah_job_1211_b_won_effect = {
+	kehillah_job_well_effect = yes
+	custom_tooltip = kehillah_job_clerk_clue_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clerk_clue } }
+}
+kehillah_job_1212_a_won_effect = {
+	kehillah_job_very_well_effect = yes
+	add_prestige = minor_prestige_gain
+}
+kehillah_job_1212_a_lost_effect = {
+	kehillah_job_same_effect = yes
+	kehillah_job_time_effect = yes
+}
+kehillah_job_1213_b_lost_effect = {
+	kehillah_job_lost_effect = yes
+	add_prestige = minor_prestige_loss
+}
+kehillah_job_1231_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_county_spared_effect = yes
+}
+kehillah_job_1231_b_lost_effect = {
+	kehillah_job_badly_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+}
+kehillah_job_1232_a_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_taxes_friend_effect = yes
+}
+kehillah_job_1232_a_lost_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_job_taxes_foe_effect = yes
+}
+kehillah_job_1232_b_won_effect = {
+	kehillah_job_well_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	custom_tooltip = kehillah_job_clerk_proved_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_clerk_fate value = flag:clerk_proved } } }
+}
+kehillah_job_1232_b_lost_effect = {
+	kehillah_job_badly_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	kehillah_job_taxes_foe_effect = yes
+}
+kehillah_job_1291_a_won_effect = {
+	kehillah_job_well_effect = yes
+	add_dread = minor_dread_gain
+}
+kehillah_job_1291_a_lost_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_job_own_hurt_effect = yes
+}
+kehillah_job_1291_b_won_effect = {
+	kehillah_job_same_effect = yes
+	kehillah_job_town_made_good_effect = { TOWN = scope:kehillah_job_angry_town }
+}
+kehillah_job_1291_b_lost_effect = {
+	kehillah_job_badly_effect = yes
+	increase_wounds_effect = { REASON = fight }
+}
+
+# --- 8. THE ACCOUNTS.
+kehillah_job_1911_a_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_fee_up_effect = yes
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clue_books } }
+}
+kehillah_job_1911_b_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_job_early_effect = yes
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clue_talk } }
+}
+kehillah_job_1911_c_won_effect = {
+	kehillah_job_well_effect = yes
+	scope:kehillah_job_x ?= { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clue_supper } }
+}
+kehillah_job_1921_e_won_effect = {
+	kehillah_job_very_well_effect = yes
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clue_supper } }
+}
+kehillah_job_1991_b_won_effect = {
+	kehillah_job_well_effect = yes
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_clue_talk } }
+}
+# The innocent, put out of his cellar on our word, does not forget it.
+kehillah_job_accused_wrongly_effect = {
+	if = {
+		limit = { scope:kehillah_job_folk ?= { is_alive = yes } }
+		kehillah_job_audit_foe_effect = yes
+	}
+}
+
+# --- 9. WHAT IS OWED. Before he speaks: did the clerk talk about our half?
+kehillah_job_clerk_talks_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct = {
+				var:kehillah_job ?= flag:taxes
+				var:kehillah_job_clerk_fate ?= flag:clerk_shared
+				NOT = { has_variable = kehillah_job_clerk_talked }
+			}
+		}
+		random = {
+			chance = 35
+			scope:kehillah_ct = { set_variable = kehillah_job_clerk_talked }
+		}
+	}
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_squeezed_town } }
+		kehillah_job_find_angry_town_effect = yes
+	}
+}
+# In each answer: what he thinks of how it was done, and why the fee is what it is.
+kehillah_job_settle_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:taxes has_variable = kehillah_job_squeezed } }
+		if = {
+			limit = { scope:kehillah_ct_lord = { kehillah_job_likes_hard_trigger = yes } }
+			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct_lord = { kehillah_job_minds_hard_trigger = yes } }
+			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job_squeezed >= 2 } }
+			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		}
+	}
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_clerk_talked } }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -25 } }
+	}
+}
+kehillah_job_fee_told_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_job_wants_steward_trigger = yes } }
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_worth >= 3 } }
+			custom_tooltip = kehillah_job_fee_worth_tt
+		}
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_job_fee } }
+			if = {
+				limit = { scope:kehillah_ct = { var:kehillah_job_fee > 0 } }
+				custom_tooltip = kehillah_job_fee_more_tt
+			}
+			else_if = {
+				limit = { scope:kehillah_ct = { var:kehillah_job_fee < 0 } }
+				custom_tooltip = kehillah_job_fee_less_tt
+			}
+		}
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_job_late } }
+			if = {
+				limit = { scope:kehillah_ct = { var:kehillah_job_late > 0 } }
+				custom_tooltip = kehillah_job_fee_late_tt
+			}
+			else_if = {
+				limit = { scope:kehillah_ct = { var:kehillah_job_late < 0 } }
+				custom_tooltip = kehillah_job_fee_early_tt
+			}
+		}
+	}
+}
+
+# --- 10. FOR TESTS (kehillah_work_debug.70 and after).
+kehillah_job_debug_load_effect = {
+	random_character_task_contract = {
+		limit = {
+			kehillah_ct_in_hand_trigger = yes
+			has_variable = kehillah_job_stage
+			var:kehillah_job ?= flag:$KIND$
+		}
+		save_scope_as = kehillah_ct
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+		var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+		var:kehillah_job_folk ?= { save_scope_as = kehillah_job_folk }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		kehillah_job_know_place_effect = yes
+	}
+	else = { debug_log = "kehillah_work_debug: no job of the kind $KIND$ in hand" }
+}
+kehillah_job_debug_scene_effect = {
+	kehillah_job_debug_load_effect = { KIND = $KIND$ }
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		debug_log = "kehillah_work_debug: scene $SCENE$"
+		trigger_event = kehillah_job.$SCENE$
+	}
+}
+# The three towns of the round, and the one he stands in, remember him so.
+kehillah_job_debug_towns_effect = {
+	kehillah_job_debug_load_effect = { KIND = taxes }
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		kehillah_job_town_remembers_effect = { HOW = $HOW$ }
+		scope:kehillah_ct.var:kehillah_ct_place ?= { save_scope_as = kehillah_job_county }
+		kehillah_job_town_remembers_effect = { HOW = $HOW$ }
+		scope:kehillah_ct.var:kehillah_ct_place2 ?= { save_scope_as = kehillah_job_county }
+		kehillah_job_town_remembers_effect = { HOW = $HOW$ }
+		scope:kehillah_ct.var:kehillah_ct_place3 ?= { save_scope_as = kehillah_job_county }
+		kehillah_job_town_remembers_effect = { HOW = $HOW$ }
+		scope:kehillah_ct = { remove_variable = kehillah_job_town_marked }
+		debug_log = "kehillah_work_debug: the towns remember: $HOW$"
+	}
+}

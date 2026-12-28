@@ -196,31 +196,61 @@ kehillah_job_find_market_effect = {
 		holder = { save_scope_as = kehillah_ct_contact }
 	}
 }
-# Scope: the lord. The three nearest counties of his realm that are not our own.
+# Scope: the lord. Three counties of his realm that are not our own. 2026-12-27: no
+# longer simply the nearest, which were the same three every time; near ones, and
+# ones where we collected before, are likelier.
 kehillah_job_choose_tax_towns_effect = {
 	clear_saved_scope = kehillah_ct_place
 	clear_saved_scope = kehillah_ct_place2
 	clear_saved_scope = kehillah_ct_place3
-	ordered_sub_realm_county = {
+	random_sub_realm_county = {
 		limit = { kehillah_job_tax_town_trigger = { LEADER = $LEADER$ } }
-		order_by = {
-			value = 0
-			subtract = {
-				value = "title_province.squared_distance(scope:kehillah_ct_leader.domicile.domicile_location)"
-				divide = 1000
+		weight = {
+			base = 1
+			modifier = {
+				add = 8
+				title_province = { squared_distance = { target = $LEADER$.domicile.domicile_location value <= kehillah_job_tax_near } }
 			}
+			modifier = { add = 8 kehillah_job_town_known_trigger = { LEADER = $LEADER$ } }
 		}
-		max = 3
-		check_range_bounds = no
-		if = {
-			limit = { NOT = { exists = scope:kehillah_ct_place } }
-			save_scope_as = kehillah_ct_place
-		}
-		else_if = {
-			limit = { NOT = { exists = scope:kehillah_ct_place2 } }
+		save_scope_as = kehillah_ct_place
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_place }
+		random_sub_realm_county = {
+			limit = {
+				kehillah_job_tax_town_trigger = { LEADER = $LEADER$ }
+				NOT = { this = scope:kehillah_ct_place }
+			}
+			weight = {
+				base = 1
+				modifier = {
+					add = 12
+					title_province = { squared_distance = { target = scope:kehillah_ct_place.title_province value <= kehillah_job_tax_leg } }
+				}
+				modifier = { add = 3 kehillah_job_town_known_trigger = { LEADER = $LEADER$ } }
+			}
 			save_scope_as = kehillah_ct_place2
 		}
-		else = { save_scope_as = kehillah_ct_place3 }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_place2 }
+		random_sub_realm_county = {
+			limit = {
+				kehillah_job_tax_town_trigger = { LEADER = $LEADER$ }
+				NOT = { this = scope:kehillah_ct_place }
+				NOT = { this = scope:kehillah_ct_place2 }
+			}
+			weight = {
+				base = 1
+				modifier = {
+					add = 12
+					title_province = { squared_distance = { target = scope:kehillah_ct_place2.title_province value <= kehillah_job_tax_leg } }
+				}
+				modifier = { add = 3 kehillah_job_town_known_trigger = { LEADER = $LEADER$ } }
+			}
+			save_scope_as = kehillah_ct_place3
+		}
 	}
 }
 # Scope: the contract.
@@ -858,7 +888,7 @@ kehillah_job_let_go_effect = {
 					kehillah_job_resume_effect = yes
 				}
 			}
-			var:kehillah_job_folk ?= { silent_disappearance_effect = yes }
+			kehillah_job_folk_leaves_effect = yes
 		}
 	}
 }
@@ -951,16 +981,7 @@ kehillah_job_secret_kept_effect = {
 		add_hook = { type = favor_hook target = scope:$WHO$ }
 	}
 }
-kehillah_job_county_squeezed_effect = {
-	scope:kehillah_job_county = {
-		add_county_modifier = { modifier = kehillah_job_squeezed_modifier years = 5 }
-	}
-}
-kehillah_job_county_spared_effect = {
-	scope:kehillah_job_county = {
-		add_county_modifier = { modifier = kehillah_job_spared_modifier years = 5 }
-	}
-}
+# kehillah_job_county_squeezed_effect and _spared_: kehillah_job_coin_effects.txt.
 # Said in every scene: which part of the work this is, and how it goes.
 kehillah_job_show_effect = { custom_tooltip = kehillah_job_progress }
 
@@ -1108,6 +1129,11 @@ kehillah_job_accuse_effect = {
 		scope:kehillah_ct = {
 			set_variable = kehillah_job_found_thief
 		}
+		# Written proof is worth more than a name.
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_job_clue_books } }
+			kehillah_job_count_effect = { VAR = kehillah_job_fee BY = 1 }
+		}
 		send_interface_toast = {
 			type = event_toast_effect_good
 			title = kehillah_job_right_title
@@ -1117,7 +1143,14 @@ kehillah_job_accuse_effect = {
 		}
 	}
 	else = {
-		scope:kehillah_ct = { set_variable = kehillah_job_wrong_name }
+		scope:kehillah_ct = {
+			set_variable = kehillah_job_wrong_name
+			set_variable = { name = kehillah_job_accused value = flag:$WHO$ }
+		}
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job_accused = flag:cellar } }
+			kehillah_job_accused_wrongly_effect = yes
+		}
 		send_interface_toast = {
 			type = event_toast_effect_bad
 			title = kehillah_job_wrong_title
@@ -1138,6 +1171,11 @@ kehillah_job_poet_practiced_effect = {
 # Somebody who belongs to this job alone, from $PLACE$ (a province). He is gone
 # when the job is over (kehillah_job_let_go_effect).
 kehillah_job_make_folk_effect = {
+	# 2026-12-27: a friend or an enemy from an earlier job, if he is there.
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_folk } } }
+		kehillah_job_meet_again_effect = yes
+	}
 	if = {
 		limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_folk } } }
 		create_character = {
@@ -1502,7 +1540,7 @@ kehillah_job_remember_effect = {
 				if = {
 					limit = { is_target_in_variable_list = { name = kehillah_job_well_twice target = scope:kehillah_ct_lord } }
 					remove_list_variable = { name = kehillah_job_well_twice target = scope:kehillah_ct_lord }
-					scope:kehillah_job_doer = { trigger_event = { id = kehillah_job.0910 days = { 10 25 } } }
+					scope:kehillah_job_doer = { trigger_event = { id = kehillah_job.0911 days = { 10 25 } } }
 				}
 				else_if = {
 					limit = { is_target_in_variable_list = { name = kehillah_job_well_once target = scope:kehillah_ct_lord } }
