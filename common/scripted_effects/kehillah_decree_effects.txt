@@ -365,6 +365,7 @@ kehillah_decree_verdict_enforced_effect = {
 		primary_title = {
 			hidden_effect = { set_variable = { name = kehillah_badge value = yes years = kehillah_decree_years_title_value } }
 		}
+		hidden_effect = { kehillah_badge_choose_dress_effect = yes }
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_badge_stability }
 		add_prestige = minor_prestige_loss
 		if = {
@@ -398,6 +399,79 @@ kehillah_decree_verdict_enforced_effect = {
 		}
 	}
 }
+
+# Scope: the leader, as a badge or the ghiyar is enforced. What the community's men are seen to wear
+# (docs/implementation/2026-12-28-decree-headgear.md). A Latin lord: the pointed hat, in the decree's
+# colour. The ghiyar: a yellow turban, unless the mark is a sign over the door. Any other lord: nothing.
+kehillah_badge_choose_dress_effect = {
+	if = {
+		limit = { kehillah_decree_kind_trigger = { KIND = ghiyar } }
+		if = {
+			limit = { NOT = { kehillah_decree_detail_trigger = { VAR = form VALUE = sign } } }
+			kehillah_badge_dress_effect = { DRESS = turban_yellow YEARS = kehillah_decree_years_title_value }
+		}
+		else = { kehillah_badge_undress_effect = yes }
+	}
+	else_if = {
+		limit = { domicile.domicile_location.county.holder.top_liege ?= { kehillah_liturgy_in_language_latin_trigger = yes } }
+		if = {
+			limit = { kehillah_decree_detail_trigger = { VAR = colour VALUE = red } }
+			kehillah_badge_dress_effect = { DRESS = hat_red YEARS = kehillah_decree_years_title_value }
+		}
+		else_if = {
+			limit = { kehillah_decree_detail_trigger = { VAR = colour VALUE = saffron } }
+			kehillah_badge_dress_effect = { DRESS = hat_saffron YEARS = kehillah_decree_years_title_value }
+		}
+		else = { kehillah_badge_dress_effect = { DRESS = hat_yellow YEARS = kehillah_decree_years_title_value } }
+	}
+	else = { kehillah_badge_undress_effect = yes }
+	if = {
+		limit = { primary_title = { has_variable = kehillah_badge_dress has_variable = kehillah_decree_household_exempt } }
+		kehillah_badge_exempt_household_effect = { YEARS = kehillah_decree_years_title_value }
+	}
+}
+
+# Scope: the leader. Marks the community's men, for as long as the decree stands. Read by
+# kehillah_portrait_decree_dress_trigger, which lists the DRESS values. The realm is kept so that the
+# mark ends when the Quarter is no longer under its holder. YEARS is read on the title.
+kehillah_badge_dress_effect = {
+	kehillah_badge_undress_effect = yes
+	domicile.domicile_location.county.holder.top_liege.primary_title ?= { save_scope_as = kehillah_badge_realm_now }
+	if = {
+		limit = { exists = scope:kehillah_badge_realm_now }
+		primary_title = {
+			set_variable = { name = kehillah_badge_dress value = flag:$DRESS$ years = $YEARS$ }
+			set_variable = { name = kehillah_badge_realm value = scope:kehillah_badge_realm_now years = $YEARS$ }
+		}
+	}
+}
+
+# Scope: the leader. He, his wife and his close family are spared the mark he paid to escape.
+kehillah_badge_exempt_household_effect = {
+	save_scope_as = kehillah_badge_exempt_now
+	primary_title = { set_variable = { name = kehillah_badge_exempt value = scope:kehillah_badge_exempt_now years = $YEARS$ } }
+}
+
+# Scope: the leader. The men dress as they like again.
+kehillah_badge_undress_effect = {
+	primary_title = {
+		remove_variable = kehillah_badge_dress
+		remove_variable = kehillah_badge_realm
+		remove_variable = kehillah_badge_exempt
+	}
+}
+
+# Scope: the leader. The badge or the ghiyar is repealed before its years are out. Nothing in play does
+# this yet (console: kehillah_decree_debug.6); a repeal should call it.
+kehillah_badge_lift_effect = {
+	kehillah_badge_undress_effect = yes
+	primary_title = { remove_variable = kehillah_badge }
+	if = {
+		limit = { has_character_modifier = kehillah_badge_modifier }
+		remove_character_modifier = kehillah_badge_modifier
+	}
+}
+
 kehillah_decree_verdict_suspended_effect = {
 	custom_tooltip = kehillah_decree_suspended_tt
 	primary_title = {
