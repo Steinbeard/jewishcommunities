@@ -133,6 +133,8 @@ thing the player can see:
 **One rule for the player: fill the post you have before you build the next tier.** Only the Synagogue
 (families) and the upper Beit Midrash (head, books, fame) differ, and each for a reason that explains itself.
 
+- **Changed 2026-12-28:** Synagogue IV and V now ask for 7 and 10 families, and for a Beit Midrash II and a
+  Yeshiva beside them ([balance pass](../implementation/2026-12-28-balance-buildings-size-disputes.md)).
 - **The lock that stays:** a yeshiva still needs a settled community, and the Stability card says so. That is
   one pillar opening something for another, not a loop.
 - **Nothing standing loses its effect.** An empty post never switches off a building, as the
