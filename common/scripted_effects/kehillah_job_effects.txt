@@ -1172,14 +1172,33 @@ kehillah_job_make_our_folk_effect = {
 	else = { scope:kehillah_ct.var:kehillah_job_folk = { save_scope_as = kehillah_job_folk } }
 }
 # One of $HOST$'s council.
+# 2026-12-27: the man picked in a job's first scene stays the man in its later scenes,
+# even if the lord has since given the post to another (a suspect changed identity
+# between scenes). Remembered on the contract.
 kehillah_job_pick_councillor_effect = {
-	$HOST$ = {
-		random_councillor = {
-			limit = {
-				has_council_position = councillor_$POST$
-				kehillah_job_present_trigger = yes
+	if = {
+		limit = {
+			exists = scope:kehillah_ct
+			scope:kehillah_ct = { var:kehillah_job_councillor_$POST$ ?= { is_alive = yes } }
+		}
+		scope:kehillah_ct.var:kehillah_job_councillor_$POST$ = { save_scope_as = kehillah_job_x }
+	}
+	else = {
+		$HOST$ = {
+			random_councillor = {
+				limit = {
+					has_council_position = councillor_$POST$
+					kehillah_job_present_trigger = yes
+				}
+				save_scope_as = kehillah_job_x
 			}
-			save_scope_as = kehillah_job_x
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_ct
+				exists = scope:kehillah_job_x
+			}
+			scope:kehillah_ct = { set_variable = { name = kehillah_job_councillor_$POST$ value = scope:kehillah_job_x } }
 		}
 	}
 }
