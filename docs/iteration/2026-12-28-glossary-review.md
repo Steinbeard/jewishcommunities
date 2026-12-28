@@ -1,4 +1,22 @@
-**Status:** review for Daniel, 2026-12-28, nothing changed. Read from the text files only; no game or validator was run.
+**Status:** applied on 2026-12-28, with Daniel's three changes. All 30 entries, all 80 sentence changes, the optional links and the Bet Din links (19 with the variant texts) are in; not yet seen in the game. Where the tables below differ from this note, the note is right.
+
+**Daniel's three changes**
+
+1. **One spelling for each word** in player-facing text: cherem, Shammash, Bet Din (so also Av Bet Din), Semicha, Genizah, parnasim, Sh'um, Passover, and neighbor, traveler, honor. Keys and ids keep their old forms.
+2. **Nine Men keeps "with the straps already wound on our arms".** "Straps" is the link, through the alias `kehillah_tefillin_straps`. The tefillin entry now opens with the word tefillin, because the link that leads to it does not say it.
+3. **The Mourner's Kaddish is named**, in the Kaddish entry, in `kehillah_days.0033.desc` and in the minyan entry. The alias is `kehillah_mourners_kaddish`, not `kehillah_mourners_prayer`.
+
+**Also different from the tables:** the ribbit entry is more careful. It says that a partnership "may be" allowed, and of loans to non-Jews only that they "are judged differently, and the sages debated them". The two old `KEHILLAH_GLOSS_` texts for minhag and Shabbat are gone, since nothing used them any more.
+
+**Not applied, and why**
+
+- **The washing of the slain** (`kehillah_aftermath.0001.desc`) and the existing wording on interest to non-Jews: Daniel will check both.
+- **Shabbat and Sabbath** both stay: one entry under two words, as proposed below.
+- **ch and h** (Hakham and Haver beside Chazzan and Chavruta): each word already has one spelling, so none was changed.
+- **Pesach** stays in the breakthrough text about the verse (`kehillah_torah_breakthrough_peshat_1` and its notes), where the Hebrew word is the point. Names of people and families are untouched.
+- **favour, colour and labour** are still mixed with the American forms; the review did not list them.
+
+The review as it was written, before any change, follows. Read from the text files only; no game or validator was run.
 
 # Glossary links for players who do not know Judaism
 
