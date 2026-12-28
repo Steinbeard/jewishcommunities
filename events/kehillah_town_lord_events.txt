@@ -1,0 +1,304 @@
+﻿# The lord of the town, in a decree of the whole realm (docs/implementation/2026-12-28-realm-wide-
+# crises.md, "The lord of the town"), 2026-12-28.
+#   .0001  a community's leader asks the lord of the town (kehillah_decree_town_lord_decision)
+#   .0002  hidden: what the lord answered is done
+#   .0003  the leader hears the answer (players)
+#   .0010  the lord is asked (players)
+namespace = kehillah_town_lord
+
+kehillah_town_lord.0001 = {
+	type = character_event
+	title = kehillah_town_lord.0001.t
+	desc = {
+		desc = kehillah_town_lord.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_tl_lord = { kehillah_outlook_band_value >= 1 } }
+				desc = kehillah_town_lord.0001.warm
+			}
+			triggered_desc = {
+				trigger = { kehillah_tl_hostile_trigger = yes }
+				desc = kehillah_town_lord.0001.hostile
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_tl_lord = { kehillah_outlook_band_value <= -1 } }
+				desc = kehillah_town_lord.0001.cold
+			}
+			desc = kehillah_town_lord.0001.neutral
+		}
+		triggered_desc = {
+			trigger = { primary_title = { kehillah_town_cause_debt_trigger = yes } }
+			desc = kehillah_town_lord.0001.debt
+		}
+	}
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_tl_lord animation = idle }
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_tl_shtadlan }
+		character = scope:kehillah_tl_shtadlan
+	}
+	trigger = { kehillah_tl_can_ask_trigger = yes }
+	immediate = { kehillah_tl_scopes_effect = yes }
+
+	# Speak for us at court.
+	option = {
+		name = kehillah_town_lord.0001.speak
+		trigger = {
+			kehillah_decree_open_trigger = yes
+			custom_tooltip = {
+				text = kehillah_tl_spoken_already_tt
+				NOT = { kehillah_tl_has_spoken_trigger = yes }
+			}
+		}
+		show_as_unavailable = { kehillah_decree_open_trigger = yes }
+		kehillah_tl_ask_effect = { WHAT = speak }
+		ai_chance = { base = 40 }
+	}
+	# Do not enforce it here.
+	option = {
+		name = kehillah_town_lord.0001.shield
+		kehillah_tl_ask_effect = { WHAT = shield }
+		ai_chance = { base = 40 }
+	}
+	# Silver first.
+	option = {
+		name = kehillah_town_lord.0001.silver
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_incident_small_bribe_cost_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_tl_ask_silver_effect = yes
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = kehillah_crisis_act.not_now
+		ai_chance = { base = 1 }
+	}
+}
+
+kehillah_town_lord.0002 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = primary_title }
+	immediate = {
+		# He died, or lost the town, before he answered: whoever holds it now can be asked.
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = scope:kehillah_tl_lord }
+					NOT = { exists = domicile.domicile_location.county.holder }
+					NOT = { domicile.domicile_location.county.holder ?= scope:kehillah_tl_lord }
+				}
+			}
+			primary_title = {
+				remove_variable = kehillah_decree_did_lord
+				remove_variable = kehillah_tl_answer
+			}
+		}
+		else = {
+			kehillah_tl_scopes_effect = yes
+			kehillah_tl_apply_answer_effect = yes
+			if = {
+				limit = { is_ai = no }
+				trigger_event = kehillah_town_lord.0003
+			}
+			else = { primary_title = { remove_variable = kehillah_tl_answer } }
+		}
+		primary_title = { remove_variable = kehillah_tl_silver }
+	}
+}
+
+kehillah_town_lord.0003 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						kehillah_tl_answered_trigger = { ANSWER = refused }
+						kehillah_tl_answered_trigger = { ANSWER = against }
+						kehillah_tl_answered_trigger = { ANSWER = took }
+					}
+				}
+				desc = kehillah_town_lord.0003.t_no
+			}
+			desc = kehillah_town_lord.0003.t_yes
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tl_answered_trigger = { ANSWER = speak } } desc = kehillah_town_lord.0003.speak }
+			triggered_desc = { trigger = { kehillah_tl_answered_trigger = { ANSWER = shield } } desc = kehillah_town_lord.0003.shield }
+			triggered_desc = { trigger = { kehillah_tl_answered_trigger = { ANSWER = both } } desc = kehillah_town_lord.0003.both }
+			triggered_desc = { trigger = { kehillah_tl_answered_trigger = { ANSWER = took } } desc = kehillah_town_lord.0003.took }
+			triggered_desc = { trigger = { kehillah_tl_answered_trigger = { ANSWER = against } } desc = kehillah_town_lord.0003.against }
+			desc = kehillah_town_lord.0003.refused
+		}
+	}
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		character = scope:kehillah_tl_lord
+		triggered_animation = {
+			trigger = {
+				OR = {
+					kehillah_tl_answered_trigger = { ANSWER = refused }
+					kehillah_tl_answered_trigger = { ANSWER = against }
+					kehillah_tl_answered_trigger = { ANSWER = took }
+				}
+			}
+			animation = dismissal
+		}
+		animation = personality_rational
+	}
+	trigger = { primary_title ?= { has_variable = kehillah_tl_answer } }
+	option = {
+		name = {
+			trigger = {
+				NOR = {
+					kehillah_tl_answered_trigger = { ANSWER = refused }
+					kehillah_tl_answered_trigger = { ANSWER = against }
+					kehillah_tl_answered_trigger = { ANSWER = took }
+				}
+			}
+			text = kehillah_town_lord.0003.a_yes
+		}
+		name = {
+			trigger = {
+				OR = {
+					kehillah_tl_answered_trigger = { ANSWER = refused }
+					kehillah_tl_answered_trigger = { ANSWER = against }
+					kehillah_tl_answered_trigger = { ANSWER = took }
+				}
+			}
+			text = kehillah_town_lord.0003.a_no
+		}
+		if = {
+			limit = {
+				OR = {
+					kehillah_tl_answered_trigger = { ANSWER = speak }
+					kehillah_tl_answered_trigger = { ANSWER = both }
+				}
+			}
+			custom_tooltip = kehillah_tl_speak_tt
+		}
+		if = {
+			limit = {
+				OR = {
+					kehillah_tl_answered_trigger = { ANSWER = shield }
+					kehillah_tl_answered_trigger = { ANSWER = both }
+				}
+			}
+			custom_tooltip = kehillah_tl_shield_tt
+		}
+		if = {
+			limit = { kehillah_tl_answered_trigger = { ANSWER = against } }
+			custom_tooltip = kehillah_tl_against_tt
+		}
+	}
+	after = { primary_title ?= { remove_variable = kehillah_tl_answer } }
+}
+
+# ---------------------------------------------------------------------
+# .0010 The Jews of my town ask me about the ruler's decree. Root: a player who holds the town.
+# ---------------------------------------------------------------------
+scripted_effect kehillah_tl_lord_answers_effect = {
+	hidden_effect = {
+		scope:kehillah_tl_title = {
+			set_variable = { name = kehillah_tl_answer value = flag:$ANSWER$ }
+			holder = { trigger_event = { id = kehillah_town_lord.0002 days = 1 } }
+		}
+	}
+}
+scripted_effect kehillah_tl_lord_is_paid_effect = {
+	if = {
+		limit = { kehillah_tl_silver_ready_trigger = yes }
+		scope:kehillah_tl_title.holder = {
+			kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_tl_lord AMOUNT = kehillah_incident_small_bribe_cost_value }
+		}
+	}
+}
+scripted_trigger kehillah_tl_silver_ready_trigger = {
+	scope:kehillah_tl_title = {
+		has_variable = kehillah_tl_silver
+		holder = { kehillah_communal_funds_value >= kehillah_incident_small_bribe_cost_value }
+	}
+}
+kehillah_town_lord.0010 = {
+	type = character_event
+	title = kehillah_town_lord.0010.t
+	desc = {
+		desc = kehillah_town_lord.0010.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_tl_leader = { kehillah_decree_open_trigger = yes } }
+				desc = kehillah_town_lord.0010.proclaimed
+			}
+			desc = kehillah_town_lord.0010.enforced
+		}
+		triggered_desc = {
+			trigger = { kehillah_tl_silver_ready_trigger = yes }
+			desc = kehillah_town_lord.0010.silver
+		}
+	}
+	theme = realm
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_tl_leader animation = beg }
+	lower_right_portrait = { character = scope:kehillah_tl_sovereign }
+	trigger = {
+		scope:kehillah_tl_leader = {
+			is_alive = yes
+			domicile.domicile_location.county.holder ?= root
+			OR = {
+				kehillah_decree_open_trigger = yes
+				kehillah_dr_standing_trigger = yes
+			}
+		}
+		scope:kehillah_tl_title.holder ?= scope:kehillah_tl_leader
+	}
+
+	# Speak for them before the ruler.
+	option = {
+		name = kehillah_town_lord.0010.speak
+		trigger = {
+			scope:kehillah_tl_leader = {
+				kehillah_decree_open_trigger = yes
+				NOT = { kehillah_tl_has_spoken_trigger = yes }
+			}
+		}
+		kehillah_tl_lord_is_paid_effect = yes
+		custom_tooltip = kehillah_tl_you_speak_tt
+		scope:kehillah_tl_sovereign = { add_opinion = { target = root modifier = annoyed_opinion opinion = kehillah_tl_spoke_opinion } }
+		kehillah_tl_lord_answers_effect = { ANSWER = speak }
+		ai_chance = { base = 30 }
+	}
+	# My reeves will be slow about it.
+	option = {
+		name = kehillah_town_lord.0010.shield
+		kehillah_tl_lord_is_paid_effect = yes
+		custom_tooltip = kehillah_tl_you_shield_tt
+		custom_tooltip = kehillah_tl_you_shield_risk_tt
+		kehillah_tl_lord_answers_effect = { ANSWER = shield }
+		ai_chance = { base = 30 }
+	}
+	# Take the silver, and do nothing.
+	option = {
+		name = kehillah_town_lord.0010.took
+		trigger = { kehillah_tl_silver_ready_trigger = yes }
+		kehillah_tl_lord_is_paid_effect = yes
+		add_prestige = minor_prestige_loss
+		custom_tooltip = kehillah_tl_you_refuse_tt
+		kehillah_tl_lord_answers_effect = { ANSWER = took }
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = kehillah_town_lord.0010.refuse
+		custom_tooltip = kehillah_tl_you_refuse_tt
+		kehillah_tl_lord_answers_effect = { ANSWER = refused }
+		ai_chance = { base = 30 }
+	}
+}

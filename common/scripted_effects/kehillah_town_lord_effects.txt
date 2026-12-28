@@ -1,0 +1,316 @@
+﻿# The lord of the town, in a decree of the whole realm (docs/implementation/2026-12-28-realm-wide-
+# crises.md, "The lord of the town"), 2026-12-28.
+#
+# On the community title:
+#   kehillah_decree_did_lord   its lord has been asked about this decree
+#   kehillah_tl_silver         silver was offered to a lord somebody plays: his if he does as he is asked
+#   kehillah_tl_answer         speak, shield, both, refused, against or took (kehillah_town_lord.0002)
+#   kehillah_tl_promise        the lord who will look away in his town if the decree is enforced
+#   kehillah_tl_shield         the lord who does look away
+#   kehillah_tl_lost_badge, kehillah_tl_lost_fines     what the leader was spared, to be given back
+# On the situation: kehillah_decree_voices (list), the lords who have spoken; kehillah_decree_spoken,
+# how many; kehillah_decree_voice_now, what the last one's word is worth.
+
+# Scope: a Kehillah leader. Saves the lord of his town, the town and the ruler.
+kehillah_tl_scopes_effect = {
+	save_scope_as = kehillah_tl_leader
+	primary_title = { save_scope_as = kehillah_tl_title }
+	domicile.domicile_location.county = { save_scope_as = kehillah_tl_county }
+	domicile.domicile_location.county.holder ?= {
+		save_scope_as = kehillah_tl_lord
+		top_liege = { save_scope_as = kehillah_tl_sovereign }
+	}
+	cp:councillor_chancellor ?= { save_scope_as = kehillah_tl_shtadlan }
+}
+
+# Scope: the leader, in an option, with the scopes above. WHAT: speak or shield.
+kehillah_tl_ask_effect = {
+	hidden_effect = { kehillah_decree_mark_done_effect = { ONCE = lord } }
+	if = {
+		limit = { scope:kehillah_tl_lord = { is_ai = yes } }
+		custom_tooltip = kehillah_tl_odds_tt
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_tl_$WHAT$_chance_value always = yes }
+				desc = kehillah_tl_yes
+				custom_tooltip = kehillah_tl_$WHAT$_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:$WHAT$ } } }
+			}
+			0 = {
+				modifier = { add = kehillah_tl_$WHAT$_refuse_value always = yes }
+				desc = kehillah_tl_no
+				custom_tooltip = kehillah_tl_refused_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:refused } } }
+			}
+			0 = {
+				trigger = { kehillah_tl_$WHAT$_against_value > 0 }
+				modifier = { add = kehillah_tl_$WHAT$_against_value always = yes }
+				desc = kehillah_tl_turns
+				custom_tooltip = kehillah_tl_against_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:against } } }
+			}
+		}
+		hidden_effect = { trigger_event = { id = kehillah_town_lord.0002 days = kehillah_tl_answer_days } }
+	}
+	else = { kehillah_tl_ask_player_effect = yes }
+}
+
+# The same, with silver in hand.
+kehillah_tl_ask_silver_effect = {
+	hidden_effect = { kehillah_decree_mark_done_effect = { ONCE = lord } }
+	if = {
+		limit = { scope:kehillah_tl_lord = { is_ai = yes } }
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_tl_lord AMOUNT = kehillah_incident_small_bribe_cost_value }
+		custom_tooltip = kehillah_tl_odds_tt
+		random_list = {
+			0 = {
+				trigger = { kehillah_tl_silver_both_value > 0 }
+				modifier = { add = kehillah_tl_silver_both_value always = yes }
+				desc = kehillah_tl_yes_both
+				custom_tooltip = kehillah_tl_speak_tt
+				custom_tooltip = kehillah_tl_shield_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:both } } }
+			}
+			0 = {
+				modifier = { add = kehillah_tl_silver_shield_value always = yes }
+				desc = kehillah_tl_yes_shield
+				custom_tooltip = kehillah_tl_shield_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:shield } } }
+			}
+			0 = {
+				modifier = { add = kehillah_tl_silver_took_value always = yes }
+				desc = kehillah_tl_took
+				custom_tooltip = kehillah_tl_took_tt
+				hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_answer value = flag:took } } }
+			}
+		}
+		hidden_effect = { trigger_event = { id = kehillah_town_lord.0002 days = kehillah_tl_answer_days } }
+	}
+	else = {
+		custom_tooltip = kehillah_tl_silver_offered_tt
+		hidden_effect = { primary_title = { set_variable = { name = kehillah_tl_silver value = yes } } }
+		kehillah_tl_ask_player_effect = yes
+	}
+}
+
+# Somebody plays the lord: he answers for himself (kehillah_town_lord.0010).
+kehillah_tl_ask_player_effect = {
+	custom_tooltip = kehillah_tl_lord_decides_tt
+	hidden_effect = { scope:kehillah_tl_lord = { trigger_event = { id = kehillah_town_lord.0010 days = 1 } } }
+}
+
+# Scope: a computer leader whose community stands under the decree.
+kehillah_tl_ai_ask_effect = {
+	if = {
+		limit = {
+			kehillah_tl_can_ask_trigger = yes
+			NOT = { kehillah_tl_hostile_trigger = yes }
+		}
+		random = {
+			chance = kehillah_tl_ai_asks_chance
+			kehillah_tl_scopes_effect = yes
+			random_list = {
+				40 = {
+					trigger = { NOT = { kehillah_tl_has_spoken_trigger = yes } }
+					kehillah_tl_ask_effect = { WHAT = speak }
+				}
+				40 = { kehillah_tl_ask_effect = { WHAT = shield } }
+				20 = {
+					trigger = { kehillah_communal_funds_value >= kehillah_incident_small_bribe_cost_value }
+					modifier = {
+						add = 20
+						scope:kehillah_tl_lord = { has_trait = greedy }
+					}
+					kehillah_tl_ask_silver_effect = yes
+				}
+			}
+			debug_log = "kehillah_tl_ai_ask_effect: a computer community turns to its lord"
+		}
+	}
+}
+
+# Scope: the leader (kehillah_town_lord.0002, hidden); the scopes above. What the lord answered is done.
+kehillah_tl_apply_answer_effect = {
+	if = {
+		limit = {
+			OR = {
+				kehillah_tl_answered_trigger = { ANSWER = speak }
+				kehillah_tl_answered_trigger = { ANSWER = both }
+			}
+		}
+		kehillah_tl_speaks_effect = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				kehillah_tl_answered_trigger = { ANSWER = shield }
+				kehillah_tl_answered_trigger = { ANSWER = both }
+			}
+		}
+		kehillah_tl_promise_effect = yes
+	}
+	if = {
+		limit = { kehillah_tl_answered_trigger = { ANSWER = against } }
+		primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_against_catalyst BAR = enforced POINTS = kehillah_tl_against_points } }
+	}
+	if = {
+		limit = {
+			OR = {
+				kehillah_tl_answered_trigger = { ANSWER = refused }
+				kehillah_tl_answered_trigger = { ANSWER = against }
+				kehillah_tl_answered_trigger = { ANSWER = took }
+			}
+		}
+		kehillah_ruler_deed_effect = { DEED = refused LORD = scope:kehillah_tl_lord }
+	}
+	else = { kehillah_ruler_deed_effect = { DEED = pledged LORD = scope:kehillah_tl_lord } }
+}
+
+# Scope: the leader. His lord speaks before the ruler: one more voice in the one common plea.
+kehillah_tl_speaks_effect = {
+	if = {
+		limit = {
+			kehillah_decree_open_trigger = yes
+			NOT = { kehillah_tl_has_spoken_trigger = yes }
+		}
+		primary_title.var:kehillah_decree_situation = {
+			save_scope_as = kehillah_tl_situation
+			if = {
+				limit = { NOT = { has_variable = kehillah_decree_spoken } }
+				set_variable = { name = kehillah_decree_spoken value = 0 }
+			}
+			set_variable = { name = kehillah_decree_voice_now value = scope:kehillah_tl_lord.kehillah_tl_voice_value }
+			add_to_variable_list = { name = kehillah_decree_voices target = scope:kehillah_tl_lord }
+		}
+		primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_vassal_catalyst BAR = withdrawn POINTS = kehillah_tl_voice_points_value } }
+		scope:kehillah_tl_situation = { change_variable = { name = kehillah_decree_spoken add = 1 } }
+		scope:kehillah_tl_sovereign = {
+			# A lord somebody plays saw this in his own option.
+			if = {
+				limit = { scope:kehillah_tl_lord = { is_ai = yes } }
+				add_opinion = { target = scope:kehillah_tl_lord modifier = annoyed_opinion opinion = kehillah_tl_spoke_opinion }
+			}
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_crisis_ruler
+					title = kehillah_tl_vassal_spoke_t
+					desc = kehillah_tl_vassal_spoke_d
+					left_icon = scope:kehillah_tl_lord
+					right_icon = scope:kehillah_tl_leader
+				}
+			}
+		}
+		debug_log = "kehillah_tl_speaks_effect: a vassal speaks for the Jews"
+	}
+}
+
+# Scope: the leader. His lord will not enforce the decree in the town. Before the verdict it is a
+# promise; after it, it begins now.
+kehillah_tl_promise_effect = {
+	primary_title = { set_variable = { name = kehillah_tl_promise value = scope:kehillah_tl_lord } }
+	if = {
+		limit = {
+			NOT = { kehillah_decree_open_trigger = yes }
+			kehillah_dr_standing_trigger = yes
+		}
+		kehillah_tl_shield_begin_effect = yes
+	}
+}
+
+# Scope: the leader. The decree is enforced on his community, and its lord keeps his promise. The
+# decree's marks stay as they are (kehillah_badge, kehillah_servants_decree): the values that read them
+# weigh less while kehillah_tl_shield stands.
+kehillah_tl_shield_begin_effect = {
+	if = {
+		limit = { kehillah_tl_holds_trigger = { VAR = kehillah_tl_promise } }
+		custom_tooltip = kehillah_tl_shield_begins_tt
+		hidden_effect = {
+			kehillah_tl_scopes_effect = yes
+			primary_title = { set_variable = { name = kehillah_tl_shield value = scope:kehillah_tl_lord } }
+			if = {
+				limit = { has_character_modifier = kehillah_badge_modifier }
+				remove_character_modifier = kehillah_badge_modifier
+				primary_title = { set_variable = { name = kehillah_tl_lost_badge value = yes } }
+			}
+			if = {
+				limit = { has_character_modifier = kehillah_decree_fines_modifier }
+				remove_character_modifier = kehillah_decree_fines_modifier
+				primary_title = { set_variable = { name = kehillah_tl_lost_fines value = yes } }
+			}
+			random = {
+				chance = kehillah_tl_noticed_chance
+				scope:kehillah_tl_sovereign = { add_opinion = { target = scope:kehillah_tl_lord modifier = annoyed_opinion opinion = kehillah_tl_noticed_opinion } }
+				scope:kehillah_tl_lord = {
+					if = {
+						limit = { is_ai = no }
+						send_interface_message = {
+							type = msg_kehillah_crisis_ruler
+							title = kehillah_tl_noticed_t
+							desc = kehillah_tl_noticed_d
+							left_icon = scope:kehillah_tl_sovereign
+						}
+					}
+				}
+				scope:kehillah_tl_sovereign = {
+					if = {
+						limit = { is_ai = no }
+						send_interface_message = {
+							type = msg_kehillah_crisis_ruler
+							title = kehillah_tl_heard_t
+							desc = kehillah_tl_heard_d
+							left_icon = scope:kehillah_tl_lord
+						}
+					}
+				}
+			}
+			debug_log = "kehillah_tl_shield_begin_effect: the lord looks away"
+		}
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_tl_shield_stability }
+	}
+	hidden_effect = { primary_title = { remove_variable = kehillah_tl_promise } }
+}
+
+# Scope: a community leader, each quarter and when the realm or the town changes hands
+# (kehillah_dr_check_effect). The lord who looked away is gone, or has turned: the decree is enforced
+# here as it is everywhere else.
+kehillah_tl_shield_check_effect = {
+	if = {
+		limit = {
+			primary_title = { has_variable = kehillah_tl_shield }
+			NOT = { kehillah_tl_holds_trigger = { VAR = kehillah_tl_shield } }
+		}
+		save_scope_as = kehillah_tl_leader
+		primary_title = { save_scope_as = kehillah_tl_title }
+		clear_saved_scope = kehillah_tl_lord
+		domicile.domicile_location.county.holder ?= { save_scope_as = kehillah_tl_lord }
+		if = {
+			limit = { primary_title = { has_variable = kehillah_tl_lost_badge } }
+			add_character_modifier = { modifier = kehillah_badge_modifier years = kehillah_tl_restored_years }
+			primary_title = { set_variable = { name = kehillah_dr_bearer value = scope:kehillah_tl_leader } }
+		}
+		if = {
+			limit = { primary_title = { has_variable = kehillah_tl_lost_fines } }
+			add_character_modifier = { modifier = kehillah_decree_fines_modifier years = kehillah_tl_restored_years }
+			primary_title = { set_variable = { name = kehillah_dr_bearer value = scope:kehillah_tl_leader } }
+		}
+		primary_title = { kehillah_tl_shield_forget_effect = yes }
+		if = {
+			limit = { is_ai = no exists = scope:kehillah_tl_lord }
+			send_interface_message = {
+				type = msg_kehillah_news_law_bad
+				title = kehillah_tl_shield_over_t
+				desc = kehillah_tl_shield_over_d
+				left_icon = scope:kehillah_tl_lord
+			}
+		}
+		debug_log = "kehillah_tl_shield_check_effect: the lord looks away no longer"
+	}
+}
+
+# Scope: a community title.
+kehillah_tl_shield_forget_effect = {
+	remove_variable = kehillah_tl_shield
+	remove_variable = kehillah_tl_lost_badge
+	remove_variable = kehillah_tl_lost_fines
+}

@@ -1,0 +1,51 @@
+﻿# The lord of the town, in a decree of the whole realm (docs/implementation/2026-12-28-realm-wide-
+# crises.md, "The lord of the town"), 2026-12-28.
+
+# Scope: a Kehillah leader. His community may turn to its own lord about the realm's decree: he holds
+# the town from the ruler, and he has not been asked about this decree.
+kehillah_tl_can_ask_trigger = {
+	kehillah_tl_has_lord_trigger = yes
+	primary_title ?= {
+		NOT = { has_variable = kehillah_decree_did_lord }
+		var:kehillah_decree_situation ?= {
+			OR = {
+				situation_current_phase = kehillah_decree_proclaimed
+				situation_current_phase = kehillah_decree_enforced
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader. Someone else than the ruler himself holds his town.
+kehillah_tl_has_lord_trigger = {
+	exists = domicile.domicile_location.county.holder
+	domicile.domicile_location.county.holder = { is_independent_ruler = no }
+}
+
+# Scope: a Kehillah leader. The lord of his town has spoken at court already, for another community.
+kehillah_tl_has_spoken_trigger = {
+	domicile.domicile_location.county.holder = { save_temporary_scope_as = kehillah_tl_voice }
+	primary_title ?= {
+		var:kehillah_decree_situation ?= {
+			has_variable_list = kehillah_decree_voices
+			is_target_in_variable_list = { name = kehillah_decree_voices target = scope:kehillah_tl_voice }
+		}
+	}
+}
+
+# Scope: a Kehillah leader. The lord who promised to look away (VAR: kehillah_tl_promise), or who does
+# (kehillah_tl_shield), still holds the town and has not turned against the Jews.
+kehillah_tl_holds_trigger = {
+	exists = primary_title.var:$VAR$
+	exists = domicile.domicile_location.county.holder
+	primary_title.var:$VAR$ = domicile.domicile_location.county.holder
+	domicile.domicile_location.county.holder = { kehillah_outlook_band_value > -2 }
+}
+
+# Scope: a Kehillah leader. What his lord answered (kehillah_town_lord.0002).
+kehillah_tl_answered_trigger = { primary_title.var:kehillah_tl_answer ?= flag:$ANSWER$ }
+
+# Scope: a Kehillah leader. The lord of his town hates the Jews: he will do nothing for them.
+kehillah_tl_hostile_trigger = {
+	domicile.domicile_location.county.holder ?= { kehillah_outlook_band_value <= -2 }
+}

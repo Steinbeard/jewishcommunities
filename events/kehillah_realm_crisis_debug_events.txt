@@ -227,3 +227,73 @@ kehillah_realm_crisis_debug.14 = {
 		debug_log_scopes = yes
 	}
 }
+
+# --- The lord of the town (2026-12-28). Root: a community leader under a decree. ---
+#   .20 .21 .22 .23 .24 .25   his lord's answer: speaks, looks away, both, refuses, presses for the
+#                             decree, keeps the silver
+#   .26 the lord of the town is asked as a player is, whoever he is (play him first)
+#   .27 the state, in debug.log
+#   .28 the lord looks away no longer: the shield names someone else, and the quarterly check runs
+scripted_effect kehillah_rcd_lord_answer_effect = {
+	if = {
+		limit = { kehillah_tl_has_lord_trigger = yes primary_title = { exists = var:kehillah_decree_situation } }
+		kehillah_tl_scopes_effect = yes
+		kehillah_decree_mark_done_effect = { ONCE = lord }
+		primary_title = { set_variable = { name = kehillah_tl_answer value = flag:$ANSWER$ } }
+		trigger_event = kehillah_town_lord.0002
+		debug_log = "kehillah_realm_crisis_debug: the lord's answer, $ANSWER$"
+	}
+	else = { debug_log = "kehillah_realm_crisis_debug: the ruler holds this town himself, or no decree is running" }
+}
+kehillah_realm_crisis_debug.20 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = speak } } }
+kehillah_realm_crisis_debug.21 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = shield } } }
+kehillah_realm_crisis_debug.22 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = both } } }
+kehillah_realm_crisis_debug.23 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = refused } } }
+kehillah_realm_crisis_debug.24 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = against } } }
+kehillah_realm_crisis_debug.25 = { type = character_event hidden = yes immediate = { kehillah_rcd_lord_answer_effect = { ANSWER = took } } }
+kehillah_realm_crisis_debug.26 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tl_scopes_effect = yes
+		primary_title = { set_variable = { name = kehillah_tl_silver value = yes } }
+		scope:kehillah_tl_lord ?= { trigger_event = kehillah_town_lord.0010 }
+	}
+}
+kehillah_realm_crisis_debug.27 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tl_scopes_effect = yes
+		if = { limit = { kehillah_tl_can_ask_trigger = yes } debug_log = "kehillah_realm_crisis_debug.27: the lord may be asked" }
+		if = { limit = { primary_title = { has_variable = kehillah_tl_promise } } debug_log = "kehillah_realm_crisis_debug.27: he has promised to look away" }
+		if = { limit = { primary_title = { has_variable = kehillah_tl_shield } } debug_log = "kehillah_realm_crisis_debug.27: he looks away" }
+		save_scope_value_as = { name = kehillah_rcd_speak value = kehillah_tl_speak_chance_value }
+		save_scope_value_as = { name = kehillah_rcd_speak_against value = kehillah_tl_speak_against_value }
+		save_scope_value_as = { name = kehillah_rcd_shield value = kehillah_tl_shield_chance_value }
+		save_scope_value_as = { name = kehillah_rcd_shield_against value = kehillah_tl_shield_against_value }
+		save_scope_value_as = { name = kehillah_rcd_silver_both value = kehillah_tl_silver_both_value }
+		save_scope_value_as = { name = kehillah_rcd_silver_shield value = kehillah_tl_silver_shield_value }
+		if = {
+			limit = { exists = scope:kehillah_tl_lord }
+			save_scope_value_as = { name = kehillah_rcd_voice value = scope:kehillah_tl_lord.kehillah_tl_voice_value }
+		}
+		save_scope_value_as = { name = kehillah_rcd_danger_badge value = kehillah_danger_badge_value }
+		save_scope_value_as = { name = kehillah_rcd_danger_servants value = kehillah_danger_servants_value }
+		debug_log = "kehillah_realm_crisis_debug.27: end"
+		debug_log_scopes = yes
+	}
+}
+kehillah_realm_crisis_debug.28 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_rcd_leader
+		if = {
+			limit = { primary_title = { has_variable = kehillah_tl_shield } }
+			primary_title = { set_variable = { name = kehillah_tl_shield value = scope:kehillah_rcd_leader } }
+			kehillah_dr_check_effect = yes
+		}
+		else = { debug_log = "kehillah_realm_crisis_debug.28: no lord looks away here" }
+	}
+}

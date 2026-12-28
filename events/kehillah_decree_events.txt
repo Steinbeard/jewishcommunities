@@ -23,6 +23,12 @@ scripted_effect kehillah_decree_scene_scopes_effect = {
 		var:kehillah_decree_situation ?= { save_scope_as = kehillah_decree_scene_data }
 		var:kehillah_decree_bound ?= { save_scope_as = kehillah_decree_scene_data }
 	}
+	# The lord of the town, where he is not the ruler himself.
+	if = {
+		limit = { kehillah_tl_has_lord_trigger = yes }
+		domicile.domicile_location.county.holder = { save_scope_as = kehillah_decree_town_lord }
+		domicile.domicile_location.county = { save_scope_as = kehillah_decree_town_county }
+	}
 	scope:kehillah_decree_scene_data ?= {
 		var:kehillah_decree_instigator_char ?= { save_scope_as = kehillah_decree_instigator }
 		var:kehillah_decree_spouse ?= { save_scope_as = kehillah_decree_spouse }
@@ -115,6 +121,10 @@ kehillah_decree.0001 = {
 			triggered_desc = { trigger = { NOT = { kehillah_decree_has_sister_trigger = yes } } desc = kehillah_decree.0001.plea_alone }
 			triggered_desc = { trigger = { kehillah_decree_speaks_trigger = yes } desc = kehillah_decree.0001.plea_mine }
 			desc = kehillah_decree.0001.plea_common
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_decree_town_lord }
+			desc = kehillah_decree.0001.town_lord
 		}
 		desc = kehillah_decree.0001.coda
 	}
@@ -248,6 +258,15 @@ kehillah_decree.0060 = {
 			triggered_desc = { trigger = { kehillah_decree_kind_trigger = { KIND = servants } } desc = kehillah_decree.0060.desc_enforced_servants }
 			desc = kehillah_decree.0060.desc_enforced_badge
 		}
+		# The lord of the town keeps his promise.
+		triggered_desc = {
+			trigger = {
+				primary_title.var:kehillah_decree_verdict ?= flag:enforced
+				exists = scope:kehillah_decree_town_lord
+				primary_title.var:kehillah_tl_shield ?= scope:kehillah_decree_town_lord
+			}
+			desc = kehillah_decree.0060.town_lord
+		}
 		# One verdict for every community, and who spoke for them.
 		first_valid = {
 			triggered_desc = {
@@ -371,6 +390,10 @@ kehillah_decree.0110 = {
 		triggered_desc = {
 			trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_threats > 0 }
 			desc = kehillah_decree.0110.leave
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_decree_heard_now = { has_variable = kehillah_decree_spoken var:kehillah_decree_spoken > 0 } }
+			desc = kehillah_decree.0110.vassals
 		}
 		desc = kehillah_decree.0110.ask
 	}

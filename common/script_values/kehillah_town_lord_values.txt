@@ -1,0 +1,186 @@
+﻿# The lord of the town, in a decree of the whole realm (docs/implementation/2026-12-28-realm-wide-
+# crises.md, "The lord of the town"), 2026-12-28. Every number.
+
+kehillah_tl_answer_days = 5
+
+# --- What he answers. Scope: the community's leader. ---
+# His mind, before what is asked of him.
+kehillah_tl_mind_value = {
+	save_temporary_scope_as = kehillah_tl_asker
+	value = 0
+	domicile.domicile_location.county.holder ?= {
+		if = { limit = { kehillah_outlook_band_value >= 2 } add = 30 }
+		else_if = { limit = { kehillah_outlook_band_value = 1 } add = 15 }
+		else_if = { limit = { kehillah_outlook_band_value = -1 } add = -15 }
+		if = { limit = { has_trait = just } add = 10 }
+		if = { limit = { has_trait = compassionate } add = 10 }
+		if = { limit = { has_trait = zealous } add = -10 }
+		if = { limit = { has_trait = callous } add = -10 }
+		add = {
+			value = "opinion(scope:kehillah_tl_asker)"
+			divide = 5
+			min = -15
+			max = 15
+		}
+	}
+	# Who asks: the Shtadlan, or the leader without one.
+	if = {
+		limit = { exists = cp:councillor_chancellor }
+		add = {
+			value = cp:councillor_chancellor.diplomacy
+			max = 20
+		}
+	}
+	else = {
+		add = {
+			value = diplomacy
+			multiply = 0.5
+			max = 10
+		}
+	}
+	# He owes us money.
+	if = {
+		limit = { primary_title ?= { kehillah_town_cause_debt_trigger = yes } }
+		add = 15
+	}
+	if = {
+		limit = { has_usable_hook = domicile.domicile_location.county.holder }
+		add = 20
+	}
+}
+# To speak before the ruler, in the open.
+kehillah_tl_speak_chance_value = {
+	value = 20
+	add = kehillah_tl_mind_value
+	domicile.domicile_location.county.holder ?= {
+		if = { limit = { has_trait = brave } add = 10 }
+		if = { limit = { has_trait = craven } add = -15 }
+	}
+	min = 3
+	max = 90
+	if = { limit = { kehillah_tl_hostile_trigger = yes } value = 0 }
+}
+# To look away in his own town.
+kehillah_tl_shield_chance_value = {
+	value = 30
+	add = kehillah_tl_mind_value
+	domicile.domicile_location.county.holder ?= {
+		if = { limit = { has_trait = arbitrary } add = 10 }
+	}
+	min = 3
+	max = 90
+	if = { limit = { kehillah_tl_hostile_trigger = yes } value = 0 }
+}
+# With silver: he does all he can, or looks away and no more, or keeps it and does nothing.
+kehillah_tl_silver_chance_value = {
+	value = kehillah_tl_shield_chance_value
+	add = 20
+	domicile.domicile_location.county.holder ?= {
+		if = { limit = { has_trait = greedy } add = 15 }
+	}
+	max = 95
+	if = { limit = { kehillah_tl_hostile_trigger = yes } value = 0 }
+}
+kehillah_tl_silver_both_value = {
+	value = 0
+	if = {
+		limit = { kehillah_decree_open_trigger = yes NOT = { kehillah_tl_has_spoken_trigger = yes } }
+		value = kehillah_tl_silver_chance_value
+		multiply = 0.5
+	}
+	round = yes
+}
+kehillah_tl_silver_shield_value = {
+	value = kehillah_tl_silver_chance_value
+	subtract = kehillah_tl_silver_both_value
+}
+kehillah_tl_silver_took_value = {
+	value = 100
+	subtract = kehillah_tl_silver_chance_value
+}
+# Of the refusals, the share that go on to court and press for the decree.
+kehillah_tl_against_share_value = {
+	value = 0.1
+	domicile.domicile_location.county.holder ?= {
+		if = { limit = { kehillah_outlook_band_value >= 1 } value = 0 }
+		else_if = { limit = { kehillah_outlook_band_value = -1 } value = 0.3 }
+		else_if = { limit = { kehillah_outlook_band_value <= -2 } value = 0.6 }
+	}
+	# Once it is enforced there is nothing more to press for.
+	if = { limit = { NOT = { kehillah_decree_open_trigger = yes } } value = 0 }
+}
+kehillah_tl_speak_against_value = {
+	value = 100
+	subtract = kehillah_tl_speak_chance_value
+	multiply = kehillah_tl_against_share_value
+	round = yes
+}
+kehillah_tl_speak_refuse_value = {
+	value = 100
+	subtract = kehillah_tl_speak_chance_value
+	subtract = kehillah_tl_speak_against_value
+}
+kehillah_tl_shield_against_value = {
+	value = 100
+	subtract = kehillah_tl_shield_chance_value
+	multiply = kehillah_tl_against_share_value
+	round = yes
+}
+kehillah_tl_shield_refuse_value = {
+	value = 100
+	subtract = kehillah_tl_shield_chance_value
+	subtract = kehillah_tl_shield_against_value
+}
+
+# --- What his voice is worth in the common plea ---
+# Scope: the lord. Saved on the situation before the catalyst reads it.
+kehillah_tl_voice_value = {
+	save_temporary_scope_as = kehillah_tl_voice_lord
+	value = 8
+	if = { limit = { liege = top_liege } add = 5 }
+	if = { limit = { is_powerful_vassal = yes } add = 7 }
+	add = {
+		value = "top_liege.opinion(scope:kehillah_tl_voice_lord)"
+		divide = 10
+		min = -5
+		max = 5
+	}
+	round = yes
+	min = 5
+}
+# Scope: the situation. The first three lords count in full.
+kehillah_tl_voice_points_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_decree_voice_now }
+		value = var:kehillah_decree_voice_now
+	}
+	if = {
+		limit = { has_variable = kehillah_decree_spoken var:kehillah_decree_spoken >= 3 }
+		multiply = 0.5
+	}
+	round = yes
+}
+# A hostile lord presses for the decree at court.
+kehillah_tl_against_points = 12
+# The ruler's opinion of a vassal who spoke for the Jews against his decree.
+kehillah_tl_spoke_opinion = -10
+
+# --- A decree loosely enforced in one town ---
+# The ruler may hear of it when it begins.
+kehillah_tl_noticed_chance = 25
+kehillah_tl_noticed_opinion = -15
+# What the decree weighs there, in place of the full weight: Danger (10 and 3), the monthly pull on
+# Stability (-30 and -20) and on Prosperity (-60).
+kehillah_tl_danger_badge = 4
+kehillah_tl_danger_servants = 1
+kehillah_tl_pull_badge = -12
+kehillah_tl_pull_servants = -8
+kehillah_tl_prosperity_servants = -25
+# Stability when it begins: about half of what the decree took.
+kehillah_tl_shield_stability = 6
+# Fines and the mark, when he looks away no longer: the decree's own end takes them off.
+kehillah_tl_restored_years = 20
+
+# --- A computer community ---
+kehillah_tl_ai_asks_chance = 40
