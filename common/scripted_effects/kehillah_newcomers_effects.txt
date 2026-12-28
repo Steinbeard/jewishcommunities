@@ -76,8 +76,9 @@ kehillah_newcomers_quarterly_effect = {
 
 # Scope: an AI Kehillah leader. The Newcomers setting, each quarter
 # (spec section 5): Closed while crowded, Recruiting while a post stands
-# empty and the funds keep a reserve above the craft reserve, otherwise
-# Open. Closing for crowding keeps families already listed: they stay
+# empty, no two members look for work, the Quarter is not full (2026-12-28)
+# and the funds keep a reserve above the craft reserve, otherwise Open.
+# Closing for crowding keeps families already listed: they stay
 # until they expire, in case work opens up again (section 4).
 kehillah_newcomers_ai_policy_effect = {
 	primary_title ?= {
@@ -90,6 +91,8 @@ kehillah_newcomers_ai_policy_effect = {
 				holder = {
 					kehillah_household_can_take_newcomers_trigger = yes
 					kehillah_communal_funds_value > kehillah_business_craft_reserve_value
+					kehillah_employment_unemployed_value < 2
+					kehillah_size_excess_value <= 0
 				}
 			}
 			set_variable = { name = kehillah_newcomers_policy value = flag:recruiting }
@@ -235,6 +238,19 @@ kehillah_roster_fill_effect = {
 				exists = holder.domicile.domicile_location
 				holder.domicile.domicile_location = {
 					squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+				}
+			}
+			# 2026-12-28: from a full community first, or one getting by.
+			weight = {
+				base = 1
+				modifier = {
+					add = 9
+					holder = { kehillah_size_excess_value > 0 }
+				}
+				modifier = {
+					add = 3
+					has_variable = kehillah_var_prosperity
+					var:kehillah_var_prosperity < kehillah_band_healthy_threshold
 				}
 			}
 			save_scope_as = kh_ros_origin

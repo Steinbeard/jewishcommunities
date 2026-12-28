@@ -155,7 +155,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (157)
+## Localization keys (158)
 
 English text of vanilla's that this mod replaces.
 
@@ -165,7 +165,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/ha_levi_dynasty_names_l_english.yml` | `localization/english/historical_characters_l_english.yml` | `dynn_Gaon` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ce1/ce1_feast_l_english.yml` | `feast.7205.b` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ep2/pulse actions/feast_pulse_actions_l_english.yml` | `excellent_food_title` | - |
-| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activities_l_english.yml` | `activity_feast_desc`, `activity_feast_courtly_opinion_desc`, `activity_invite_rule_fellow_vassals` | - |
+| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activities_l_english.yml` | `activity_feast_desc`, `activity_feast_amenity_effect`, `activity_feast_courtly_opinion_desc`, `activity_invite_rule_fellow_vassals` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activity_pulse_actions_l_english.yml` | `activity_pulse_action_lauded_food`, `activity_pulse_action_guest_of_honor_impressed`, `activity_pulse_action_ridiculed_food` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_alex_l_english.yml` | `feast_default_alex.200.desc` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_l_english.yml` | `feast_default.9002.desc_roughed_up`, `feast_default.8001.desc.compassionate`, `feast_default.1007.a` | - |

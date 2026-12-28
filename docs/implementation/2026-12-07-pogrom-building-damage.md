@@ -1,5 +1,8 @@
 **Status:** implemented 2026-12-07 (two passes, see the addendum), xTiger-clean, **not yet live-tested** (checklist below).
 
+**Superseded in its numbers 2026-12-28:** the thresholds are lower, and two further losses were added. See
+[the balance pass](2026-12-28-balance-buildings-size-disputes.md), section B. The mechanism below still holds.
+
 # A struck Quarter really loses buildings
 
 Daniel (2026-12-06): "I haven't seen crises actually destroy or degrade any community buildings in
