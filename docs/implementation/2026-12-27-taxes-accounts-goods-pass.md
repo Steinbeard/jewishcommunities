@@ -31,7 +31,7 @@ lord's opinion (more in a war). "Squeezed" and "spared" are explained below.
 | 1132 a cheaper seller | paying was a loss in prose | teach him: roll, his opinion. A false offer: roll, larger fee, or caught. Take the low price: much smaller fee, certain, his opinion |
 | 1191 wet bales | nothing | unchanged, except the picture |
 
-### Taxes (7 reworked, 1 kept, 2 new)
+### Taxes (6 reworked, 1 kept, 2 new)
 
 | Scene | Now |
 |---|---|
