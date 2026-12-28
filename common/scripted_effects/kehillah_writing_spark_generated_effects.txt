@@ -6085,160 +6085,535 @@ kehillah_book_name_from_subject_effect = {
 }
 
 # ---- Titles ----
-# Scope: the author, with var:kehillah_title_form. Sets var:kehillah_title_pattern and
-# var:kehillah_title_phrase to titles no book of this game was ever offered; a title with the
-# author's own name is always the first offer.
+# Scope: the author, with var:kehillah_title_form; his book is in the Ledger. Sets
+# var:kehillah_title_pattern and var:kehillah_title_phrase to titles no book of this game has
+# (kehillah_title_pattern_taken_trigger, kehillah_title_phrase_taken_trigger): one that is taken is
+# put back and another drawn. A phrase of two words has the second in var:kehillah_title_phrase_of.
+# var:kehillah_title_own: his own name is free for it; var:kehillah_title_told: so is its subject.
 kehillah_title_offers_effect = {
 	remove_variable = kehillah_title_pattern
 	remove_variable = kehillah_title_phrase
-	random_list = {
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:minhat } } } set_variable = { name = kehillah_title_pattern value = flag:minhat } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:beit } } } set_variable = { name = kehillah_title_pattern value = flag:beit } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:yad } } } set_variable = { name = kehillah_title_pattern value = flag:yad } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:divrei } } } set_variable = { name = kehillah_title_pattern value = flag:divrei } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:torat } } } set_variable = { name = kehillah_title_pattern value = flag:torat } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:magen } } } set_variable = { name = kehillah_title_pattern value = flag:magen } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ohel } } } set_variable = { name = kehillah_title_pattern value = flag:ohel } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:mishnat } } } set_variable = { name = kehillah_title_pattern value = flag:mishnat } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:nahalat } } } set_variable = { name = kehillah_title_pattern value = flag:nahalat } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:even } } } set_variable = { name = kehillah_title_pattern value = flag:even } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:birkat } } } set_variable = { name = kehillah_title_pattern value = flag:birkat } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:damesek } } } set_variable = { name = kehillah_title_pattern value = flag:damesek } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:imrei } } } set_variable = { name = kehillah_title_pattern value = flag:imrei } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:keter } } } set_variable = { name = kehillah_title_pattern value = flag:keter } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:leket } } } set_variable = { name = kehillah_title_pattern value = flag:leket } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shevet } } } set_variable = { name = kehillah_title_pattern value = flag:shevet } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:zikhron } } } set_variable = { name = kehillah_title_pattern value = flag:zikhron } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:hukkei } } } set_variable = { name = kehillah_title_pattern value = flag:hukkei } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:pnei } } } set_variable = { name = kehillah_title_pattern value = flag:pnei } }
-		10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:hazon } } } set_variable = { name = kehillah_title_pattern value = flag:hazon } }
-		1 = { }
+	remove_variable = kehillah_title_phrase_of
+	remove_variable = kehillah_title_own
+	remove_variable = kehillah_title_told
+	if = {
+		limit = { var:kehillah_sefer_my_latest_work ?= { kehillah_book_author_name_free_trigger = yes } }
+		set_variable = kehillah_title_own
 	}
+	if = { limit = { kehillah_title_from_subject_trigger = yes } set_variable = kehillah_title_told }
+	while = {
+		count = 20
+		if = {
+			limit = { NOT = { has_variable = kehillah_title_pattern } }
+			kehillah_title_draw_pattern_effect = yes
+			if = { limit = { kehillah_title_pattern_taken_trigger = yes } remove_variable = kehillah_title_pattern }
+		}
+		if = {
+			limit = { NOT = { has_variable = kehillah_title_phrase } }
+			kehillah_title_draw_phrase_effect = yes
+			if = {
+				limit = { kehillah_title_phrase_taken_trigger = yes }
+				remove_variable = kehillah_title_phrase
+				remove_variable = kehillah_title_phrase_of
+			}
+		}
+	}
+}
+# One time in three an opening that suits this kind of book, else any.
+kehillah_title_draw_pattern_effect = {
+	random_list = {
+		2 = {
+			random_list = {
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:minhat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:beit } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:yad } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:divrei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:torat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:magen } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:ohel } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:mishnat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:nahalat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:even } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:birkat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:damesek } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:imrei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:keter } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:leket } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:shevet } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:zikhron } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:hukkei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pnei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:hazon } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_ateret } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_beer } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_mahaneh } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_shaar } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kol } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_migdal } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_ner } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_or } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_ein } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tiferet } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hesed } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_zera } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_degel } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_avnei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_rinat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_eshel } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_helkat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kehillat } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_pri } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_berit } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_mishkenot } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_derekh } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_maaseh } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_otzar } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_likutei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_siftei } }
+				10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kitvei } }
+			}
+		}
+		1 = {
+			if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:torah var:kehillah_title_form ?= flag:midrash } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_derashot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perushei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_midreshei } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:talmud var:kehillah_title_form ?= flag:yerushalmi } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_perushei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hiddushei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_shitat } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:law var:kehillah_title_form ?= flag:responsa var:kehillah_title_form ?= flag:scriptural_law } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_teshuvot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_piskei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hilkhot } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:dialogue var:kehillah_title_form ?= flag:systematic_dialogue var:kehillah_title_form ?= flag:disputation var:kehillah_title_form ?= flag:translation } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_maamarei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hegyonei } }
+				}
+			}
+			else_if = {
+				limit = { var:kehillah_title_form ?= flag:mystical }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_hegyonei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_razei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_sodot } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:ethics var:kehillah_title_form ?= flag:devotion } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_iggerot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_derashot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tzavaat } }
+				}
+			}
+			else_if = {
+				limit = { var:kehillah_title_form ?= flag:poetry }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_shirei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_zemirot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_kinot } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:chronicle var:kehillah_title_form ?= flag:tradition_history } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_toledot } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_megillat } }
+				}
+			}
+			else_if = {
+				limit = { var:kehillah_title_form ?= flag:grammar }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_dikdukei } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_leshon } }
+				}
+			}
+			else_if = {
+				limit = { OR = { var:kehillah_title_form ?= flag:minhag var:kehillah_title_form ?= flag:siddur } }
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_tefillat } }
+					10 = { set_variable = { name = kehillah_title_pattern value = flag:pt_minhagei } }
+				}
+			}
+		}
+	}
+}
+# One picked by hand, or two words put together.
+kehillah_title_draw_phrase_effect = {
 	if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:torah var:kehillah_title_form ?= flag:midrash } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:or_torah } } } set_variable = { name = kehillah_title_phrase value = flag:or_torah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:beer_mayim } } } set_variable = { name = kehillah_title_phrase value = flag:beer_mayim } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:tzeror_hamor } } } set_variable = { name = kehillah_title_phrase value = flag:tzeror_hamor } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:imrei_shefer } } } set_variable = { name = kehillah_title_phrase value = flag:imrei_shefer } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:tiferet_mikra } } } set_variable = { name = kehillah_title_phrase value = flag:tiferet_mikra } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:petah_einayim } } } set_variable = { name = kehillah_title_phrase value = flag:petah_einayim } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:keli_yakar } } } set_variable = { name = kehillah_title_phrase value = flag:keli_yakar } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ner_mitzvah } } } set_variable = { name = kehillah_title_phrase value = flag:ner_mitzvah } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:or_torah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:beer_mayim } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:tzeror_hamor } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:imrei_shefer } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:tiferet_mikra } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:petah_einayim } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:keli_yakar } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:ner_mitzvah } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_torah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mikra } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_derash } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_pesukim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_horev } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_berit } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_neviim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kedumim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_daat } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_zahav } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shefer } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sapir } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:talmud var:kehillah_title_form ?= flag:yerushalmi } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:yam_talmud } } } set_variable = { name = kehillah_title_phrase value = flag:yam_talmud } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:sefat_emet } } } set_variable = { name = kehillah_title_phrase value = flag:sefat_emet } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:migdal_oz } } } set_variable = { name = kehillah_title_phrase value = flag:migdal_oz } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shaar_hamelekh } } } set_variable = { name = kehillah_title_phrase value = flag:shaar_hamelekh } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:pri_etz } } } set_variable = { name = kehillah_title_phrase value = flag:pri_etz } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ketzot } } } set_variable = { name = kehillah_title_phrase value = flag:ketzot } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:asefat_zekenim } } } set_variable = { name = kehillah_title_phrase value = flag:asefat_zekenim } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:netiv_binah } } } set_variable = { name = kehillah_title_phrase value = flag:netiv_binah } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:yam_talmud } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:sefat_emet } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:migdal_oz } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shaar_hamelekh } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:pri_etz } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:ketzot } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:asefat_zekenim } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:netiv_binah } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_talmud } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_gemara } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mishnah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hakhamim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_zekenim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_iyyun } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_binah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tevunah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yeshivah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sofrim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tannaim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_amoraim } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:law var:kehillah_title_form ?= flag:responsa var:kehillah_title_form ?= flag:scriptural_law } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:darkhei_din } } } set_variable = { name = kehillah_title_phrase value = flag:darkhei_din } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shulhan_arukh } } } set_variable = { name = kehillah_title_phrase value = flag:shulhan_arukh } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shaarei_tzedek } } } set_variable = { name = kehillah_title_phrase value = flag:shaarei_tzedek } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:torat_habayit } } } set_variable = { name = kehillah_title_phrase value = flag:torat_habayit } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:peulat_sakhir } } } set_variable = { name = kehillah_title_phrase value = flag:peulat_sakhir } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:orhot_mishpat } } } set_variable = { name = kehillah_title_phrase value = flag:orhot_mishpat } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:luhot } } } set_variable = { name = kehillah_title_phrase value = flag:luhot } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:kol_bo } } } set_variable = { name = kehillah_title_phrase value = flag:kol_bo } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:darkhei_din } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shulhan_arukh } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shaarei_tzedek } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:torat_habayit } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:peulat_sakhir } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:orhot_mishpat } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:luhot } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:kol_bo } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_halakhah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_din } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mishpat } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tzedek } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mitzvot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_horaah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_pesak } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yosher } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_dayanim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hukkim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_edut } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mesharim } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:dialogue var:kehillah_title_form ?= flag:systematic_dialogue var:kehillah_title_form ?= flag:disputation var:kehillah_title_form ?= flag:translation } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:derekh_emunah } } } set_variable = { name = kehillah_title_phrase value = flag:derekh_emunah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ruah_hen } } } set_variable = { name = kehillah_title_phrase value = flag:ruah_hen } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:olam_katan } } } set_variable = { name = kehillah_title_phrase value = flag:olam_katan } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shevil_emunah } } } set_variable = { name = kehillah_title_phrase value = flag:shevil_emunah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:maor_hasekhel } } } set_variable = { name = kehillah_title_phrase value = flag:maor_hasekhel } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:even_bohan } } } set_variable = { name = kehillah_title_phrase value = flag:even_bohan } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:magen_vahereb } } } set_variable = { name = kehillah_title_phrase value = flag:magen_vahereb } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ezer_haemunah } } } set_variable = { name = kehillah_title_phrase value = flag:ezer_haemunah } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:derekh_emunah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:ruah_hen } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:olam_katan } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shevil_emunah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:maor_hasekhel } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:even_bohan } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:magen_vahereb } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:ezer_haemunah } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_emunah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sekhel } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hokhmah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_emet } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_deot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_nefesh } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yihud } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_bitahon } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tushiyah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_olam } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mehkar } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_behirah } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { var:kehillah_title_form ?= flag:mystical }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:gan_naul } } } set_variable = { name = kehillah_title_phrase value = flag:gan_naul } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:keter_shem } } } set_variable = { name = kehillah_title_phrase value = flag:keter_shem } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:maayan } } } set_variable = { name = kehillah_title_phrase value = flag:maayan } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:sod_hashem } } } set_variable = { name = kehillah_title_phrase value = flag:sod_hashem } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:even_sapir } } } set_variable = { name = kehillah_title_phrase value = flag:even_sapir } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:sulam } } } set_variable = { name = kehillah_title_phrase value = flag:sulam } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:gan_naul } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:keter_shem } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:maayan } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:sod_hashem } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:even_sapir } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:sulam } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sod } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_razim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_merkavah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kavod } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sefirot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_otiyot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_elyon } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_nistar } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yetzirah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_neshamah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_maalot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shekhinah } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:ethics var:kehillah_title_form ?= flag:devotion } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:orhot_tzaddikim } } } set_variable = { name = kehillah_title_phrase value = flag:orhot_tzaddikim } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:menorat } } } set_variable = { name = kehillah_title_phrase value = flag:menorat } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:reshit } } } set_variable = { name = kehillah_title_phrase value = flag:reshit } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:sefer_hayirah } } } set_variable = { name = kehillah_title_phrase value = flag:sefer_hayirah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:mesillat } } } set_variable = { name = kehillah_title_phrase value = flag:mesillat } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:lev_tov } } } set_variable = { name = kehillah_title_phrase value = flag:lev_tov } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:orhot_tzaddikim } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:menorat } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:reshit } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:sefer_hayirah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:mesillat } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:lev_tov } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yirah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_lev } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tzaddikim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yesharim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hasidim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_musar } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_teshuvah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_middot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_anavah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_ahavah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hesed } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_taharah } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { var:kehillah_title_form ?= flag:poetry }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shirei_tziyon } } } set_variable = { name = kehillah_title_phrase value = flag:shirei_tziyon } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:zemirot } } } set_variable = { name = kehillah_title_phrase value = flag:zemirot } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:anak } } } set_variable = { name = kehillah_title_phrase value = flag:anak } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:kinnor } } } set_variable = { name = kehillah_title_phrase value = flag:kinnor } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:ayelet } } } set_variable = { name = kehillah_title_phrase value = flag:ayelet } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shirei_tziyon } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:zemirot } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:anak } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:kinnor } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:ayelet } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shir } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_zimrah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_piyyut } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_renanim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yedidut } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shoshanim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_besamim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_levanon } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tziyon } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tehillah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shahar } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_peninim } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:chronicle var:kehillah_title_form ?= flag:tradition_history } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:emek_habakha } } } set_variable = { name = kehillah_title_phrase value = flag:emek_habakha } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:tzemah_david } } } set_variable = { name = kehillah_title_phrase value = flag:tzemah_david } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:seder_dorot } } } set_variable = { name = kehillah_title_phrase value = flag:seder_dorot } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shalshelet } } } set_variable = { name = kehillah_title_phrase value = flag:shalshelet } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:megillat } } } set_variable = { name = kehillah_title_phrase value = flag:megillat } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:emek_habakha } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:tzemah_david } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:seder_dorot } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shalshelet } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:megillat } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_dorot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yamim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kedem } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kabbalah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_zikaron } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_avot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_galut } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kehillot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_yuhasin } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_demaot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_nehamot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_olamim } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { var:kehillah_title_form ?= flag:grammar }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:zikhron_lashon } } } set_variable = { name = kehillah_title_phrase value = flag:zikhron_lashon } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:sefat_yeter } } } set_variable = { name = kehillah_title_phrase value = flag:sefat_yeter } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:tzahut } } } set_variable = { name = kehillah_title_phrase value = flag:tzahut } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:mozenei } } } set_variable = { name = kehillah_title_phrase value = flag:mozenei } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:zikhron_lashon } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:sefat_yeter } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:tzahut } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:mozenei } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_lashon } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_dikduk } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shorashim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_millim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_sefatayim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_nikkud } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_teamim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_poalim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_mivta } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tzahut } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_melitzah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_ketav } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
 	else_if = {
 		limit = { OR = { var:kehillah_title_form ?= flag:minhag var:kehillah_title_form ?= flag:siddur } }
 		random_list = {
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:avodat_halev } } } set_variable = { name = kehillah_title_phrase value = flag:avodat_halev } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:seder_avodah } } } set_variable = { name = kehillah_title_phrase value = flag:seder_avodah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:minhagot } } } set_variable = { name = kehillah_title_phrase value = flag:minhagot } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:shaarei_tefillah } } } set_variable = { name = kehillah_title_phrase value = flag:shaarei_tefillah } }
-			10 = { trigger = { NOT = { is_target_in_global_variable_list = { name = kehillah_titles_used target = flag:mateh } } } set_variable = { name = kehillah_title_phrase value = flag:mateh } }
-			1 = { }
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:avodat_halev } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:seder_avodah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:minhagot } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:shaarei_tefillah } }
+					10 = { set_variable = { name = kehillah_title_phrase value = flag:mateh } }
+				}
+			}
+			1 = {
+				random_list = {
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tefillah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_avodah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_berakhot } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_minhag } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_tahanunim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_todah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_moadim } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shabbat } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kavanah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_shevah } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_hallel } }
+					10 = { set_variable = { name = kehillah_title_phrase_of value = flag:tl_kedushah } }
+				}
+				kehillah_title_draw_head_effect = yes
+			}
 		}
 	}
-	if = { limit = { has_variable = kehillah_title_pattern } add_to_global_variable_list = { name = kehillah_titles_used target = var:kehillah_title_pattern } }
-	if = { limit = { has_variable = kehillah_title_phrase } add_to_global_variable_list = { name = kehillah_titles_used target = var:kehillah_title_phrase } }
+}
+kehillah_title_draw_head_effect = {
+	random_list = {
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_or } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_ner } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_menorat } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_shaarei } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_derekh } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_netivot } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_orhot } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_keter } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_ateret } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_beer } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_maayan } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_mekor } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_ohel } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_heikhal } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_mishkan } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_migdal } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_otzar } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_ginzei } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_yesod } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_leket } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_pri } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_etz } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_perah } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_gan } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_pardes } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_tzeror } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_shulhan } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_minhat } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_imrei } }
+		10 = { set_variable = { name = kehillah_title_phrase value = flag:hd_tiferet } }
+	}
 }
 # Scope: the author. Gives his latest book its title: STYLE 1 by its author, 2 a pattern, 3 a
 # phrase, 4 glosses on the book it follows.
@@ -6254,6 +6629,7 @@ kehillah_title_give_slot_effect = {
 	if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }
 	else_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }
 	else_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }
+	if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_phrase_of } }
 }
 
 # ---- Saves from before 2026-12-21 ----

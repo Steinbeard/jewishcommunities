@@ -155,7 +155,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (158)
+## Localization keys (160)
 
 English text of vanilla's that this mod replaces.
 
@@ -196,6 +196,8 @@ English text of vanilla's that this mod replaces.
 | `localization/replace/english/kehillah_minhag_bavli_name_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `rabbinism`, `rabbinism_adj`, `rabbinism_adherent`, `rabbinism_adherent_plural`, `rabbinism_desc` | - |
 | `localization/replace/english/kehillah_samaritan_replace_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `samaritan`, `samaritan_adj`, `samaritan_adherent`, `samaritan_adherent_plural`, `samaritan_desc` | - |
 | `localization/replace/english/kehillah_temple_pilgrimage_l_english.yml` | `localization/english/event_localization/activities/pilgrimage_events_l_english.yml` | `pilgrimage.5011.desc.jewish` | - |
+| `localization/replace/english/kehillah_vanilla_replace_l_english.yml` | `localization/english/dynasties/dynasty_names_l_english.yml` | `dynn_Qalonimus` | - |
+| `localization/replace/english/kehillah_vanilla_replace_l_english.yml` | `localization/english/names/character_names_l_english.yml` | `Qalonimus` | - |
 | `localization/replace/english/kehillah_vanilla_replace_l_english.yml` | `localization/english/situations/situation_list_window_l_english.yml` | `SITUATION_LIST_SITUATION_PHASE` | - |
 | `localization/replace/english/kehillah_yordei_merkavah_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `merkabah`, `merkabah_adj`, `merkabah_adherent`, `merkabah_adherent_plural`, `merkabah_desc` | - |
 

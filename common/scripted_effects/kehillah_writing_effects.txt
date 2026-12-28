@@ -223,6 +223,9 @@ kehillah_writing_clear_result_effect = {
 	remove_variable = kehillah_title_place
 	remove_variable = kehillah_title_pattern
 	remove_variable = kehillah_title_phrase
+	remove_variable = kehillah_title_phrase_of
+	remove_variable = kehillah_title_own
+	remove_variable = kehillah_title_told
 	remove_variable = kehillah_title_about
 	remove_variable = kehillah_title_subject
 	remove_variable = kehillah_title_tenet
@@ -334,11 +337,15 @@ kehillah_writing_finish_effect = {
 }
 
 # Scope: the author of a book of his own, just placed in the Ledger. Glosses are named for the
-# book they follow. For any other book three titles are offered: a player chooses in
-# kehillah_writing.0301, an AI author at random.
+# book they follow, unless a man of his name has glosses on it already. For any other book three titles
+# are offered: a player chooses in kehillah_writing.0301, an AI author at random. No title that another
+# book has is offered (kehillah_book_object_triggers.txt).
 kehillah_writing_open_titles_effect = {
 	if = {
-		limit = { var:kehillah_writing_niche ?= flag:super }
+		limit = {
+			var:kehillah_writing_niche ?= flag:super
+			var:kehillah_sefer_my_latest_work ?= { kehillah_book_glosses_free_trigger = yes }
+		}
 		kehillah_title_give_effect = { STYLE = 4 }
 	}
 	else = {
@@ -354,16 +361,19 @@ kehillah_writing_open_titles_effect = {
 		if = {
 			limit = { is_ai = yes }
 			random_list = {
-				1 = { kehillah_title_give_effect = { STYLE = 1 } }
+				1 = { trigger = { kehillah_title_by_author_trigger = yes } kehillah_title_give_effect = { STYLE = 1 } }
 				1 = { trigger = { has_variable = kehillah_title_pattern } kehillah_title_give_effect = { STYLE = 2 } }
 				1 = { trigger = { has_variable = kehillah_title_phrase } kehillah_title_give_effect = { STYLE = 3 } }
-				3 = { trigger = { kehillah_title_from_subject_trigger = yes } kehillah_title_give_effect = { STYLE = 5 } }
+				3 = { trigger = { has_variable = kehillah_title_told } kehillah_title_give_effect = { STYLE = 5 } }
 			}
 			remove_variable = kehillah_title_form
 			remove_variable = kehillah_title_niche
 			remove_variable = kehillah_title_place
 			remove_variable = kehillah_title_pattern
 			remove_variable = kehillah_title_phrase
+			remove_variable = kehillah_title_phrase_of
+			remove_variable = kehillah_title_own
+			remove_variable = kehillah_title_told
 			remove_variable = kehillah_title_about
 			remove_variable = kehillah_title_subject
 		}
@@ -371,7 +381,7 @@ kehillah_writing_open_titles_effect = {
 		else_if = {
 			limit = {
 				kehillah_bind_book_trigger = { BOOK = var:kehillah_sefer_my_latest_work }
-				scope:kehillah_bk = { kehillah_book_name_taken_trigger = yes }
+				scope:kehillah_bk = { exists = var:kehillah_bk_argues kehillah_book_name_taken_trigger = yes }
 			}
 			set_variable = { name = kehillah_title_tenet value = scope:kehillah_bk.var:kehillah_bk_argues }
 		}

@@ -1,6 +1,6 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT 2026-12-28, not yet seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
@@ -252,8 +252,8 @@ in any of the six forms.
 - The rows of Future Works are the player's list `kehillah_fw_tenets`. The counts are maps, `kehillah_fw_n_<form>`,
   keyed by the tenet's flag.
 - **Older saves:** `kehillah_tenets_carry_over_effect` runs once, with the carry-over of the slots.
-- **The plain name:** `kehillah_book_name_taken_trigger` finds another book of the author's with the same kind and
-  town that also goes by its plain name. `kehillah_book_name_effect` then takes `KEHILLAH_BOOK_TITLE_1A` (`_1AB`
+- **The plain name:** `kehillah_book_name_taken_trigger` finds another book with the same kind and town, by him or a man
+  of his name, that also goes by its plain name ([below](#no-two-books-with-one-name-2026-12-28)). `kehillah_book_name_effect` then takes `KEHILLAH_BOOK_TITLE_1A` (`_1AB`
   without a town), and the naming event shows the same through `kehillah_title_tenet`. Names are written down once,
   so books in older saves keep theirs.
 
@@ -280,3 +280,52 @@ Playing it showed what the tests had not:
 - Only a ruler can know a tenet. `add_known_tenet` does nothing for a courtier, who can only lean towards it or hold it.
 - A disputation answers each rival faith once, the older rule of subjects. Where one rival faith is near, there is
   one disputation to write, whatever tenets are left.
+
+## No two books with one name (2026-12-28)
+
+Daniel's request. In a campaign that had run to 1110, 104 books had been written in 44 years and all had different
+names, but the Hebrew ones had run out: each opening ("Divrei ...") and each phrase ("Lev Tov") was crossed off for the
+whole game as soon as it was *offered*. The twenty openings were gone by 1079, after nine books had taken one, and
+from then on nearly every book was "The Novellae of X of Y on Z". A game from 1066 to 1453 would write about 900.
+
+| Name | How many there are | When it counts as taken |
+|---|---|---|
+| By its author: *The Ethics of Isaac of Worms* | every first name, town and kind | another book of that kind and town by anyone of his first name. A book of thought then adds its tenet; otherwise the name is not offered |
+| An opening on his name: *Divrei Isaac*, *Iggerot Isaac* | 70 openings: 47 for any book, 23 that say what the book is and go on such books only (*Hiddushei*: Talmud, *Shirei*: verse). With the 210 men's names of our lists, about 14,700 | a book with that opening by anyone of his first name |
+| A phrase: *Lev Tov*, *Sha'arei Binah* | 63 picked by hand and 3,589 put together from two words: 30 beginnings ("Gates of") and 12 endings for each of ten groups of kinds ("Understanding") | any book has it, whoever wrote it. The historical books' titles are never given |
+| By its subject: *The Chronicle of Paris* | one for each thing it can be about | a book on that subject has it. *The Elegies for Meir* is taken by any Meir |
+| *Glosses on X* | one for each book | later glosses are *The Glosses of Isaac on X*. If a man of his name has glosses on X too, he is offered the other names |
+
+- **An offer that nobody takes stays free,** and a forgotten book's name is not given again.
+- **There is no limit in the engine.** A name is text, composed once when the book is named. More openings and
+  endings are one line each in the tables.
+- **What a computer scholar picks** is as before: his own name, an opening or a phrase, one in three each; the subject,
+  where there is one, as often as those three together.
+
+### How it is built
+
+- `PATTERNS`, `PATTERNS_OF_KIND` and `PHRASES` in `scripts/kehillah_writing_niches.py`; the two halves of the composed
+  phrases, `HEADS` and `TAILS`, in `scripts/kehillah_book_names.py`, which writes the drawing and the checks. A phrase of
+  two words keeps the second in `kehillah_bk_tk_of`.
+- **Drawing:** `kehillah_title_offers_effect` draws, asks whether the title is taken, and draws again, up to twenty
+  times. It also notes whether his own name (`kehillah_title_own`) and the subject (`kehillah_title_told`) are free. The
+  naming event only reads those: a shown option reads its whole rule on every frame.
+- **The checks** are in `kehillah_book_object_triggers.txt` and read `kehillah_books` and the new list
+  `kehillah_books_past`, the forgotten books. First names are compared with `has_first_name`, which also takes Isaac and
+  Yitzhak for one name.
+- `kehillah_same_work_trigger` now knows a forgotten book for a book. Before, it compared one with a historical
+  book's flag, which the engine writes as an error.
+- **Known limits:** books in older saves keep the names they have. While the naming event is open, a computer
+  scholar could take the very name it offers; nothing guards against that.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| Unit tests | `test_kehillah_book_names.py` is new; the suite has the same 34 failures as before this work |
+| Names against each other | no two composed phrases are the same, and no opening on a man's name makes a phrase |
+| xTiger | no new reports on a draft; the final version, with the 23 openings for some kinds of book, waits for a run |
+| In the game | **not yet.** To show: that `has_first_name` works with a dead author and a forgotten book, that no name comes twice among some hundreds of books, and the naming event with a phrase of two words |
+
+`event kehillah_writing_debug.9` has every community head write up to three books at once; `.10` logs the name of every
+book there is or was, one a line.
