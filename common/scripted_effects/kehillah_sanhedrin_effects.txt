@@ -62,6 +62,23 @@ kehillah_grant_community_county_effect = {
 	scope:kehillah_land_community.title_capital_county = { save_scope_as = kehillah_land_county }
 	scope:kehillah_land_county.holder = { save_scope_as = kehillah_land_giver }
 	scope:kehillah_land_county.holder.primary_title ?= { save_scope_as = kehillah_land_granter_realm }
+	# A vassal's county, taken for him by the top lord (2026-12-28): he holds it of
+	# the top lord, and the man who lost it remembers both.
+	clear_saved_scope = kehillah_land_top
+	if = {
+		limit = {
+			exists = suzerain
+			NOT = { suzerain = scope:kehillah_land_giver }
+		}
+		suzerain = {
+			save_scope_as = kehillah_land_top
+			primary_title = { save_scope_as = kehillah_land_granter_realm }
+		}
+		scope:kehillah_land_giver = {
+			add_opinion = { target = scope:kehillah_land_top modifier = kehillah_took_my_county_opinion }
+			add_opinion = { target = scope:kehillah_land_recipient modifier = kehillah_holds_my_county_opinion }
+		}
+	}
 	clear_saved_scope = kehillah_land_undone
 	kehillah_note_chest_effect = yes
 	create_title_and_vassal_change = {

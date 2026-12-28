@@ -51,8 +51,28 @@ kehillah_liege_can_grant_county_trigger = {
 	exists = suzerain
 	suzerain = { save_temporary_scope_as = kehillah_land_lord }
 	primary_title.title_capital_county ?= {
-		holder ?= scope:kehillah_land_lord
-		NOT = { scope:kehillah_land_lord.capital_county ?= this }
+		OR = {
+			AND = {
+				holder ?= scope:kehillah_land_lord
+				NOT = { scope:kehillah_land_lord.capital_county ?= this }
+			}
+			kehillah_land_county_of_a_vassal_trigger = yes
+		}
+	}
+}
+
+# Scope: the community's county; needs scope:kehillah_land_lord, the top lord.
+# One of his vassals holds it (Daniel, 2026-12-28: in the Land of Israel the top
+# lord holds no county himself at either start). The lord may take it for the
+# community, at worse odds and to that vassal's anger. Never a player's county,
+# and a player lord is only ever asked for his own.
+kehillah_land_county_of_a_vassal_trigger = {
+	scope:kehillah_land_lord = { is_ai = yes }
+	exists = holder
+	holder = {
+		is_ai = yes
+		NOT = { this = scope:kehillah_land_lord }
+		any_liege_or_above = { this = scope:kehillah_land_lord }
 	}
 }
 
