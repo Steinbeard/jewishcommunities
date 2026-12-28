@@ -1,0 +1,336 @@
+﻿# =====================================================================
+# A MAN WE SENT (2026-12-28): what became of him.
+# docs/implementation/2026-12-28-sent-man-follow-ups.md
+#
+# The memory is on the man, so that it goes when he dies:
+#   var:kehillah_sm_leader  the player who sent him
+#   var:kehillah_sm_place   the title of the community he went to
+#   var:kehillah_sm_post    flag:judge or flag:teacher
+#   flag kehillah_sm_told   his letter has come; there is no second one
+# var:kehillah_sm_lately on the player keeps a year between two letters.
+# =====================================================================
+
+# Scope: the player, before the man leaves (kehillah_ct_man_takes_post_effect).
+# scope:kehillah_ct_placed, scope:kehillah_ct_lord, perhaps scope:kehillah_ct_judges.
+kehillah_sm_remember_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			scope:kehillah_ct_placed = { NOT = { has_character_flag = kehillah_sm_told } }
+		}
+		save_scope_as = kehillah_sm_leader
+		scope:kehillah_ct_lord.primary_title = { save_scope_as = kehillah_sm_place }
+		scope:kehillah_ct_placed = {
+			# Sent a second time before the first letter: that letter is still on its way.
+			if = {
+				limit = { NOT = { has_variable = kehillah_sm_leader } }
+				trigger_event = { id = kehillah_sent.0001 days = { 180 420 } }
+			}
+			set_variable = { name = kehillah_sm_leader value = scope:kehillah_sm_leader }
+			set_variable = { name = kehillah_sm_place value = scope:kehillah_sm_place }
+			if = {
+				limit = { exists = scope:kehillah_ct_judges }
+				set_variable = { name = kehillah_sm_post value = flag:judge }
+			}
+			else = { set_variable = { name = kehillah_sm_post value = flag:teacher } }
+		}
+		debug_log = "kehillah_sm_remember_effect: he will be heard of again"
+	}
+}
+# Scope: the man.
+kehillah_sm_forget_effect = {
+	if = { limit = { has_variable = kehillah_sm_leader } remove_variable = kehillah_sm_leader }
+	if = { limit = { has_variable = kehillah_sm_place } remove_variable = kehillah_sm_place }
+	if = { limit = { has_variable = kehillah_sm_post } remove_variable = kehillah_sm_post }
+}
+
+# Scope: the man. Everyone the letter is about, from his variables.
+kehillah_sm_know_effect = {
+	save_scope_as = kehillah_sm_man
+	clear_saved_scope = kehillah_sm_leader
+	clear_saved_scope = kehillah_sm_lord
+	clear_saved_scope = kehillah_sm_bride
+	clear_saved_scope = kehillah_sm_judge
+	clear_saved_scope = kehillah_sm_unfit
+	# A man sent in another's place carries that letter's scopes with him.
+	clear_saved_scope = kehillah_sm_student
+	clear_saved_scope = kehillah_sm_better
+	clear_saved_scope = kehillah_sm_they_write
+	var:kehillah_sm_leader ?= { save_scope_as = kehillah_sm_leader }
+	# Whoever leads the place now.
+	var:kehillah_sm_place.holder ?= { save_scope_as = kehillah_sm_lord }
+	if = {
+		limit = { var:kehillah_sm_post ?= flag:judge }
+		save_scope_value_as = { name = kehillah_sm_judge value = yes }
+	}
+	if = {
+		limit = { has_variable = kehillah_sm_post kehillah_sm_fit_value < 0 }
+		save_scope_value_as = { name = kehillah_sm_unfit value = yes }
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_sm_lord
+			is_married = no
+			is_betrothed = no
+		}
+		scope:kehillah_sm_lord = {
+			random_courtier = {
+				limit = { kehillah_sm_bride_trigger = yes }
+				weight = {
+					base = 10
+					modifier = { add = 30 is_child_of = scope:kehillah_sm_lord }
+				}
+				save_scope_as = kehillah_sm_bride
+			}
+		}
+	}
+}
+
+# Scope: the man, hidden event kehillah_sent.0001.
+kehillah_sm_follow_up_effect = {
+	kehillah_sm_know_effect = yes
+	if = {
+		limit = {
+			exists = scope:kehillah_sm_leader
+			exists = scope:kehillah_sm_lord
+			scope:kehillah_sm_leader = { kehillah_sm_leader_trigger = yes }
+			scope:kehillah_sm_lord = { kehillah_sm_lord_trigger = yes }
+			kehillah_sm_at_post_trigger = yes
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:kehillah_sm_leader = { kehillah_sm_leader_busy_trigger = yes }
+					is_travelling = yes
+					is_imprisoned = yes
+				}
+			}
+			trigger_event = { id = kehillah_sent.0001 days = { 30 60 } }
+		}
+		else = {
+			random_list = {
+				1 = {
+					modifier = { add = kehillah_sm_well_weight_value }
+					kehillah_sm_scene_effect = { EVENT = kehillah_sent.0100 }
+				}
+				1 = {
+					modifier = { add = kehillah_sm_fail_weight_value }
+					kehillah_sm_scene_effect = { EVENT = kehillah_sent.0200 }
+				}
+				1 = {
+					trigger = {
+						kehillah_sm_fit_value >= kehillah_sm_stay_least_fit
+						scope:kehillah_sm_lord = { opinion = { target = scope:kehillah_sm_man value >= 0 } }
+					}
+					modifier = { add = kehillah_sm_stay_weight_value }
+					kehillah_sm_scene_effect = { EVENT = kehillah_sent.0300 }
+				}
+			}
+		}
+	}
+	else = {
+		kehillah_sm_forget_effect = yes
+		debug_log = "kehillah_sm_follow_up_effect: he has left the post, or nobody is there to write to"
+	}
+}
+# Scope: the man, after kehillah_sm_know_effect.
+kehillah_sm_scene_effect = {
+	add_character_flag = kehillah_sm_told
+	kehillah_sm_forget_effect = yes
+	scope:kehillah_sm_leader = {
+		set_variable = { name = kehillah_sm_lately value = yes years = 1 }
+		trigger_event = $EVENT$
+	}
+	debug_log = "kehillah_sm_scene_effect: $EVENT$"
+	debug_log_scopes = yes
+}
+
+# --- Whom else we have. Scope: the player, in an event's immediate.
+kehillah_sm_pick_student_effect = {
+	if = {
+		limit = {
+			kehillah_yeshiva_runs_terms_trigger = yes
+			kehillah_yeshiva_has_student_place_trigger = yes
+			scope:kehillah_sm_lord = { kehillah_has_yeshiva_trigger = no }
+		}
+		scope:kehillah_sm_lord = {
+			ordered_courtier = {
+				limit = { kehillah_sm_student_trigger = yes }
+				order_by = learning
+				save_scope_as = kehillah_sm_student
+			}
+		}
+	}
+}
+kehillah_sm_pick_better_effect = {
+	save_scope_value_as = {
+		name = kehillah_sm_better_than
+		value = { value = scope:kehillah_sm_man.learning add = kehillah_sm_better_by }
+	}
+	if = {
+		limit = { exists = scope:kehillah_sm_judge }
+		ordered_courtier = {
+			limit = {
+				kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_sm_lord }
+				NOT = { has_council_position = councillor_court_chaplain }
+				learning >= scope:kehillah_sm_better_than
+				learning >= kehillah_sm_judge_learning
+			}
+			order_by = kehillah_ct_spared_value
+			save_scope_as = kehillah_sm_better
+		}
+	}
+	else = {
+		ordered_courtier = {
+			limit = {
+				kehillah_ct_errand_trigger = yes
+				NOT = { has_council_position = councillor_court_chaplain }
+				learning >= scope:kehillah_sm_better_than
+				learning >= kehillah_sm_teacher_learning
+			}
+			order_by = kehillah_ct_spared_value
+			save_scope_as = kehillah_sm_better
+		}
+	}
+}
+
+# --- What an option does. Scope: the player. The moves are in hidden events, so that no
+# option's tooltip carries them out.
+kehillah_sm_known_yeshiva_effect = {
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		custom_tooltip = kehillah_sm_fame_tt
+		hidden_effect = { kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_sm_fame } }
+	}
+}
+kehillah_sm_follows_us_effect = {
+	custom_tooltip = kehillah_sm_tie_tt
+	hidden_effect = {
+		primary_title = { save_scope_as = kehillah_sm_seat }
+		scope:kehillah_sm_lord.primary_title = {
+			kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_sm_seat GAIN = kehillah_sheelah_tie_careful_gain }
+		}
+	}
+}
+kehillah_sm_send_home_effect = {
+	custom_tooltip = kehillah_sm_home_tt
+	hidden_effect = { trigger_event = kehillah_sent.0012 }
+}
+# He finds his feet there, or he does not.
+kehillah_sm_steadied_effect = {
+	scope:kehillah_sm_man = {
+		add_learning_skill = 1
+		add_opinion = { target = root modifier = grateful_opinion opinion = 20 }
+	}
+	scope:kehillah_sm_lord = { add_opinion = { target = root modifier = respect_opinion opinion = 15 } }
+	kehillah_sm_known_yeshiva_effect = yes
+}
+kehillah_sm_turned_out_effect = {
+	scope:kehillah_sm_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -25 } }
+	scope:kehillah_sm_man = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	kehillah_sm_send_home_effect = yes
+}
+kehillah_sm_marries_effect = {
+	if = {
+		limit = { exists = scope:kehillah_sm_bride }
+		scope:kehillah_sm_man = { marry = scope:kehillah_sm_bride }
+	}
+}
+# He is asked to come home, and chooses.
+kehillah_sm_he_comes_effect = {
+	kehillah_sm_send_home_effect = yes
+	scope:kehillah_sm_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+}
+kehillah_sm_he_stays_effect = {
+	custom_tooltip = kehillah_sm_stays_tt
+	kehillah_sm_marries_effect = yes
+	scope:kehillah_sm_man = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+	add_prestige = minor_prestige_loss
+}
+# They pay for him, or they do not. He stays either way.
+kehillah_sm_they_pay_effect = {
+	custom_tooltip = kehillah_sm_stays_tt
+	kehillah_sm_marries_effect = yes
+	scope:kehillah_sm_lord = { kehillah_pay_communal_funds_effect = { TARGET = root AMOUNT = scope:kehillah_sm_price } }
+}
+kehillah_sm_they_refuse_effect = {
+	custom_tooltip = kehillah_sm_stays_tt
+	kehillah_sm_marries_effect = yes
+	scope:kehillah_sm_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+}
+# A roll's two ends. $KEY$ is the title, $GOOD$ good or bad.
+kehillah_sm_toast_effect = {
+	send_interface_toast = {
+		type = event_toast_effect_$GOOD$
+		title = $KEY$
+		left_icon = scope:kehillah_sm_man
+		right_icon = scope:kehillah_sm_lord
+		$EFFECT$ = yes
+	}
+}
+
+# --- The hidden events. Scope: the player.
+# The student comes, as a guest who goes home after (compare
+# kehillah_yeshiva_travelling_student_effect).
+kehillah_sm_student_comes_effect = {
+	if = {
+		limit = {
+			scope:kehillah_sm_student ?= {
+				is_alive = yes
+				kehillah_yeshiva_sendable_student_trigger = yes
+			}
+			exists = scope:kehillah_sm_lord.primary_title
+		}
+		primary_title = { save_scope_as = kehillah_enroll_title }
+		scope:kehillah_sm_lord.primary_title = { save_scope_as = kehillah_student_home }
+		add_visiting_courtier = scope:kehillah_sm_student
+		scope:kehillah_sm_student = {
+			set_variable = { name = kehillah_student_home value = scope:kehillah_student_home }
+			add_character_flag = kehillah_visiting_student
+			kehillah_yeshiva_enroll_effect = yes
+		}
+		debug_log = "kehillah_sm_student_comes_effect: the student is here"
+	}
+}
+kehillah_sm_man_comes_home_effect = {
+	if = {
+		limit = {
+			scope:kehillah_sm_man ?= {
+				is_alive = yes
+				is_ruler = no
+				NOT = { is_courtier_of = root }
+			}
+		}
+		if = {
+			limit = {
+				scope:kehillah_sm_lord ?= { is_alive = yes }
+				scope:kehillah_sm_man = {
+					is_councillor = yes
+					is_courtier_of = scope:kehillah_sm_lord
+				}
+			}
+			scope:kehillah_sm_lord = { fire_councillor = scope:kehillah_sm_man }
+		}
+		add_courtier = scope:kehillah_sm_man
+		debug_log = "kehillah_sm_man_comes_home_effect: he is home"
+	}
+}
+# The other one goes the way he went, and is heard of in turn.
+kehillah_sm_better_goes_effect = {
+	if = {
+		limit = {
+			scope:kehillah_sm_better ?= { is_alive = yes is_courtier_of = root }
+			scope:kehillah_sm_lord ?= { is_alive = yes }
+		}
+		scope:kehillah_sm_better = { save_scope_as = kehillah_ct_placed }
+		scope:kehillah_sm_lord = { save_scope_as = kehillah_ct_lord }
+		clear_saved_scope = kehillah_ct_old_judge
+		clear_saved_scope = kehillah_ct_judges
+		if = {
+			limit = { exists = scope:kehillah_sm_judge }
+			save_scope_value_as = { name = kehillah_ct_judges value = yes }
+		}
+		kehillah_ct_man_takes_post_effect = yes
+		kehillah_sm_man_comes_home_effect = yes
+	}
+}

@@ -1,0 +1,302 @@
+﻿namespace = kehillah_sent
+
+# =====================================================================
+# A MAN WE SENT (2026-12-28). Some months after one of ours took a post in
+# another community (kehillah_ct_man_takes_post_effect), one letter.
+# docs/implementation/2026-12-28-sent-man-follow-ups.md
+#
+#   .0001  hidden, on the man: is he still there, and which letter comes
+#   .0011 .0012 .0013  hidden, on the player: a student comes, he comes
+#          home, a better one goes in his place
+#   .0100  he does well
+#   .0200  he does badly, or is miserable
+#   .0300  they want to keep him
+#
+# Saved scopes: kehillah_sm_man, _lord (who leads the place now), _leader (the
+# player), _judge if he is their judge and not a teacher, _unfit if he knows
+# too little for the post, and where there is one _bride, _student, _better.
+# =====================================================================
+
+kehillah_sent.0001 = {
+	type = character_event
+	hidden = yes
+	trigger = { has_variable = kehillah_sm_leader }
+	immediate = { kehillah_sm_follow_up_effect = yes }
+}
+kehillah_sent.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_student_comes_effect = yes }
+}
+kehillah_sent.0012 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_man_comes_home_effect = yes }
+}
+kehillah_sent.0013 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_better_goes_effect = yes }
+}
+
+# HE DOES WELL.
+kehillah_sent.0100 = {
+	type = character_event
+	title = kehillah_sent.0100.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_judge } desc = kehillah_sent.0100.desc_judge }
+			desc = kehillah_sent.0100.desc_teacher
+		}
+		triggered_desc = { trigger = { exists = scope:kehillah_sm_student } desc = kehillah_sent.0100.desc_student }
+		desc = kehillah_sent.0100.desc_end
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_sm_man animation = happiness }
+	lower_left_portrait = scope:kehillah_sm_student
+	lower_right_portrait = scope:kehillah_sm_lord
+
+	trigger = {
+		scope:kehillah_sm_man ?= { is_alive = yes }
+		scope:kehillah_sm_lord ?= { is_alive = yes }
+	}
+	immediate = { kehillah_sm_pick_student_effect = yes }
+
+	# His cases, for a book of our own; the answers take our evenings.
+	option = {
+		name = kehillah_sent.0100.a
+		trigger = {
+			exists = scope:kehillah_sm_judge
+			kehillah_sefer_can_write_trigger = yes
+			kehillah_spark_can_hold_responsa_trigger = yes
+		}
+		custom_tooltip = kehillah_sent.0100.a.tt
+		hidden_effect = { trigger_event = { id = kehillah_spark.0007 days = 1 } }
+		kehillah_sm_follows_us_effect = yes
+		add_stress = minor_stress_gain
+		scope:kehillah_sm_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	}
+
+	# A student, whom the chest feeds.
+	option = {
+		name = kehillah_sent.0100.b
+		trigger = {
+			exists = scope:kehillah_sm_student
+			kehillah_communal_funds_value >= kehillah_sm_keep_cost_value
+		}
+		show_as_unavailable = { exists = scope:kehillah_sm_student }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sm_keep_cost_value }
+		custom_tooltip = kehillah_sent.0100.b.tt
+		hidden_effect = { trigger_event = kehillah_sent.0011 }
+	}
+
+	# Nothing.
+	option = {
+		name = kehillah_sent.0100.c
+		scope:kehillah_sm_man = {
+			add_learning_skill = 1
+			add_opinion = { target = root modifier = grateful_opinion opinion = 20 }
+		}
+		scope:kehillah_sm_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_sm_known_yeshiva_effect = yes
+	}
+
+	# A favor from their leader. He is the one who has to ask.
+	option = {
+		name = kehillah_sent.0100.d
+		trigger = { can_add_hook = { type = favor_hook target = scope:kehillah_sm_lord } }
+		show_as_unavailable = { always = yes }
+		add_hook = { type = favor_hook target = scope:kehillah_sm_lord }
+		scope:kehillah_sm_man = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+	}
+}
+
+# HE DOES BADLY. Their leader writes if he cannot or will not do the work; else he writes himself.
+kehillah_sent.0200 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_they_write } desc = kehillah_sent.0200.t_lord }
+			desc = kehillah_sent.0200.t_man
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_unfit exists = scope:kehillah_sm_judge } desc = kehillah_sent.0200.desc_unfit_judge }
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_unfit } desc = kehillah_sent.0200.desc_unfit_teacher }
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_they_write } desc = kehillah_sent.0200.desc_lazy }
+			triggered_desc = {
+				trigger = { scope:kehillah_sm_lord = { opinion = { target = scope:kehillah_sm_man value < 0 } } }
+				desc = kehillah_sent.0200.desc_disliked
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_sm_judge scope:kehillah_sm_lord = { kehillah_sm_divided_trigger = yes } }
+				desc = kehillah_sent.0200.desc_divided_judge
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_sm_lord = { kehillah_sm_divided_trigger = yes } }
+				desc = kehillah_sent.0200.desc_divided_teacher
+			}
+			desc = kehillah_sent.0200.desc_lonely
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_they_write } desc = kehillah_sent.0200.desc_lord_end }
+			desc = kehillah_sent.0200.desc_man_end
+		}
+		triggered_desc = { trigger = { exists = scope:kehillah_sm_better } desc = kehillah_sent.0200.desc_better }
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = worry }
+	right_portrait = { character = scope:kehillah_sm_man animation = sadness }
+	lower_left_portrait = scope:kehillah_sm_better
+	lower_right_portrait = scope:kehillah_sm_lord
+
+	trigger = {
+		scope:kehillah_sm_man ?= { is_alive = yes }
+		scope:kehillah_sm_lord ?= { is_alive = yes }
+	}
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					exists = scope:kehillah_sm_unfit
+					scope:kehillah_sm_man = { has_trait = lazy }
+				}
+			}
+			save_scope_value_as = { name = kehillah_sm_they_write value = yes }
+		}
+		kehillah_sm_pick_better_effect = yes
+	}
+
+	# He comes home, and they have nobody.
+	option = {
+		name = kehillah_sent.0200.a
+		kehillah_sm_send_home_effect = yes
+		scope:kehillah_sm_man = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kehillah_sm_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		add_prestige = minor_prestige_loss
+	}
+
+	# Letters: to their leader for him, and to him about the work.
+	option = {
+		name = kehillah_sent.0200.b
+		duel = {
+			skill = learning
+			value = medium_skill_rating
+			50 = {
+				desc = kehillah_sent.0200.b.win
+				compare_modifier = { value = scope:duel_value multiplier = 2.5 min = -30 max = 30 }
+				compare_modifier = { target = scope:kehillah_sm_man value = learning multiplier = 2 offset = inverted_medium_skill_rating min = -19 max = 19 }
+				kehillah_sm_toast_effect = { GOOD = good KEY = kehillah_sent.0200.b.win EFFECT = kehillah_sm_steadied_effect }
+			}
+			50 = {
+				desc = kehillah_sent.0200.b.lose
+				compare_modifier = { value = scope:duel_value multiplier = -2.5 min = -30 max = 30 }
+				compare_modifier = { target = scope:kehillah_sm_man value = learning multiplier = -2 offset = inverted_medium_skill_rating min = -19 max = 19 }
+				kehillah_sm_toast_effect = { GOOD = bad KEY = kehillah_sent.0200.b.lose EFFECT = kehillah_sm_turned_out_effect }
+			}
+		}
+	}
+
+	# Someone better goes.
+	option = {
+		name = kehillah_sent.0200.c
+		trigger = { exists = scope:kehillah_sm_better }
+		custom_tooltip = kehillah_sent.0200.c.tt
+		custom_tooltip = kehillah_sm_home_tt
+		hidden_effect = { trigger_event = kehillah_sent.0013 }
+		scope:kehillah_sm_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+		scope:kehillah_sm_man = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# THEY WANT TO KEEP HIM.
+kehillah_sent.0300 = {
+	type = character_event
+	title = kehillah_sent.0300.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_sm_bride ?= { is_child_of = scope:kehillah_sm_lord } }
+				desc = kehillah_sent.0300.desc_child
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_bride } desc = kehillah_sent.0300.desc_marry }
+			triggered_desc = { trigger = { exists = scope:kehillah_sm_judge } desc = kehillah_sent.0300.desc_judge }
+			desc = kehillah_sent.0300.desc_teacher
+		}
+		desc = kehillah_sent.0300.desc_end
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_sm_man animation = personality_honorable }
+	lower_left_portrait = scope:kehillah_sm_bride
+	lower_right_portrait = scope:kehillah_sm_lord
+
+	trigger = {
+		scope:kehillah_sm_man ?= { is_alive = yes }
+		scope:kehillah_sm_lord ?= { is_alive = yes }
+	}
+	immediate = {
+		save_scope_value_as = { name = kehillah_sm_price value = kehillah_sm_price_value }
+	}
+
+	option = {
+		name = kehillah_sent.0300.a
+		custom_tooltip = kehillah_sm_stays_tt
+		kehillah_sm_marries_effect = yes
+		kehillah_sm_follows_us_effect = yes
+		scope:kehillah_sm_man = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+		scope:kehillah_sm_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+	}
+
+	# He decides.
+	option = {
+		name = kehillah_sent.0300.b
+		random_list = {
+			50 = {
+				desc = kehillah_sent.0300.b.win
+				opinion_modifier = { who = scope:kehillah_sm_man opinion_target = root multiplier = 0.3 min = -25 max = 25 }
+				modifier = { add = 15 scope:kehillah_sm_man = { is_close_or_extended_family_of = root } }
+				modifier = { add = 10 scope:kehillah_sm_man = { has_trait = humble } }
+				modifier = { add = -10 scope:kehillah_sm_man = { has_trait = ambitious } }
+				modifier = { add = -10 scope:kehillah_sm_man = { has_trait = stubborn } }
+				modifier = { add = -15 exists = scope:kehillah_sm_bride desc = kehillah_sent.0300.b.bride }
+				kehillah_sm_toast_effect = { GOOD = good KEY = kehillah_sent.0300.b.win EFFECT = kehillah_sm_he_comes_effect }
+			}
+			50 = {
+				desc = kehillah_sent.0300.b.lose
+				kehillah_sm_toast_effect = { GOOD = bad KEY = kehillah_sent.0300.b.lose EFFECT = kehillah_sm_he_stays_effect }
+			}
+		}
+	}
+
+	# They pay for his years of study.
+	option = {
+		name = kehillah_sent.0300.c
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_sent.0300.c.poor
+				scope:kehillah_sm_lord = { kehillah_communal_funds_value >= scope:kehillah_sm_price }
+			}
+		}
+		show_as_unavailable = { always = yes }
+		duel = {
+			skill = diplomacy
+			target = scope:kehillah_sm_lord
+			50 = {
+				desc = kehillah_sent.0300.c.win
+				compare_modifier = { value = scope:duel_value multiplier = 3 min = -40 max = 40 }
+				kehillah_sm_toast_effect = { GOOD = good KEY = kehillah_sent.0300.c.win EFFECT = kehillah_sm_they_pay_effect }
+			}
+			50 = {
+				desc = kehillah_sent.0300.c.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3 min = -40 max = 40 }
+				kehillah_sm_toast_effect = { GOOD = bad KEY = kehillah_sent.0300.c.lose EFFECT = kehillah_sm_they_refuse_effect }
+			}
+		}
+	}
+}

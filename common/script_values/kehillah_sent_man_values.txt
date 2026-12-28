@@ -1,0 +1,71 @@
+﻿# =====================================================================
+# A MAN WE SENT (2026-12-28). docs/implementation/2026-12-28-sent-man-follow-ups.md
+# =====================================================================
+# Learning the post asks for.
+kehillah_sm_judge_learning = 14
+kehillah_sm_teacher_learning = 11
+# Scope: the man. How far he is above what the post asks (or below, if negative).
+kehillah_sm_fit_value = {
+	value = learning
+	if = {
+		limit = { var:kehillah_sm_post ?= flag:judge }
+		subtract = kehillah_sm_judge_learning
+	}
+	else = { subtract = kehillah_sm_teacher_learning }
+}
+
+# --- Which scene comes: the weight of each. Scope: the man; scope:kehillah_sm_lord,
+# scope:kehillah_sm_leader and perhaps scope:kehillah_sm_bride are saved.
+kehillah_sm_well_weight_value = {
+	value = kehillah_sm_fit_value
+	multiply = 5
+	add = 30
+	if = { limit = { has_trait = diligent } add = 10 }
+	if = { limit = { has_trait = patient } add = 10 }
+	if = { limit = { has_trait = just } add = 10 }
+	if = { limit = { has_trait = gregarious } add = 10 }
+	if = { limit = { opinion = { target = scope:kehillah_sm_leader value >= 40 } } add = 10 }
+	min = 5
+}
+kehillah_sm_fail_weight_value = {
+	value = kehillah_sm_fit_value
+	multiply = -5
+	add = 20
+	if = { limit = { has_trait = lazy } add = 20 }
+	if = { limit = { has_trait = impatient } add = 10 }
+	if = { limit = { has_trait = arrogant } add = 10 }
+	if = { limit = { has_trait = shy } add = 10 }
+	if = { limit = { scope:kehillah_sm_lord = { opinion = { target = scope:kehillah_sm_man value < 0 } } } add = 20 }
+	if = { limit = { scope:kehillah_sm_lord = { kehillah_sm_divided_trigger = yes } } add = 20 }
+	if = { limit = { scope:kehillah_sm_lord = { kehillah_sm_hostile_host_trigger = yes } } add = 10 }
+	min = 5
+}
+kehillah_sm_stay_weight_value = {
+	value = kehillah_sm_fit_value
+	multiply = 2
+	add = 15
+	if = { limit = { exists = scope:kehillah_sm_bride } add = 15 }
+	if = { limit = { scope:kehillah_sm_lord = { opinion = { target = scope:kehillah_sm_man value >= 20 } } } add = 15 }
+	if = { limit = { opinion = { target = scope:kehillah_sm_leader value < 0 } } add = 10 }
+	min = 5
+}
+# Below this, nobody asks him to stay for good.
+kehillah_sm_stay_least_fit = -3
+
+# --- Gold of the chest. Scope: the player.
+# A student's bed and board.
+kehillah_sm_keep_cost_value = {
+	value = 15
+	multiply = kehillah_aid_era_value
+	round = yes
+}
+# What a community pays for the years a man studied with us.
+kehillah_sm_price_value = {
+	value = 40
+	multiply = kehillah_aid_era_value
+	round = yes
+}
+# Fame of the yeshiva whose man is well spoken of.
+kehillah_sm_fame = 3
+# How much more learned someone must be before he is worth sending instead.
+kehillah_sm_better_by = 3

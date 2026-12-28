@@ -1,0 +1,69 @@
+﻿# =====================================================================
+# A MAN WE SENT (2026-12-28): what he and his new community are like.
+# docs/implementation/2026-12-28-sent-man-follow-ups.md
+# =====================================================================
+
+# Scope: the man; scope:kehillah_sm_lord leads the place. He is still at the post.
+kehillah_sm_at_post_trigger = {
+	is_alive = yes
+	is_incapable = no
+	is_courtier_of = scope:kehillah_sm_lord
+	trigger_if = {
+		limit = { var:kehillah_sm_post ?= flag:judge }
+		scope:kehillah_sm_lord = { cp:councillor_court_chaplain ?= scope:kehillah_sm_man }
+	}
+}
+# Scope: the leader of the place. He can be written to.
+kehillah_sm_lord_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = domicile.domicile_location
+}
+# Scope: the player who sent him. He leads a community still.
+kehillah_sm_leader_trigger = {
+	is_alive = yes
+	is_ai = no
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+}
+# Scope: the player. The letter waits: he is away or in prison, or had one like it within the year.
+kehillah_sm_leader_busy_trigger = {
+	OR = {
+		kehillah_away_from_study_trigger = yes
+		is_imprisoned = yes
+		has_variable = kehillah_sm_lately
+	}
+}
+# Scope: the leader of the place. The town is divided.
+kehillah_sm_divided_trigger = {
+	primary_title = {
+		has_variable = kehillah_var_stability
+		var:kehillah_var_stability < kehillah_band_strained_threshold
+	}
+}
+# Scope: the leader of the place. The ruler of the land wants the Jews gone.
+kehillah_sm_hostile_host_trigger = {
+	domicile.domicile_location.county.holder ?= { kehillah_outlook_convinced_trigger = yes }
+}
+# Scope: a courtier there. Someone he could marry.
+kehillah_sm_bride_trigger = {
+	is_adult = yes
+	is_ai = yes
+	is_ruler = no
+	is_married = no
+	is_betrothed = no
+	is_imprisoned = no
+	is_incapable = no
+	age <= 45
+	faith = scope:kehillah_sm_man.faith
+	can_marry_character_trigger = { CHARACTER = scope:kehillah_sm_man }
+}
+# Scope: a courtier there. A student who could come to our yeshiva.
+kehillah_sm_student_trigger = {
+	NOT = { this = scope:kehillah_sm_man }
+	kehillah_yeshiva_sendable_student_trigger = yes
+	faith = scope:kehillah_sm_leader.faith
+}
