@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**More communities at the three starts, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** Twenty-two new communities and five older ones at new dates, in Iraq, Khurasan, the Caucasus, southern Italy and Byzantium: 12 more in 867, 16 in 1066, 17 in 1178. Nineteen invented leaders were renamed, so that no two leaders of a community share a first name between starts. [How it was built and what to look at](docs/implementation/2026-12-28-more-communities.md); [the towns, leaders and sources](docs/scenarios/2026-12-28-more-communities.md).
+
 **Headgear under a decree, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** While a badge decree is enforced, the men of the community wear a pointed hat in the decree's colour under a Latin lord, or a yellow turban under a Muslim one. It ends with the decree, or when a man leaves. [Who wears it, how it ends and what to look at](docs/implementation/2026-12-28-decree-headgear.md).
 
 **Notification audit, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** Icons fit their subjects; peaceful news of other communities needs range and dealings; an attack, expulsion or persecution elsewhere is an event in diplomatic range and a line in the feed outside it. New alerts for an affordable upgrade and a waiting inspiration. [Every message, before and after, and what to look at](docs/implementation/2026-12-28-notification-fixes.md).
