@@ -1,0 +1,102 @@
+﻿# One town sent away (docs/implementation/2026-12-28-realm-wide-crises.md, stage B), 2026-12-28.
+# A sovereign expels a single community only when the lord of its town asks for it, and there is a
+# story behind it: two causes, or one and a hostile lord of the town. The causes, on the community
+# title, each for ten years:
+#   kehillah_town_cause_crisis      a crisis ended at the gates or worse (kehillah_crisis_resolve_effect)
+#   kehillah_town_cause_messiah     it followed a Messiah (kehillah_ms_answer_effect)
+#   kehillah_town_cause_accusation  an accusation nobody disproved (kehillah_accusation_roll_effect)
+# and, as they stand today, the town lord's debt to the community and a grievance against its tax
+# collector (kehillah_farm_grievance_set_effect).
+
+# Scope: a community title. The lord of its town owes it money.
+kehillah_town_cause_debt_trigger = {
+	save_temporary_scope_as = kehillah_town_debt_title
+	exists = holder.domicile.domicile_location.county.holder
+	holder.domicile.domicile_location.county.holder = {
+		kehillah_owes_community_trigger = { TITLE = scope:kehillah_town_debt_title }
+	}
+}
+
+kehillah_town_cause_tax_trigger = { has_variable = kehillah_farm_grievance_collector }
+
+# Scope: a community title.
+kehillah_town_edict_story_trigger = {
+	exists = holder.domicile.domicile_location.county.holder
+	OR = {
+		kehillah_town_causes_value >= 2
+		AND = {
+			kehillah_town_causes_value >= 1
+			holder.domicile.domicile_location.county.holder = { kehillah_outlook_band_value <= -2 }
+		}
+	}
+}
+
+# Scope: a community title. The lord of its town wants it gone, or the sovereign RULER holds the town
+# himself. A player who holds the town is not made to ask.
+kehillah_town_lord_asks_trigger = {
+	exists = holder.domicile.domicile_location.county.holder
+	holder.domicile.domicile_location.county.holder = {
+		OR = {
+			this = $RULER$
+			AND = {
+				is_ai = yes
+				kehillah_outlook_band_value <= -1
+			}
+		}
+	}
+}
+
+# Scope: a community title. RULER may send this one community away.
+kehillah_town_edict_allowed_trigger = {
+	kehillah_town_lord_asks_trigger = { RULER = $RULER$ }
+	kehillah_town_edict_story_trigger = yes
+}
+
+# Scope: a community title. The lord of its town takes the matter to RULER this year.
+kehillah_town_edict_may_ask_trigger = {
+	kehillah_decree_joins_trigger = { LORD = $RULER$ }
+	NOT = { holder.domicile.domicile_location.county.holder = $RULER$ }
+	NOT = { has_variable = kehillah_town_edict_asked }
+	NOT = { has_variable = kehillah_crisis_royal_protection }
+	NOT = { kehillah_decree_busy_trigger = yes }
+	holder = {
+		NOT = { kehillah_expulsion_pending_trigger = yes }
+		NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
+	}
+	kehillah_town_edict_allowed_trigger = { RULER = $RULER$ }
+}
+
+# --- Leave to stay ---
+
+# Scope: a Kehillah leader. The ruler over his town has sold this community leave to stay, and the
+# leave still runs. It names the ruler, so it ends with him.
+kehillah_has_leave_to_stay_trigger = {
+	exists = primary_title.var:kehillah_leave_to_stay
+	exists = domicile.domicile_location.county.holder.top_liege
+	primary_title.var:kehillah_leave_to_stay = domicile.domicile_location.county.holder.top_liege
+}
+
+# Scope: a Kehillah leader. The realm's ban stands over him, the communities have pleaded together
+# and been refused, and he has not asked for leave yet.
+kehillah_leave_may_ask_trigger = {
+	kehillah_expulsion_pending_trigger = yes
+	kehillah_host_bans_jewish_settlement_trigger = yes
+	primary_title = {
+		has_variable = kehillah_appeal_refused
+		NOT = { has_variable = kehillah_crisis_targeted_expulsion }
+		NOT = { has_variable = kehillah_expulsion_defiant }
+		NOT = { has_variable = kehillah_leave_asked }
+	}
+}
+
+# Scope: a ruler. He would sell such leave: a player decides for himself.
+kehillah_leave_sells_trigger = {
+	OR = {
+		is_ai = no
+		kehillah_outlook_band_value > -2
+		has_trait = greedy
+	}
+}
+
+# Scope: a ruler. Fewer communities than the limit have bought leave from him.
+kehillah_leave_room_trigger = { kehillah_leave_count_value < kehillah_leave_most }

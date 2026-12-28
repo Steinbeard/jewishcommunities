@@ -881,7 +881,10 @@ kehillah_crisis.0044 = {
 kehillah_crisis.0200 = {
  type = character_event
  title = kehillah_crisis.0200.t
- desc = kehillah_crisis.0200.desc
+ desc = {
+  desc = kehillah_crisis.0200.desc
+  triggered_desc = { trigger = { exists = scope:kehillah_town_lord } desc = kehillah_crisis.0200.lord_asks }
+ }
  theme = diplomacy
  left_portrait = { character = root animation = thinking }
  right_portrait = { character = scope:kehillah_crisis_title.holder animation = worry }
@@ -894,6 +897,17 @@ kehillah_crisis.0200 = {
   scope:kehillah_crisis_title = {
    set_variable = { name = kehillah_crisis_judgement_sent value = yes }
    set_variable = { name = kehillah_crisis_ruler value = root }
+  }
+  # 2026-12-28: he can send one town away only at its own lord's word, and with a story behind it.
+  clear_saved_scope = kehillah_town_lord
+  if = {
+   limit = {
+    scope:kehillah_crisis_title = {
+     kehillah_town_edict_allowed_trigger = { RULER = root }
+     NOT = { holder.domicile.domicile_location.county.holder = root }
+    }
+   }
+   scope:kehillah_crisis_title.holder.domicile.domicile_location.county.holder = { save_scope_as = kehillah_town_lord }
   }
  }
  option = {
@@ -924,8 +938,18 @@ kehillah_crisis.0200 = {
  }
  option = {
   name = kehillah_crisis.0200.d
-  trigger = { kehillah_outlook_band_value <= -1 scope:kehillah_crisis_title.var:kehillah_crisis_had_protection = 0 }
+  trigger = {
+   kehillah_outlook_band_value <= -1
+   scope:kehillah_crisis_title.var:kehillah_crisis_had_protection = 0
+   scope:kehillah_crisis_title = { kehillah_town_edict_allowed_trigger = { RULER = root } }
+  }
   scope:kehillah_crisis_title = { set_variable = { name = kehillah_crisis_response value = 4 } }
+  hidden_effect = {
+   if = {
+    limit = { exists = scope:kehillah_town_lord }
+    scope:kehillah_crisis_title = { set_variable = { name = kehillah_town_edict_lord value = scope:kehillah_town_lord } }
+   }
+  }
   ai_chance = { base = 5 modifier = { add = 15 kehillah_outlook_band_value = -1 } modifier = { add = 35 kehillah_outlook_band_value <= -2 } modifier = { add = 20 has_trait = zealous } }
  }
  after = {

@@ -1,0 +1,104 @@
+﻿# One town sent away, and leave to stay (docs/implementation/2026-12-28-realm-wide-crises.md, stage
+# B), 2026-12-28. The edict itself, its hearing and its end are the ones that already existed
+# (kehillah_crisis_targeted_expulsion_effect).
+
+# Scope: a community title. CAUSE: crisis, messiah, accusation.
+kehillah_town_cause_effect = {
+	set_variable = { name = kehillah_town_cause_$CAUSE$ value = yes years = kehillah_town_cause_years }
+}
+
+# Scope: a Kehillah leader, on his yearly pass. The lord of his town may take the matter to the
+# sovereign.
+kehillah_town_edict_try_effect = {
+	domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_town_sovereign }
+	primary_title = {
+		if = {
+			limit = {
+				exists = scope:kehillah_town_sovereign
+				kehillah_town_edict_may_ask_trigger = { RULER = scope:kehillah_town_sovereign }
+			}
+			random = {
+				chance = kehillah_town_edict_ask_chance
+				kehillah_town_edict_ask_effect = yes
+			}
+		}
+	}
+}
+
+# Scope: a community title; scope:kehillah_town_sovereign. The yearly pass, or the console.
+kehillah_town_edict_ask_effect = {
+	set_variable = { name = kehillah_town_edict_asked value = yes years = kehillah_town_edict_ask_years }
+	save_scope_as = kehillah_town_title
+	holder = { save_scope_as = kehillah_town_leader }
+	holder.domicile.domicile_location.county.holder = { save_scope_as = kehillah_town_lord }
+	scope:kehillah_town_sovereign = { trigger_event = kehillah_town_edict.0001 }
+	debug_log = "kehillah_town_edict: a town's lord asks the sovereign to send its Jews away"
+	debug_log_scopes = yes
+}
+
+# Scope: a Kehillah leader, hidden (kehillah_stay.0001). He asks the ruler for leave to stay. A
+# computer ruler who would sell has been checked by the decision; a player gets a letter.
+kehillah_leave_ask_effect = {
+	save_scope_as = kehillah_leave_leader
+	primary_title = {
+		save_scope_as = kehillah_leave_title
+		set_variable = { name = kehillah_leave_asked value = yes }
+	}
+	save_scope_value_as = { name = kehillah_leave_price value = kehillah_leave_price_value }
+	domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_leave_ruler }
+	scope:kehillah_leave_ruler ?= {
+		if = {
+			limit = { is_ai = yes }
+			scope:kehillah_leave_leader = { kehillah_leave_grant_effect = yes }
+		}
+		else = { trigger_event = kehillah_stay.0002 }
+	}
+}
+
+# Scope: a Kehillah leader. He pays and stays, if all of it still holds. Saved: kehillah_leave_title,
+# _ruler, _price.
+kehillah_leave_grant_effect = {
+	if = {
+		limit = {
+			kehillah_expulsion_pending_trigger = yes
+			kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_leave_ruler }
+			kehillah_communal_funds_value >= scope:kehillah_leave_price
+			scope:kehillah_leave_ruler = { kehillah_leave_room_trigger = yes }
+		}
+		send_interface_toast = {
+			type = event_toast_effect_good
+			title = kehillah_leave_granted_t
+			desc = kehillah_leave_granted_d
+			left_icon = scope:kehillah_leave_ruler
+			kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_leave_ruler AMOUNT = scope:kehillah_leave_price }
+		}
+		kehillah_expulsion_clear_effect = yes
+		primary_title = {
+			set_variable = { name = kehillah_leave_to_stay value = scope:kehillah_leave_ruler years = kehillah_leave_years }
+		}
+		debug_log = "kehillah_leave: a community has bought leave to stay"
+	}
+	else = { kehillah_leave_refused_effect = yes }
+}
+
+# Scope: a Kehillah leader.
+kehillah_leave_refused_effect = {
+	send_interface_toast = {
+		type = event_toast_effect_bad
+		title = kehillah_leave_refused_t
+		desc = kehillah_leave_refused_d
+		left_icon = scope:kehillah_leave_ruler
+	}
+	debug_log = "kehillah_leave: refused"
+}
+
+# Scope: a ruler who bans the Jews anew (kehillah_expulsion_proclaim_effect). What he sold before is
+# void.
+kehillah_leave_void_effect = {
+	save_scope_as = kehillah_leave_voider
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { var:kehillah_leave_to_stay ?= scope:kehillah_leave_voider }
+		remove_variable = kehillah_leave_to_stay
+	}
+}

@@ -1,4 +1,4 @@
-**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stage A of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end.
+**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stages A and B of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end.
 
 # Crises of a whole realm
 
@@ -26,6 +26,23 @@ A repeal, a new lord's review and a refused petition now each count once and rea
 
 The faith's pressure, the realm's record, the news to players elsewhere, the stirring of messianic hopes, the chance that the settlement law hardens, and every change in the ruler's outlook. Each used to happen once per community.
 
+## Stage B: expulsion
+
+**The realm's ban** works as before: one edict for each community, one hearing, one answer. Two changes: it now stirs messianic hopes once a year at most for a ruler, not once for each community, and a community can buy leave to stay.
+
+**One town alone** is expelled only when two things hold:
+- **Its own lord wants it.** A computer lord who is at least cold to the Jews, or the sovereign himself where he holds the town.
+- **There is a story behind it**: two causes, or one cause and a hostile lord of the town. The causes are a crisis that brought a host to the gates, a Messiah the community followed, an accusation nobody exposed as a lie (each remembered for ten years), a debt the lord owes the community, and the grievance against its tax collector.
+
+Three roads lead there, and all three check this (`kehillah_town_edict_allowed_trigger`):
+1. **New:** each year the lord of a town with a story may take it to the sovereign (`kehillah_town_edict.0001`). A computer sovereign answers by his outlook; a player chooses. If he refuses, the community hears who asked.
+2. The ruler's judgement after a crisis (`kehillah_crisis.0200`). The option to revoke residence was open to any cold ruler before.
+3. The lord of Jerusalem and a Messiah's followers (`kehillah_ms_rulers.0011`). The edict falls only on the communities that meet the test, and the option hides when none does.
+
+The edict is the old one-town edict, with its hearing and its year. Its text names the lord who asked.
+
+**Leave to stay** (*Buy Leave to Stay*, a decision). It appears once the ruler has heard the common plea and let the edict stand, never for an edict on one town, and once under each edict. The chest pays the ruler; the community's edict is cleared for ten years or until that ruler no longer rules there. Two communities in a realm at most. A computer ruler sells unless he is hostile and not greedy; a player ruler gets an event. When the leave ends, the quarterly pass brings a new edict. A new ban by the same ruler voids it.
+
 ## Choices and departures
 
 - **The hearing runs for every realm**, also where no player lives. The evaluation suggested a hidden roll there. One path is simpler to test.
@@ -40,6 +57,9 @@ The faith's pressure, the realm's record, the news to players elsewhere, the sti
 - **The town's quarterly roll** lost both decrees; their weight went to "only talk", so the other incidents come no oftener.
 - **Law icons** are copies of the settlement law's.
 - **Older saves:** a decree under way becomes a realm decree with one community. A reserved one is dropped.
+
+- **A player who holds a town cannot ask** the sovereign to expel its Jews. The proposal does not say he should.
+- **Two of the evaluation's causes are left out:** rivals in trade (only the tax grievance is read) and a quarrel over a convert, which leaves no lasting mark.
 
 ## Every number
 
@@ -60,6 +80,11 @@ The faith's pressure, the realm's record, the news to players elsewhere, the sti
 | The ruler's mind | enforced: hostile +20, cold +10, zealous +15, stubborn +10, his own idea +15, his chaplain's +5. Laid aside: greedy +20, in debt +15, merchants' idea +15. Withdrawn: protective +20, well-disposed +10, cold -10, hostile -20, just +10, compassionate +10, zealous -10 | same |
 | A share of silver | the small bribe; alone, the full bribe | same |
 | Outlook | withdrawn +3; enforced after a warning -5 | same |
+| A cause is remembered; the same lord asks again after | 10 years each | `kehillah_town_edict_values.txt` |
+| A lord with a story asks | 15% a year | same |
+| The sovereign's answer (computer) | refuse 60; grant 20, cold +20, hostile +50, zealous +15, just x0.5, well-disposed x0.3, protective never | `kehillah_town_edict_events.txt` |
+| Leave to stay | 1.5 times the ransom, 10 years, 2 communities in a realm | `kehillah_town_edict_values.txt` |
+| A computer leader asks for leave | 40 of 100 every three months; stubborn +20, greedy -20 | `kehillah_expulsion_decisions.txt` |
 
 **Expected frequency** (reckoned, not counted): about 1.5 to 2.5% a year for an ordinary Christian ruler, less than 1% for a friendly one, 5 to 8% for a hostile one with a hostile head of faith. With the ten years' rest, that is about one decree in a realm every 40 to 60 years, and one every 20 to 30 under hostile rulers.
 
@@ -80,6 +105,9 @@ Console: `event kehillah_realm_crisis_debug.N <character id>`, on a ruler or on 
 11. Give one community an attack first, then `.1`: it stays in its own crisis, and still receives the verdict.
 12. Leave the game running for 30 years without a player and count decrees.
 13. Load an older save with a decree under way.
+14. **One town:** `.11` on a leader whose town has its own lord: the sovereign gets the event, and the edict that follows names that lord. `.14` shows the causes. Check that the sovereign's other communities have no edict.
+15. After a real crisis, the judgement offers to revoke residence only when the test holds (`.12` writes two causes first).
+16. **Leave to stay:** ban the Jews, plead, be refused (or `.13`), take the decision. The chest pays the sum shown, the edict ends, and no new one starts at the next quarter. Kill the ruler: an edict comes within a quarter if the heir keeps the ban. A third community cannot buy.
 
 ## Not built
 

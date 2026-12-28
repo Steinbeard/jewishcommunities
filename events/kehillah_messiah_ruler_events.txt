@@ -242,7 +242,18 @@ kehillah_ms_rulers.0011 = {
 	}
 	option = {
 		name = kehillah_ms_rulers.0011.expel
-		trigger = { scope:kms_mine_follow >= 1 }
+		# 2026-12-28: only a town whose own lord wants them gone, with a second cause or a hostile lord.
+		trigger = {
+			scope:kms_mine_follow >= 1
+			scope:kms_region = {
+				any_in_list = {
+					variable = kms_support
+					kehillah_decree_joins_trigger = { LORD = root }
+					NOT = { holder = scope:kms_man }
+					kehillah_town_edict_allowed_trigger = { RULER = root }
+				}
+			}
+		}
 		custom_tooltip = kehillah_ms_rulers.0011.expel.tt
 		save_scope_value_as = { name = kms_lord_says value = flag:expel }
 		hidden_effect = { trigger_event = kehillah_ms_rulers.0012 }
@@ -338,6 +349,7 @@ kehillah_ms_rulers.0012 = {
 							government_has_flag = government_is_kehillah
 							kehillah_is_host_of_community_trigger = { HOST = scope:kms_lord }
 						}
+						kehillah_town_edict_allowed_trigger = { RULER = scope:kms_lord }
 					}
 					holder = { kehillah_crisis_targeted_expulsion_effect = yes }
 				}

@@ -1,0 +1,47 @@
+﻿# One town sent away, and leave to stay bought from a banning ruler
+# (docs/implementation/2026-12-28-realm-wide-crises.md, stage B), 2026-12-28. Every number.
+
+# Years a cause is remembered, and years before the same town's lord asks again.
+kehillah_town_cause_years = 10
+kehillah_town_edict_ask_years = 10
+# The chance, each year, that a town's lord with a story takes it to the sovereign.
+kehillah_town_edict_ask_chance = 15
+
+# Scope: a community title. How many causes stand against it.
+kehillah_town_causes_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_town_cause_crisis } add = 1 }
+	if = { limit = { has_variable = kehillah_town_cause_messiah } add = 1 }
+	if = { limit = { has_variable = kehillah_town_cause_accusation } add = 1 }
+	if = { limit = { kehillah_town_cause_debt_trigger = yes } add = 1 }
+	if = { limit = { kehillah_town_cause_tax_trigger = yes } add = 1 }
+}
+
+# --- Leave to stay ---
+kehillah_leave_years = 10
+# Communities in one realm.
+kehillah_leave_most = 2
+# Times the ransom.
+kehillah_leave_price_mult = 1.5
+
+# Scope: a Kehillah leader. Paid from the chest to the ruler.
+kehillah_leave_price_value = {
+	value = kehillah_expulsion_ransom_value
+	multiply = kehillah_leave_price_mult
+	round = yes
+}
+
+# Scope: a ruler. Communities that hold his leave today.
+kehillah_leave_count_value = {
+	value = 0
+	save_temporary_scope_as = kehillah_leave_counter
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			var:kehillah_leave_to_stay ?= scope:kehillah_leave_counter
+			holder = { kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_leave_counter } }
+		}
+		add = 1
+	}
+}

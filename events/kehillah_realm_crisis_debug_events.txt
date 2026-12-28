@@ -9,6 +9,10 @@
 #   .8  the state, in debug.log
 #   .9  a computer ruler's yearly roll, as it falls: the chance is logged first
 #   .10 the rest after a decree is over: another may come
+#   .11 root a community leader: two causes are written against it, and its town's lord asks the
+#       sovereign (.12 the same without asking, to test the judgement after a crisis)
+#   .13 root a community leader under a realm's edict: the common plea counts as refused
+#   .14 root a community leader: the causes against it, and its leave to stay, in debug.log
 namespace = kehillah_realm_crisis_debug
 
 scripted_effect kehillah_rcd_ruler_effect = {
@@ -167,5 +171,59 @@ kehillah_realm_crisis_debug.10 = {
 	immediate = {
 		kehillah_rcd_ruler_effect = yes
 		scope:kehillah_rcd_ruler ?= { primary_title ?= { remove_variable = kehillah_decree_rest } }
+	}
+}
+
+# --- One town, and leave to stay ---
+kehillah_realm_crisis_debug.11 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		trigger_event = kehillah_realm_crisis_debug.12
+		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_town_sovereign }
+		if = {
+			limit = {
+				exists = scope:kehillah_town_sovereign
+				NOT = { domicile.domicile_location.county.holder = scope:kehillah_town_sovereign }
+			}
+			primary_title = { kehillah_town_edict_ask_effect = yes }
+		}
+		else = { debug_log = "kehillah_realm_crisis_debug.11: the sovereign holds this town himself; nobody asks him" }
+	}
+}
+kehillah_realm_crisis_debug.12 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		primary_title = {
+			kehillah_town_cause_effect = { CAUSE = accusation }
+			kehillah_town_cause_effect = { CAUSE = crisis }
+		}
+	}
+}
+kehillah_realm_crisis_debug.13 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = { primary_title = { set_variable = { name = kehillah_appeal_refused value = yes } } }
+}
+kehillah_realm_crisis_debug.14 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		save_scope_value_as = { name = kehillah_rcd_causes value = primary_title.kehillah_town_causes_value }
+		save_scope_value_as = { name = kehillah_rcd_leave_price value = kehillah_leave_price_value }
+		domicile.domicile_location.county.holder ?= {
+			save_scope_as = kehillah_rcd_town_lord
+			save_scope_value_as = { name = kehillah_rcd_town_lord_band value = kehillah_outlook_band_value }
+		}
+		if = { limit = { primary_title = { kehillah_town_edict_story_trigger = yes } } debug_log = "kehillah_realm_crisis_debug.14: there is a story" }
+		if = { limit = { kehillah_has_leave_to_stay_trigger = yes } debug_log = "kehillah_realm_crisis_debug.14: it has leave to stay" }
+		if = { limit = { kehillah_leave_may_ask_trigger = yes } debug_log = "kehillah_realm_crisis_debug.14: it may ask for leave" }
+		debug_log = "kehillah_realm_crisis_debug.14: end"
+		debug_log_scopes = yes
 	}
 }

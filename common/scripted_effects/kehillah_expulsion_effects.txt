@@ -16,6 +16,11 @@
 #   kehillah_appeal_choice       flag:plead | ransom | leave | wait
 #   kehillah_appeal_sum          the gold it offers
 #   kehillah_appeal_asked        the leader who has been shown the edict
+#   kehillah_appeal_refused      the ruler heard them all, and it stands
+#   kehillah_leave_asked         it has asked for leave to stay (once)
+#   kehillah_leave_to_stay       the ruler who sold it leave to stay; no edict
+#                                starts while he rules here (2026-12-28,
+#                                kehillah_town_edict_effects.txt)
 #
 # THE APPEAL (2026-12-27). Nobody leaves on the first day. Each community
 # chooses in kehillah_expulsion.0001; a month later the ruler hears all who
@@ -47,7 +52,21 @@
 kehillah_expulsion_start_effect = {
 	if = { limit = { primary_title ?= { has_variable = kehillah_crisis_intro_pending } } kehillah_crisis_cancel_intro_effect = yes }
 	kehillah_crisis_reserve_intro_effect = { FAMILY = expulsion }
-	kehillah_antic_shock_effect = { CAUSE = expelled AMOUNT = kehillah_antic_expelled }
+	# 2026-12-28: a ban on a realm stirs hopes of redemption once, not once for each community.
+	if = {
+		limit = {
+			primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } }
+			$HOST$ = { has_character_flag = kehillah_ban_stirred }
+		}
+		primary_title = { set_variable = { name = kehillah_antic_hit value = yes years = 10 } }
+	}
+	else = {
+		kehillah_antic_shock_effect = { CAUSE = expelled AMOUNT = kehillah_antic_expelled }
+		if = {
+			limit = { primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } } }
+			$HOST$ = { add_character_flag = { flag = kehillah_ban_stirred years = 1 } }
+		}
+	}
 	primary_title = {
 		set_variable = { name = kehillah_expulsion_host value = $HOST$ }
 		remove_variable = kehillah_expulsion_defiant
@@ -56,6 +75,9 @@ kehillah_expulsion_start_effect = {
 		remove_variable = kehillah_appeal_choice
 		remove_variable = kehillah_appeal_sum
 		remove_variable = kehillah_appeal_asked
+		remove_variable = kehillah_appeal_refused
+		remove_variable = kehillah_leave_asked
+		remove_variable = kehillah_leave_to_stay
 		set_variable = { name = kehillah_appeal_open value = yes }
 	}
 	$HOST$ = {
@@ -101,6 +123,9 @@ kehillah_expulsion_clear_effect = {
 		remove_variable = kehillah_appeal_choice
 		remove_variable = kehillah_appeal_sum
 		remove_variable = kehillah_appeal_asked
+		remove_variable = kehillah_appeal_refused
+		remove_variable = kehillah_leave_asked
+		remove_variable = kehillah_town_edict_lord
 	}
 }
 
@@ -198,6 +223,7 @@ kehillah_appeal_close_effect = {
 # ---------------------------------------------------------------------
 kehillah_expulsion_proclaim_effect = {
 	save_scope_as = kehillah_proclaim_host
+	kehillah_leave_void_effect = yes
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
@@ -304,7 +330,7 @@ kehillah_expulsion_quarterly_effect = {
   limit = { primary_title ?= { has_variable = kehillah_crisis_targeted_expulsion } NOT = { kehillah_crisis_targeted_edict_valid_trigger = yes } }
   kehillah_expulsion_clear_effect = yes
   if = {
-   limit = { kehillah_host_bans_jewish_settlement_trigger = yes }
+   limit = { kehillah_host_bans_jewish_settlement_trigger = yes NOT = { kehillah_has_leave_to_stay_trigger = yes } }
    domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_banning_host }
    kehillah_expulsion_start_effect = { HOST = scope:kehillah_banning_host }
   }
@@ -367,7 +393,10 @@ kehillah_expulsion_quarterly_effect = {
 		}
 	}
 	else_if = {
-		limit = { kehillah_host_bans_jewish_settlement_trigger = yes }
+		limit = {
+			kehillah_host_bans_jewish_settlement_trigger = yes
+			NOT = { kehillah_has_leave_to_stay_trigger = yes }
+		}
 		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_banning_host }
 		kehillah_expulsion_start_effect = { HOST = scope:kehillah_banning_host }
 	}

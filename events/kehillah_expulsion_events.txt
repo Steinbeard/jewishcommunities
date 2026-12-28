@@ -82,6 +82,10 @@ kehillah_expulsion.0001 = {
 			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_crisis_targeted_expulsion } } desc = kehillah_crisis_targeted_edict_desc }
 			desc = kehillah_expulsion.0001.desc
 		}
+		triggered_desc = {
+			trigger = { primary_title.var:kehillah_town_edict_lord ?= { is_alive = yes } exists = scope:kehillah_town_edict_lord }
+			desc = kehillah_town_edict_asked_by
+		}
 		desc = khs_break
 		first_valid = {
 			triggered_desc = { trigger = { scope:khs_record ?= flag:bought } desc = khs_e_bought }
@@ -144,6 +148,8 @@ kehillah_expulsion.0001 = {
 	}
 
 	immediate = {
+		clear_saved_scope = kehillah_town_edict_lord
+		primary_title.var:kehillah_town_edict_lord ?= { save_scope_as = kehillah_town_edict_lord }
   primary_title = { save_scope_as = kehillah_crisis_intro_title }
   if = {
    limit = { NOT = { exists = scope:kehillah_crisis_intro_epoch } }
@@ -1048,6 +1054,12 @@ kehillah_expulsion.0032 = {
 					trigger_event = kehillah_expulsion.0003
 				}
 			}
+		}
+		# 2026-12-28: only now may one of them ask for leave to stay by itself.
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_appeal_gathered_trigger = { RULER = root } }
+			set_variable = { name = kehillah_appeal_refused value = yes }
 		}
 		kehillah_appeal_close_effect = yes
 		debug_log = "kehillah_expulsion.0032: the edict stands"
