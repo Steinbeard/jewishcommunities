@@ -66,6 +66,31 @@ With an ordinary court (60) the large one rests at 729, the foot of Flourishing.
 | Work and charter | 46 | 115 | 160 |
 | **Steady** | **387 → 387** | **825 → 645** | **1000 → 920** |
 
+## The wall, rarer (a second commit)
+
+**Who grants it.** The lord, through the charter. There was no roll and no refusal.
+
+| Level | What it needs | Gold | Danger | How many had it or better |
+|---|---|---|---|---|
+| Gates and Night Watch | the charter's building right (free, or a licence for 50 gold that is always granted) | 10 | −5 | 1106: 82 of 83 |
+| Quarter Wall | a Gatekeeper, and a charter that allows a watch | 28 | −15 | 1080: 64 of 77; 1106: 76 of 83 |
+| Fortified Quarter | a Watch Captain, and the strongest protection in the charter | 150 | −25 | 1106: 51 of 83 |
+
+A new charter allows no watch under a neutral lord, one step under a friendly one, and the most where settlement is encouraged. The Shtadlan's petition adds a step in 20 + 2 × Diplomacy of 100 cases, at most 60. A step once won is kept, so by 1106 all 81 regional charters stood at the top and the condition stopped nobody.
+
+A wall also makes the watch half as strong again, twice, or two and a half times as strong, adds to the defence in a crisis, and slows the ruin of the quarter while a host stands at the gates (25 without, 15 with a wall, 9 fortified). It does not lessen what is burnt.
+
+**What changed.** For the Wall and the Fortified Quarter the lord must also be a proven friend: his outlook on the Jews at 50 or more (`kehillah_wall_outlook_needed`). Everything else, the petition's odds too, is as it was. Gates are as they were. In the same long game 21 of 77 communities had such a lord at any of four looks up to 1080, so about a third should have a wall by 1106. That share is a guess and moves in lumps, since one king rules many communities. A player can earn it with gifts and the Shtadlan. A wall that stands remains when the lord changes. A charter under a lord neither Christian nor Muslim that grants a walled quarter still does.
+
+**To measure:** communities at wall level 2 and 3 in 1086 and 1106 (the census writes it). Over half: raise the number to 52. Under a tenth: lower it to 47.
+
+## Danger, not changed
+
+- **Its level.** The median was 0 in 1066, 1074 and 1080; 11 of 77 communities had 10 or more in 1080, and 5 had 30 or more. Before the floor at 0 the sum is about −26 at the median: a friendly lord (−12), Stability at 631 (−32), the charter and the wall outweigh wealth and renown.
+- **What it does.** Each quarter Danger / 10 percent of an incident, never under a quarter percent (about 1% a year) and never over 12. An accusation becomes a mob in 25 + Danger / 2 of 100 cases. In 18 years and 77 communities the log had about 10 crises and 4 pogroms.
+- **What this change does to it.** Lower Stability takes away about 13 points of shield, a missing wall 10 to 20; less wealth gives back about 7. So Danger should rise by itself by 15 to 25 points in most communities, and reach some that were far under 0.
+- **Recommendation:** leave it until the next long game. If attacks are still this rare, weaken the shield of Stability (a point for each 30 instead of each 20) before adding anything new.
+
 ## What to expect in 1106
 
 A model on the tester's own save of 1106, with the chances of a new lord, a new leader and a cold lord guessed:
