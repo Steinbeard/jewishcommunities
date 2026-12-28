@@ -25,6 +25,13 @@ kehillah_household_pillar_cap = 100
 # Added to the yearly departure chance while crowded.
 kehillah_household_crowded_departure_chance = 15
 
+# 2026-12-28: added for each adult beyond the comfortable size, and the most
+# it can add; and in a community struck within living memory or too poor.
+kehillah_household_full_departure_per_adult = 5
+kehillah_household_full_departure_max = 40
+kehillah_household_poor_departure_chance = 10
+kehillah_household_struck_departure_chance = 10
+
 # Scope: a Kehillah leader. How large a new householder family is, 1-4
 # (kehillah_household_add_family_effect). At the bookmark the community's
 # historical eminence decides (kehillah_family_scale_override, set by
@@ -124,7 +131,8 @@ kehillah_household_promotion_chance = 40
 
 # Scope: a Kehillah leader. Yearly chance, in percent, that a family
 # without a seat or office leaves. Pushed by low Stability, a hostile
-# host realm, and an edict of expulsion.
+# host realm, an edict of expulsion, a crowded, full or poor Quarter, and
+# the memory of an attack.
 kehillah_household_departure_chance_value = {
 	value = 0
 	if = {
@@ -148,6 +156,23 @@ kehillah_household_departure_chance_value = {
 	if = {
 		limit = { primary_title ?= { kehillah_household_crowded_trigger = yes } }
 		add = kehillah_household_crowded_departure_chance
+	}
+	# 2026-12-28: more people than the Quarter houses in comfort.
+	if = {
+		limit = { kehillah_size_excess_value > 0 }
+		add = {
+			value = kehillah_size_excess_value
+			multiply = kehillah_household_full_departure_per_adult
+			max = kehillah_household_full_departure_max
+		}
+	}
+	if = {
+		limit = { NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_strained_threshold } } }
+		add = kehillah_household_poor_departure_chance
+	}
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_pogrom_memory } }
+		add = kehillah_household_struck_departure_chance
 	}
 }
 

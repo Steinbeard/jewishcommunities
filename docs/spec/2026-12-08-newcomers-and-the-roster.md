@@ -6,6 +6,10 @@ Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` 
 [court pressure and population](2026-11-29-court-pressure-and-population.md) and amended by idle
 families step 1. Departure and growth from within are unchanged.
 
+**Numbers changed 2026-12-28:** Recruiting is now x2 with a floor of 25% (was x2.5, 50%), the chance falls
+while members look for work or the Quarter is full, and departures follow the Quarter's comfortable size
+([balance pass](../implementation/2026-12-28-balance-buildings-size-disputes.md), section C).
+
 # Newcomers: a setting, a roster, and sending for a worker
 
 ## The problem

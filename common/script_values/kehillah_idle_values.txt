@@ -27,3 +27,46 @@ kehillah_idle_excess_value = {
 	subtract = kehillah_idle_tolerated_value
 	min = 0
 }
+
+# ---------------------------------------------------------------------
+# 2026-12-28 (docs/implementation/2026-12-28-balance-buildings-size-
+# disputes.md, C): how many adults a Quarter houses in comfort. Not a
+# limit: nobody is turned away. Over it fewer families ask for a place,
+# householders have fewer children, and a family is likelier to move to a
+# community with room, so size follows the Synagogue and Affluence.
+# Scope: a Kehillah leader.
+# ---------------------------------------------------------------------
+kehillah_comfortable_size_value = {
+	value = 6
+	# Two for each tier of the Synagogue.
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 } } add = 2 }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_02 } } add = 2 }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_03 } } add = 2 }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_04 } } add = 2 }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_05 } } add = 2 }
+	# A yeshiva draws scholars and those who live by them.
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 } } add = 5 }
+	if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_legendary_threshold } }
+		add = 16
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
+		add = 12
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } }
+		add = 7
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_strained_threshold } }
+		add = 3
+	}
+}
+
+# Scope: a Kehillah leader. Adults beyond the comfortable size.
+kehillah_size_excess_value = {
+	value = kehillah_employment_adults_value
+	subtract = kehillah_comfortable_size_value
+	min = 0
+}
