@@ -2,14 +2,56 @@
 # A source is chosen on the following screen; its bonus is added to the saved
 # uncited chance. Keep the values here in step with the scripted roll.
 # 2026-12-22 (Daniel, the ruling rework, phase 1; docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md):
-# no base and no traits. The answer's skill gives 1.25 a point, at most 50 (skill 40); the court's
+# no base and no traits. The answer's skill gave 1.25 a point, at most 50 (see 2026-12-28 below); the court's
 # preparation adds its points. The book cited, its depth and its commentaries are added on the citation
 # screen (kehillah_din_cite_measure_effect). Traits now only colour stress and AI choice.
-kehillah_din_argument_skill_per_point = 1.25
-kehillah_din_argument_skill_max = 50
-kehillah_din_argument_diplomacy_points_value = { value = diplomacy multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
-kehillah_din_argument_learning_points_value = { value = learning multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
-kehillah_din_argument_stewardship_points_value = { value = stewardship multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
+# 2026-12-28 (Daniel: "it became thoughtless to just select your best skill"): the skill counts
+# for less and flattens out, so that what an answer costs and gains decides between answers more
+# often than the judge's best skill does. 1.5 a point up to skill 10, then 0.5 a point, at most 30
+# (skill 40). Skill 8 gives 12, 16 gives 18, 25 gives 23: a gap of 11 where it was 21.
+kehillah_din_argument_skill_per_point = 1.5
+kehillah_din_argument_skill_knee = 10
+kehillah_din_argument_skill_past_knee_divisor = 3
+kehillah_din_argument_skill_max = 30
+kehillah_din_argument_diplomacy_points_value = {
+	value = diplomacy
+	if = {
+		limit = { diplomacy > kehillah_din_argument_skill_knee }
+		subtract = kehillah_din_argument_skill_knee
+		divide = kehillah_din_argument_skill_past_knee_divisor
+		add = kehillah_din_argument_skill_knee
+	}
+	multiply = kehillah_din_argument_skill_per_point
+	min = 0
+	max = kehillah_din_argument_skill_max
+	round = yes
+}
+kehillah_din_argument_learning_points_value = {
+	value = learning
+	if = {
+		limit = { learning > kehillah_din_argument_skill_knee }
+		subtract = kehillah_din_argument_skill_knee
+		divide = kehillah_din_argument_skill_past_knee_divisor
+		add = kehillah_din_argument_skill_knee
+	}
+	multiply = kehillah_din_argument_skill_per_point
+	min = 0
+	max = kehillah_din_argument_skill_max
+	round = yes
+}
+kehillah_din_argument_stewardship_points_value = {
+	value = stewardship
+	if = {
+		limit = { stewardship > kehillah_din_argument_skill_knee }
+		subtract = kehillah_din_argument_skill_knee
+		divide = kehillah_din_argument_skill_past_knee_divisor
+		add = kehillah_din_argument_skill_knee
+	}
+	multiply = kehillah_din_argument_skill_per_point
+	min = 0
+	max = kehillah_din_argument_skill_max
+	round = yes
+}
 kehillah_din_argument_chance_floor = 5
 kehillah_din_argument_chance_ceiling = 95
 kehillah_din_argument_a_uncapped_value = {

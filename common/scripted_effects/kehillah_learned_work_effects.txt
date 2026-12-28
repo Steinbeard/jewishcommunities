@@ -41,7 +41,21 @@ kehillah_sc_choose_book_effect = {
 	clear_saved_scope = kehillah_ct_person
 	clear_saved_scope = kehillah_ct_book
 	random_list = {
-		45 = { kehillah_sc_take_scripture_effect = yes }
+		# Not a scripture this lord already has from us (kehillah_sc_make_translation_effect).
+		45 = {
+			trigger = {
+				scope:kehillah_ct_lord = {
+					OR = {
+						NOT = { is_target_in_variable_list = { name = kehillah_sc_translated target = flag:work_tanakh_torah } }
+						AND = {
+							faith.religion = religion:christianity_religion
+							NOT = { is_target_in_variable_list = { name = kehillah_sc_translated target = flag:work_tanakh_neviim } }
+						}
+					}
+				}
+			}
+			kehillah_sc_take_scripture_effect = yes
+		}
 		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_mekor_hayyim LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_mekor_hayyim } }
 		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_emunot_vedeot LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_emunot_vedeot } }
 		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_chovot_halevavot LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_chovot_halevavot } }
@@ -74,7 +88,7 @@ kehillah_sc_take_book_effect = {
 kehillah_sc_take_scripture_effect = {
 	save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
 	random_list = {
-		50 = { save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_torah } }
+		50 = { trigger = { scope:kehillah_ct_lord = { NOT = { is_target_in_variable_list = { name = kehillah_sc_translated target = flag:work_tanakh_torah } } } } save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_torah } }
 		50 = {
 			trigger = { scope:kehillah_ct_lord = { faith.religion = religion:christianity_religion } }
 			save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_neviim }
@@ -722,6 +736,15 @@ kehillah_sc_make_translation_effect = {
 	scope:kehillah_ct_lord = {
 		# The book's look reads scope:owner.
 		save_scope_as = owner
+		# So he does not ask for the same book again (kehillah_sc_choose_book_effect).
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_tanakh_torah } }
+			add_to_variable_list = { name = kehillah_sc_translated target = flag:work_tanakh_torah }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_tanakh_neviim } }
+			add_to_variable_list = { name = kehillah_sc_translated target = flag:work_tanakh_neviim }
+		}
 		create_artifact = {
 			name = kehillah_sc_tr_other
 			description = kehillah_sc_tr_desc
