@@ -305,6 +305,34 @@ kehillah_departure_to_the_road_effect = {
 # case; this guard is the second line, and it fails CLOSED (nothing
 # happens) rather than silently dissolving.
 # ---------------------------------------------------------------------
+# 2026-12-28: a man with several wives loses all but the first when he gives up his seat,
+# because for a moment he holds no title and the game allows such a man one wife ("Spouse
+# Invalid", the tester). The wives are remembered before the seat is handed over and married
+# again once he holds his new title. Scope: the leader.
+kehillah_departure_remember_wives_effect = {
+	clear_variable_list = kehillah_departure_wives
+	every_spouse = {
+		limit = { NOT = { this = prev.primary_spouse } }
+		prev = { add_to_variable_list = { name = kehillah_departure_wives target = prev } }
+	}
+}
+kehillah_departure_restore_wives_effect = {
+	hidden_effect = {
+		save_scope_as = kehillah_departure_husband
+		every_in_list = {
+			variable = kehillah_departure_wives
+			limit = {
+				is_alive = yes
+				is_married = no
+				NOT = { is_spouse_of = scope:kehillah_departure_husband }
+			}
+			save_scope_as = kehillah_departure_wife
+			scope:kehillah_departure_husband = { marry = scope:kehillah_departure_wife }
+		}
+		clear_variable_list = kehillah_departure_wives
+	}
+}
+
 kehillah_step_down_effect = {
 	debug_log = "kehillah_step_down_effect: begin"
 	kehillah_record_quarter_effect = yes
@@ -340,6 +368,7 @@ kehillah_step_down_effect = {
 			kehillah_seat_claims_grant_effect = yes
 		}
 
+		kehillah_departure_remember_wives_effect = yes
 		kehillah_departure_prepare_effect = yes
 		kehillah_exilarch_leave_office_effect = {
 			SEAT = scope:kehillah_departure_title
@@ -368,6 +397,7 @@ kehillah_step_down_effect = {
 		debug_log = "kehillah_step_down_effect: handed the community to its appointment heir"
 
 		kehillah_departure_finish_effect = yes
+		kehillah_departure_restore_wives_effect = yes
 
 		# The community itself is unchanged and stays registered, so no
 		# registry removal here -- only the map view needs to know the
@@ -442,6 +472,7 @@ kehillah_dissolve_community_effect = {
 				kehillah_quarter_district_remove_effect = { LEADER = scope:kehillah_qd_leaving_leader }
 			}
 		}
+		kehillah_departure_remember_wives_effect = yes
 		kehillah_departure_prepare_effect = yes
 		# Clear the county inspector and occupied-barony map links before
 		# this title is destroyed.
@@ -468,6 +499,7 @@ kehillah_dissolve_community_effect = {
 		debug_log = "kehillah_dissolve_community_effect: destroyed the community title"
 
 		kehillah_departure_finish_effect = yes
+		kehillah_departure_restore_wives_effect = yes
 
 		kehillah_refresh_all_settlement_networks_effect = yes
 		kehillah_refresh_map_view_for_players_effect = yes
