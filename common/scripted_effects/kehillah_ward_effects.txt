@@ -1,0 +1,37 @@
+﻿# Scope: a ward with kehillah_ward_faith_before, on his birthday. If he has left
+# the religion he had when he was given to his guardian and now keeps a
+# guardian's, that guardian converted him: a crime to the child's parents and
+# lord who still keep the old religion.
+kehillah_ward_conversion_check_effect = {
+	if = {
+		limit = { faith.religion != var:kehillah_ward_faith_before.religion }
+		save_scope_as = kehillah_ward_child
+		var:kehillah_ward_faith_before = { save_scope_as = kehillah_ward_old_faith }
+		every_relation = {
+			type = guardian
+			limit = { faith.religion = scope:kehillah_ward_child.faith.religion }
+			save_scope_as = kehillah_ward_converter
+			scope:kehillah_ward_child = {
+				every_parent = {
+					limit = {
+						is_alive = yes
+						NOT = { this = scope:kehillah_ward_converter }
+						faith.religion = scope:kehillah_ward_old_faith.religion
+					}
+					add_opinion = { target = scope:kehillah_ward_converter modifier = kehillah_converted_my_child_opinion }
+				}
+				liege ?= {
+					if = {
+						limit = {
+							NOT = { this = scope:kehillah_ward_converter }
+							NOT = { is_parent_of = scope:kehillah_ward_child }
+							faith.religion = scope:kehillah_ward_old_faith.religion
+						}
+						add_opinion = { target = scope:kehillah_ward_converter modifier = kehillah_converted_a_child_of_my_court_opinion }
+					}
+				}
+			}
+		}
+		set_variable = { name = kehillah_ward_faith_before value = faith }
+	}
+}

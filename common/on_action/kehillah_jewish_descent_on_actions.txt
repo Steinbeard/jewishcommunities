@@ -8,7 +8,63 @@ kehillah_apply_jewish_descent_on_birth = {
 	effect = {
 		# Only mixed Jewish/non-Jewish unions need a correction. When both
 		# parents are Jewish, vanilla chooses the child's rite as usual.
+		# 2026-12-28 (Daniel): a ruler's child is raised in the ruler's faith, whatever
+		# the doctrines of descent say: "They're halakhically Jewish but not
+		# publicly." A Seljuk chief's son by a Jewish wife is a Muslim at court.
 		if = {
+			limit = {
+				exists = scope:father
+				OR = {
+					scope:father = { is_ruler = yes }
+					scope:mother = { is_ruler = yes }
+				}
+				OR = {
+					AND = {
+						scope:mother = { faith.religion = religion:judaism_religion }
+						scope:father = { faith.religion != religion:judaism_religion }
+					}
+					AND = {
+						scope:mother = { faith.religion != religion:judaism_religion }
+						scope:father = { faith.religion = religion:judaism_religion }
+					}
+				}
+			}
+			if = {
+				limit = { scope:father = { is_ruler = yes } }
+				scope:child = { set_character_rite = scope:father.rite }
+			}
+			else = {
+				scope:child = { set_character_rite = scope:mother.rite }
+			}
+			# Remembered, for whatever later asks who is a Jew by descent.
+			if = {
+				limit = {
+					scope:child = { faith.religion != religion:judaism_religion }
+					OR = {
+						scope:mother = {
+							faith.religion = religion:judaism_religion
+							rite = {
+								OR = {
+									rite_has_doctrine = kehillah_jewish_descent_matrilineal
+									rite_has_doctrine = kehillah_jewish_descent_either_parent
+								}
+							}
+						}
+						scope:father = {
+							faith.religion = religion:judaism_religion
+							rite = {
+								OR = {
+									rite_has_doctrine = kehillah_jewish_descent_patrilineal
+									rite_has_doctrine = kehillah_jewish_descent_either_parent
+								}
+							}
+						}
+					}
+				}
+				scope:child = { add_character_flag = kehillah_jewish_by_descent }
+			}
+		}
+		else_if = {
 			limit = {
 				scope:mother = { faith.religion = religion:judaism_religion }
 				OR = {
