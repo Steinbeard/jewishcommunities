@@ -1,173 +1,232 @@
-﻿# A decree against the Jews (docs/spec/2026-11-01-decree-situation.md), 2026-11-01. Replaces the
-# one-event badge and servants' decree (kehillah_incident.0010, .0040) with the kehillah_decree
-# situation.
+﻿# A decree against the Jews of a whole realm (docs/implementation/2026-12-28-realm-wide-crises.md),
+# 2026-12-28. One kehillah_decree situation per decree holds every community of the realm, and one
+# verdict falls on them all. Until then each community had a decree and a race of its own
+# (docs/spec/2026-11-01-decree-situation.md).
+#
+# On the situation:
+#   kehillah_decree_lord          the ruler whose decree it is
+#   kehillah_decree_realm         his primary title: names the situation, and finds his heir
+#   kehillah_decree_title         the community that speaks for all of them
+#   kehillah_decree_kind          badge, ghiyar or servants; the other details: the roll effect below
+#   kehillah_decree_count         how many communities are under it
+#   kehillah_decree_shares, _threats          pledges of silver and warnings of leaving so far
+#   kehillah_decree_pts_enforced, _suspended, _withdrawn      the points of the three bars, counted
+#                                 again here because script cannot read a bar
+#   kehillah_decree_hearing_wait  not yet: the lord hears the common plea when it has run out
+#   kehillah_decree_heard         he has heard it
+#   kehillah_decree_decided       it has its verdict
+#   kehillah_decree_members       (list) the communities' leaders, for the participant group
+# On a community title:
+#   kehillah_decree_situation     the decree it stands under and answers
+#   kehillah_decree_bound         the same, for a community busy with a crisis of its own when the decree
+#                                 was read: it does not answer, but the verdict falls on it too
+#   kehillah_decree_pledged       the silver its leader has promised, if the decree is laid aside
+# On the ruler: kehillah_decree_issuing (the situation). On his realm title: kehillah_decree_rest.
 
-# Scope: a Kehillah leader (the incident director, or the console). KIND: badge, ghiyar, servants.
-kehillah_decree_begin_effect = {
-	# The leader this decree falls on. Never root: a player lord's seal (kehillah_decree.0100) runs this
-	# effect with the lord as root (live test 2026-11-01: the situation started with no town).
-	save_scope_as = kehillah_decree_new_leader
-	# 2026-11-01: a player lord decides whether the decree drafted in his name is proclaimed at all
-	# (kehillah_decree.0100). Proclaiming it runs this effect again, with the lord's leave.
+# Scope: a ruler. KIND: badge, ghiyar, servants. Never in an option: run it from a hidden event.
+kehillah_realm_decree_begin_effect = {
+	save_scope_as = kehillah_decree_new_lord
+	save_scope_as = kehillah_incident_host
+	clear_saved_scope = kehillah_decree_new_title
+	clear_saved_scope = kehillah_decree_sit
 	if = {
-		limit = {
-			kehillah_decree_can_begin_trigger = yes
-			domicile.domicile_location.county.holder.top_liege ?= {
-				is_ai = no
-				NOT = { has_character_flag = kehillah_decree_proclaiming }
-				NOT = { this = scope:kehillah_decree_new_leader }
+		limit = { kehillah_realm_decree_can_begin_trigger = yes }
+		primary_title = { save_scope_as = kehillah_decree_new_realm }
+		capital_province = { save_scope_as = kehillah_incident_town }
+		kehillah_decree_choose_new_speaker_effect = yes
+	}
+	if = {
+		limit = { exists = scope:kehillah_decree_new_title }
+		scope:kehillah_decree_new_title.holder = {
+			save_scope_as = kehillah_decree_new_leader
+			start_situation = { type = kehillah_decree start_phase = kehillah_decree_proclaimed save_scope_as = kehillah_decree_sit }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_decree_sit }
+		set_variable = { name = kehillah_decree_issuing value = scope:kehillah_decree_sit }
+		scope:kehillah_decree_sit = {
+			set_variable = { name = kehillah_decree_kind value = flag:$KIND$ }
+			set_variable = { name = kehillah_decree_lord value = scope:kehillah_decree_new_lord }
+			set_variable = { name = kehillah_decree_realm value = scope:kehillah_decree_new_realm }
+			set_variable = { name = kehillah_decree_title value = scope:kehillah_decree_new_title }
+			set_variable = { name = kehillah_decree_hearing_wait value = yes days = kehillah_decree_hearing_days }
+			set_variable = { name = kehillah_decree_count value = 0 }
+			kehillah_decree_zero_points_effect = yes
+			kehillah_decree_roll_effect = yes
+			set_situation_center_province = scope:kehillah_incident_town
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_decree_new_lord } }
+			kehillah_decree_join_effect = yes
+		}
+		scope:kehillah_decree_sit = {
+			kehillah_decree_participants_effect = yes
+			trigger_situation_catalyst = kehillah_decree_opening_catalyst
+			change_variable = { name = kehillah_decree_pts_enforced add = kehillah_decree_opening_points }
+			# The common plea: every community signs it, and one speaks for them.
+			trigger_situation_catalyst = kehillah_decree_common_catalyst
+			change_variable = { name = kehillah_decree_pts_withdrawn add = kehillah_decree_common_points_value }
+			trigger_situation_catalyst = kehillah_decree_petition_catalyst
+			change_variable = { name = kehillah_decree_pts_withdrawn add = kehillah_decree_speaker_points_value }
+		}
+		kehillah_decree_proclaim_news_effect = yes
+		# The communities answer, once all of them are counted.
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				var:kehillah_decree_situation ?= scope:kehillah_decree_sit
+			}
+			save_scope_as = kehillah_decree_answering
+			if = {
+				limit = { holder = { is_ai = yes } }
+				holder = { kehillah_decree_ai_answer_effect = yes }
+			}
+			else = {
+				kehillah_crisis_announce_effect = { FAMILY = decree }
+				holder = { trigger_event = kehillah_decree.0001 }
 			}
 		}
-		domicile.domicile_location.county.holder.top_liege = {
-			set_variable = { name = kehillah_decree_target value = scope:kehillah_decree_new_leader days = 30 }
-			set_variable = { name = kehillah_decree_pending_kind value = flag:$KIND$ days = 30 }
-			trigger_event = kehillah_decree.0100
+		debug_log = "kehillah_realm_decree_begin_effect: proclaimed, $KIND$"
+		debug_log_scopes = yes
+	}
+	else = { debug_log = "kehillah_realm_decree_begin_effect: nothing to begin" }
+}
+
+# Scope: the ruler, before the situation exists. Who speaks for the realm's Jews: the Nagid, or the
+# community of the lord's own capital, or the best Shtadlan. One that is free to, if there is one.
+kehillah_decree_choose_new_speaker_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_decree_joins_trigger = { LORD = scope:kehillah_decree_new_lord }
+			NOT = { kehillah_decree_busy_trigger = yes }
+		}
+		order_by = kehillah_decree_voice_value
+		save_scope_as = kehillah_decree_new_title
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_decree_new_title } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_decree_new_lord } }
+			order_by = kehillah_decree_voice_value
+			save_scope_as = kehillah_decree_new_title
+		}
+	}
+}
+
+# Scope: a community title; scope:kehillah_decree_sit, scope:kehillah_decree_new_lord. It comes under
+# the decree.
+kehillah_decree_join_effect = {
+	kehillah_decree_clear_marks_effect = yes
+	save_scope_as = kehillah_decree_joining
+	holder.domicile.domicile_location.county = { save_scope_as = kehillah_decree_joining_county }
+	scope:kehillah_decree_sit = {
+		change_variable = { name = kehillah_decree_count add = 1 }
+		situation_sub_region:kehillah_decree_area = { add_dejure_title_to_sub_region = scope:kehillah_decree_joining_county }
+	}
+	if = {
+		limit = { kehillah_decree_busy_trigger = yes }
+		set_variable = { name = kehillah_decree_bound value = scope:kehillah_decree_sit }
+		if = {
+			limit = { holder = { is_ai = no } }
+			holder = {
+				send_interface_message = {
+					type = msg_kehillah_news_law_bad
+					title = kehillah_decree_bound_t
+					desc = kehillah_decree_bound_d
+					left_icon = scope:kehillah_decree_new_lord
+				}
+			}
+		}
+	}
+	else = { set_variable = { name = kehillah_decree_situation value = scope:kehillah_decree_sit } }
+}
+
+# Scope: a community title. Everything a decree under way has left on it.
+kehillah_decree_clear_marks_effect = {
+	remove_variable = kehillah_decree_situation
+	remove_variable = kehillah_decree_bound
+	remove_variable = kehillah_decree_pledged
+	remove_variable = kehillah_decree_did_pay
+	remove_variable = kehillah_decree_did_leave
+	remove_variable = kehillah_decree_did_exempt
+	remove_variable = kehillah_decree_household_exempt
+	remove_variable = kehillah_decree_did_sermon
+	remove_variable = kehillah_decree_did_own
+	remove_variable = kehillah_decree_did_thanks
+	remove_variable = kehillah_decree_verdict
+}
+
+# Scope: the situation.
+kehillah_decree_zero_points_effect = {
+	set_variable = { name = kehillah_decree_pts_enforced value = 0 }
+	set_variable = { name = kehillah_decree_pts_suspended value = 0 }
+	set_variable = { name = kehillah_decree_pts_withdrawn value = 0 }
+	set_variable = { name = kehillah_decree_shares value = 0 }
+	set_variable = { name = kehillah_decree_threats value = 0 }
+}
+
+# Scope: the ruler; the scopes above. What one act of his does once, however many communities live
+# under him: his faith's temper, the realm's record, the news to communities elsewhere.
+kehillah_decree_proclaim_news_effect = {
+	scope:kehillah_decree_new_leader.domicile.domicile_location.county.faith ?= { kehillah_faith_pressure_add_effect = { AMOUNT = 1 } }
+	scope:kehillah_decree_new_lord = { save_scope_as = kehillah_news_ruler }
+	# Those under the decree have an event of their own.
+	every_player = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_decree_new_lord }
+		}
+		add_character_flag = { flag = kehillah_news_skip days = 1 }
+	}
+	if = {
+		limit = { scope:kehillah_decree_sit.var:kehillah_decree_kind = flag:servants }
+		kehillah_realm_news_add_realm_effect = { KIND = servants_decree }
+		save_scope_value_as = { name = kehillah_news_what value = flag:decree_servants }
+		scope:kehillah_decree_new_leader = {
+			kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_servants_t DESC = kehillah_news_decree_servants_d }
 		}
 	}
 	else_if = {
-  limit = { kehillah_decree_can_begin_trigger = yes }
-  kehillah_incident_scopes_effect = yes
-  kehillah_crisis_reserve_intro_effect = { FAMILY = decree }
-  primary_title = {
-   set_variable = { name = kehillah_decree_kind value = flag:$KIND$ }
-   remove_variable = kehillah_decree_colour
-   remove_variable = kehillah_decree_form
-   remove_variable = kehillah_decree_instigator_char
-   remove_variable = kehillah_decree_spouse
-   kehillah_decree_roll_effect = yes
-  }
-  trigger_event = kehillah_decree.0001
-  debug_log = "kehillah_decree_begin_effect: proclamation awaiting acknowledgment"
- }
-}
-
-# Scope: community leader, after the proclamation event closes. No reroll of the stated terms.
-kehillah_decree_activate_effect = {
- kehillah_incident_scopes_effect = yes
- save_scope_as = kehillah_decree_new_leader
- primary_title = { save_scope_as = kehillah_decree_new_title }
- start_situation = { type = kehillah_decree start_phase = kehillah_decree_proclaimed save_scope_as = kehillah_decree_new_situation }
- scope:kehillah_decree_new_situation ?= {
-  set_variable = { name = kehillah_decree_title value = scope:kehillah_decree_new_title }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_kind } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_kind value = scope:kehillah_decree_new_title.var:kehillah_decree_kind } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_form } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_form value = scope:kehillah_decree_new_title.var:kehillah_decree_form } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_colour } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_colour value = scope:kehillah_decree_new_title.var:kehillah_decree_colour } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_instigator } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_instigator value = scope:kehillah_decree_new_title.var:kehillah_decree_instigator } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_instigator_char } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_instigator_char value = scope:kehillah_decree_new_title.var:kehillah_decree_instigator_char } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_motive } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_motive value = scope:kehillah_decree_new_title.var:kehillah_decree_motive } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_spouse } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_spouse value = scope:kehillah_decree_new_title.var:kehillah_decree_spouse } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_fines } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_fines value = scope:kehillah_decree_new_title.var:kehillah_decree_fines } } } }
-  scope:kehillah_decree_new_title = { if = { limit = { has_variable = kehillah_decree_years } scope:kehillah_decree_new_situation = { set_variable = { name = kehillah_decree_years value = scope:kehillah_decree_new_title.var:kehillah_decree_years } } } }
-  set_situation_center_province = scope:kehillah_decree_new_leader.domicile.domicile_location
-  situation_sub_region:kehillah_decree_area = { add_dejure_title_to_sub_region = scope:kehillah_decree_new_leader.domicile.domicile_location.county }
-  scope:kehillah_decree_new_title = { set_variable = { name = kehillah_decree_situation value = scope:kehillah_decree_new_situation } }
-  kehillah_decree_participants_effect = yes
-  trigger_situation_catalyst = kehillah_decree_opening_catalyst
- }
- if = {
-  limit = { exists = primary_title.var:kehillah_decree_situation }
-  kehillah_crisis_clear_intro_effect = yes
-  domicile.domicile_location.county.faith ?= { kehillah_faith_pressure_add_effect = { AMOUNT = 1 } }
-  if = { limit = { primary_title.var:kehillah_decree_kind = flag:servants } kehillah_decree_news_servants_effect = yes }
-  else_if = { limit = { primary_title.var:kehillah_decree_kind = flag:ghiyar } kehillah_decree_news_ghiyar_effect = yes }
-  else = { kehillah_decree_news_badge_effect = yes }
-  # The other communities hear of it (2026-12-28).
-  clear_saved_scope = kehillah_news_ruler
-  scope:kehillah_incident_host ?= { save_scope_as = kehillah_news_ruler }
-  if = {
-   limit = { primary_title.var:kehillah_decree_kind = flag:servants }
-   save_scope_value_as = { name = kehillah_news_what value = flag:decree_servants }
-   kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_servants_t DESC = kehillah_news_decree_servants_d }
-  }
-  else_if = {
-   limit = { primary_title.var:kehillah_decree_kind = flag:ghiyar }
-   save_scope_value_as = { name = kehillah_news_what value = flag:decree_ghiyar }
-   kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_ghiyar_t DESC = kehillah_news_decree_ghiyar_d }
-  }
-  else = {
-   save_scope_value_as = { name = kehillah_news_what value = flag:decree_badge }
-   kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_badge_t DESC = kehillah_news_decree_badge_d }
-  }
-  debug_log = "kehillah_decree_activate_effect: acknowledged; decree clock starts"
- }
-}
-kehillah_decree_news_badge_effect = { kehillah_realm_news_add_effect = { KIND = badge_decree } }
-kehillah_decree_news_ghiyar_effect = { kehillah_realm_news_add_effect = { KIND = badge_decree } }
-kehillah_decree_news_servants_effect = { kehillah_realm_news_add_effect = { KIND = servants_decree } }
-
-# Scope: the leader; scope:kehillah_incident_host saved. An answer that a player lord decides himself
-# (kehillah_decree.0110) instead of a roll. ASK: petition, pay, leave, common.
-kehillah_decree_ask_lord_effect = {
-	custom_tooltip = kehillah_decree_lord_decides_tt
-	hidden_effect = {
-		scope:kehillah_incident_host = {
-			set_variable = { name = kehillah_decree_asker value = root days = 60 }
-			set_variable = { name = kehillah_decree_ask value = flag:$ASK$ days = 60 }
-			trigger_event = { id = kehillah_decree.0110 days = 1 }
+		limit = { scope:kehillah_decree_sit.var:kehillah_decree_kind = flag:ghiyar }
+		kehillah_realm_news_add_realm_effect = { KIND = badge_decree }
+		save_scope_value_as = { name = kehillah_news_what value = flag:decree_ghiyar }
+		scope:kehillah_decree_new_leader = {
+			kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_ghiyar_t DESC = kehillah_news_decree_ghiyar_d }
 		}
 	}
+	else = {
+		kehillah_realm_news_add_realm_effect = { KIND = badge_decree }
+		save_scope_value_as = { name = kehillah_news_what value = flag:decree_badge }
+		scope:kehillah_decree_new_leader = {
+			kehillah_grave_news_effect = { EVENT = kehillah_grave_news.0006 TYPE = msg_kehillah_news_law_bad TITLE = kehillah_news_decree_badge_t DESC = kehillah_news_decree_badge_d }
+		}
+	}
+	scope:kehillah_decree_sit = { kehillah_decree_tell_lord_effect = { VERDICT = proclaimed } }
 }
 
-# Scope: the situation, as a verdict begins. The lord who issued the decree hears how it ended.
+# Scope: the situation. The lord who issued the decree hears of it, if somebody plays him.
 kehillah_decree_tell_lord_effect = {
-	var:kehillah_decree_title ?= { save_scope_as = kehillah_ruler_notice_title }
 	var:kehillah_decree_lord ?= {
 		if = {
-			limit = {
-				is_ai = no
-				NOT = { this = scope:kehillah_ruler_notice_title.holder }
-			}
+			limit = { is_ai = no }
+			save_scope_as = kehillah_ruler_notice_lord
 			send_interface_message = {
 				type = msg_kehillah_crisis_ruler
 				title = kehillah_decree_ruler_$VERDICT$_t
 				desc = kehillah_decree_ruler_$VERDICT$_d
-				left_icon = scope:kehillah_ruler_notice_title
+				left_icon = scope:kehillah_ruler_notice_lord
 			}
 		}
 	}
 }
 
-# Scope: the situation. The community's leader and the sovereign, as they are now.
-kehillah_decree_participants_effect = {
-	save_scope_as = kehillah_decree_sit
-	if = {
-		limit = { exists = var:kehillah_decree_leader }
-		remove_manual_participant = var:kehillah_decree_leader
-		remove_variable = kehillah_decree_leader
-	}
-	if = {
-		limit = { exists = var:kehillah_decree_lord }
-		remove_manual_participant = var:kehillah_decree_lord
-		remove_variable = kehillah_decree_lord
-	}
-	var:kehillah_decree_title.holder ?= {
-		scope:kehillah_decree_sit = {
-			set_variable = { name = kehillah_decree_leader value = prev }
-			add_manual_participant = prev
-		}
-	}
-	var:kehillah_decree_title.holder.domicile.domicile_location.county.holder.top_liege ?= {
-		scope:kehillah_decree_sit = {
-			set_variable = { name = kehillah_decree_lord value = prev }
-			add_manual_participant = prev
-		}
-	}
-	# The man who pressed for it, when he is not the lord himself.
-	var:kehillah_decree_instigator_char ?= {
-		save_scope_as = kehillah_decree_inst_now
-		if = {
-			limit = {
-				is_alive = yes
-				NOT = { this = scope:kehillah_decree_sit.var:kehillah_decree_lord }
-				NOT = { scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_inst_now } } }
-			}
-			scope:kehillah_decree_sit = { add_manual_participant = scope:kehillah_decree_inst_now }
-		}
-	}
-}
-
-# Scope: the situation, as it begins; root: the leader; scope:kehillah_incident_host and
-# scope:kehillah_incident_town saved. The decree's details (docs/spec/2026-11-01-crisis-variety-and-
+# Scope: the situation, as it begins; scope:kehillah_incident_host, scope:kehillah_incident_town and
+# scope:kehillah_decree_new_leader saved. The decree's details (docs/spec/2026-11-01-crisis-variety-and-
 # consistency.md), each stored as a flag on the situation:
 #   form, colour  colour only: the shape of the mark (the badge and the ghiyar)
 #   instigator    who pressed for it: cleric (the lord's chaplain, named), preacher (generated,
@@ -305,41 +364,63 @@ kehillah_decree_roll_effect = {
 	debug_log_scopes = yes
 }
 
-# Root: the situation, monthly. While it is Proclaimed, the lord's clerks press it, and a player
-# hears of it.
-kehillah_decree_monthly_effect = {
-	if = {
-		limit = { situation_current_phase = kehillah_decree_closed }
-		kehillah_decree_close_effect = yes
-	}
-	else_if = {
-		limit = { exists = var:kehillah_decree_title }
-		kehillah_decree_participants_effect = yes
-		if = {
-			limit = { situation_current_phase = kehillah_decree_proclaimed }
-			trigger_situation_catalyst = kehillah_decree_clerks_catalyst
-			var:kehillah_decree_title ?= { save_scope_as = kehillah_decree_toast_title }
-			var:kehillah_decree_lord ?= { save_scope_as = kehillah_decree_toast_lord }
-			scope:kehillah_decree_toast_title.holder ?= {
-				if = {
-					limit = { is_ai = no }
-					save_scope_as = kehillah_decree_toast_leader
-					if = {
-						limit = { kehillah_decree_kind_trigger = { KIND = servants } }
-						kehillah_flavor_toast_effect = { KEY = kehillah_decree_pressure_servants TYPE = msg_kehillah_decree_pressure ICON = scope:kehillah_decree_toast_title }
-					}
-					else = {
-						kehillah_flavor_toast_effect = { KEY = kehillah_decree_pressure_badge TYPE = msg_kehillah_decree_pressure ICON = scope:kehillah_decree_toast_title }
-					}
-				}
+# Scope: a computer leader whose community stands under the decree. What he adds to the common plea.
+kehillah_decree_ai_answer_effect = {
+	random_list = {
+		50 = { debug_log = "kehillah_decree_ai_answer_effect: his name only" }
+		30 = {
+			trigger = { kehillah_communal_funds_value >= kehillah_decree_share_value }
+			modifier = {
+				add = 25
+				scope:kehillah_incident_host ?= { has_trait = greedy }
 			}
+			kehillah_decree_share_effect = yes
+			debug_log = "kehillah_decree_ai_answer_effect: a share"
+		}
+		10 = {
+			modifier = {
+				add = 10
+				has_trait = brave
+			}
+			kehillah_decree_leave_effect = yes
+			debug_log = "kehillah_decree_ai_answer_effect: a warning"
 		}
 	}
 }
 
-# Scope: the community title. A catalyst toward the decree's race, while it runs.
+# Scope: a leader whose community stands under the decree. His share of the price, promised now and
+# paid from the chest only if the decree is laid aside.
+kehillah_decree_share_effect = {
+	custom_tooltip = kehillah_decree_share_tt
+	hidden_effect = { kehillah_decree_mark_done_effect = { ONCE = pay } }
+	primary_title = {
+		hidden_effect = { set_variable = { name = kehillah_decree_pledged value = holder.kehillah_decree_share_value } }
+		kehillah_decree_add_effect = { CATALYST = kehillah_decree_paid_catalyst BAR = suspended POINTS = kehillah_decree_share_points_value }
+		var:kehillah_decree_situation ?= {
+			hidden_effect = { change_variable = { name = kehillah_decree_shares add = 1 } }
+		}
+	}
+}
+
+# Scope: the same. He lets the envoy say that his people would leave.
+kehillah_decree_leave_effect = {
+	custom_tooltip = kehillah_decree_leave_tt
+	hidden_effect = { kehillah_decree_mark_done_effect = { ONCE = leave } }
+	primary_title = {
+		kehillah_decree_add_effect = { CATALYST = kehillah_decree_leave_catalyst BAR = suspended POINTS = kehillah_decree_leave_points_value }
+		var:kehillah_decree_situation ?= {
+			hidden_effect = { change_variable = { name = kehillah_decree_threats add = 1 } }
+		}
+	}
+}
+
+# Scope: the community title. A catalyst toward one of the decree's bars, and the same points counted
+# on the situation. BAR: enforced, suspended, withdrawn. POINTS is read on the situation.
 kehillah_decree_add_effect = {
-	var:kehillah_decree_situation ?= { trigger_situation_catalyst = $CATALYST$ }
+	var:kehillah_decree_situation ?= {
+		trigger_situation_catalyst = $CATALYST$
+		hidden_effect = { change_variable = { name = kehillah_decree_pts_$BAR$ add = $POINTS$ } }
+	}
 }
 
 # Scope: a Kehillah leader. An answer is spent for this decree.
@@ -347,13 +428,307 @@ kehillah_decree_mark_done_effect = {
 	primary_title = { set_variable = { name = kehillah_decree_did_$ONCE$ value = yes } }
 }
 
-# Root: the situation, as a verdict begins. VERDICT: enforced, suspended, withdrawn.
-kehillah_decree_verdict_start_effect = {
-	debug_log = "kehillah_decree: a verdict"
-	kehillah_decree_tell_lord_effect = { VERDICT = $VERDICT$ }
+# Scope: the situation. Its people in the window, as they are now: the communities' leaders, the lord,
+# and the man who pressed for it. The list must be complete before anyone is added: it is what the
+# participant group reads.
+kehillah_decree_participants_effect = {
+	save_scope_as = kehillah_decree_sit
+	if = {
+		limit = { has_variable_list = kehillah_decree_members }
+		every_in_list = {
+			variable = kehillah_decree_members
+			save_scope_as = kehillah_decree_old_member
+			if = {
+				limit = {
+					NOT = { primary_title ?= { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } } }
+					scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_old_member } }
+				}
+				scope:kehillah_decree_sit = { remove_manual_participant = scope:kehillah_decree_old_member }
+			}
+		}
+		clear_variable_list = kehillah_decree_members
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit }
+		}
+		holder = { save_scope_as = kehillah_decree_member_now }
+		scope:kehillah_decree_sit = { add_to_variable_list = { name = kehillah_decree_members target = scope:kehillah_decree_member_now } }
+	}
+	every_in_list = {
+		variable = kehillah_decree_members
+		save_scope_as = kehillah_decree_member_now
+		if = {
+			limit = { NOT = { scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_member_now } } } }
+			scope:kehillah_decree_sit = { add_manual_participant = scope:kehillah_decree_member_now }
+		}
+	}
+	var:kehillah_decree_lord ?= {
+		save_scope_as = kehillah_decree_member_now
+		if = {
+			limit = { NOT = { scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_member_now } } } }
+			scope:kehillah_decree_sit = { add_manual_participant = scope:kehillah_decree_member_now }
+		}
+	}
+	var:kehillah_decree_instigator_char ?= {
+		save_scope_as = kehillah_decree_member_now
+		if = {
+			limit = {
+				is_alive = yes
+				NOT = { scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_member_now } } }
+			}
+			scope:kehillah_decree_sit = { add_manual_participant = scope:kehillah_decree_member_now }
+		}
+	}
+}
+
+# Scope: the situation, monthly while the decree is Proclaimed. The lord may have died, and a community
+# may have moved or dissolved. Leaves scope:kehillah_decree_lapsed when no one is left to hear it or to
+# answer it.
+kehillah_decree_refresh_effect = {
+	save_scope_as = kehillah_decree_sit
+	clear_saved_scope = kehillah_decree_lord_now
+	clear_saved_scope = kehillah_decree_lapsed
+	clear_saved_scope = kehillah_decree_speaks
+	var:kehillah_decree_lord ?= {
+		if = {
+			limit = { is_alive = yes is_independent_ruler = yes }
+			save_scope_as = kehillah_decree_lord_now
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_decree_lord_now } }
+		var:kehillah_decree_realm ?= {
+			holder ?= {
+				if = {
+					limit = { is_independent_ruler = yes }
+					save_scope_as = kehillah_decree_lord_now
+				}
+			}
+		}
+	}
+	set_variable = { name = kehillah_decree_count value = 0 }
+	if = {
+		limit = { exists = scope:kehillah_decree_lord_now }
+		if = {
+			limit = { NOT = { var:kehillah_decree_lord ?= scope:kehillah_decree_lord_now } }
+			# The old lord, if he only lost his realm, no longer has a decree to answer for.
+			var:kehillah_decree_lord ?= {
+				save_scope_as = kehillah_decree_old_member
+				remove_variable = kehillah_decree_issuing
+				if = {
+					limit = { scope:kehillah_decree_sit = { any_situation_participant = { this = scope:kehillah_decree_old_member } } }
+					scope:kehillah_decree_sit = { remove_manual_participant = scope:kehillah_decree_old_member }
+				}
+			}
+			set_variable = { name = kehillah_decree_lord value = scope:kehillah_decree_lord_now }
+		}
+		scope:kehillah_decree_lord_now = {
+			set_variable = { name = kehillah_decree_issuing value = scope:kehillah_decree_sit }
+			primary_title = { save_scope_as = kehillah_decree_realm_now }
+		}
+		set_variable = { name = kehillah_decree_realm value = scope:kehillah_decree_realm_now }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } }
+			if = {
+				limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_decree_lord_now } }
+				scope:kehillah_decree_sit = { change_variable = { name = kehillah_decree_count add = 1 } }
+			}
+			else = {
+				kehillah_decree_lapse_notice_effect = yes
+				kehillah_decree_clear_marks_effect = yes
+			}
+		}
+		# Whoever spoke for them still does, unless his community is gone.
+		var:kehillah_decree_title ?= {
+			if = {
+				limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } }
+				save_scope_as = kehillah_decree_speaks
+			}
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:kehillah_decree_speaks }
+				var:kehillah_decree_count > 0
+			}
+			scope:kehillah_decree_lord_now = { save_scope_as = kehillah_decree_new_lord }
+			ordered_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } }
+				order_by = kehillah_decree_voice_value
+				save_scope_as = kehillah_decree_speaks
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_decree_speaks }
+			set_variable = { name = kehillah_decree_title value = scope:kehillah_decree_speaks }
+		}
+	}
+	if = {
+		limit = { var:kehillah_decree_count <= 0 }
+		save_scope_value_as = { name = kehillah_decree_lapsed value = flag:yes }
+	}
+}
+
+# Scope: a community title. A player is told that the decree no longer concerns him.
+kehillah_decree_lapse_notice_effect = {
+	if = {
+		limit = { exists = holder holder = { is_ai = no } }
+		save_scope_as = kehillah_decree_lapse_title
+		holder = {
+			send_interface_message = {
+				type = msg_kehillah_news_law_good
+				title = kehillah_decree_lapsed_t
+				desc = kehillah_decree_lapsed_d
+				left_icon = scope:kehillah_decree_lapse_title
+			}
+		}
+	}
+}
+
+# Root: the situation, monthly.
+kehillah_decree_monthly_effect = {
+	save_scope_as = kehillah_decree_sit
+	if = {
+		limit = { situation_current_phase = kehillah_decree_closed }
+		kehillah_decree_close_effect = yes
+	}
+	else_if = {
+		limit = { NOT = { situation_current_phase = kehillah_decree_proclaimed } }
+		kehillah_decree_participants_effect = yes
+	}
+	else = {
+		# A decree begun in an older save, against one community.
+		if = {
+			limit = { NOT = { has_variable = kehillah_decree_realm } }
+			kehillah_decree_adopt_effect = yes
+		}
+		kehillah_decree_refresh_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_decree_lapsed }
+			debug_log = "kehillah_decree: no one left; it lapses"
+			# The realm fell apart: whoever still carries the mark is free of it.
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } }
+				kehillah_decree_lapse_notice_effect = yes
+				kehillah_decree_clear_marks_effect = yes
+			}
+			kehillah_decree_close_effect = yes
+		}
+		else = {
+			kehillah_decree_participants_effect = yes
+			trigger_situation_catalyst = kehillah_decree_clerks_catalyst
+			change_variable = { name = kehillah_decree_pts_enforced add = kehillah_decree_clerks_points_value }
+			kehillah_decree_monthly_toasts_effect = yes
+			if = {
+				limit = {
+					NOT = { has_variable = kehillah_decree_hearing_wait }
+					NOT = { has_variable = kehillah_decree_heard }
+				}
+				kehillah_decree_hearing_effect = yes
+			}
+		}
+	}
+}
+
+# Scope: the situation. A decree of an older save becomes a decree of one community's realm.
+kehillah_decree_adopt_effect = {
+	kehillah_decree_zero_points_effect = yes
+	set_variable = { name = kehillah_decree_count value = 1 }
 	var:kehillah_decree_title ?= {
-		set_variable = { name = kehillah_decree_verdict value = flag:$VERDICT$ }
 		holder ?= {
+			domicile.domicile_location.county.holder.top_liege ?= {
+				save_scope_as = kehillah_decree_adopt_lord
+				primary_title = { save_scope_as = kehillah_decree_adopt_realm }
+				scope:kehillah_decree_sit = {
+					set_variable = { name = kehillah_decree_lord value = scope:kehillah_decree_adopt_lord }
+					set_variable = { name = kehillah_decree_realm value = scope:kehillah_decree_adopt_realm }
+				}
+			}
+		}
+	}
+}
+
+# Scope: the situation. Each player who answers the decree sees the clerks at work.
+kehillah_decree_monthly_toasts_effect = {
+	var:kehillah_decree_lord ?= { save_scope_as = kehillah_decree_toast_lord }
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = { is_ai = no }
+			var:kehillah_decree_situation ?= scope:kehillah_decree_sit
+		}
+		save_scope_as = kehillah_decree_toast_title
+		holder = {
+			save_scope_as = kehillah_decree_toast_leader
+			if = {
+				limit = { kehillah_decree_kind_trigger = { KIND = servants } }
+				kehillah_flavor_toast_effect = { KEY = kehillah_decree_pressure_servants TYPE = msg_kehillah_decree_pressure ICON = scope:kehillah_decree_toast_title }
+			}
+			else = {
+				kehillah_flavor_toast_effect = { KEY = kehillah_decree_pressure_badge TYPE = msg_kehillah_decree_pressure ICON = scope:kehillah_decree_toast_title }
+			}
+		}
+	}
+}
+
+# Scope: the situation. The one who speaks for the communities stands before the lord. A player answers
+# him (kehillah_decree.0110). A computer ruler's answer is drawn once, for the whole realm, from the
+# points the bars hold and from his own mind (kehillah_decree_values.txt).
+kehillah_decree_hearing_effect = {
+	set_variable = { name = kehillah_decree_heard value = yes }
+	debug_log = "kehillah_decree: the lord hears the common plea"
+	debug_log_scopes = yes
+	if = {
+		limit = { var:kehillah_decree_lord ?= { is_ai = no } }
+		var:kehillah_decree_lord = { trigger_event = kehillah_decree.0110 }
+	}
+	else = {
+		random_list = {
+			1 = {
+				modifier = { add = kehillah_decree_weight_enforced_value always = yes }
+				trigger_situation_catalyst = kehillah_decree_accepted_catalyst
+			}
+			1 = {
+				trigger = { kehillah_decree_price_offered_trigger = yes }
+				modifier = { add = kehillah_decree_weight_suspended_value always = yes }
+				trigger_situation_catalyst = kehillah_decree_bought_catalyst
+			}
+			1 = {
+				modifier = { add = kehillah_decree_weight_withdrawn_value always = yes }
+				trigger_situation_catalyst = kehillah_decree_granted_catalyst
+			}
+		}
+	}
+}
+
+# Root: the situation, as a verdict begins. VERDICT: enforced, suspended, withdrawn. One verdict for
+# every community. What the verdict does once comes first, then what it does to each.
+kehillah_decree_verdict_start_effect = {
+	debug_log = "kehillah_decree: a verdict, $VERDICT$"
+	debug_log_scopes = yes
+	save_scope_as = kehillah_decree_sit
+	set_variable = { name = kehillah_decree_decided value = yes }
+	var:kehillah_decree_lord ?= {
+		save_scope_as = kehillah_incident_host
+		save_scope_as = kehillah_decree_judge
+		primary_title = { set_variable = { name = kehillah_decree_rest value = yes years = kehillah_decree_rest_years } }
+	}
+	kehillah_decree_tell_lord_effect = { VERDICT = $VERDICT$ }
+	kehillah_decree_realm_$VERDICT$_effect = yes
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit }
+		}
+		set_variable = { name = kehillah_decree_verdict value = flag:$VERDICT$ }
+		holder = {
 			kehillah_decree_verdict_$VERDICT$_effect = yes
 			if = {
 				limit = { is_ai = no }
@@ -362,11 +737,68 @@ kehillah_decree_verdict_start_effect = {
 			}
 		}
 	}
+	scope:kehillah_decree_judge ?= { kehillah_decree_law_sync_effect = yes }
 }
 
-# Scope: the leader. The verdicts.
+# --- What a verdict does once. Scope: the situation; scope:kehillah_decree_judge, the lord. ---
+
+kehillah_decree_realm_enforced_effect = {
+	# Hopes of redemption stir, once for the act (kehillah_messiah_events.txt).
+	var:kehillah_decree_title ?= { holder ?= { trigger_event = kehillah_messiah.0001 } }
+	# They said they would leave, and he did not believe them.
+	if = {
+		limit = { has_variable = kehillah_decree_threats var:kehillah_decree_threats > 0 }
+		scope:kehillah_decree_judge ?= { kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_leave_outlook } }
+	}
+	# Under a hostile lord with a hard teaching, the decree may be the first step.
+	scope:kehillah_decree_judge ?= {
+		if = {
+			limit = {
+				is_ai = yes
+				kehillah_outlook_band_value <= -2
+				OR = {
+					kehillah_teaching_strict_trigger = yes
+					kehillah_teaching_exclusionary_trigger = yes
+				}
+			}
+			random = {
+				chance = kehillah_decree_policy_hardens_chance
+				kehillah_lower_jewish_settlement_policy_effect = yes
+			}
+		}
+	}
+}
+
+# The purse is collected: what each promised, from each chest that still holds it.
+kehillah_decree_realm_suspended_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			has_variable = kehillah_decree_pledged
+			kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit }
+		}
+		save_scope_value_as = { name = kehillah_decree_due value = var:kehillah_decree_pledged }
+		holder = {
+			if = {
+				limit = {
+					exists = scope:kehillah_decree_judge
+					kehillah_communal_funds_value >= scope:kehillah_decree_due
+				}
+				kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_decree_judge AMOUNT = scope:kehillah_decree_due }
+			}
+		}
+	}
+}
+
+# Persuaded, the lord thinks a little better of those who persuaded him.
+kehillah_decree_realm_withdrawn_effect = {
+	scope:kehillah_decree_judge ?= { kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_withdrawn_outlook } }
+}
+
+# --- What a verdict does to each community. Scope: its leader. ---
+
 kehillah_decree_verdict_enforced_effect = {
-	hidden_effect = { trigger_event = kehillah_messiah.0001 }
 	# 2026-11-01: the rolled terms decide what it does (docs/spec/2026-11-01-crisis-variety-and-
 	# consistency.md): its duration, the household's exemption, the fines.
 	if = {
@@ -394,7 +826,7 @@ kehillah_decree_verdict_enforced_effect = {
 		}
 	}
 	if = {
-		limit = { primary_title.var:kehillah_decree_situation.var:kehillah_decree_fines ?= flag:yes }
+		limit = { kehillah_decree_detail_trigger = { VAR = fines VALUE = yes } }
 		add_character_modifier = { modifier = kehillah_decree_fines_modifier years = kehillah_decree_years_value }
 	}
 	# 2026-12-28: whose decree it is, so that it can end before its years are out
@@ -412,24 +844,6 @@ kehillah_decree_verdict_enforced_effect = {
 		if = {
 			limit = { exists = scope:kehillah_dr_now }
 			primary_title = { set_variable = { name = kehillah_dr_issuer value = scope:kehillah_dr_now } }
-		}
-	}
-	# The realm: under a hostile lord with a hard teaching, the decree may be the first step.
-	domicile.domicile_location.county.holder.top_liege ?= {
-		if = {
-			limit = {
-				is_ai = yes
-				kehillah_outlook_band_value <= -2
-				OR = {
-					kehillah_teaching_strict_trigger = yes
-					kehillah_teaching_exclusionary_trigger = yes
-				}
-			}
-			random = {
-				chance = kehillah_decree_policy_hardens_chance
-				custom_tooltip = kehillah_decree_policy_hardens_tt
-				kehillah_lower_jewish_settlement_policy_effect = yes
-			}
 		}
 	}
 }
@@ -506,52 +920,128 @@ kehillah_badge_lift_effect = {
 	}
 }
 
+# No new decree comes for a while: kehillah_decree_rest, set on the realm above. The marks here are for
+# scenes that ask which decree was laid aside (kehillah_days.0025).
 kehillah_decree_verdict_suspended_effect = {
 	custom_tooltip = kehillah_decree_suspended_tt
-	primary_title = {
+	hidden_effect = {
 		if = {
-			limit = { var:kehillah_decree_situation.var:kehillah_decree_kind ?= flag:servants }
-			set_variable = { name = kehillah_decree_suspended_servants value = yes years = kehillah_decree_suspension_years }
+			limit = { kehillah_decree_kind_trigger = { KIND = servants } }
+			primary_title = { set_variable = { name = kehillah_decree_suspended_servants value = yes years = kehillah_decree_rest_years } }
 		}
 		else = {
-			set_variable = { name = kehillah_decree_suspended_badge value = yes years = kehillah_decree_suspension_years }
+			primary_title = { set_variable = { name = kehillah_decree_suspended_badge value = yes years = kehillah_decree_rest_years } }
 		}
 	}
 }
 kehillah_decree_verdict_withdrawn_effect = {
 	custom_tooltip = kehillah_decree_withdrawn_tt
 	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_decree_withdrawn_stability }
-	# Persuaded, the lord thinks a little better of the community that persuaded him.
-	domicile.domicile_location.county.holder.top_liege ?= {
-		kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_withdrawn_outlook }
+}
+
+# Scope: the situation, as its Closed phase begins, or in its monthly pass. Never end_situation here:
+# inside the situation's own phase on_start it crashed the game (the Talmud trial, live test
+# 2026-11-01). A hidden event ends it a day later (kehillah_decree.0099); the monthly pass tries again
+# if no one took it. The one it goes to only carries it: the speaker, the lord, or any leader.
+kehillah_decree_close_effect = {
+	debug_log = "kehillah_decree: closing"
+	save_scope_as = kehillah_decree_sit
+	clear_saved_scope = kehillah_decree_closer
+	var:kehillah_decree_title ?= { holder ?= { save_scope_as = kehillah_decree_closer } }
+	if = {
+		limit = { NOT = { exists = scope:kehillah_decree_closer } }
+		var:kehillah_decree_lord ?= {
+			if = { limit = { is_alive = yes } save_scope_as = kehillah_decree_closer }
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_decree_closer } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { exists = holder }
+			holder = { save_scope_as = kehillah_decree_closer }
+		}
+	}
+	scope:kehillah_decree_closer ?= {
+		set_variable = { name = kehillah_decree_closing value = scope:kehillah_decree_sit }
+		trigger_event = { id = kehillah_decree.0099 days = 1 }
 	}
 }
 
-# Root: the situation, as its Closed phase begins. Never end_situation here: inside the situation's own
-# phase on_start it crashed the game (the Talmud trial, live test 2026-11-01). A hidden event on the
-# leader ends it a day later (kehillah_decree.0099); the monthly pass retries if no leader took it.
-kehillah_decree_close_effect = {
-	debug_log = "kehillah_decree: closing"
-	var:kehillah_decree_title.holder ?= { trigger_event = { id = kehillah_decree.0099 days = 1 } }
-}
-
-# Scope: the community title (kehillah_decree.0099). The decree ends; the next crisis can begin.
+# Scope: the situation (kehillah_decree.0099). The decree's crisis is over for everyone.
 kehillah_decree_end_effect = {
 	debug_log = "kehillah_decree: closed"
-	kehillah_crisis_post_end_cooldown_effect = yes
-	var:kehillah_decree_situation ?= { end_situation = yes }
-	save_scope_as = kehillah_decree_ending_title
-	scope:kehillah_decree_ending_title = {
-		remove_variable = kehillah_decree_situation
-		remove_variable = kehillah_decree_did_petition
-		remove_variable = kehillah_decree_did_pay
-		remove_variable = kehillah_decree_did_leave
-		remove_variable = kehillah_decree_did_common
-		remove_variable = kehillah_decree_did_exempt
-		remove_variable = kehillah_decree_household_exempt
-		remove_variable = kehillah_decree_did_sermon
-		remove_variable = kehillah_decree_did_own
-		remove_variable = kehillah_decree_did_thanks
-		remove_variable = kehillah_decree_verdict
+	save_scope_as = kehillah_decree_sit
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_decree_sit } }
+		# A year of quiet for the player who has been through it. The computer's communities take what
+		# comes: a decree over a whole realm would otherwise still every other crisis in it for a year.
+		if = {
+			limit = {
+				var:kehillah_decree_situation ?= scope:kehillah_decree_sit
+				exists = holder
+				holder = { is_ai = no }
+			}
+			kehillah_crisis_post_end_cooldown_effect = yes
+		}
+		kehillah_decree_clear_marks_effect = yes
+	}
+	var:kehillah_decree_lord ?= {
+		if = {
+			limit = { is_alive = yes }
+			remove_variable = kehillah_decree_issuing
+			kehillah_decree_law_sync_effect = yes
+		}
+	}
+	end_situation = yes
+}
+
+# Scope: a ruler. The law on his laws tab (common/laws/kehillah_jewish_decree_laws.txt) says what is
+# enforced on the communities of his realm. Silent: it changes only the law.
+kehillah_decree_law_sync_effect = {
+	save_scope_as = kehillah_decree_law_ruler
+	clear_saved_scope = kehillah_decree_law_mark
+	clear_saved_scope = kehillah_decree_law_servants
+	if = {
+		limit = {
+			kehillah_can_hold_settlement_law_trigger = yes
+			# Not while the communities are still answering: what he has proclaimed is not enforced yet.
+			NOT = { var:kehillah_decree_issuing ?= { NOT = { has_variable = kehillah_decree_decided } } }
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_dr_title_standing_trigger = yes
+				kehillah_decree_joins_trigger = { LORD = scope:kehillah_decree_law_ruler }
+			}
+			if = {
+				limit = { has_variable = kehillah_badge }
+				save_scope_value_as = { name = kehillah_decree_law_mark value = flag:yes }
+			}
+			if = {
+				limit = { has_variable = kehillah_servants_decree }
+				save_scope_value_as = { name = kehillah_decree_law_servants value = flag:yes }
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_decree_law_mark exists = scope:kehillah_decree_law_servants }
+			kehillah_decree_law_set_effect = { LAW = both }
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_decree_law_mark }
+			kehillah_decree_law_set_effect = { LAW = mark }
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_decree_law_servants }
+			kehillah_decree_law_set_effect = { LAW = servants }
+		}
+		else = { kehillah_decree_law_set_effect = { LAW = none } }
+	}
+}
+kehillah_decree_law_set_effect = {
+	if = {
+		limit = { NOT = { has_realm_law = kehillah_jewish_decree_$LAW$ } }
+		add_realm_law_skip_effects = kehillah_jewish_decree_$LAW$
 	}
 }

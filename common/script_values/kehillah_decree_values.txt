@@ -1,16 +1,21 @@
-﻿# A decree against the Jews as a situation (docs/spec/2026-11-01-decree-situation.md), 2026-11-01.
-# Every race point and cost of kehillah_decree. Values with root = situation say so.
+﻿# A decree against the Jews of a realm as a situation (docs/spec/2026-11-01-decree-situation.md;
+# realm-wide since docs/implementation/2026-12-28-realm-wide-crises.md). Every race point, weight and
+# cost of kehillah_decree. Scope: the situation, unless a value says otherwise.
 
 # --- Clocks ---
-# A hidden backstop only: a stalled race still ends, with whichever bar leads.
+# The lord hears the common plea at the first month's end after this many days.
+kehillah_decree_hearing_days = 60
+# A hidden backstop only: if no answer came, whichever bar leads decides.
 kehillah_decree_backstop_days = 120
 kehillah_decree_verdict_days = 30
-# A decree laid aside for a price is not decreed again for this long.
-kehillah_decree_suspension_years = 10
+# After any verdict or a repeal, no new decree in the realm for this long.
+kehillah_decree_rest_years = 10
 
 # --- Proclaimed: Enforced, Laid aside, Withdrawn ---
+# What is in the bars also weighs when the lord decides (the weights below). None of it is meant to
+# fill a bar by itself: the lord's answer does that.
 kehillah_decree_opening_points = 15
-# Monthly, root = situation: the lord's clerks go house to house.
+# Monthly: the lord's clerks go house to house.
 kehillah_decree_clerks_points_value = {
 	value = 8
 	if = {
@@ -51,23 +56,141 @@ kehillah_decree_clerks_points_value = {
 		add = 2
 	}
 }
-kehillah_decree_petition_points = 35
-kehillah_decree_petition_failed_points = 10
-kehillah_decree_paid_points = 40
-# Root = situation. Silver goes further when the town's merchants pushed for the decree.
-kehillah_decree_paid_points_value = {
-	value = kehillah_decree_paid_points
-	if = {
-		limit = { var:kehillah_decree_instigator ?= flag:merchants }
-		value = 55
+# The common plea: more for each community that signs it.
+kehillah_decree_common_points_value = {
+	value = 20
+	add = {
+		value = kehillah_decree_count_value
+		multiply = 3
+		max = 15
 	}
 }
-kehillah_decree_leave_points = 45
-kehillah_decree_leave_failed_points = 20
-kehillah_decree_common_points = 30
-kehillah_decree_accepted_points = 100
+# The one who carries it: his community's Shtadlan, by his diplomacy, or its leader without one.
+kehillah_decree_speaker_points_value = {
+	value = 0
+	var:kehillah_decree_title ?= {
+		holder ?= {
+			if = {
+				limit = { exists = cp:councillor_chancellor }
+				add = cp:councillor_chancellor.diplomacy
+			}
+			else = {
+				add = {
+					value = diplomacy
+					multiply = 0.5
+				}
+			}
+		}
+	}
+	round = yes
+	min = 1
+	max = 25
+}
+# A share of the price. The first four count; a community alone bears the whole price, and it counts so.
+kehillah_decree_share_points_value = {
+	value = 0
+	if = {
+		limit = { kehillah_decree_count_value <= 1 }
+		value = 40
+	}
+	else_if = {
+		limit = { has_variable = kehillah_decree_shares var:kehillah_decree_shares < 4 }
+		value = 15
+	}
+}
+# A warning that the Jews would leave. The first two count.
+kehillah_decree_leave_points_value = {
+	value = 0
+	if = {
+		limit = { kehillah_decree_count_value <= 1 }
+		value = 25
+	}
+	else_if = {
+		limit = { has_variable = kehillah_decree_threats var:kehillah_decree_threats < 2 }
+		value = 10
+	}
+}
+kehillah_decree_count_value = {
+	value = 1
+	if = {
+		limit = { has_variable = kehillah_decree_count }
+		value = var:kehillah_decree_count
+	}
+}
+# The lord's answer fills its bar.
+kehillah_decree_decided_points = 100
 
-# --- The crisis window's pressure line (root = situation; zero hides it) ---
+# --- How a computer ruler decides: the three weights of one draw ---
+# Each is the points in its bar, and then what is in his own mind.
+kehillah_decree_weight_enforced_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_decree_pts_enforced } add = var:kehillah_decree_pts_enforced }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value <= -2 } } add = 20 }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value = -1 } } add = 10 }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = zealous } } add = 15 }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = stubborn } } add = 10 }
+	# He wanted it himself, or his own chaplain did.
+	if = { limit = { var:kehillah_decree_instigator ?= flag:zeal } add = 15 }
+	if = { limit = { var:kehillah_decree_instigator ?= flag:cleric } add = 5 }
+	min = 5
+}
+kehillah_decree_weight_suspended_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_decree_pts_suspended } add = var:kehillah_decree_pts_suspended }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = greedy } } add = 20 }
+	if = { limit = { var:kehillah_decree_lord ?= { gold < 0 } } add = 15 }
+	# Silver goes further when the town's merchants pushed for the decree.
+	if = { limit = { var:kehillah_decree_instigator ?= flag:merchants } add = 15 }
+	min = 5
+}
+kehillah_decree_weight_withdrawn_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_decree_pts_withdrawn } add = var:kehillah_decree_pts_withdrawn }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value >= 2 } } add = 20 }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value = 1 } } add = 10 }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value = -1 } } add = -10 }
+	if = { limit = { var:kehillah_decree_lord ?= { kehillah_outlook_band_value <= -2 } } add = -20 }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = just } } add = 10 }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = compassionate } } add = 10 }
+	if = { limit = { var:kehillah_decree_lord ?= { has_trait = zealous } } add = -10 }
+	min = 5
+}
+
+# --- Silver ---
+# Scope: a community leader. His share of the price, promised when he answers and paid from the chest if
+# the decree is laid aside. Alone, he bears all of it.
+kehillah_decree_share_value = {
+	value = kehillah_incident_small_bribe_cost_value
+	if = {
+		limit = { NOT = { kehillah_decree_has_sister_trigger = yes } }
+		value = kehillah_incident_bribe_cost_value
+	}
+}
+
+# --- Who speaks for them ---
+# Scope: a community title; scope:kehillah_decree_new_lord.
+kehillah_decree_voice_value = {
+	value = 0
+	if = {
+		limit = {
+			holder ?= {
+				save_temporary_scope_as = kehillah_decree_voice
+				scope:kehillah_decree_new_lord.primary_title ?= { var:kehillah_nagid_holder ?= scope:kehillah_decree_voice }
+			}
+		}
+		add = 2000
+	}
+	if = {
+		limit = { holder.domicile.domicile_location.county ?= scope:kehillah_decree_new_lord.capital_county }
+		add = 1000
+	}
+	if = {
+		limit = { exists = holder.cp:councillor_chancellor }
+		add = holder.cp:councillor_chancellor.diplomacy
+	}
+}
+
+# --- The crisis window's pressure line (zero hides it) ---
 kehillah_decree_window_clerks_value = {
 	value = 0
 	if = {
@@ -81,32 +204,36 @@ kehillah_decree_window_clerks_value = {
 kehillah_decree_years_short = 10
 kehillah_decree_years_middle = 15
 kehillah_decree_years_long = 20
-# As rolled. Scope: the leader.
-kehillah_decree_years_value = {
-	value = kehillah_decree_years_middle
-	if = {
-		limit = { exists = primary_title.var:kehillah_decree_situation.var:kehillah_decree_years }
-		value = primary_title.var:kehillah_decree_situation.var:kehillah_decree_years
-	}
-}
-
-# The same, read on the community title (live test 2026-11-01: a value saved on the leader was not
+# As rolled. Scope: the community title (live test 2026-11-01: a value saved on the leader was not
 # found inside the title's block).
 kehillah_decree_years_title_value = {
 	value = kehillah_decree_years_middle
-	if = {
-		limit = { exists = var:kehillah_decree_situation.var:kehillah_decree_years }
-		value = var:kehillah_decree_situation.var:kehillah_decree_years
+	var:kehillah_decree_situation ?= {
+		if = {
+			limit = { has_variable = kehillah_decree_years }
+			value = var:kehillah_decree_years
+		}
 	}
+	var:kehillah_decree_bound ?= {
+		if = {
+			limit = { has_variable = kehillah_decree_years }
+			value = var:kehillah_decree_years
+		}
+	}
+}
+# The same. Scope: the leader.
+kehillah_decree_years_value = {
+	value = primary_title.kehillah_decree_years_title_value
+	min = kehillah_decree_years_short
 }
 
 # --- Consequences ---
 # An enforced decree under a hostile lord with a hard teaching may be the first step: the realm's
-# settlement law falls a rung (AI lords; a player lord decides for himself).
+# settlement law falls a rung (AI lords; a player lord decides for himself). Once for the act.
 kehillah_decree_policy_hardens_chance = 20
-# A decree withdrawn on the community's petition warms the lord a little.
+# A decree withdrawn on the communities' plea warms the lord a little. Once for the act.
 kehillah_decree_withdrawn_outlook = 3
-# A threat to leave that is called a bluff.
+# They warned that they would leave, and it was enforced all the same. Once for the act.
 kehillah_decree_leave_outlook = -5
 # Pillars (sizes, not numbers, in the tooltips: kehillah_change_pillar_effect).
 kehillah_decree_withdrawn_stability = 10

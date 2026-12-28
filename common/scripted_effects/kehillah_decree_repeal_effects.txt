@@ -13,6 +13,10 @@
 #
 # A badge and a servants' decree on one community are one matter here: kept, lifted and petitioned
 # together.
+#
+# Since the decree is one law for a realm (docs/implementation/2026-12-28-realm-wide-crises.md), so is
+# its end: a repeal, a review by a new lord and a refused petition each count once, and reach every
+# community under him. Only a community that leaves his realm, or whose years run out, ends it alone.
 
 # Scope: a community leader. A decree is now enforced on his community. Also run for a decree found
 # without its lord (an older save, a console event).
@@ -148,6 +152,7 @@ kehillah_dr_check_effect = {
 		limit = { NOT = { kehillah_dr_standing_trigger = yes } }
 		kehillah_dr_lift_effect = yes
 		kehillah_dr_end_notice_effect = { KEY = kehillah_dr_ran_out }
+		scope:kehillah_dr_now ?= { kehillah_decree_law_sync_effect = yes }
 	}
 	# No lord noted: he who rules now is taken for the one who keeps it.
 	else_if = {
@@ -191,9 +196,15 @@ kehillah_dr_end_notice_effect = {
 	}
 }
 
-# Scope: a community leader; scope:kehillah_dr_now, the new lord. He keeps it or lifts it.
+# Scope: a community leader; scope:kehillah_dr_now, the new lord. He keeps it or lifts it. The first
+# community to ask brings the question for all: the others then find the lord already theirs.
 kehillah_dr_review_effect = {
-	scope:kehillah_dr_title = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_dr_title_standing_trigger = yes
+			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
+		}
 		set_variable = { name = kehillah_dr_lord value = scope:kehillah_dr_now }
 		set_variable = { name = kehillah_dr_good_years value = 0 }
 	}
@@ -219,15 +230,57 @@ kehillah_dr_review_effect = {
 		}
 		else = {
 			save_scope_value_as = { name = kehillah_dr_how value = flag:kept }
-			trigger_event = kehillah_decree_repeal.0001
+			trigger_event = kehillah_decree_repeal.0004
 			debug_log = "kehillah_dr_review_effect: the new lord keeps it"
 		}
 	}
 }
 
+# Scope: a community leader (kehillah_decree_repeal.0004). The decree goes on: every player it stands
+# over is told. scope:kehillah_dr_now; scope:kehillah_dr_how: kept, refused.
+kehillah_dr_stands_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_dr_title_standing_trigger = yes
+			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
+		}
+		if = {
+			limit = { scope:kehillah_dr_how ?= flag:refused }
+			set_variable = { name = kehillah_dr_wait value = yes years = kehillah_dr_wait_years }
+		}
+		if = {
+			limit = { holder = { is_ai = no } }
+			holder = { trigger_event = kehillah_decree_repeal.0001 }
+		}
+	}
+	scope:kehillah_dr_now = { kehillah_decree_law_sync_effect = yes }
+}
+
 # Scope: a community leader (kehillah_decree_repeal.0003, never an option: too much for a tooltip).
-# scope:kehillah_dr_now, the lord; scope:kehillah_dr_how: heir, paid, petition, goodwill.
+# scope:kehillah_dr_now, the lord; scope:kehillah_dr_how: heir, paid, petition, goodwill, ruler.
+# The whole realm: what it does once first, then each community.
 kehillah_dr_repeal_effect = {
+	save_scope_as = kehillah_dr_asker
+	scope:kehillah_dr_now = {
+		kehillah_shift_outlook_effect = { AMOUNT = kehillah_dr_repeal_outlook }
+		primary_title ?= { set_variable = { name = kehillah_decree_rest value = yes years = kehillah_dr_rest_years } }
+	}
+	kehillah_ruler_deed_effect = { DEED = eased LORD = scope:kehillah_dr_now }
+	kehillah_dr_news_effect = yes
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_dr_title_standing_trigger = yes
+			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
+		}
+		holder = { kehillah_dr_repeal_one_effect = yes }
+	}
+	scope:kehillah_dr_now = { kehillah_decree_law_sync_effect = yes }
+}
+
+# Scope: the leader of each community it is lifted from.
+kehillah_dr_repeal_one_effect = {
 	kehillah_dr_describe_effect = yes
 	scope:kehillah_dr_title = {
 		if = {
@@ -240,9 +293,6 @@ kehillah_dr_repeal_effect = {
 		}
 	}
 	kehillah_dr_lift_effect = yes
-	scope:kehillah_dr_now = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_dr_repeal_outlook } }
-	kehillah_ruler_deed_effect = { DEED = eased LORD = scope:kehillah_dr_now }
-	kehillah_dr_news_effect = yes
 	# A player's Stability rises in the event that tells him, where he can see it.
 	if = {
 		limit = { is_ai = yes }
@@ -251,10 +301,10 @@ kehillah_dr_repeal_effect = {
 	else = { trigger_event = kehillah_decree_repeal.0001 }
 }
 
-# Scope: the community's leader; scope:kehillah_dr_now. The realm's record, and a line in the feed of
-# every other community led by a player within his diplomatic range.
+# Scope: the leader who asked; scope:kehillah_dr_now. The realm's record, and a line in the feed of
+# every player who leads a community in another realm within his diplomatic range.
 kehillah_dr_news_effect = {
-	kehillah_realm_news_add_effect = { KIND = decree_lifted }
+	scope:kehillah_dr_now = { kehillah_realm_news_add_realm_effect = { KIND = decree_lifted } }
 	save_scope_as = kehillah_news_leader
 	primary_title = { save_scope_as = kehillah_news_title }
 	scope:kehillah_dr_now = { save_scope_as = kehillah_news_ruler }
@@ -263,6 +313,7 @@ kehillah_dr_news_effect = {
 			NOT = { this = scope:kehillah_news_leader }
 			NOT = { has_character_flag = kehillah_news_skip }
 			government_has_flag = government_is_kehillah
+			NOT = { kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_dr_now } }
 			in_diplomatic_range = scope:kehillah_news_leader
 		}
 		send_interface_message = {

@@ -1,0 +1,80 @@
+﻿# How often a computer ruler makes a law against the Jews of his whole realm
+# (docs/implementation/2026-12-28-realm-wide-crises.md), 2026-12-28. Every number is here.
+
+# A Christian ruler decrees the badge from the Fourth Lateran Council on (was 1110). The ghiyar has no
+# first year (al-Hakim's decrees, 1009), nor has the servants' decree (Gregory VII, 1078, on old canons).
+kehillah_decree_badge_christian_year = 1215
+
+# Root: the ruler. The chance in a hundred, each year.
+kehillah_realm_decree_chance_value = {
+	value = kehillah_realm_decree_base
+	add = {
+		value = kehillah_realm_church_pressure_value
+		multiply = kehillah_realm_decree_church_share
+	}
+	# The head of his faith issues nothing himself: a hostile one makes this likelier.
+	add = kehillah_realm_decree_head_of_faith_value
+	if = {
+		limit = { kehillah_outlook_band_value <= -2 }
+		multiply = 2
+	}
+	else_if = {
+		limit = { kehillah_outlook_band_value = -1 }
+		multiply = 1.5
+	}
+	else_if = {
+		limit = { kehillah_outlook_band_value >= 1 }
+		multiply = 0.5
+	}
+	max = kehillah_realm_decree_chance_max
+}
+kehillah_realm_decree_base = 1.5
+kehillah_realm_decree_church_share = 0.1
+kehillah_realm_decree_chance_max = 8
+
+# Scope: a ruler.
+kehillah_realm_decree_head_of_faith_value = {
+	value = 0
+	faith.religious_head ?= {
+		if = {
+			limit = { kehillah_outlook_band_value <= -2 }
+			value = kehillah_realm_decree_head_hostile
+		}
+		else_if = {
+			limit = { kehillah_outlook_band_value = -1 }
+			value = kehillah_realm_decree_head_cold
+		}
+	}
+}
+kehillah_realm_decree_head_hostile = 2
+kehillah_realm_decree_head_cold = 1
+
+# Root: the ruler. What the church presses for, on the average community of his realm: the Danger terms
+# of the teaching and the crusade, less a local cleric's assurance.
+kehillah_realm_church_pressure_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_joins_trigger = { LORD = root } }
+		holder = {
+			add = kehillah_danger_teaching_value
+			add = kehillah_danger_crusade_value
+			add = kehillah_danger_resent_crusade_value
+			add = kehillah_danger_religious_support_value
+		}
+	}
+	divide = {
+		value = kehillah_realm_community_count_value
+		min = 1
+	}
+	min = 0
+}
+# Root: the ruler.
+kehillah_realm_community_count_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_joins_trigger = { LORD = root } }
+		add = 1
+	}
+}

@@ -2,6 +2,7 @@
 #   .0001  the community's leader is told: kept, lifted, refused (players)
 #   .0002  hidden: is the decree still the lord's?
 #   .0003  hidden: it is lifted
+#   .0004  hidden: it goes on, and the players it stands over are told
 #   .0010  a player who has inherited a decree keeps it or lifts it
 # Scopes: kehillah_dr_leader, kehillah_dr_title, kehillah_dr_now (the lord), kehillah_dr_how,
 # kehillah_dr_mark (badge or ghiyar) and kehillah_dr_servants, for what the decree orders.
@@ -23,6 +24,7 @@ kehillah_decree_repeal.0001 = {
 			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:paid } desc = kehillah_decree_repeal.0001.desc_paid }
 			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:petition } desc = kehillah_decree_repeal.0001.desc_petition }
 			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:goodwill } desc = kehillah_decree_repeal.0001.desc_goodwill }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:ruler } desc = kehillah_decree_repeal.0001.desc_ruler }
 			desc = kehillah_decree_repeal.0001.desc_heir
 		}
 		desc = kehillah_dr_break
@@ -121,6 +123,16 @@ kehillah_decree_repeal.0003 = {
 	immediate = { kehillah_dr_repeal_effect = yes }
 }
 
+kehillah_decree_repeal.0004 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:kehillah_dr_now
+		exists = scope:kehillah_dr_how
+	}
+	immediate = { kehillah_dr_stands_effect = yes }
+}
+
 kehillah_decree_repeal.0010 = {
 	type = character_event
 	title = kehillah_decree_repeal.0010.t
@@ -149,7 +161,7 @@ kehillah_decree_repeal.0010 = {
 		add_piety = minor_piety_gain
 		hidden_effect = {
 			save_scope_value_as = { name = kehillah_dr_how value = flag:kept }
-			scope:kehillah_dr_leader = { trigger_event = { id = kehillah_decree_repeal.0001 days = 1 } }
+			scope:kehillah_dr_leader = { trigger_event = { id = kehillah_decree_repeal.0004 days = 1 } }
 		}
 	}
 	# Lift it.

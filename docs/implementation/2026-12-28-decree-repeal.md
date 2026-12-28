@@ -1,5 +1,7 @@
 **Status: BUILT BY READING ONLY, 2026-12-28. Not linted, not played.** Approved by Daniel ("Build decree repeal!"). An enforced badge, ghiyar or servants' decree can now end before its years are out: a new lord may lift it, the leader may petition against it, and it lapses under a lord who has thought well of him for years. Builds on [the decree](../spec/2026-11-01-decree-situation.md) and [the headgear](2026-12-28-decree-headgear.md).
 
+**Superseded in part, 2026-12-28:** a repeal, a new lord's review and a refused petition now reach every community of the realm at once ([realm-wide crises](2026-12-28-realm-wide-crises.md)).
+
 # How an enforced decree ends
 
 ## The four ways

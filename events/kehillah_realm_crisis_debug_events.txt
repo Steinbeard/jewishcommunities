@@ -1,0 +1,171 @@
+﻿# Realm-wide crises (docs/implementation/2026-12-28-realm-wide-crises.md), 2026-12-28. Console only.
+# Root: a ruler, or a community leader, who then stands for the ruler he lives under. To name another:
+# event kehillah_realm_crisis_debug.1 <character id>
+#   .1  the ruler decrees the mark (the badge, or the ghiyar under Islam), whatever the year
+#   .2  the ruler decrees against Christian servants
+#   .3  the lord hears the common plea now
+#   .4 .5 .6  the verdict: enforced, laid aside, withdrawn
+#   .7  the crisis closes now (a day later it is gone)
+#   .8  the state, in debug.log
+#   .9  a computer ruler's yearly roll, as it falls: the chance is logged first
+#   .10 the rest after a decree is over: another may come
+namespace = kehillah_realm_crisis_debug
+
+scripted_effect kehillah_rcd_ruler_effect = {
+	clear_saved_scope = kehillah_rcd_ruler
+	clear_saved_scope = kehillah_rcd_sit
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_rcd_ruler }
+	}
+	else = { save_scope_as = kehillah_rcd_ruler }
+	scope:kehillah_rcd_ruler ?= {
+		var:kehillah_decree_issuing ?= { save_scope_as = kehillah_rcd_sit }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_rcd_sit } }
+		debug_log = "kehillah_realm_crisis_debug: no decree is running in this realm"
+	}
+}
+
+scripted_effect kehillah_rcd_verdict_effect = {
+	kehillah_rcd_ruler_effect = yes
+	scope:kehillah_rcd_sit ?= {
+		if = {
+			limit = { situation_current_phase = kehillah_decree_proclaimed }
+			trigger_situation_catalyst = $CATALYST$
+			debug_log = "kehillah_realm_crisis_debug: verdict sent, $CATALYST$"
+		}
+		else = { debug_log = "kehillah_realm_crisis_debug: the decree already has its verdict" }
+	}
+}
+
+kehillah_realm_crisis_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_ruler ?= {
+			if = {
+				limit = { religion = religion:islam_religion }
+				kehillah_realm_decree_begin_effect = { KIND = ghiyar }
+			}
+			else = { kehillah_realm_decree_begin_effect = { KIND = badge } }
+		}
+		trigger_event = kehillah_realm_crisis_debug.8
+	}
+}
+kehillah_realm_crisis_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_ruler ?= { kehillah_realm_decree_begin_effect = { KIND = servants } }
+		trigger_event = kehillah_realm_crisis_debug.8
+	}
+}
+kehillah_realm_crisis_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_sit ?= {
+			if = {
+				limit = { situation_current_phase = kehillah_decree_proclaimed }
+				remove_variable = kehillah_decree_hearing_wait
+				kehillah_decree_hearing_effect = yes
+			}
+		}
+	}
+}
+kehillah_realm_crisis_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_rcd_verdict_effect = { CATALYST = kehillah_decree_accepted_catalyst } }
+}
+kehillah_realm_crisis_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_rcd_verdict_effect = { CATALYST = kehillah_decree_bought_catalyst } }
+}
+kehillah_realm_crisis_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_rcd_verdict_effect = { CATALYST = kehillah_decree_granted_catalyst } }
+}
+kehillah_realm_crisis_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_sit ?= { kehillah_decree_close_effect = yes }
+	}
+}
+
+# Every number the crisis turns on, saved as scopes so that debug_log_scopes prints them.
+kehillah_realm_crisis_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_ruler ?= {
+			if = { limit = { has_realm_law = kehillah_jewish_decree_none } debug_log = "kehillah_realm_crisis_debug.8: law: none" }
+			if = { limit = { has_realm_law = kehillah_jewish_decree_servants } debug_log = "kehillah_realm_crisis_debug.8: law: servants" }
+			if = { limit = { has_realm_law = kehillah_jewish_decree_mark } debug_log = "kehillah_realm_crisis_debug.8: law: the mark" }
+			if = { limit = { has_realm_law = kehillah_jewish_decree_both } debug_log = "kehillah_realm_crisis_debug.8: law: both" }
+			if = { limit = { primary_title ?= { has_variable = kehillah_decree_rest } } debug_log = "kehillah_realm_crisis_debug.8: the realm rests from decrees" }
+			if = { limit = { kehillah_realm_decree_can_begin_trigger = yes } debug_log = "kehillah_realm_crisis_debug.8: a decree could begin" }
+		}
+		scope:kehillah_rcd_sit ?= {
+			if = { limit = { situation_current_phase = kehillah_decree_proclaimed } debug_log = "kehillah_realm_crisis_debug.8: phase: proclaimed" }
+			if = { limit = { situation_current_phase = kehillah_decree_enforced } debug_log = "kehillah_realm_crisis_debug.8: phase: enforced" }
+			if = { limit = { situation_current_phase = kehillah_decree_suspended } debug_log = "kehillah_realm_crisis_debug.8: phase: laid aside" }
+			if = { limit = { situation_current_phase = kehillah_decree_withdrawn } debug_log = "kehillah_realm_crisis_debug.8: phase: withdrawn" }
+			if = { limit = { situation_current_phase = kehillah_decree_closed } debug_log = "kehillah_realm_crisis_debug.8: phase: closed" }
+			if = { limit = { has_variable = kehillah_decree_heard } debug_log = "kehillah_realm_crisis_debug.8: the plea has been heard" }
+			save_scope_value_as = { name = kehillah_rcd_communities value = kehillah_decree_count_value }
+			save_scope_value_as = { name = kehillah_rcd_weight_enforced value = kehillah_decree_weight_enforced_value }
+			save_scope_value_as = { name = kehillah_rcd_weight_laid_aside value = kehillah_decree_weight_suspended_value }
+			save_scope_value_as = { name = kehillah_rcd_weight_withdrawn value = kehillah_decree_weight_withdrawn_value }
+			var:kehillah_decree_title ?= { save_scope_as = kehillah_rcd_speaker }
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_decree_under_trigger = { SITUATION = scope:kehillah_rcd_sit } }
+				save_scope_as = kehillah_rcd_member
+				if = { limit = { has_variable = kehillah_decree_bound } debug_log = "kehillah_realm_crisis_debug.8: a member, bound but silent (kehillah_rcd_member below)" }
+				else = { debug_log = "kehillah_realm_crisis_debug.8: a member (kehillah_rcd_member below)" }
+				debug_log_scopes = yes
+			}
+		}
+		debug_log = "kehillah_realm_crisis_debug.8: end"
+		debug_log_scopes = yes
+	}
+}
+
+# Root must be the ruler himself: his values read root.
+kehillah_realm_crisis_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { government_has_flag = government_is_kehillah }
+			domicile.domicile_location.county.holder.top_liege ?= { trigger_event = kehillah_realm_crisis_debug.9 }
+		}
+		else = {
+			save_scope_value_as = { name = kehillah_rcd_chance value = kehillah_realm_decree_chance_value }
+			save_scope_value_as = { name = kehillah_rcd_church value = kehillah_realm_church_pressure_value }
+			save_scope_value_as = { name = kehillah_rcd_communities value = kehillah_realm_community_count_value }
+			debug_log = "kehillah_realm_crisis_debug.9: the yearly roll"
+			debug_log_scopes = yes
+			kehillah_realm_act_roll_effect = yes
+		}
+	}
+}
+kehillah_realm_crisis_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_ruler ?= { primary_title ?= { remove_variable = kehillah_decree_rest } }
+	}
+}

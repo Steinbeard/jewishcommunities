@@ -1,0 +1,113 @@
+﻿# When a ruler makes a law against the Jews of his whole realm
+# (docs/implementation/2026-12-28-realm-wide-crises.md), 2026-12-28. A computer ruler: one roll a year.
+# A player: the law on his laws tab. Either way kehillah_realm_decree_begin_effect does the rest.
+
+# Scope: a Kehillah leader, on his yearly pass. Gives his host one roll a year, shared by all the
+# host's communities, as the settlement policy's review does.
+kehillah_realm_act_try_effect = {
+	domicile.domicile_location.county.holder.top_liege ?= {
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_character_flag = kehillah_realm_act_rolled }
+			}
+			add_character_flag = { flag = kehillah_realm_act_rolled days = 330 }
+			trigger_event = kehillah_realm_act.0001
+		}
+	}
+}
+
+# Root: a computer ruler (kehillah_realm_act.0001).
+kehillah_realm_act_roll_effect = {
+	if = {
+		limit = {
+			kehillah_realm_decree_can_begin_trigger = yes
+			primary_title = { NOT = { has_variable = kehillah_decree_rest } }
+			kehillah_realm_act_any_kind_trigger = yes
+		}
+		random = {
+			chance = kehillah_realm_decree_chance_value
+			kehillah_realm_act_choose_effect = yes
+		}
+	}
+}
+
+# Root: the ruler. Which decree. The roll above, or the console.
+kehillah_realm_act_choose_effect = {
+	random_list = {
+		10 = {
+			trigger = { kehillah_realm_act_ghiyar_trigger = yes }
+			kehillah_realm_decree_begin_effect = { KIND = ghiyar }
+		}
+		20 = {
+			trigger = { kehillah_realm_act_badge_trigger = yes }
+			kehillah_realm_decree_begin_effect = { KIND = badge }
+		}
+		10 = {
+			trigger = { kehillah_realm_act_servants_trigger = yes }
+			kehillah_realm_decree_begin_effect = { KIND = servants }
+		}
+	}
+}
+
+# --- A player's law (common/laws/kehillah_jewish_decree_laws.txt) ---
+
+# Scope: the ruler, before the law changes (on_pass). Which of the two he adds.
+kehillah_decree_law_record_effect = {
+	if = {
+		limit = {
+			OR = {
+				always = $SERVANTS$
+				AND = { always = $BOTH$ has_realm_law = kehillah_jewish_decree_mark }
+			}
+		}
+		set_variable = { name = kehillah_decree_law_adds value = flag:servants days = 5 }
+	}
+	else_if = {
+		limit = { religion = religion:islam_religion }
+		set_variable = { name = kehillah_decree_law_adds value = flag:ghiyar days = 5 }
+	}
+	else = { set_variable = { name = kehillah_decree_law_adds value = flag:badge days = 5 } }
+}
+
+# Root: the ruler (kehillah_realm_act.0002), a day after he passed the law.
+kehillah_decree_law_proclaim_effect = {
+	if = {
+		limit = { var:kehillah_decree_law_adds ?= flag:servants }
+		kehillah_realm_decree_begin_effect = { KIND = servants }
+	}
+	else_if = {
+		limit = { var:kehillah_decree_law_adds ?= flag:ghiyar }
+		kehillah_realm_decree_begin_effect = { KIND = ghiyar }
+	}
+	else_if = {
+		limit = { var:kehillah_decree_law_adds ?= flag:badge }
+		kehillah_realm_decree_begin_effect = { KIND = badge }
+	}
+	remove_variable = kehillah_decree_law_adds
+	# Nobody was there to hear it.
+	if = {
+		limit = { NOT = { exists = var:kehillah_decree_issuing } }
+		kehillah_decree_law_sync_effect = yes
+	}
+}
+
+# Root: the ruler (kehillah_realm_act.0003), a day after he struck the law out. One community carries
+# the repeal, and it reaches them all (kehillah_dr_repeal_effect).
+kehillah_decree_law_repeal_effect = {
+	save_scope_as = kehillah_dr_now
+	save_scope_value_as = { name = kehillah_dr_how value = flag:ruler }
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_dr_title_standing_trigger = yes
+			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
+		}
+		holder = { trigger_event = kehillah_decree_repeal.0003 }
+	}
+}
+
+# Scope: a Kehillah leader (the console). His ruler decrees.
+kehillah_decree_begin_from_leader_effect = {
+	domicile.domicile_location.county.holder.top_liege ?= { kehillah_realm_decree_begin_effect = { KIND = $KIND$ } }
+}

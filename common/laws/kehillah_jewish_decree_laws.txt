@@ -1,0 +1,98 @@
+﻿# Decrees against the Jews as a realm law (docs/implementation/2026-12-28-realm-wide-crises.md),
+# 2026-12-28.
+#
+# A player passes one here, and that proclaims it: the realm's communities have some months to answer
+# before it is enforced (the kehillah_decree situation). If he gives way, the law goes back by itself.
+# Striking a law out lifts it from every community.
+#
+# A computer ruler never passes one here (ai_will_do = 0): his yearly roll proclaims it
+# (kehillah_realm_act_effects.txt), and kehillah_decree_law_sync_effect sets the law from what is
+# enforced, with add_realm_law_skip_effects, so that nothing below runs.
+
+kehillah_jewish_decree_none = {
+	law_group_type = kehillah_jewish_decree
+	index = 0
+
+	potential = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_have = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_keep = { kehillah_can_hold_settlement_law_trigger = yes }
+
+	can_pass = { kehillah_decree_law_not_answering_trigger = yes }
+
+	on_pass = { add_piety = minor_piety_loss }
+	on_after_pass = { hidden_effect = { trigger_event = { id = kehillah_realm_act.0003 days = 1 } } }
+
+	ai_will_do = { value = 0 }
+}
+
+kehillah_jewish_decree_servants = {
+	law_group_type = kehillah_jewish_decree
+	index = 1
+
+	potential = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_have = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_keep = { kehillah_can_hold_settlement_law_trigger = yes }
+
+	can_pass = {
+		has_realm_law = kehillah_jewish_decree_none
+		kehillah_decree_law_can_pass_trigger = yes
+	}
+
+	on_pass = {
+		add_piety = minor_piety_gain
+		hidden_effect = { kehillah_decree_law_record_effect = { SERVANTS = yes BOTH = no } }
+	}
+	on_after_pass = { hidden_effect = { trigger_event = { id = kehillah_realm_act.0002 days = 1 } } }
+
+	ai_will_do = { value = 0 }
+}
+
+kehillah_jewish_decree_mark = {
+	law_group_type = kehillah_jewish_decree
+	index = 2
+
+	potential = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_have = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_keep = { kehillah_can_hold_settlement_law_trigger = yes }
+
+	can_pass = {
+		has_realm_law = kehillah_jewish_decree_none
+		kehillah_decree_law_can_pass_trigger = yes
+		kehillah_decree_law_mark_year_trigger = yes
+	}
+
+	on_pass = {
+		add_piety = minor_piety_gain
+		hidden_effect = { kehillah_decree_law_record_effect = { SERVANTS = no BOTH = no } }
+	}
+	on_after_pass = { hidden_effect = { trigger_event = { id = kehillah_realm_act.0002 days = 1 } } }
+
+	ai_will_do = { value = 0 }
+}
+
+# Both. The second decree is proclaimed and answered like the first.
+kehillah_jewish_decree_both = {
+	law_group_type = kehillah_jewish_decree
+	index = 3
+
+	potential = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_have = { kehillah_can_hold_settlement_law_trigger = yes }
+	can_keep = { kehillah_can_hold_settlement_law_trigger = yes }
+
+	can_pass = {
+		OR = {
+			has_realm_law = kehillah_jewish_decree_servants
+			has_realm_law = kehillah_jewish_decree_mark
+		}
+		kehillah_decree_law_can_pass_trigger = yes
+		kehillah_decree_law_mark_year_trigger = yes
+	}
+
+	on_pass = {
+		add_piety = minor_piety_gain
+		hidden_effect = { kehillah_decree_law_record_effect = { SERVANTS = no BOTH = yes } }
+	}
+	on_after_pass = { hidden_effect = { trigger_event = { id = kehillah_realm_act.0002 days = 1 } } }
+
+	ai_will_do = { value = 0 }
+}

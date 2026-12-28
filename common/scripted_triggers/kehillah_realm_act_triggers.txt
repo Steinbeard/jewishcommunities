@@ -1,0 +1,117 @@
+﻿# A law against the Jews of a whole realm (docs/implementation/2026-12-28-realm-wide-crises.md),
+# 2026-12-28.
+
+# Scope: a ruler. A decree crisis may begin in his realm now: he is one who sets policy toward the
+# Jews, some live under him, and no decree of his is still being answered.
+kehillah_realm_decree_can_begin_trigger = {
+	kehillah_can_hold_settlement_law_trigger = yes
+	NOT = { exists = var:kehillah_decree_issuing }
+	kehillah_realm_has_community_trigger = yes
+}
+
+# Scope: a ruler. A community lives in his realm.
+kehillah_realm_has_community_trigger = {
+	save_temporary_scope_as = kehillah_rhc_ruler
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		kehillah_decree_joins_trigger = { LORD = scope:kehillah_rhc_ruler }
+	}
+}
+
+# Scope: a community title. It lives under LORD, and is led by someone else.
+kehillah_decree_joins_trigger = {
+	exists = holder
+	holder = {
+		government_has_flag = government_is_kehillah
+		NOT = { this = $LORD$ }
+		exists = domicile.domicile_location
+		kehillah_is_host_of_community_trigger = { HOST = $LORD$ }
+	}
+}
+
+# Scope: a community title. A crisis of its own holds it: it cannot answer a decree as well.
+kehillah_decree_busy_trigger = {
+	OR = {
+		kehillah_trouble_crisis_active_trigger = yes
+		holder ?= { kehillah_granada_chain_reserved_trigger = yes }
+	}
+}
+
+# Scope: a community title. It stands under this decree, whether or not it can answer.
+kehillah_decree_under_trigger = {
+	OR = {
+		var:kehillah_decree_situation ?= $SITUATION$
+		var:kehillah_decree_bound ?= $SITUATION$
+	}
+}
+
+# --- Which decrees a computer ruler may make. Scope: the ruler. The law says what already stands. ---
+kehillah_realm_act_ghiyar_trigger = {
+	religion = religion:islam_religion
+	kehillah_decree_law_no_mark_trigger = yes
+}
+kehillah_realm_act_badge_trigger = {
+	religion = religion:christianity_religion
+	current_year >= kehillah_decree_badge_christian_year
+	kehillah_decree_law_no_mark_trigger = yes
+}
+kehillah_realm_act_servants_trigger = {
+	religion = religion:christianity_religion
+	kehillah_decree_law_no_servants_trigger = yes
+}
+kehillah_realm_act_any_kind_trigger = {
+	OR = {
+		kehillah_realm_act_ghiyar_trigger = yes
+		kehillah_realm_act_badge_trigger = yes
+		kehillah_realm_act_servants_trigger = yes
+	}
+}
+kehillah_decree_law_no_mark_trigger = {
+	NOR = {
+		has_realm_law = kehillah_jewish_decree_mark
+		has_realm_law = kehillah_jewish_decree_both
+	}
+}
+kehillah_decree_law_no_servants_trigger = {
+	NOR = {
+		has_realm_law = kehillah_jewish_decree_servants
+		has_realm_law = kehillah_jewish_decree_both
+	}
+}
+
+# --- The laws tab. Scope: a ruler. ---
+kehillah_decree_law_not_answering_trigger = {
+	is_imprisoned = no
+	custom_tooltip = {
+		text = kehillah_decree_law_answering_tt
+		NOT = { exists = var:kehillah_decree_issuing }
+	}
+}
+kehillah_decree_law_can_pass_trigger = {
+	kehillah_decree_law_not_answering_trigger = yes
+	custom_tooltip = {
+		text = kehillah_decree_law_faith_tt
+		OR = {
+			religion = religion:christianity_religion
+			religion = religion:islam_religion
+		}
+	}
+	custom_tooltip = {
+		text = kehillah_decree_law_community_tt
+		kehillah_realm_has_community_trigger = yes
+	}
+	custom_tooltip = {
+		text = kehillah_decree_law_rest_tt
+		primary_title = { NOT = { has_variable = kehillah_decree_rest } }
+	}
+}
+# The mark, for a Christian ruler, is a thing of the Lateran council and after.
+kehillah_decree_law_mark_year_trigger = {
+	custom_tooltip = {
+		text = kehillah_decree_law_year_tt
+		OR = {
+			NOT = { religion = religion:christianity_religion }
+			current_year >= kehillah_decree_badge_christian_year
+		}
+	}
+}

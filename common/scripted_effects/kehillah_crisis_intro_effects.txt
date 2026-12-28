@@ -59,7 +59,8 @@ kehillah_crisis_acknowledge_effect = {
   else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:host } kehillah_crisis_activate_host_effect = yes }
   else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:retarget } kehillah_crisis_activate_retarget_effect = yes }
   else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:trial } kehillah_trial_activate_effect = yes }
-  else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:decree } kehillah_decree_activate_effect = yes }
+  # A decree reserved by an older save: decrees start for a whole realm now, and reserve nothing.
+  else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:decree } kehillah_crisis_clear_intro_effect = yes }
   else_if = {
    limit = { primary_title.var:kehillah_crisis_intro_pending ?= flag:expulsion }
    primary_title = { set_variable = { name = kehillah_expulsion_quarters value = 0 } }
@@ -167,6 +168,7 @@ kehillah_crisis_intro_reconcile_effect = {
     AND = { primary_title.var:kehillah_crisis_intro_pending ?= flag:retarget NOT = { primary_title.var:kehillah_crisis_intro_preset ?= { is_alive = yes } } }
     NOT = { domicile.domicile_location.county ?= primary_title.var:kehillah_crisis_intro_county }
     NOT = { domicile.domicile_location.county.holder.top_liege ?= primary_title.var:kehillah_crisis_intro_host }
+    primary_title.var:kehillah_crisis_intro_pending ?= flag:decree
    }
   }
   kehillah_crisis_cancel_intro_effect = yes
@@ -182,7 +184,7 @@ kehillah_crisis_intro_reconcile_effect = {
    set_variable = { name = kehillah_crisis_intro_recipient value = prev }
   }
   if = { limit = { primary_title.var:kehillah_crisis_intro_pending = flag:trial } trigger_event = kehillah_talmud_trial.0001 }
-  else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending = flag:decree } trigger_event = kehillah_decree.0001 }
+  else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending = flag:decree } kehillah_crisis_cancel_intro_effect = yes }
   else_if = { limit = { primary_title = { OR = { var:kehillah_crisis_intro_pending = flag:host var:kehillah_crisis_intro_pending = flag:retarget } } } trigger_event = kehillah_crisis_intro.0001 }
   else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending = flag:expulsion } trigger_event = kehillah_expulsion.0001 }
   else_if = { limit = { primary_title.var:kehillah_crisis_intro_pending = flag:granada } kehillah_crisis_clear_intro_effect = yes trigger_event = kehillah_granada.0018 }

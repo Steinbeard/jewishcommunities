@@ -9,11 +9,12 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# A decree is not here: it starts for a whole realm at once and reserves nothing
+# (docs/implementation/2026-12-28-realm-wide-crises.md).
 OPENINGS = [
     ("granada", "kehillah_granada.0018", 3),
     ("accusation", "kehillah_accusation.0001", 5),
     ("talmud_trial", "kehillah_talmud_trial.0001", 4),
-    ("decree", "kehillah_decree.0001", 6),
     ("mob", "kehillah_mob.0004", 1),
     ("crisis_race", "kehillah_crisis_race.0300", 1),
     ("crisis_race", "kehillah_crisis_race.0310", 1),
@@ -95,7 +96,6 @@ class CrisisIntroductionContracts(unittest.TestCase):
     def test_staging_does_not_create_active_situations_or_start_wars(self):
         for filename, key in [
             ("trial", "kehillah_trial_begin_effect"),
-            ("decree", "kehillah_decree_begin_effect"),
             ("expulsion", "kehillah_expulsion_start_effect"),
             ("crusade", "kehillah_mob_preaching_mark_target_effect"),
             ("crusade", "kehillah_mob_retarget_effect"),
@@ -118,7 +118,7 @@ class CrisisIntroductionContracts(unittest.TestCase):
         self.assertLess(expulsion.index("NOT = { has_variable = kehillah_crisis_intro_pending }"), expulsion.index("name = kehillah_expulsion_quarters add"))
 
     def test_cast_and_terms_are_copied_without_rerolling(self):
-        for family in ("trial", "decree"):
+        for family in ("trial",):
             text = source(f"common/scripted_effects/kehillah_{family}_effects.txt")
             rolled = block(text, f"kehillah_{family}_roll_effect")
             fields = set(re.findall(r"set_variable\s*=\s*\{\s*name\s*=\s*(kehillah_\w+)", rolled))

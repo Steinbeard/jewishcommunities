@@ -1,169 +1,47 @@
-﻿# Opening choices run after acknowledgment; previews contain no crisis initialization.
-scripted_effect kehillah_intro_decree_1_response_effect = {
-	kehillah_decree_petition_effect = yes
-}
-
-scripted_effect kehillah_intro_decree_2_response_effect = {
-	kehillah_decree_exempt_effect = yes
-}
-
-scripted_effect kehillah_intro_decree_3_response_effect = {
-	kehillah_decree_pay_effect = yes
-}
-
-scripted_effect kehillah_intro_decree_4_response_effect = {
-	kehillah_decree_leave_effect = yes
-}
-
-scripted_effect kehillah_intro_decree_5_response_effect = {
-	kehillah_decree_common_effect = yes
-}
-
-scripted_effect kehillah_intro_decree_6_response_effect = {
-	primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_accepted_catalyst } }
-}
-
-namespace = kehillah_decree
+﻿namespace = kehillah_decree
 
 # =====================================================================
-# A decree against the Jews as a situation (docs/spec/2026-11-01-decree-
-# situation.md), 2026-11-01: the badge (Lateran IV, 1215; the ghiyar of
-# the Pact of Umar) and the servants' decree (Gregory VII, 1078-1081).
-#   .0001 The decree is proclaimed (the situation's first scene)
+# A decree against the Jews of a realm as a situation (docs/spec/2026-11-01-decree-situation.md;
+# realm-wide since docs/implementation/2026-12-28-realm-wide-crises.md): the badge (Lateran IV,
+# 1215; the ghiyar of the Pact of Umar) and the servants' decree (Gregory VII, 1078-1081).
+#   .0001 The decree is proclaimed: each leader's first answer (players)
 #   .0010 Answer the Decree (kehillah_decree_answer_decision)
-#   .0060 The verdict (players)
-# Scope: the community's leader. Each answer counts once per decree
-# (kehillah_decree_not_done_trigger); its race points show in the native
-# catalyst tooltip.
+#   .0060 The verdict, one for the realm (players)
+#   .0070 After the verdict
+#   .0099 Hidden: the situation ends
+#   .0110 The common plea before a player lord
+# Scope of the first four: a community's leader. Each answer counts once per decree
+# (kehillah_decree_not_done_trigger); its race points show in the native catalyst tooltip.
+# A computer leader answers as the decree is proclaimed (kehillah_decree_ai_answer_effect).
 # =====================================================================
 
-# Scopes for every decree text: the lord's people, and the rolled instigator and spouse.
+# Scopes for every decree text: the lord's people, the rolled instigator and spouse, and the one who
+# speaks for the realm's Jews.
 scripted_effect kehillah_decree_scene_scopes_effect = {
 	kehillah_incident_scopes_effect = yes
- primary_title = { save_scope_as = kehillah_decree_scene_data }
- primary_title.var:kehillah_decree_situation ?= { save_scope_as = kehillah_decree_scene_data }
-	scope:kehillah_decree_scene_data.var:kehillah_decree_instigator_char ?= { save_scope_as = kehillah_decree_instigator }
-	scope:kehillah_decree_scene_data.var:kehillah_decree_spouse ?= { save_scope_as = kehillah_decree_spouse }
+	primary_title = {
+		var:kehillah_decree_situation ?= { save_scope_as = kehillah_decree_scene_data }
+		var:kehillah_decree_bound ?= { save_scope_as = kehillah_decree_scene_data }
+	}
+	scope:kehillah_decree_scene_data ?= {
+		var:kehillah_decree_instigator_char ?= { save_scope_as = kehillah_decree_instigator }
+		var:kehillah_decree_spouse ?= { save_scope_as = kehillah_decree_spouse }
+		var:kehillah_decree_title ?= {
+			save_scope_as = kehillah_decree_speaker_title
+			holder ?= { save_scope_as = kehillah_decree_speaker }
+		}
+	}
 }
-
-# --- Shared answers ---
 
 # Buy an exemption for your own household (the mark only): if it is enforced, you do not wear it.
 scripted_effect kehillah_decree_exempt_effect = {
-	kehillah_decree_mark_done_effect = { ONCE = exempt }
+	hidden_effect = { kehillah_decree_mark_done_effect = { ONCE = exempt } }
 	pay_short_term_gold = {
 		target = scope:kehillah_incident_host
 		gold = kehillah_incident_small_bribe_cost_value
 	}
 	custom_tooltip = kehillah_decree_exempt_tt
-	primary_title = { set_variable = { name = kehillah_decree_household_exempt value = yes } }
-}
-
-# Petition the lord: the Shtadlan, or the leader without one.
-scripted_effect kehillah_decree_petition_effect = {
-	kehillah_decree_mark_done_effect = { ONCE = petition }
-	if = {
-		limit = { scope:kehillah_incident_host ?= { is_ai = no } }
-		kehillah_decree_ask_lord_effect = { ASK = petition }
-	}
-	else = {
-		random_list = {
-			40 = {
-				desc = kehillah_decree_out_persuaded
-				kehillah_incident_petition_odds_modifier = yes
-				modifier = {
-					add = -10
-					custom_tooltip = {
-						text = kehillah_decree_factor_cleric
-						kehillah_decree_detail_trigger = { VAR = instigator VALUE = cleric }
-					}
-				}
-				modifier = {
-					add = -15
-					custom_tooltip = {
-						text = kehillah_decree_factor_zeal
-						kehillah_decree_detail_trigger = { VAR = instigator VALUE = zeal }
-					}
-				}
-				min = 5
-				primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_petition_catalyst } }
-			}
-			60 = {
-				desc = kehillah_decree_out_refused
-				primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_petition_failed_catalyst } }
-			}
-		}
-	}
-}
-
-# Pay to have it laid aside: no gamble, only the price.
-scripted_effect kehillah_decree_pay_effect = {
-	kehillah_decree_mark_done_effect = { ONCE = pay }
-	# The community's silver, from its chest (2026-12-27).
-	kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_incident_host AMOUNT = kehillah_incident_bribe_cost_value }
-	if = {
-		limit = { scope:kehillah_incident_host ?= { is_ai = no } }
-		kehillah_decree_ask_lord_effect = { ASK = pay }
-	}
-	else = {
-		primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_paid_catalyst } }
-	}
-}
-
-# Threaten to leave the realm (Castile, 1219): the lord weighs what he would lose.
-scripted_effect kehillah_decree_leave_effect = {
-	kehillah_decree_mark_done_effect = { ONCE = leave }
-	if = {
-		limit = { scope:kehillah_incident_host ?= { is_ai = no } }
-		kehillah_decree_ask_lord_effect = { ASK = leave }
-	}
-	else = {
-		random_list = {
-			40 = {
-				desc = kehillah_decree_out_believed
-				modifier = {
-					add = 15
-					scope:kehillah_incident_host = { has_trait = greedy }
-				}
-				modifier = {
-					add = 10
-					custom_tooltip = {
-						text = kehillah_decree_factor_prosperous
-						primary_title ?= {
-							has_variable = kehillah_var_prosperity
-							var:kehillah_var_prosperity >= 700
-						}
-					}
-				}
-				compare_modifier = {
-					value = stewardship
-					multiplier = 1.5
-					offset = inverted_medium_skill_rating
-				}
-				min = 5
-				primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_leave_catalyst } }
-			}
-			60 = {
-				desc = kehillah_decree_out_bluff_called
-				primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_leave_failed_catalyst } }
-				scope:kehillah_incident_host ?= {
-					kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_leave_outlook }
-				}
-			}
-		}
-	}
-}
-
-# Join with the realm's other communities in a common petition.
-scripted_effect kehillah_decree_common_effect = {
-	kehillah_decree_mark_done_effect = { ONCE = common }
-	if = {
-		limit = { scope:kehillah_incident_host ?= { is_ai = no } }
-		kehillah_decree_ask_lord_effect = { ASK = common }
-	}
-	else = {
-		primary_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_common_catalyst } }
-	}
+	hidden_effect = { primary_title = { set_variable = { name = kehillah_decree_household_exempt value = yes } } }
 }
 
 # ---------------------------------------------------------------------
@@ -234,8 +112,9 @@ kehillah_decree.0001 = {
 			triggered_desc = { trigger = { scope:khs_record ?= flag:elders_unkind } desc = khs_c_elders_unkind }
 		}
 		first_valid = {
-			triggered_desc = { trigger = { exists = scope:khs_shtadlan } desc = khs_shtadlan_can }
-			desc = khs_shtadlan_none
+			triggered_desc = { trigger = { NOT = { kehillah_decree_has_sister_trigger = yes } } desc = kehillah_decree.0001.plea_alone }
+			triggered_desc = { trigger = { kehillah_decree_speaks_trigger = yes } desc = kehillah_decree.0001.plea_mine }
+			desc = kehillah_decree.0001.plea_common
 		}
 		desc = kehillah_decree.0001.coda
 	}
@@ -246,27 +125,38 @@ kehillah_decree.0001 = {
 		character = scope:kehillah_incident_host
 		animation = dismissal
 	}
-	lower_left_portrait = { trigger = { exists = scope:khs_shtadlan } character = scope:khs_shtadlan }
-	trigger = { OR = { primary_title ?= { var:kehillah_crisis_intro_pending ?= flag:decree } kehillah_decree_open_trigger = yes } }
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_decree_speaker NOT = { scope:kehillah_decree_speaker = root } }
+		character = scope:kehillah_decree_speaker
+	}
+	trigger = { kehillah_decree_open_trigger = yes }
 	immediate = {
-  primary_title = { save_scope_as = kehillah_crisis_intro_title }
-  kehillah_crisis_start_with_popup_effect = { FAMILY = decree }
-  kehillah_decree_scene_scopes_effect = yes
+		kehillah_decree_scene_scopes_effect = yes
 		kehillah_story_crisis_effect = yes
- }
+	}
 
+	# Our name on the plea, and nothing else for now.
 	option = {
-		name = {
-			trigger = { NOT = { scope:kehillah_incident_petitioner = root } }
-			text = kehillah_decree.petition
+		name = kehillah_decree.name_only
+		custom_tooltip = kehillah_decree_name_only_tt
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_decree.pay
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_decree_share_value
+			}
 		}
-		name = {
-			trigger = { scope:kehillah_incident_petitioner = root }
-			text = kehillah_decree.petition_self
-		}
-		ai_chance = { base = 40 }
-		show_as_tooltip = { kehillah_intro_decree_1_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_1 } }
+		show_as_unavailable = { always = yes }
+		ai_chance = { base = 30 }
+		kehillah_decree_share_effect = yes
+	}
+	option = {
+		name = kehillah_decree.leave
+		ai_chance = { base = 10 }
+		kehillah_decree_leave_effect = yes
 	}
 	option = {
 		name = kehillah_decree.exempt
@@ -275,70 +165,7 @@ kehillah_decree.0001 = {
 			gold >= kehillah_incident_small_bribe_cost_value
 		}
 		ai_chance = { base = 10 }
-		show_as_tooltip = { kehillah_intro_decree_2_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_2 } }
-	}
-	option = {
-		name = kehillah_decree.pay
-		trigger = {
-			custom_tooltip = {
-				text = kehillah_ap_chest_holds_it_tt
-				kehillah_communal_funds_value >= kehillah_incident_bribe_cost_value
-			}
-		}
-		show_as_unavailable = { always = yes }
-		ai_chance = {
-			base = 20
-			modifier = {
-				add = 20
-				scope:kehillah_incident_host = { has_trait = greedy }
-			}
-		}
-		show_as_tooltip = { kehillah_intro_decree_3_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_3 } }
-	}
-	option = {
-		name = kehillah_decree.leave
-		ai_chance = { base = 15 }
-		show_as_tooltip = { kehillah_intro_decree_4_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_4 } }
-	}
-	option = {
-		name = kehillah_decree.common
-		trigger = { kehillah_decree_has_sister_trigger = yes }
-		ai_chance = { base = 30 }
-		show_as_tooltip = { kehillah_intro_decree_5_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_5 } }
-	}
-	# Accept it now, and spend no anger on it.
-	option = {
-		name = {
-			trigger = { kehillah_decree_kind_trigger = { KIND = servants } }
-			text = kehillah_incident.0040.c
-		}
-		name = {
-			trigger = { NOT = { kehillah_decree_kind_trigger = { KIND = servants } } }
-			text = kehillah_incident.0010.c
-		}
-		ai_chance = { base = 5 }
-		show_as_tooltip = { kehillah_intro_decree_6_response_effect = yes }
-		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:decree_6 } }
-	}
-
-	after = {
-		kehillah_crisis_acknowledge_effect = { FAMILY = decree }
-		if = {
-			limit = { has_variable = kehillah_crisis_intro_accepted }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_1 } kehillah_intro_decree_1_response_effect = yes }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_2 } kehillah_intro_decree_2_response_effect = yes }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_3 } kehillah_intro_decree_3_response_effect = yes }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_4 } kehillah_intro_decree_4_response_effect = yes }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_5 } kehillah_intro_decree_5_response_effect = yes }
-			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:decree_6 } kehillah_intro_decree_6_response_effect = yes }
-
-		}
-		remove_variable = kehillah_crisis_intro_accepted
-		remove_variable = kehillah_crisis_intro_choice
+		kehillah_decree_exempt_effect = yes
 	}
 }
 
@@ -366,6 +193,26 @@ kehillah_decree.0010 = {
 	immediate = { kehillah_decree_scene_scopes_effect = yes }
 
 	option = {
+		name = kehillah_decree.pay
+		trigger = {
+			kehillah_decree_not_done_trigger = { ONCE = pay }
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_decree_share_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_decree_share_effect = yes
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = kehillah_decree.leave
+		trigger = { kehillah_decree_not_done_trigger = { ONCE = leave } }
+		show_as_unavailable = { always = yes }
+		kehillah_decree_leave_effect = yes
+		ai_chance = { base = 10 }
+	}
+	option = {
 		name = kehillah_decree.exempt
 		trigger = {
 			NOT = { kehillah_decree_kind_trigger = { KIND = servants } }
@@ -377,52 +224,8 @@ kehillah_decree.0010 = {
 		ai_chance = { base = 10 }
 	}
 	option = {
-		name = {
-			trigger = { NOT = { scope:kehillah_incident_petitioner = root } }
-			text = kehillah_decree.petition
-		}
-		name = {
-			trigger = { scope:kehillah_incident_petitioner = root }
-			text = kehillah_decree.petition_self
-		}
-		trigger = { kehillah_decree_not_done_trigger = { ONCE = petition } }
-		show_as_unavailable = { always = yes }
-		kehillah_decree_petition_effect = yes
-		ai_chance = { base = 40 }
-	}
-	option = {
-		name = kehillah_decree.pay
-		trigger = {
-			kehillah_decree_not_done_trigger = { ONCE = pay }
-			custom_tooltip = {
-				text = kehillah_ap_chest_holds_it_tt
-				kehillah_communal_funds_value >= kehillah_incident_bribe_cost_value
-			}
-		}
-		show_as_unavailable = { always = yes }
-		kehillah_decree_pay_effect = yes
-		ai_chance = { base = 25 }
-	}
-	option = {
-		name = kehillah_decree.leave
-		trigger = { kehillah_decree_not_done_trigger = { ONCE = leave } }
-		show_as_unavailable = { always = yes }
-		kehillah_decree_leave_effect = yes
-		ai_chance = { base = 15 }
-	}
-	option = {
-		name = kehillah_decree.common
-		trigger = {
-			kehillah_decree_has_sister_trigger = yes
-			kehillah_decree_not_done_trigger = { ONCE = common }
-		}
-		show_as_unavailable = { kehillah_decree_has_sister_trigger = yes }
-		kehillah_decree_common_effect = yes
-		ai_chance = { base = 30 }
-	}
-	option = {
 		name = kehillah_crisis_act.not_now
-		ai_chance = { base = 1 }
+		ai_chance = { base = 50 }
 	}
 }
 
@@ -444,6 +247,21 @@ kehillah_decree.0060 = {
 			triggered_desc = { trigger = { primary_title.var:kehillah_decree_verdict ?= flag:withdrawn } desc = kehillah_decree.0060.desc_withdrawn }
 			triggered_desc = { trigger = { kehillah_decree_kind_trigger = { KIND = servants } } desc = kehillah_decree.0060.desc_enforced_servants }
 			desc = kehillah_decree.0060.desc_enforced_badge
+		}
+		# One verdict for every community, and who spoke for them.
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					kehillah_decree_has_sister_trigger = yes
+					exists = scope:kehillah_decree_speaker
+					NOT = { scope:kehillah_decree_speaker = root }
+				}
+				desc = kehillah_decree.0060.spoke_other
+			}
+			triggered_desc = {
+				trigger = { kehillah_decree_has_sister_trigger = yes exists = scope:kehillah_decree_speaker }
+				desc = kehillah_decree.0060.spoke_mine
+			}
 		}
 		first_valid = {
 			triggered_desc = {
@@ -467,7 +285,11 @@ kehillah_decree.0060 = {
 	theme = diplomacy
 	left_portrait = { character = root animation = personality_rational }
 	right_portrait = { trigger = { exists = scope:kehillah_incident_host } character = scope:kehillah_incident_host animation = personality_rational }
-	trigger = { exists = primary_title.var:kehillah_decree_verdict }
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_decree_speaker NOT = { scope:kehillah_decree_speaker = root } }
+		character = scope:kehillah_decree_speaker
+	}
+	trigger = { primary_title ?= { has_variable = kehillah_decree_verdict } }
 	immediate = { kehillah_decree_scene_scopes_effect = yes }
 
 	# An enforced badge, worn with pride (zealous or stubborn).
@@ -495,205 +317,116 @@ kehillah_decree.0060 = {
 
 # ---------------------------------------------------------------------
 # .0099 Hidden: the decree's situation ends (kehillah_decree_close_effect,
-# a day after its Closed phase begins).
+# a day after its Closed phase begins). The one who carries it is anyone.
 # ---------------------------------------------------------------------
 kehillah_decree.0099 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		primary_title ?= {
-			if = {
-				limit = { exists = var:kehillah_decree_situation }
-				kehillah_decree_end_effect = yes
-			}
-		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# .0100 A decree in your name (a player lord). Whether it is proclaimed.
-# ---------------------------------------------------------------------
-kehillah_decree.0100 = {
-	type = character_event
-	title = kehillah_decree.0100.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_decree_pending_kind ?= flag:servants faith.religion = religion:islam_religion }
-				desc = kehillah_decree.0100.desc_servants_islam
-			}
-			triggered_desc = { trigger = { var:kehillah_decree_pending_kind ?= flag:servants } desc = kehillah_decree.0100.desc_servants }
-			triggered_desc = { trigger = { faith.religion = religion:islam_religion } desc = kehillah_decree.0100.desc_mark_islam }
-			desc = kehillah_decree.0100.desc_mark
-		}
-	}
-	theme = diplomacy
-	left_portrait = { character = root animation = thinking }
-	right_portrait = {
-		trigger = { exists = scope:kehillah_decree_target_scope }
-		character = scope:kehillah_decree_target_scope
-		animation = worry
-	}
-	trigger = {
-		exists = var:kehillah_decree_target
-		var:kehillah_decree_target = { kehillah_decree_can_begin_trigger = yes }
-	}
-	immediate = {
-		var:kehillah_decree_target = {
-			save_scope_as = kehillah_decree_target_scope
-			primary_title = { save_scope_as = kehillah_decree_target_title }
-		}
-	}
-	# Proclaim it.
-	option = {
-		name = kehillah_decree.0100.a
-		add_character_flag = { flag = kehillah_decree_proclaiming days = 1 }
-		add_piety = minor_piety_gain
-		var:kehillah_decree_target = {
-			if = {
-				limit = { root.var:kehillah_decree_pending_kind ?= flag:servants }
-				kehillah_decree_begin_effect = { KIND = servants }
-			}
-			else_if = {
-				limit = { root.var:kehillah_decree_pending_kind ?= flag:ghiyar }
-				kehillah_decree_begin_effect = { KIND = ghiyar }
-			}
-			else = { kehillah_decree_begin_effect = { KIND = badge } }
-		}
-		remove_variable = kehillah_decree_target
-		remove_variable = kehillah_decree_pending_kind
-	}
-	# Refuse to proclaim it.
-	option = {
-		name = kehillah_decree.0100.b
-		add_piety = minor_piety_loss
-		kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_withdrawn_outlook }
-		var:kehillah_decree_target = {
-			if = {
-				limit = { is_ai = no }
-				send_interface_message = {
-					type = msg_kehillah_crisis_ruler
-					title = kehillah_decree_refused_t
-					desc = kehillah_decree_refused_d
-					left_icon = root
+		clear_saved_scope = kehillah_decree_ending
+		var:kehillah_decree_closing ?= { save_scope_as = kehillah_decree_ending }
+		# Queued by an older save.
+		if = {
+			limit = { NOT = { exists = scope:kehillah_decree_ending } }
+			primary_title ?= {
+				var:kehillah_decree_situation ?= {
+					if = {
+						limit = { situation_current_phase = kehillah_decree_closed }
+						save_scope_as = kehillah_decree_ending
+					}
 				}
 			}
 		}
-		remove_variable = kehillah_decree_target
-		remove_variable = kehillah_decree_pending_kind
+		remove_variable = kehillah_decree_closing
+		scope:kehillah_decree_ending ?= { kehillah_decree_end_effect = yes }
 	}
 }
 
 # ---------------------------------------------------------------------
-# .0110 The Jews answer your decree (a player lord): a petition, silver, a threat to leave, a common
-# petition. Granting or refusing moves the decree's race; the community hears the answer.
+# .0110 The Jews of my realm answer my decree (a player lord). One plea, one answer for all of them
+# (kehillah_decree_hearing_effect). A day later his answer is the verdict.
 # ---------------------------------------------------------------------
 kehillah_decree.0110 = {
 	type = character_event
 	title = kehillah_decree.0110.t
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { var:kehillah_decree_ask ?= flag:pay } desc = kehillah_decree.0110.desc_pay }
-			triggered_desc = { trigger = { var:kehillah_decree_ask ?= flag:leave } desc = kehillah_decree.0110.desc_leave }
-			triggered_desc = { trigger = { var:kehillah_decree_ask ?= flag:common } desc = kehillah_decree.0110.desc_common }
-			desc = kehillah_decree.0110.desc_petition
+			triggered_desc = {
+				trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_count >= 2 }
+				desc = kehillah_decree.0110.desc_common
+			}
+			desc = kehillah_decree.0110.desc_alone
 		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_kind ?= flag:servants }
+				desc = kehillah_decree.0110.case_servants
+			}
+			desc = kehillah_decree.0110.case_mark
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_shares > 0 }
+			desc = kehillah_decree.0110.silver
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_threats > 0 }
+			desc = kehillah_decree.0110.leave
+		}
+		desc = kehillah_decree.0110.ask
 	}
 	theme = diplomacy
 	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_decree_asker_scope animation = beg }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_decree_speaker }
+		character = scope:kehillah_decree_speaker
+		animation = beg
+	}
 	trigger = {
-		exists = var:kehillah_decree_asker
-		var:kehillah_decree_asker = { kehillah_decree_open_trigger = yes }
+		var:kehillah_decree_issuing ?= { situation_current_phase = kehillah_decree_proclaimed }
 	}
 	immediate = {
-		var:kehillah_decree_asker = {
-			save_scope_as = kehillah_decree_asker_scope
-			primary_title = { save_scope_as = kehillah_decree_asker_title }
+		var:kehillah_decree_issuing = {
+			save_scope_as = kehillah_decree_heard_now
+			var:kehillah_decree_title ?= {
+				save_scope_as = kehillah_decree_speaker_title
+				holder ?= { save_scope_as = kehillah_decree_speaker }
+			}
 		}
 	}
-	# Grant it.
+	# Withdraw it.
 	option = {
-		name = {
-			trigger = { var:kehillah_decree_ask ?= flag:pay }
-			text = kehillah_decree.0110.a_pay
-		}
-		name = {
-			trigger = { var:kehillah_decree_ask ?= flag:leave }
-			text = kehillah_decree.0110.a_leave
-		}
-		name = {
-			trigger = { NOR = { var:kehillah_decree_ask ?= flag:pay var:kehillah_decree_ask ?= flag:leave } }
-			text = kehillah_decree.0110.a
-		}
-		scope:kehillah_decree_asker_title = {
-			if = {
-				limit = { root.var:kehillah_decree_ask ?= flag:pay }
-				kehillah_decree_add_effect = { CATALYST = kehillah_decree_paid_catalyst }
-			}
-			else_if = {
-				limit = { root.var:kehillah_decree_ask ?= flag:leave }
-				kehillah_decree_add_effect = { CATALYST = kehillah_decree_leave_catalyst }
-			}
-			else_if = {
-				limit = { root.var:kehillah_decree_ask ?= flag:common }
-				kehillah_decree_add_effect = { CATALYST = kehillah_decree_common_catalyst }
-			}
-			else = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_petition_catalyst } }
-		}
-		scope:kehillah_decree_asker_scope = {
-			if = {
-				limit = { is_ai = no }
-				send_interface_message = {
-					type = msg_kehillah_crisis_ruler
-					title = kehillah_decree_answer_granted_t
-					desc = kehillah_decree_answer_granted_d
-					left_icon = root
-				}
-			}
-		}
-		remove_variable = kehillah_decree_asker
-		remove_variable = kehillah_decree_ask
+		name = kehillah_decree.0110.a
+		add_piety = minor_piety_loss
+		custom_tooltip = kehillah_decree_you_withdraw_tt
+		hidden_effect = { scope:kehillah_decree_heard_now = { trigger_situation_catalyst = kehillah_decree_granted_catalyst } }
+		ai_chance = { base = 10 }
 	}
-	# Refuse it.
+	# Take what they offer, and lay it aside.
 	option = {
 		name = {
-			trigger = { var:kehillah_decree_ask ?= flag:pay }
-			text = kehillah_decree.0110.b_pay
-		}
-		name = {
-			trigger = { var:kehillah_decree_ask ?= flag:leave }
-			text = kehillah_decree.0110.b_leave
-		}
-		name = {
-			trigger = { NOR = { var:kehillah_decree_ask ?= flag:pay var:kehillah_decree_ask ?= flag:leave } }
+			trigger = { scope:kehillah_decree_heard_now.var:kehillah_decree_shares > 0 }
 			text = kehillah_decree.0110.b
 		}
+		name = {
+			trigger = { NOT = { scope:kehillah_decree_heard_now.var:kehillah_decree_shares > 0 } }
+			text = kehillah_decree.0110.b_leave
+		}
+		trigger = { scope:kehillah_decree_heard_now = { kehillah_decree_price_offered_trigger = yes } }
+		custom_tooltip = kehillah_decree_you_lay_aside_tt
 		if = {
-			limit = { var:kehillah_decree_ask ?= flag:pay }
-			kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_decree_asker_scope AMOUNT = kehillah_incident_bribe_cost_value }
+			limit = { scope:kehillah_decree_heard_now.var:kehillah_decree_shares > 0 }
+			custom_tooltip = kehillah_decree_you_lay_aside_silver_tt
 		}
-		else_if = {
-			limit = { var:kehillah_decree_ask ?= flag:leave }
-			scope:kehillah_decree_asker_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_leave_failed_catalyst } }
-			kehillah_shift_outlook_effect = { AMOUNT = kehillah_decree_leave_outlook }
-		}
-		else = {
-			scope:kehillah_decree_asker_title = { kehillah_decree_add_effect = { CATALYST = kehillah_decree_petition_failed_catalyst } }
-		}
-		scope:kehillah_decree_asker_scope = {
-			if = {
-				limit = { is_ai = no }
-				send_interface_message = {
-					type = msg_kehillah_crisis_ruler
-					title = kehillah_decree_answer_refused_t
-					desc = kehillah_decree_answer_refused_d
-					left_icon = root
-				}
-			}
-		}
-		remove_variable = kehillah_decree_asker
-		remove_variable = kehillah_decree_ask
+		hidden_effect = { scope:kehillah_decree_heard_now = { trigger_situation_catalyst = kehillah_decree_bought_catalyst } }
+		ai_chance = { base = 10 }
+	}
+	# It stands.
+	option = {
+		name = kehillah_decree.0110.c
+		add_piety = minor_piety_gain
+		custom_tooltip = kehillah_decree_you_enforce_tt
+		hidden_effect = { scope:kehillah_decree_heard_now = { trigger_situation_catalyst = kehillah_decree_accepted_catalyst } }
+		ai_chance = { base = 10 }
 	}
 }
 
