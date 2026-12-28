@@ -237,6 +237,7 @@ in any of the six forms.
 | Reading the book | teaches its tenet, may change the reader's mind, and moves the tenet's popularity |
 | Standing, reviews, reform, citing it for a motion | read the book's own tenet, whichever it is |
 | Future Works | a row for each tenet the reader or his rite holds, then for any other a lasting book argues for |
+| Its plain name (2026-12-27, Daniel's request) | "The Ethics of Isaac of Worms". When he already has a book by that name, the new one adds its tenet: "The Ethics of Isaac of Worms on Pacifism", as his rite calls the tenet. The first keeps its name |
 
 ### How it is built
 
@@ -251,15 +252,20 @@ in any of the six forms.
 - The rows of Future Works are the player's list `kehillah_fw_tenets`. The counts are maps, `kehillah_fw_n_<form>`,
   keyed by the tenet's flag.
 - **Older saves:** `kehillah_tenets_carry_over_effect` runs once, with the carry-over of the slots.
+- **The plain name:** `kehillah_book_name_taken_trigger` finds another book of the author's with the same kind and
+  town that also goes by its plain name. `kehillah_book_name_effect` then takes `KEHILLAH_BOOK_TITLE_1A` (`_1AB`
+  without a town), and the naming event shows the same through `kehillah_title_tenet`. Names are written down once,
+  so books in older saves keep theirs.
 
 ### Checked
 
 | Check | Result |
 |---|---|
-| Unit tests | the same 31 failures as before this work; 9 new tests, `test_kehillah_open_tenets.py`, pass |
+| Unit tests | the same 31 failures as before this work; 10 new tests, `test_kehillah_open_tenets.py`, pass |
 | xTiger | new reports only for script of CK3 1.21 that it doesn't know (variable maps), and for tenets passed to `can_pick_personal_tenet`, which the game's own files do too |
 | In the game, new game at Worms, 2026-12-26 | six forms written, each with the right tenet; a second book of ethics took another tenet, and a fourth found none left. Pacifism, which the author held and his rite did not, was argued for in five forms. A courtier read one and leaned towards its tenet; a computer ruler read one and took its tenet up. Future Works counts the books rightly, and a click on a cell logs no error |
 | In the game, older save, 2026-12-26 | a campaign of 1108 with 99 written books and 108 ideas in hand: every idea for a tenet kept it. None of its books or drafts was one of thought, so one book was put back into its old form by hand and carried over: tenet, form, the author's list and the world's count all right |
+| The plain name, 2026-12-27 | seen in the game 2026-12-28: "The Ethics of Yitzhak of Worms", then "The Ethics of Yitzhak of Worms on Covenant Community"; the naming event, the report and the manuscript show the same. Right too without a town, and the plain name stays when the first book is from another town or is called by a phrase. No new errors. The first run crashed while paused (`0xc0000409`, the address of a crash of 24 December, before this change); the same steps again ran without it. One game leaves about 2 GB of this computer's memory limit free, the likely cause |
 | Not seen | a book for a tenet of another mod (it can't be argued for, by design); ten years of the computer's scholars choosing their own tenets |
 
 `event kehillah_writing_debug.6`, `.7` and `.8` write the books, open the table and have one read.

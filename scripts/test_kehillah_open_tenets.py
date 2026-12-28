@@ -96,5 +96,24 @@ class OpenTenets(unittest.TestCase):
             # The window hands the row over itself; saving it again there writes an error on every click.
             (self.assertIn if "effects" in name else self.assertNotIn)("save_temporary_scope_as = kehillah_fw_row", text)
 
+    def test_a_second_book_of_a_kind_carries_its_tenet_in_its_name(self):
+        # 2026-12-27: "The Ethics of Isaac of Worms", then "The Ethics of Isaac of Worms on Pacifism".
+        name = re.sub(r"\s+", " ", body(read("common/scripted_effects/kehillah_book_object_effects.txt"), "kehillah_book_name_effect"))
+        for key in ("1A", "1AB"):  # asked before the plain name, which is the fallback
+            self.assertRegex(name, rf"kehillah_book_name_taken_trigger = yes }} set_title_name = KEHILLAH_BOOK_TITLE_{key} ")
+            self.assertLess(name.index(f"KEHILLAH_BOOK_TITLE_{key} "), name.index(f"KEHILLAH_BOOK_TITLE_{key.replace('A', '')} "))
+        taken = body(read("common/scripted_triggers/kehillah_book_object_triggers.txt"), "kehillah_book_name_taken_trigger")
+        for part in ("exists = var:kehillah_bk_argues", "NOT = { this = scope:kehillah_book_to_name }", "var:kehillah_bk_style ?= 1", "var:kehillah_bk_author ?=", "var:kehillah_bk_niche ?=", "var:kehillah_bk_place ?="):
+            self.assertIn(part, taken)
+        texts = read("localization/english/kehillah_book_object_l_english.yml")
+        self.assertRegex(texts, r'KEHILLAH_BOOK_TITLE_1A:0 "\$KEHILLAH_BOOK_TITLE_1\$ on \[')
+        self.assertRegex(texts, r'KEHILLAH_BOOK_TITLE_1AB:0 "\$KEHILLAH_BOOK_TITLE_1B\$ on \[')
+        for form in niches.THESES: self.assertIn(f' kehillah_title_b_{form}:0 ""', SPARKS)  # nothing else follows the name
+        # The naming event shows the player the same name, and forgets the tenet with the rest.
+        writing = read("common/scripted_effects/kehillah_writing_effects.txt")
+        self.assertIn("name = kehillah_title_tenet", body(writing, "kehillah_writing_open_titles_effect"))
+        self.assertIn("remove_variable = kehillah_title_tenet", body(writing, "kehillah_writing_clear_result_effect"))
+        self.assertIn("has_variable = kehillah_title_tenet", body(read("common/customizable_localization/kehillah_book_subject_generated_custom_loc.txt"), "KehillahTitleTail"))
+
 
 if __name__ == "__main__": unittest.main()

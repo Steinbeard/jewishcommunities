@@ -24,6 +24,24 @@ kehillah_same_work_trigger = {
 		AND = { NOT = { kehillah_is_book_trigger = { BOOK = $A$ } } NOT = { kehillah_is_book_trigger = { BOOK = $B$ } } $A$ = $B$ }
 	}
 }
+# Scope: a book of thought that is to be called by its author. He has another called so already: of the
+# same kind, from the same town.
+kehillah_book_name_taken_trigger = {
+	exists = var:kehillah_bk_argues
+	save_temporary_scope_as = kehillah_book_to_name
+	any_in_global_list = {
+		variable = kehillah_books
+		NOT = { this = scope:kehillah_book_to_name }
+		var:kehillah_bk_style ?= 1
+		var:kehillah_bk_author ?= scope:kehillah_book_to_name.var:kehillah_bk_author
+		var:kehillah_bk_niche ?= scope:kehillah_book_to_name.var:kehillah_bk_niche
+		trigger_if = {
+			limit = { exists = scope:kehillah_book_to_name.var:kehillah_bk_place }
+			var:kehillah_bk_place ?= scope:kehillah_book_to_name.var:kehillah_bk_place
+		}
+		trigger_else = { NOT = { exists = var:kehillah_bk_place } }
+	}
+}
 # Scope: the reader, rite or library whose map it is. A map exists only once something is written in it.
 kehillah_map_has_trigger = {
 	has_variable_map = $MAP$

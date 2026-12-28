@@ -117,7 +117,8 @@ def custom(who, forms) -> str:
             *block("KehillahFaithPeople", "faith", [("this = faith:rabbinic_faith", "kehillah_faith_people_rabbanites")], "kehillah_faith_people")]
     out += ["# The titles offered to a finished book: from its subject, and what follows the author's name.",
             *block("KehillahSubjectTitle", "character", [(f"var:kehillah_title_about ?= flag:{a}", f"kehillah_subject_title_{a}") for a in TITLED], "kehillah_spark_row_none"),
-            *block("KehillahTitleTail", "character", [(f"var:kehillah_title_about ?= flag:{a}", "kehillah_title_tail_topic") for a in ABOUT if a not in TITLED], "kehillah_title_tail")]
+            *block("KehillahTitleTail", "character", [(f"var:kehillah_title_about ?= flag:{a}", "kehillah_title_tail_topic") for a in ABOUT if a not in TITLED] +
+                   [("has_variable = kehillah_title_tenet", "kehillah_title_tail_tenet")], "kehillah_title_tail")]
     return "\ufeff" + "\n".join(out) + "\n"
 
 
@@ -145,7 +146,8 @@ def loc(who, disc_of_form) -> str:
     out += [f' kehillah_book_matter_{a}:0 "{noun(a, book.format("kehillah_bk_subject"))}"' for a in ABOUT]
     out += [f' kehillah_subject_title_{a}:0 "{title(a, char.format("kehillah_title_subject"))}"' for a in TITLED]
     out += [f' kehillah_title_tail:0 "[Localize(Concatenate(\'kehillah_title_b_\', {shown(char.format("kehillah_title_niche") + ".GetFlagName")}))]"',
-            f' kehillah_title_tail_topic:0 " on {name("law_topic", char.format("kehillah_title_subject"))}"']
+            f' kehillah_title_tail_topic:0 " on {name("law_topic", char.format("kehillah_title_subject"))}"',
+            f' kehillah_title_tail_tenet:0 " on [{char.format("kehillah_title_tenet")}.TenetType.GetNameNoTooltip( ROOT.Char.GetRite )]"']
     named = "GetGlobalVariable('kehillah_bk_naming').Title.MakeScope.Var('{}')"
     subject = named.format("kehillah_bk_subject")
     out.append(" # The names themselves, composed once (kehillah_book_name_effect).")
