@@ -124,7 +124,11 @@ kehillah_take_local_rite_effect = {
 				NOT = { exists = father }
 				NOT = { exists = mother }
 			}
-			set_character_rite = scope:kehillah_local_rite_leader.rite
+			# 2026-12-28: a few keep the main rite (Daniel: some diversity).
+			random = {
+				chance = kehillah_local_rite_take_chance
+				set_character_rite = scope:kehillah_local_rite_leader.rite
+			}
 		}
 	}
 }
@@ -157,12 +161,41 @@ kehillah_take_culture_custom_effect = {
 			order_by = kehillah_culture_custom_votes_value
 			holder.rite = { save_scope_as = kehillah_custom_rite }
 		}
-		if = {
-			limit = {
-				exists = scope:kehillah_custom_rite
-				NOT = { rite = scope:kehillah_custom_rite }
+		# 2026-12-28 (Daniel: "some rite diversity is fun... leave some chance for
+		# it to be the mainline or a random living rite"). Most take the custom of
+		# their people; a few keep the faith's main rite; a few carry the custom
+		# of some community of their faith anywhere.
+		random_list = {
+			kehillah_custom_follow_culture_weight = {
+				if = {
+					limit = {
+						exists = scope:kehillah_custom_rite
+						NOT = { rite = scope:kehillah_custom_rite }
+					}
+					set_character_rite = scope:kehillah_custom_rite
+				}
 			}
-			set_character_rite = scope:kehillah_custom_rite
+			kehillah_custom_keep_main_weight = { }
+			kehillah_custom_random_living_weight = {
+				random_in_global_list = {
+					variable = kehillah_registered_communities
+					limit = {
+						exists = holder
+						holder = {
+							faith = scope:kehillah_custom_newcomer.faith
+							exists = rite
+						}
+					}
+					holder.rite = { save_scope_as = kehillah_custom_stray_rite }
+				}
+				if = {
+					limit = {
+						exists = scope:kehillah_custom_stray_rite
+						NOT = { rite = scope:kehillah_custom_stray_rite }
+					}
+					set_character_rite = scope:kehillah_custom_stray_rite
+				}
+			}
 		}
 	}
 }
