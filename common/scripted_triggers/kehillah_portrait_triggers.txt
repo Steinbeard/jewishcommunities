@@ -78,3 +78,36 @@ kehillah_portrait_covers_hair_trigger = {
 		}
 	}
 }
+
+# A man who wears what an enforced decree orders: an adult Jewish man of a community marked by
+# kehillah_badge_dress_effect, whether he leads it or lives at its court.
+# DRESS: hat_yellow, hat_red, hat_saffron, turban_yellow.
+# Everything is read from the community title, so nothing has to be taken off him: he stops when the
+# variables run out or are removed, when he leaves the court or the faith, and when the Quarter is no
+# longer under the holder of the realm that decreed it. The first two lines stop nearly everyone.
+# See docs/implementation/2026-12-28-decree-headgear.md.
+kehillah_portrait_decree_dress_trigger = {
+	exists = this
+	is_alive = yes # the dead hold no variables
+	court_owner.primary_title.var:kehillah_badge_dress ?= flag:$DRESS$
+	is_female = no
+	is_adult = yes
+	is_landed = no
+	faith.religion = religion:judaism_religion
+	court_owner = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title.var:kehillah_badge_realm.holder
+		exists = domicile.domicile_location.county.holder.top_liege
+		primary_title.var:kehillah_badge_realm.holder = domicile.domicile_location.county.holder.top_liege
+	}
+	# The household of a leader who bought its exemption
+	trigger_if = {
+		limit = { exists = court_owner.primary_title.var:kehillah_badge_exempt }
+		NOR = {
+			this = court_owner.primary_title.var:kehillah_badge_exempt
+			is_close_family_of = court_owner.primary_title.var:kehillah_badge_exempt
+			is_spouse_of = court_owner.primary_title.var:kehillah_badge_exempt
+		}
+	}
+	kehillah_portrait_pointed_hat_allowed_trigger = yes
+}

@@ -48,7 +48,10 @@ def add(s, gene, items):
     return s[:end] + new + '\t\t\t# Jewish Communities: end\n' + s[end:]
 
 TEF = 'm_headgear_kehillah_tefillin_01_'
-def headgear_genes(s): return add(s, 'headgear', {**{'kehillah_pointed_hat_' + h: ACC + h for h in HATS}, 'kehillah_tefillin_cap': TEF + 'cap', 'kehillah_tefillin_bare': TEF + 'bare'})
+# Worn under an enforced decree (docs/implementation/2026-12-28-decree-headgear.md). In the gene, not in the barbershop.
+# New entries go after these: a template's index must not change.
+DECREE = {t: 'm_headgear_' + t for t in [f'kehillah_decree_hat_{h}_{c}' for h in ('plain', 'knob') for c in ('yellow', 'red', 'saffron')] + ['kehillah_decree_turban_yellow']}
+def headgear_genes(s): return add(s, 'headgear', {**{'kehillah_pointed_hat_' + h: ACC + h for h in HATS}, 'kehillah_tefillin_cap': TEF + 'cap', 'kehillah_tefillin_bare': TEF + 'bare', **DECREE})
 def misc_genes(s):
     s = add(s, 'cloaks', {'kehillah_tallis': 'm_cloaks_kehillah_tallis_01'})
     s = add(s, 'props_left', {'kehillah_hebrew_letter': 'kehillah_hebrew_letter'})

@@ -15,7 +15,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/activities/activity_types/university_visit.txt` | 1 | `kehillah_activity_gate_overrides.py` |
 | `common/character_interactions/00_invite_agent_to_scheme.txt` | 28 | - |
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
-| `common/genes/06_genes_special_accessories_headgear.txt` | 45 | `kehillah_build_barbershop.py` |
+| `common/genes/06_genes_special_accessories_headgear.txt` | 108 | `kehillah_build_barbershop.py` |
 | `common/genes/07_genes_special_accessories_misc.txt` | 27 | `kehillah_build_barbershop.py` |
 | `common/lifestyle_perks/00_diplomacy_1_foreign_affairs_tree_perks.txt` | 8 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_learning_1_medicine_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
