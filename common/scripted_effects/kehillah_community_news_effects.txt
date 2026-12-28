@@ -106,9 +106,22 @@ kehillah_notify_realm_players_effect = {
 
 # Scope: new community leader. Founding is local news or directly relevant
 # to the mother community, rather than all of diplomatic range.
+# 2026-12-28: the new community's place and realm are looked up once and may be
+# missing; asked for inside the loop they logged an error for a leader without a
+# Quarter ("Could not fetch title or province from scope 'county'").
 kehillah_notify_founding_players_effect = {
     save_scope_as = kehillah_news_leader
     primary_title = { save_scope_as = kehillah_news_title }
+    clear_saved_scope = kehillah_news_place
+    clear_saved_scope = kehillah_news_realm
+    if = {
+        limit = { exists = domicile.domicile_location }
+        domicile.domicile_location = { save_scope_as = kehillah_news_place }
+    }
+    if = {
+        limit = { exists = domicile.domicile_location.county.holder.top_liege }
+        domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_news_realm }
+    }
     every_player = {
         limit = {
             NOT = { this = scope:kehillah_news_leader }
@@ -119,9 +132,17 @@ kehillah_notify_founding_players_effect = {
                     exists = scope:kehillah_mother_title
                     primary_title ?= scope:kehillah_mother_title
                 }
-                domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_news_leader.domicile.domicile_location.county.holder.top_liege
-                domicile.domicile_location ?= {
-                    squared_distance = { target = scope:kehillah_news_leader.domicile.domicile_location value <= squared_distance_small }
+                AND = {
+                    exists = scope:kehillah_news_realm
+                    exists = domicile.domicile_location.county.holder.top_liege
+                    domicile.domicile_location.county.holder.top_liege = scope:kehillah_news_realm
+                }
+                AND = {
+                    exists = scope:kehillah_news_place
+                    exists = domicile.domicile_location
+                    domicile.domicile_location = {
+                        squared_distance = { target = scope:kehillah_news_place value <= squared_distance_small }
+                    }
                 }
             }
         }

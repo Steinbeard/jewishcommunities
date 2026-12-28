@@ -1,0 +1,83 @@
+﻿# =====================================================================
+# THE TITLE OF A COMMUNITY FOUNDED IN PLAY, 2026-12-28
+# (docs/implementation/2026-12-28-founded-community-title-type.md).
+#
+# Scope: the founder. Every founding of a settled community goes through here;
+# a camp on the road stays an adventurer title.
+#   NAME     localization key of the title's name
+#   COUNTY   the county it is founded in
+#   SAVE_AS  the scope the new title is saved in
+#
+# create_domicile_title makes the title, the Kehillah government and the
+# Quarter in one step. No adventurer title may take part: the Quarter belongs
+# to the title it was made with, and is gone the moment that one is destroyed
+# (tester, 2026-12-28); and an adventurer title dies when its holder gains land.
+#
+# ORDER MATTERS. The title is registered here, at once: until then
+# is_kehillah_title_trigger is false for it, and whatever asks does nothing. A
+# county granted before that cost the founder his Quarter and his government.
+# The callers must not register it again.
+# =====================================================================
+kehillah_create_settled_community_title_effect = {
+	hidden_effect = {
+		save_scope_as = kehillah_title_founder
+		clear_saved_scope = $SAVE_AS$
+		create_domicile_title = {
+			name = $NAME$
+			article = kehillah_found_community_title_article
+			holder = scope:kehillah_title_founder
+			government = kehillah_government
+			tier = duchy
+			save_scope_as = $SAVE_AS$
+		}
+		if = {
+			# Not in a tooltip, where no title is made.
+			limit = { exists = scope:$SAVE_AS$ }
+			scope:$SAVE_AS$ = {
+				add_to_global_variable_list = {
+					name = kehillah_registered_communities
+					target = this
+				}
+				set_variable = { name = kehillah_settled_title_type value = yes }
+				set_capital_county = $COUNTY$
+				# The Kehillah government asks for a landless title. After the
+				# capital: without one the effect errors (live 2026-10-19).
+				if = {
+					limit = { is_landless_type_title = no }
+					set_landless_title = yes
+					debug_log = "KEHILLAH_FOUNDED: WARNING the title was not made landless, set by effect"
+				}
+				# The rules of the d_kehillah_* titles. The effect takes no title
+				# type, so they are said here and not left to the one it gives.
+				set_destroy_if_invalid_heir = no
+				set_destroy_on_succession = no
+				set_no_automatic_claims = yes
+				set_definitive_form = yes
+				set_can_be_named_after_dynasty = no
+				set_can_use_nomadic_naming = no
+				set_title_color = { 45 70 125 }
+			}
+			set_primary_title_to = scope:$SAVE_AS$
+			if = {
+				limit = {
+					exists = domicile
+					NOT = { domicile.domicile_location.county ?= $COUNTY$ }
+				}
+				domicile = { move_domicile = $COUNTY$.title_province }
+			}
+			if = {
+				limit = {
+					government_has_flag = government_is_kehillah
+					NOT = { has_realm_law = kehillah_appointment_succession_law }
+				}
+				add_realm_law = kehillah_appointment_succession_law
+			}
+			if = {
+				limit = { domicile ?= { is_domicile_type = kehillah_quarter } }
+				debug_log = "KEHILLAH_FOUNDED: the community has its title and its Quarter"
+			}
+			else = { debug_log = "KEHILLAH_FOUNDED: FAIL the title was made without a Quarter" }
+		}
+		else = { debug_log = "KEHILLAH_FOUNDED: no title was made (a tooltip, or a FAIL)" }
+	}
+}

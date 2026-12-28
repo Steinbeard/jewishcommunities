@@ -55,6 +55,12 @@
 # gain also fires -- and every one of them is idempotent (see each
 # call's own header) if it turns out on_title_gain fires too.
 #
+# 2026-12-28: the title is made by create_domicile_title and no longer by
+# create_adventurer_title, so that its leader may hold land, and it is
+# registered at once (kehillah_community_title_effects.txt). What is said here
+# and below of the old effect is kept as history; the new one also makes the
+# government and the Quarter in one step.
+#
 # Scope: the founding character (a landless adventurer). Called only from
 # kehillah_found_community_decision (common/decisions/kehillah_found_
 # community_decisions.txt), which is itself the only gate on who may call
@@ -111,15 +117,13 @@ kehillah_found_community_effect = {
 	# give_noble_family_title refuses independent characters. Do not
 	# remove this parameter, and do not reorder a change_government call
 	# ahead of this create.
-	create_adventurer_title = {
-		name = kehillah_found_community_title_name
-		holder = scope:kehillah_founder
-		government = kehillah_government
-		# A named community reads as "Kehillah of Worms," not "The Kehillah
-		# of Worms." The article is a localization key, deliberately empty
-		# for this runtime title (defined in kehillah_l_english.yml).
-		article = kehillah_found_community_title_article
-		save_scope_as = kehillah_new_community_title
+	# 2026-12-28: create_domicile_title now, whose government parameter does the
+	# same. A named community reads as "Kehillah of Worms," not "The Kehillah of
+	# Worms": the article is an empty localization key.
+	kehillah_create_settled_community_title_effect = {
+		NAME = kehillah_found_community_title_name
+		COUNTY = scope:kehillah_founding_county
+		SAVE_AS = kehillah_new_community_title
 	}
 	debug_log = "kehillah_found_community_effect: created title"
 	debug_log_scopes = yes
@@ -149,15 +153,8 @@ kehillah_found_community_effect = {
 	if = { limit = { exists = domicile } debug_log = "kehillah_found_community_effect: domicile exists after create" }
 	else = { debug_log = "kehillah_found_community_effect: WARNING no domicile after create" }
 
-	# 1. Make the community the primary title while the old one still
-	#    exists, so nothing below ever sees a moment with no primary.
-	#    hidden_effect: at confirmation-tooltip time the title does not
-	#    exist yet, so the visible line rendered as "None of becomes your
-	#    Primary Title". The destroy line just below stays visible on
-	#    purpose -- the player should see their camp title going.
-	hidden_effect = {
-		set_primary_title_to = scope:kehillah_new_community_title
-	}
+	# 1. The community is his primary title already, while the old one still
+	#    exists (kehillah_create_settled_community_title_effect).
 
 	# 2. Destroy every OTHER landless title the founder holds -- in practice
 	#    the single d_laamp_* / test-fixture adventurer title. Same
@@ -281,11 +278,8 @@ kehillah_found_community_effect = {
 			#     effect too."
 			#   - kehillah_on_actions.txt again, the map view refresh: "if Wave 5
 			#     adds founding, its founding effect must call the refresh too."
-			# This is that day, for all three.
-			add_to_global_variable_list = {
-				name = kehillah_registered_communities
-				target = scope:kehillah_new_community_title
-			}
+			# This is that day, for all three. 2026-12-28: the registry is done
+			# already, in kehillah_create_settled_community_title_effect.
 			# V16: the location has just become a community, so both the new
 			# Kehillah and its nearby peers need their bounded Goldilocks
 			# network cache refreshed before the next pillar convergence.

@@ -23,17 +23,24 @@ kehillah_community_in_the_land_trigger = {
 	}
 }
 
-# Scope: a character. His community is one of the map, not one founded in play
-# (see the note in the trigger below). The decision shows this reason by itself.
+# Scope: a character. His community's title outlives a gain of land: one of the
+# map, or one founded since 2026-12-28 (kehillah_community_title_effects.txt).
+# One founded before that has an adventurer's title (see the note in the trigger
+# below). The decision shows this reason by itself.
 kehillah_land_old_community_trigger = {
 	primary_title ?= {
-		NOR = {
-			has_variable = kehillah_founded_in_play
-			has_variable = kehillah_naturally_founded
-		}
 		OR = {
-			has_variable = kehillah_start_community
-			NOT = { exists = global_var:kehillah_start_communities_marked }	# a save from before the mark
+			has_variable = kehillah_settled_title_type
+			AND = {
+				NOR = {
+					has_variable = kehillah_founded_in_play
+					has_variable = kehillah_naturally_founded
+				}
+				OR = {
+					has_variable = kehillah_start_community
+					NOT = { exists = global_var:kehillah_start_communities_marked }	# a save from before the mark
+				}
+			}
 		}
 	}
 }
@@ -44,9 +51,9 @@ kehillah_land_old_community_trigger = {
 kehillah_liege_can_grant_county_trigger = {
 	# Not through root (2026-12-28): in kehillah_synod.0006 root is the lord,
 	# so a player's lordship was never asked.
-	# 2026-12-28: a community founded in play is an adventurer-type title, which
-	# the game destroys when its holder gains land: Game Over for a player
-	# (tester, a263550a). Refused until founding makes a title of its own type.
+	# 2026-12-28: a community founded in play used to have an adventurer's title,
+	# which the game destroys when its holder gains land: Game Over for a player
+	# (tester, a263550a). Those of older saves are refused.
 	kehillah_land_old_community_trigger = yes
 	exists = suzerain
 	suzerain = { save_temporary_scope_as = kehillah_land_lord }
