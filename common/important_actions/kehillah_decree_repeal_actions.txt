@@ -1,0 +1,38 @@
+﻿# The lord may be petitioned to lift an enforced decree (docs/implementation/2026-12-28-decree-
+# repeal.md), 2026-12-28. The same shape as action_kehillah_ask_nagid: shown while the interaction is
+# valid, so it goes during the wait after a refusal.
+action_kehillah_petition_decree = {
+	type = alert
+	icon = action_lifestyle_diplo
+	priority = 200
+	check_create_action = {
+		if = {
+			limit = {
+				is_ai = no
+				kehillah_dr_standing_trigger = yes
+				exists = domicile.domicile_location.county.holder.top_liege
+			}
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_dr_petition_ruler }
+			if = {
+				limit = {
+					is_character_interaction_valid = {
+						interaction = kehillah_petition_decree_interaction
+						recipient = scope:kehillah_dr_petition_ruler
+					}
+				}
+				try_create_important_action = {
+					important_action_type = action_kehillah_petition_decree
+					actor = root
+					recipient = scope:kehillah_dr_petition_ruler
+				}
+			}
+		}
+	}
+	effect = {
+		open_interaction_window = {
+			interaction = kehillah_petition_decree_interaction
+			actor = scope:actor
+			recipient = scope:recipient
+		}
+	}
+}

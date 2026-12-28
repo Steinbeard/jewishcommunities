@@ -1,0 +1,126 @@
+﻿# =====================================================================
+# THE EXILARCH'S RETURN -- values (2026-12-28).
+# What it is: common/scripted_effects/kehillah_exilarch_return_effects.txt.
+# =====================================================================
+
+# From here a man is said to be a friend of the return, or against it.
+kehillah_return_warm_opinion = 20
+kehillah_return_cold_opinion = -10
+
+# --- The petition to the ruler -----------------------------------------
+kehillah_return_petition_base = -50
+kehillah_return_petition_head = 15
+kehillah_return_petition_head_against = -15
+kehillah_return_petition_case_good = 20
+kehillah_return_petition_case_poor = -10
+kehillah_return_petition_old_seat = 15
+kehillah_return_petition_gift = 20
+kehillah_return_petition_gift_greedy = 15
+kehillah_return_petition_disputed = -15
+kehillah_return_petition_quarrels = -15
+kehillah_return_petition_zealous = -15
+kehillah_return_petition_liege = 10
+kehillah_return_petition_liege_against = -10
+
+# Scope: the ruler. His outlook on the Jews.
+kehillah_return_outlook_value = {
+	value = kehillah_outlook_band_value
+	multiply = 15
+}
+
+# Read in an interaction's answer: scope:actor asks. The academy heads who
+# speak for him. A computer's prince writes no letters, so there a head who
+# thinks well of him is enough.
+kehillah_return_heads_for_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = {
+			NOT = { this = scope:actor }
+			OR = {
+				kehillah_return_backs_trigger = { WHO = scope:actor }
+				AND = {
+					scope:actor = { is_ai = yes }
+					kehillah_return_warm_trigger = { WHO = scope:actor }
+				}
+			}
+		}
+		add = kehillah_return_petition_head
+	}
+}
+kehillah_return_heads_against_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = { kehillah_return_opposes_trigger = { WHO = scope:actor } }
+		add = kehillah_return_petition_head_against
+	}
+}
+
+# scope:actor's community: how much is known of it.
+kehillah_return_greatness_value = {
+	value = 0
+	if = {
+		limit = { scope:actor = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_legendary_threshold } } }
+		value = 30
+	}
+	else_if = {
+		limit = { scope:actor = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } } }
+		value = 20
+	}
+	else_if = {
+		limit = { scope:actor = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } }
+		value = 10
+	}
+	else_if = {
+		limit = { scope:actor = { NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_strained_threshold } } } }
+		value = -10
+	}
+}
+kehillah_return_fame_value = {
+	value = scope:actor.prestige_level
+	multiply = 5
+}
+
+# --- The keys -----------------------------------------------------------
+kehillah_return_keys_base = -40
+kehillah_return_keys_post = 15
+kehillah_return_keys_head = 10
+# Read as kehillah_return_heads_for_value.
+kehillah_return_keys_heads_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = { kehillah_return_backs_trigger = { WHO = scope:actor } }
+		add = kehillah_return_keys_head
+	}
+}
+
+# --- An academy head's word ----------------------------------------------
+kehillah_return_head_base = -20
+kehillah_return_head_gift = 15
+kehillah_return_head_gift_value = {
+	value = minor_gold_value
+	multiply = 2
+	round = yes
+}
+
+# --- In the dispute (kehillah_dispute_lean_value) ------------------------
+# Scope: any, with scope:kds_claimant. Read by the event widget, so nothing
+# here may touch a variable that is not set.
+kehillah_return_dispute_heads_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = { kehillah_return_backs_trigger = { WHO = scope:kds_claimant } }
+		add = 6
+	}
+}
+kehillah_return_dispute_heads_against_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = { kehillah_return_opposes_trigger = { WHO = scope:kds_claimant } }
+		add = -5
+	}
+}

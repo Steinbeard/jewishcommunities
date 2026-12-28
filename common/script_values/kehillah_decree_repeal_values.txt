@@ -1,0 +1,67 @@
+﻿# How an enforced decree ends before its years are out
+# (docs/implementation/2026-12-28-decree-repeal.md), 2026-12-28.
+
+# --- Clocks ---
+# A refused petition is not heard again for this long.
+kehillah_dr_wait_years = 5
+# A decree lifted by a lord is not raised again for this long.
+kehillah_dr_rest_years = 10
+# After the realm changes hands, before the new lord looks at the decree.
+kehillah_dr_review_days = 14
+
+# --- It lapses under a friendly lord ---
+# His opinion of the community's leader, looked at once a year...
+kehillah_dr_good_opinion = 40
+# ...and how many years running it must be as high as that.
+kehillah_dr_good_years_needed = 5
+
+# --- What it changes ---
+kehillah_dr_repeal_stability = 10
+kehillah_dr_repeal_outlook = 3
+
+# Scope: the community's leader. The silver offered, or asked, for a repeal.
+kehillah_dr_silver_value = {
+	value = kehillah_incident_bribe_cost_value
+}
+
+# --- A new lord reviews it ---
+# Scope: the new lord; scope:kehillah_dr_leader. The chance in a hundred that he lifts it.
+kehillah_dr_review_chance_value = {
+	value = kehillah_dr_review_base
+	add = {
+		value = "opinion(scope:kehillah_dr_leader)"
+		multiply = 0.5
+	}
+	# What he, and half of what the ruler before him, has done for the Jews or against them.
+	add = kehillah_dr_deeds_value
+	if = { limit = { has_trait = zealous } add = -20 }
+	if = { limit = { has_trait = cynical } add = 10 }
+	if = { limit = { has_trait = compassionate } add = 15 }
+	if = { limit = { has_trait = just } add = 10 }
+	if = { limit = { has_trait = callous } add = -10 }
+	if = { limit = { has_trait = sadistic } add = -15 }
+	min = 5
+	max = 95
+}
+kehillah_dr_review_base = 30
+
+# Scope: a ruler. His standing with the Jews (kehillah_ruler_deed_effects.txt), as a weight.
+kehillah_dr_deeds_value = {
+	value = kehillah_deeds_standing_value
+	multiply = 0.3
+	round = yes
+}
+
+# --- The petition's acceptance. The lord's outlook and the Shtadlan weigh as they do in a petition
+# --- over the charter (kehillah_charter_revision_values.txt).
+kehillah_dr_accept_base = -40
+kehillah_dr_accept_opinion_mult = 1
+kehillah_dr_accept_issuer = -20
+kehillah_dr_accept_fines = -10
+kehillah_dr_accept_zealous = -15
+kehillah_dr_accept_compassionate = 10
+kehillah_dr_accept_just = 5
+kehillah_dr_accept_silver = 25
+kehillah_dr_accept_silver_greedy = 10
+# How readily a computer leader sends one.
+kehillah_dr_ai_petition_value = 100

@@ -1,0 +1,195 @@
+﻿# A leader petitions his lord to lift an enforced decree (docs/implementation/2026-12-28-decree-
+# repeal.md), 2026-12-28. Built on kehillah_ask_nagid_interaction; the outlook and the Shtadlan weigh
+# as in the petition over the charter. A lord somebody plays answers it himself.
+kehillah_petition_decree_interaction = {
+	icon = scroll_scales
+	category = interaction_category_diplomacy
+	common_interaction = yes
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	# He may ask against the odds: a refusal costs him the years of waiting.
+	can_send_despite_rejection = yes
+	desc = kehillah_petition_decree_interaction_desc
+	notification_text = kehillah_petition_decree_interaction_notification
+	ai_min_reply_days = 3
+	ai_max_reply_days = 7
+
+	is_available = { kehillah_dr_standing_trigger = yes }
+
+	is_shown = {
+		NOT = { scope:actor = scope:recipient }
+		scope:actor = {
+			kehillah_dr_standing_trigger = yes
+			domicile.domicile_location.county.holder.top_liege ?= scope:recipient
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_adult = yes
+			is_imprisoned = no
+			kehillah_dr_not_waiting_trigger = yes
+		}
+	}
+
+	should_use_extra_icon = { scope:recipient = { is_ai = yes } scope:actor = { has_usable_hook = scope:recipient } }
+	extra_icon = "gfx/interface/icons/character_interactions/hook_icon.dds"
+
+	send_option = {
+		is_valid = {
+			scope:actor = {
+				custom_tooltip = {
+					text = kehillah_ap_chest_holds_it_tt
+					kehillah_communal_funds_value >= kehillah_dr_silver_value
+				}
+			}
+		}
+		flag = silver
+		localization = kehillah_petition_decree_silver
+	}
+	# Not with a ruler somebody plays: he still has the last word, and the favor would be spent for nothing.
+	send_option = {
+		is_shown = { scope:recipient = { is_ai = yes } }
+		is_valid = { scope:actor = { has_usable_hook = scope:recipient } }
+		flag = hook
+		localization = SCHEME_HOOK
+	}
+	send_options_exclusive = no
+
+	auto_accept = {
+		custom_description = {
+			text = "spending_hook"
+			subject = scope:actor
+			object = scope:recipient
+			scope:hook ?= yes
+		}
+	}
+
+	ai_accept = {
+		base = 0
+		modifier = {
+			add = kehillah_dr_accept_base
+			desc = kehillah_dr_accept_reluctant
+		}
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = kehillah_dr_accept_opinion_mult
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_protective_accept
+			desc = kehillah_charter_petition_accept_outlook_protective
+			scope:recipient = { kehillah_outlook_band_value >= 2 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_well_disposed_accept
+			desc = kehillah_charter_petition_accept_outlook_well_disposed
+			scope:recipient = { kehillah_outlook_band_value = 1 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_cold_accept
+			desc = kehillah_charter_petition_accept_outlook_cold
+			scope:recipient = { kehillah_outlook_band_value = -1 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_hostile_accept
+			desc = kehillah_charter_petition_accept_outlook_hostile
+			scope:recipient = { kehillah_outlook_band_value <= -2 }
+		}
+		modifier = {
+			add = scope:recipient.kehillah_dr_deeds_value
+			desc = kehillah_dr_accept_deeds
+			scope:recipient = { NOT = { kehillah_dr_deeds_value = 0 } }
+		}
+		modifier = {
+			add = kehillah_dr_accept_issuer
+			desc = kehillah_dr_accept_issuer_reason
+			scope:actor.primary_title.var:kehillah_dr_issuer ?= scope:recipient
+		}
+		modifier = {
+			add = kehillah_dr_accept_fines
+			desc = kehillah_dr_accept_fines_reason
+			scope:actor = { has_character_modifier = kehillah_decree_fines_modifier }
+		}
+		modifier = {
+			add = kehillah_dr_accept_zealous
+			desc = kehillah_dr_accept_zealous_reason
+			scope:recipient = { has_trait = zealous }
+		}
+		modifier = {
+			add = kehillah_dr_accept_compassionate
+			desc = kehillah_dr_accept_compassionate_reason
+			scope:recipient = { has_trait = compassionate }
+		}
+		modifier = {
+			add = kehillah_dr_accept_just
+			desc = kehillah_dr_accept_just_reason
+			scope:recipient = { has_trait = just }
+		}
+		modifier = {
+			add = scope:actor.kehillah_charter_petition_shtadlan_accept_value
+			desc = kehillah_charter_petition_accept_shtadlan
+			scope:actor = {
+				any_councillor = { has_council_position = councillor_chancellor }
+				NOT = { kehillah_charter_petition_shtadlan_accept_value = 0 }
+			}
+		}
+		modifier = {
+			add = kehillah_dr_accept_silver
+			desc = kehillah_dr_accept_silver_reason
+			scope:silver ?= yes
+		}
+		modifier = {
+			add = kehillah_dr_accept_silver_greedy
+			desc = kehillah_dr_accept_silver_greedy_reason
+			scope:silver ?= yes
+			scope:recipient = { has_trait = greedy }
+		}
+	}
+
+	on_accept = {
+		if = {
+			# The decree may have ended while the letter was on its way.
+			limit = { scope:actor = { kehillah_dr_standing_trigger = yes } }
+			scope:actor = {
+				if = {
+					limit = { scope:hook ?= yes }
+					use_hook = scope:recipient
+				}
+				else_if = {
+					limit = { scope:silver ?= yes }
+					kehillah_pay_communal_funds_effect = { TARGET = scope:recipient AMOUNT = kehillah_dr_silver_value }
+				}
+			}
+			custom_tooltip = kehillah_dr_lifted_tt
+			hidden_effect = {
+				scope:recipient = { save_scope_as = kehillah_dr_now }
+				save_scope_value_as = { name = kehillah_dr_how value = flag:petition }
+				scope:actor = { trigger_event = kehillah_decree_repeal.0003 }
+			}
+		}
+	}
+
+	on_decline = {
+		custom_tooltip = kehillah_dr_refused_wait_tt
+		hidden_effect = {
+			scope:recipient = { save_scope_as = kehillah_dr_now }
+			save_scope_value_as = { name = kehillah_dr_how value = flag:refused }
+			scope:actor = {
+				primary_title ?= { set_variable = { name = kehillah_dr_wait value = yes years = kehillah_dr_wait_years } }
+				if = {
+					limit = { kehillah_dr_standing_trigger = yes }
+					trigger_event = kehillah_decree_repeal.0001
+				}
+			}
+		}
+	}
+
+	ai_targets = { ai_recipients = suzerain }
+	ai_frequency = 36
+	ai_will_do = {
+		base = 0
+		modifier = { add = kehillah_dr_ai_petition_value always = yes }
+	}
+}
