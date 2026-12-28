@@ -128,6 +128,45 @@ kehillah_take_local_rite_effect = {
 		}
 	}
 }
+# THE CUSTOM OF A PEOPLE (Daniel, 2026-12-28: "check what the majority rite of
+# Jewish communities of that culture is and remap to that. So we can allow for
+# Ashkenazi and Sephardi to emerge dynamically, and other custom rites").
+# Scope: a newly created Jew who still has his faith's main rite. He takes the
+# rite that most community leaders of his culture and faith keep today. Nothing
+# is fixed by name: if the communities of a culture change their custom, or a
+# new rite is founded and spreads, the people created after follow it. With no
+# community of his culture he keeps the main rite.
+kehillah_take_culture_custom_effect = {
+	if = {
+		limit = {
+			exists = rite
+			rite = faith.main_rite
+			faith.religion = religion:judaism_religion
+		}
+		save_scope_as = kehillah_custom_newcomer
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					culture = scope:kehillah_custom_newcomer.culture
+					faith = scope:kehillah_custom_newcomer.faith
+					exists = rite
+				}
+			}
+			order_by = kehillah_culture_custom_votes_value
+			holder.rite = { save_scope_as = kehillah_custom_rite }
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_custom_rite
+				NOT = { rite = scope:kehillah_custom_rite }
+			}
+			set_character_rite = scope:kehillah_custom_rite
+		}
+	}
+}
+
 # Scope: a community's leader, quarterly: whoever joined without the hook.
 kehillah_newcomers_take_local_rite_effect = {
 	save_scope_as = kehillah_local_rite_leader
