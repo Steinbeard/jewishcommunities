@@ -139,26 +139,37 @@ class FaithRevision(unittest.TestCase):
         calendar = block(source("common/on_action/jewish_holiday_on_actions.txt"), "jewish_holiday_calendar_pulse")
         for n in range(1, 14):
             remove = calendar.index(f"remove_character_flag = jewish_holiday_{n:04d}_pending")
-            display = calendar.index(f"trigger_event = jewish_holidays.{n:04d}")
+            display = calendar.index("trigger_event = jewish_holiday_scene.", remove)
+            following = calendar.find(f"jewish_holiday_{n + 1:04d}_pending")
             self.assertLess(remove, display)
+            if following >= 0: self.assertLess(display, following)
 
     def test_one_engine_pulse_and_eligibility_before_draw(self):
         actions = parse(source("common/on_action/jewish_holiday_on_actions.txt"))
         self.assertEqual(sum(k == "random_yearly_everyone_pulse" for k, _, _ in actions), 1)
         self.assertNotIn("random_yearly_playable_pulse", [x[0] for x in actions])
         yearly = child(actions, "jewish_holiday_yearly_pulse")
-        choices = child(child(child(yearly, "effect"), "random"), "random_list")
-        self.assertEqual(len(choices), 13)
+        draw = child(child(yearly, "effect"), "random")
+        self.assertEqual([x[0] for x in child(child(draw, "if"), "limit")], ["is_ai"])  # no search for the AI
+        choices = child(child(draw, "else"), "random_list")
+        self.assertEqual(len(choices), 7)  # one for each festival
         for _, _, choice in choices: self.assertIsInstance(child(choice, "trigger"), list)
 
-    def test_scenes_requiring_people_are_filtered_before_draw(self):
+    def test_a_festival_needs_nobody_else(self):
+        # The chooser asks who is there, scene by scene; without anyone the day is a line in the feed.
         s = state("rabbinic_faith", "temple_authority_rabbinic_doctrine")
         s["children"] = []; s["courtiers"] = []
-        for n in (3, 9, 12):
-            self.assertFalse(evaluate(TRIGGERS[f"jewish_holiday_scene_{n:04d}_eligible_trigger"], s))
-        self.assertTrue(evaluate(TRIGGERS["jewish_holiday_scene_0004_eligible_trigger"], s))
-        variants = parse(source("events/kehillah_holiday_variant_events.txt"))
-        self.assertIn("any_child", [x[0] for x in child(child(variants, "jewish_holidays.0203"), "trigger")])
+        for n in range(1, 14):
+            self.assertTrue(evaluate(TRIGGERS[f"jewish_holiday_scene_{n:04d}_eligible_trigger"], s))
+        scenes = source("events/jewish_holiday_scene_events.txt")
+        for n in range(1, 8):
+            self.assertIn("jewish_holiday_quiet_effect", block(scenes, f"jewish_holiday_scene.{n:04d}"))
+
+    def test_ids_of_the_old_scenes_still_exist(self):
+        old = [x[0] for x in parse(source("events/jewish_holiday_events.txt"))]
+        for n in range(1, 14):
+            self.assertIn(f"jewish_holidays.{n:04d}", old)
+            if n not in (5, 6): self.assertIn(f"jewish_holidays.{200 + n:04d}", old)
 
     def test_preserved_player_and_ai_cadence(self):
         actions = parse(source("common/on_action/jewish_holiday_on_actions.txt"))
