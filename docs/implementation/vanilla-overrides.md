@@ -48,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (160)
+## Single definitions (191)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -69,6 +69,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_spymaster_tasks.txt` | `task_support_schemes` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_steward_tasks.txt` | `task_collect_taxes`, `task_develop_county`, `task_promote_culture`, `task_accept_culture`, `task_convince_dejure` | - |
 | `common/culture/cultures/kehillah_israelite_cultures_patch.txt` | `common/culture/cultures/00_israelite.txt` | `ashkenazi`, `sephardi`, `kochinim`, `bavlim`, `radhanite` | - |
+| `common/culture/name_equivalency/kehillah_names.txt` | `common/culture/name_equivalency/00_names.txt` | `aaron_male`, `abraham_male`, `elias_male`, `enoch_male`, `gabriel_male`, `isaac_male`, `isaiah_male`, `ismail_male`, `jeremiah_male`, `jesse_male`, `job_male`, `john_male`, `jonas_male`, `joseph_male`, `joshua_male`, `lazarus_male`, `manasseh_male`, `matthew_male`, `moses_male`, `raphael_male`, `reuben_male`, `samuel_male`, `solomon_male`, `thobias_male`, `zachary_male`, `anna_female`, `elisabeth_female`, `eva_female`, `judith_female`, `maria_female`, `rebecca_female` | - |
 | `common/culture/name_lists/kehillah_israelite_names.txt` | `common/culture/name_lists/00_israelite.txt` | `name_list_ashkenazi`, `name_list_sephardi`, `name_list_radhanite` | - |
 | `common/culture/name_lists/kehillah_khazar_kabarism_patch.txt` | `common/culture/name_lists/00_turkic.txt` | `name_list_khazar` | - |
 | `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
