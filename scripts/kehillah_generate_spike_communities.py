@@ -50,7 +50,7 @@ COMMUNITIES = [
      "The community of the Hammadid capital, where Yitzhak Alfasi was born."),
     ("tyre", "c_acre", (80, 120, 140), "blue_light", "Tyre", "Tyrian Jewish", 300,
      "A coastal community of glass-makers and shipowners on the road from the Land of Israel to Syria."),
-    ("salerno", "c_salerno", (110, 100, 150), "red", "Salerno", "Salernitan Jewish", 900,
+    ("salerno", "c_salerno", (110, 100, 150), "red", "Salerno", "Salernitan Jewish", 860,
      "The largest Jewish community of southern Italy, beside the famous school of medicine."),
     ("marseille", "c_provence", (90, 130, 140), "green", "Marseille", "Massiliot Jewish", 576,
      "A Provencal port with two congregations, an upper house of study and a lower congregation."),
@@ -107,6 +107,52 @@ COMMUNITIES = [
      "Traders of the Malabar coast. Jews signed the copper plates of 849 as witnesses, in Hebrew letters."),
     ("khanfu", "c_guangzhou", (120, 70, 80), "red", "Khanfu", "Khanfu Jewish", 800,
      "Merchants from Persia and Iraq in the great harbour of southern China, whom Arab travellers call Khanfu."),
+    # 2026-12-28 (Daniel): more communities at all three starts. Founding years are approximate
+    # anchors. Sources in docs/scenarios/2026-12-28-more-communities.md.
+    ("wasit", "c_wasit", (110, 130, 90), "green", "Wasit", "Wasiti Jewish", 703,
+     "A community of the garrison city between Kufa and Basra. It paid a hundred and fifty gold dinars a year to the academy of Sura."),
+    ("nisibis", "c_nasibin", (125, 115, 90), "red", "Nisibis", "Nisibene Jewish", 100,
+     "The town of the sage Yehuda ben Batyra, whose synagogue was still shown to travellers. Binyamin of Tudela counts a thousand Jews."),
+    ("nishapur", "c_nishapur", (95, 135, 125), "green", "Nishapur", "Nishapuri Jewish", 700,
+     "A merchant community of Khurasan, a province where the geographer al-Maqdisi saw many Jews and few Christians."),
+    ("merv", "c_merv", (100, 120, 140), "blue", "Merv", "Marwazi Jewish", 600,
+     "A community of the oasis on the road to Samarkand. About 720 a Jew named Akiva collected its poll tax."),
+    ("siraf", "c_irahistan", (90, 130, 140), "blue", "Siraf", "Sirafi Jewish", 800,
+     "Merchants of the great Persian harbour of the Gulf, where the ships for India and China were loaded."),
+    ("tiflis", "c_tbilisi", (130, 95, 85), "red", "Tiflis", "Tiflisi Jewish", 700,
+     "A community of the Muslim emirs' city on the Kura. In the ninth century Musa of Tiflis, who had come from Iraq, led a sect of his own here."),
+    ("derbent", "c_derbent", (105, 115, 130), "black", "Derbent", "Derbendi Jewish", 970,
+     "A community at the wall between the Caucasus and the Caspian, where Jews of Khazaria found refuge after the Rus destroyed their cities."),
+    ("gabes", "c_gabes", (175, 135, 85), "green", "Gabès", "Gabesian Jewish", 750,
+     "An oasis community on the Tunisian coast. The Ibn Jama family led its academy, which wrote to the Geonim of Babylonia."),
+    ("venosa", "c_apulia", (130, 90, 110), "purple", "Venosa", "Venosan Jewish", 300,
+     "An old community of the Apulian border, with catacombs of the Roman age and Hebrew gravestones of the ninth century."),
+    ("trani", "c_apulia", (100, 115, 155), "blue", "Trani", "Tranese Jewish", 1000,
+     "A community of an Apulian harbour from which pilgrims sailed to Jerusalem. Binyamin of Tudela counts two hundred Jews."),
+    ("taranto", "c_taranto", (110, 105, 160), "purple", "Taranto", "Tarantine Jewish", 300,
+     "A community of the Greek-speaking port on the gulf, with Jewish gravestones from the Roman age onward. Binyamin of Tudela counts three hundred Jews."),
+    ("capua", "c_capua", (125, 95, 140), "black", "Capua", "Capuan Jewish", 950,
+     "A community of the princes' city, where Shmuel ben Chananel of the family of Ahimaaz had charge of the treasury and the mint."),
+    ("naples", "c_napoli", (105, 95, 155), "blue", "Naples", "Neapolitan Jewish", 400,
+     "A port community whose Jews helped to defend the city against Belisarius in 536. Binyamin of Tudela counts five hundred Jews."),
+    ("benevento", "c_benevento", (135, 90, 130), "red", "Benevento", "Beneventan Jewish", 950,
+     "A community of the old Lombard capital. In 1065 Pope Alexander II rebuked its prince for baptizing Jews by force."),
+    ("messina", "c_messina", (95, 125, 150), "green", "Messina", "Messinese Jewish", 550,
+     "A community of the port on the strait, in a town that Binyamin of Tudela calls the gathering place of pilgrims to Jerusalem. He counts two hundred Jews."),
+    ("corinth", "c_korinthos", (110, 100, 165), "purple", "Corinth", "Corinthian Jewish", 50,
+     "A community of silk workers. The Normans of Sicily carried off some of them in 1147; Binyamin of Tudela still counts three hundred Jews."),
+    ("chalcis", "c_euboea", (90, 115, 165), "red", "Chalcis", "Chalcidian Jewish", 1100,
+     "A community of the port on the narrow strait of Euboea, which Binyamin of Tudela calls Egripo. He counts two hundred Jews."),
+    ("halmyros", "c_demetrias", (100, 125, 160), "blue", "Halmyros", "Halmyrote Jewish", 1100,
+     "A community of the harbour where the merchants of Venice, Pisa and Genoa traded in Thessaly. Binyamin of Tudela counts four hundred Jews."),
+    ("chios", "c_chios", (95, 130, 155), "green", "Chios", "Chian Jewish", 1000,
+     "An island community of the mastic trade. In 1049 the emperor gave the taxes of its fifteen families to the monastery of Nea Moni."),
+    ("rhodes", "c_rhodos", (100, 110, 175), "purple", "Rhodes", "Rhodian Jewish", 100,
+     "An island community on the sea road from Constantinople to the Levant. Binyamin of Tudela counts four hundred Jews."),
+    ("nicaea", "c_nikaea", (120, 95, 155), "purple", "Nicaea", "Nicaean Jewish", 700,
+     "A community of the walled city in Bithynia. A monk born a Jew was sent to preach to it in the ninth century."),
+    ("seleucia", "c_seleucia", (110, 120, 145), "blue", "Seleucia", "Seleucian Jewish", 1100,
+     "A community on the Cilician coast. A Jewish physician from Egypt settled here and wrote home in 1137."),
 ]
 
 # Bookmark holders. A string ID reuses an existing character; a tuple makes a new leader:
@@ -131,6 +177,18 @@ H867 = {
     "kollam": (9001298, "Yitzhak", "kochinim", "stewardship", False, 822, 890, None, "representative; an Isaac signed the plates of 849"),
     "khanfu": (9001299, "Yosef", "radhanite", "stewardship", False, 830, 879, None, "representative"),
     "tahert": "9001300",      # Yehuda ibn Quraysh, below
+    # 2026-12-28
+    "wasit": (9001350, "Yechezkel", "bavlim", "stewardship", False, 824, 892, None, "representative"),
+    "nisibis": (9001351, "Shimon", "bavlim", "learning", True, 820, 889, None, "representative"),
+    "nishapur": (9001352, "Mishael", "radhanite", "stewardship", False, 826, 894, None, "representative"),
+    "merv": (9001353, "Zecharya", "radhanite", "stewardship", False, 823, 891, None, "representative"),
+    "siraf": (9001354, "Yosef", "radhanite", "stewardship", False, 828, 896, None, "representative"),
+    "tiflis": (9001355, "Moshe", "bavlim", "learning", False, 810, 880, None, "Musa of Tiflis, founder of the Tiflisite sect"),
+    "gabes": (9001356, "Shimon", "maaravi", "learning", True, 822, 890, None, "representative"),
+    "venosa": (9001357, "Elazar", "italki", "stewardship", False, 825, 893, None, "representative"),
+    "taranto": (9001358, "Daniel", "italki", "stewardship", False, 827, 895, None, "representative"),
+    "salerno": (9001359, "Shlomo", "italki", "stewardship", False, 829, 896, None, "representative"),
+    "nicaea": (9001360, "Shemarya", "romaniote", "stewardship", False, 824, 892, None, "representative"),
 }
 # Later holders of an 867 seat, (year, id or None for vacant). Replaces the default end in 900.
 # Each hand-over falls on the day the previous holder dies.
@@ -147,6 +205,21 @@ H1178_LATER = {
 }
 # Leaders with more to them than the tables hold: id -> the whole definition.
 RAW_LEADERS = {
+    9001355: """# Moshe of Tiflis (Abu Imran Musa al-Tiflisi). DOCUMENTED: he came from Iraq, settled in Tiflis
+# in the 9th century and founded a sect there, which outlived him. ESTIMATED: both dates, and that
+# he led the community. His sect was neither Rabbanite nor Karaite; the Karaite rite is the nearest
+# the game has.
+9001355 = {
+	name = "Moshe"
+	rite = "karaism"
+	culture = "bavlim"
+	learning = 13
+	trait = education_learning_4
+	trait = lifestyle_scholar
+	810.1.1 = { birth = "810.1.1" }
+	880.1.1 = { death = "880.1.1" }
+}
+""",
     9001221: """# Zakkai ha-Nasi, named by Benjamin of Tudela as Davidic. The 1178 tenure is approximate.
 9001221 = {
 	name = "Zakkai"
@@ -204,6 +277,22 @@ H1066 = {
     "tyre": (9001286, "Yaakov", "mustarab", "learning", True, 1020, 1090, None, "representative"),
     "basra": (9001281, "Sahl", "bavlim", "stewardship", False, 1022, 1090, None, "representative"),
     "samarkand": (9001284, "Daniel", "radhanite", "stewardship", False, 1020, 1090, None, "representative"),
+    # 2026-12-28
+    "wasit": (9001361, "Nechemya", "bavlim", "stewardship", False, 1022, 1090, None, "representative"),
+    "nisibis": (9001362, "Yosef", "bavlim", "stewardship", False, 1020, 1090, None, "representative"),
+    "nishapur": (9001363, "Yeshayahu", "radhanite", "stewardship", False, 1024, 1092, None, "representative"),
+    "merv": (9001364, "Gavriel", "radhanite", "stewardship", False, 1021, 1090, None, "representative"),
+    "tiflis": (9001365, "Yosef", "radhanite", "stewardship", False, 1023, 1091, None, "representative"),
+    "derbent": (9001366, "Yaakov", "radhanite", "stewardship", False, 1020, 1090, None, "representative"),
+    "gabes": (9001367, "Moshe", "maaravi", "learning", True, 1018, 1088, None, "representative"),
+    "trani": (9001368, "Yechiel", "italki", "learning", True, 1022, 1090, None, "representative"),
+    "taranto": (9001369, "Yosef", "italki", "stewardship", False, 1025, 1094, None, "representative"),
+    "salerno": (9001370, "Avraham", "italki", "stewardship", False, 1021, 1090, None, "representative"),
+    "capua": (9001371, "Menachem", "italki", "stewardship", False, 1024, 1093, None, "representative"),
+    "naples": (9001372, "Yosef", "italki", "stewardship", False, 1020, 1089, None, "representative"),
+    "benevento": (9001373, "Yaakov", "italki", "stewardship", False, 1026, 1095, None, "representative"),
+    "salonica": (9001374, "Natan", "romaniote", "learning", True, 1022, 1091, None, "representative"),
+    "chios": (9001375, "Yosef", "romaniote", "stewardship", False, 1023, 1092, None, "representative"),
 }
 H1178 = {
     "thebes": (9001220, "Kuti", "romaniote", "learning", True, 1120, 1190, None, "Benjamin's chief rabbi of Thebes"),
@@ -237,6 +326,23 @@ H1178 = {
     "bury": (9001271, "Shmuel", "ashkenazi", "stewardship", False, 1135, 1205, None, "representative"),
     "basra": (9001282, "Yosef", "bavlim", "stewardship", False, 1128, 1198, None, "representative"),
     "samarkand": (9001285, "Ovadya", "radhanite", "diplomacy", True, 1120, 1190, None, "Benjamin's R. Obadiah the Nasi"),
+    # 2026-12-28
+    "wasit": (9001376, "Elazar", "bavlim", "stewardship", False, 1130, 1200, None, "representative"),
+    "nisibis": (9001377, "Ovadya", "bavlim", "learning", True, 1128, 1198, None, "representative"),
+    "tiflis": (9001379, "David", "radhanite", "stewardship", False, 1131, 1201, None, "representative"),
+    "derbent": (9001380, "Gershom", "radhanite", "stewardship", False, 1130, 1200, None, "representative"),
+    "trani": (9001381, "Eliyahu", "italki", "learning", True, 1120, 1190, None, "Benjamin's R. Elijah of Trani"),
+    "taranto": (9001382, "Meir", "italki", "learning", True, 1120, 1190, None, "Benjamin's R. Meir of Taranto"),
+    "capua": (9001383, "Conso", "italki", "stewardship", False, 1122, 1192, None, "Benjamin's R. Conso of Capua"),
+    "naples": (9001384, "Chizkiyahu", "italki", "learning", True, 1120, 1190, None, "Benjamin's R. Hezekiah of Naples"),
+    "benevento": (9001385, "Qalonimus", "italki", "learning", True, 1120, 1190, None, "Benjamin's R. Kalonymus of Benevento"),
+    "messina": (9001386, "Moshe", "italki", "stewardship", False, 1130, 1200, None, "representative; Benjamin names nobody here"),
+    "corinth": (9001387, "Leon", "romaniote", "stewardship", False, 1120, 1190, None, "Benjamin's R. Leon of Corinth"),
+    "chalcis": (9001388, "Eliyahu", "romaniote", "stewardship", False, 1120, 1190, None, "Benjamin's R. Elijah Psalteri of Egripo"),
+    "halmyros": (9001389, "Shilo", "romaniote", "learning", True, 1120, 1190, None, "Benjamin's chief rabbi R. Shiloh Lombardo"),
+    "chios": (9001390, "Eliyahu", "romaniote", "stewardship", False, 1122, 1192, None, "Benjamin's R. Elijah Heman of Chios"),
+    "rhodes": (9001391, "Chananel", "romaniote", "stewardship", False, 1120, 1190, None, "Benjamin's R. Hannanel of Rhodes"),
+    "seleucia": (9001392, "Shlomo", "romaniote", "stewardship", False, 1130, 1200, None, "representative"),
 }
 
 ARMS_HEAD = ("# Editorial community heraldry; generated by scripts/kehillah_community_arms.py.\n"
