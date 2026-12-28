@@ -3,6 +3,8 @@ the text layout of Military > Community Safety (the 2026-11-01 gauge and its "So
 pressure" / "Protection and preparation" rows). The danger formula itself is unchanged except
 for one new term (loans, below).
 
+**Superseded in part, 2026-12-28:** the eight cards are now seven: four pressures, the lord, and two shields. Hard times joined the street, and every Danger term is on one card ([realm-wide crises](2026-12-28-realm-wide-crises.md), stage C).
+
 # Community Safety dashboard
 
 Daniel (2026-11-25): the tab should read like a dashboard — the risk at a glance, what is

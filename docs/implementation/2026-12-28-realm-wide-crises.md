@@ -1,4 +1,4 @@
-**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stages A and B of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end.
+**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stages A, B and C of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end.
 
 # Crises of a whole realm
 
@@ -42,6 +42,21 @@ Three roads lead there, and all three check this (`kehillah_town_edict_allowed_t
 The edict is the old one-town edict, with its hearing and its year. Its text names the lord who asked.
 
 **Leave to stay** (*Buy Leave to Stay*, a decision). It appears once the ruler has heard the common plea and let the edict stand, never for an edict on one town, and once under each edict. The chest pays the ruler; the community's edict is cleared for ten years or until that ruler no longer rules there. Two communities in a realm at most. A computer ruler sells unless he is hostile and not greedy; a player ruler gets an event. When the leave ends, the quarterly pass brings a new edict. A new ban by the same ruler voids it.
+
+## Stage C: Danger in four pressures and the lord
+
+No Danger number changed. Every term of `kehillah_danger_value` now stands on exactly one card (`kehillah_safety_view_values.txt`), so the cards add up to the score before its floor at zero. Before, six terms were on no card. The old *Hard times* card is gone.
+
+| Card | Terms |
+|---|---|
+| The street | local agitation, incidents, plague, war, talk of poisoned wells, bitterness after fighting, soldiers in the town, the badge, the servants' decree, the sermon against the tax farm |
+| The church | teaching, crusade, what its preachers left behind, a Messiah; less a cleric's assurance |
+| Jewish power | Greatness, the seat, a vizier, court rivals, envy of favour, a dispute taken to the lord |
+| Debts and trade | Affluence, lords in our debt, collecting taxes, the collector's and distraint grievances, sales to the town |
+| The lord (either way) | outlook, feelings toward the leader, settlement law, defiance, royal protection, charter, Shtadlan, goodwill |
+| Walls and watch; Inner strength | the community's own shields: walls, watch; Stability, the lull |
+
+The total now stands beside the yearly chance. Each card's tooltip lists its own terms. The four-pip meters of the street and the church have a longer scale (60 and 45, were 40 and 35), since they hold more. The approved picture had four pressures, the lord and a total; the shields stay as two cards, because their buttons (walls, watch, Bet Din) are there.
 
 ## Choices and departures
 
@@ -108,9 +123,12 @@ Console: `event kehillah_realm_crisis_debug.N <character id>`, on a ruler or on 
 14. **One town:** `.11` on a leader whose town has its own lord: the sovereign gets the event, and the edict that follows names that lord. `.14` shows the causes. Check that the sovereign's other communities have no edict.
 15. After a real crisis, the judgement offers to revoke residence only when the test holds (`.12` writes two causes first).
 16. **Leave to stay:** ban the Jews, plead, be refused (or `.13`), take the decision. The chest pays the sum shown, the edict ends, and no new one starts at the next quarter. Kill the ruler: an edict comes within a quarter if the heir keeps the ban. A third community cannot buy.
+17. **Military, Community Safety:** seven cards, no gaps or overlapping text at the usual window sizes. Add up the terms in the seven tooltips: the sum is the Danger shown, unless it is below zero. A hostile ruler shows red on the balance.
 
 ## Not built
 
+- The Safety tab does not show the realm's yearly chance of a decree.
+- The kinds of trouble in a town are still chosen as before; the evaluation would let each pressure favour its own kinds.
 - The head of a faith issues nothing himself; he only raises the chance (Daniel's choice).
 - Decrees do not reach communities that arrive later.
 - The purse does not take different sums from rich and poor communities.
