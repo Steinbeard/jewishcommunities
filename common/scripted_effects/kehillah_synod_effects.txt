@@ -130,15 +130,32 @@ kehillah_seed_minhag_yerushalmi_effect = {
 	if = {
 		limit = {
 			NOT = { exists = global_var:kehillah_minhag_yerushalmi_founded }
-			exists = title:d_kehillah_jerusalem.holder
+			# 2026-12-28 (Daniel): Jerusalem has no community in 1178; the rite is then
+			# founded from the Gaonate in exile, at Damascus or among the Shamiyyin.
+			OR = {
+				exists = title:d_kehillah_jerusalem.holder
+				exists = title:d_kehillah_damascus.holder
+				exists = title:d_kehillah_fustat_shamiyyin.holder
+			}
 		}
-		title:d_kehillah_jerusalem.holder = {
+		if = {
+			limit = { exists = title:d_kehillah_jerusalem.holder }
+			title:d_kehillah_jerusalem.holder = { save_scope_as = kehillah_yerushalmi_founder }
+		}
+		else_if = {
+			limit = { exists = title:d_kehillah_damascus.holder }
+			title:d_kehillah_damascus.holder = { save_scope_as = kehillah_yerushalmi_founder }
+		}
+		else = {
+			title:d_kehillah_fustat_shamiyyin.holder = { save_scope_as = kehillah_yerushalmi_founder }
+		}
+		scope:kehillah_yerushalmi_founder = {
 			if = {
 				limit = { NOT = { exists = rite:minhag_yerushalmi } }
-			create_rite_from_type = {
-				type = minhag_yerushalmi
-				convert = yes
-			}
+				create_rite_from_type = {
+					type = minhag_yerushalmi
+					convert = yes
+				}
 			}
 		}
 		set_global_variable = { name = kehillah_minhag_yerushalmi_founded value = yes }
@@ -146,8 +163,17 @@ kehillah_seed_minhag_yerushalmi_effect = {
 	}
 	if = {
 		limit = { exists = rite:minhag_yerushalmi }
-		# Jerusalem's community is present at all three bookmarks.
-		title:d_kehillah_jerusalem = { kehillah_set_community_minhag_yerushalmi_effect = yes }
+		# Jerusalem's community is present in 867 and 1066, not in 1178.
+		if = { limit = { exists = title:d_kehillah_jerusalem.holder } title:d_kehillah_jerusalem = { kehillah_set_community_minhag_yerushalmi_effect = yes } }
+		# 2026-12-28 (Daniel): the custom of the Land of Israel outside Jerusalem.
+		# Tyre, where the academy went in the 1070s, and Damascus, where it sat
+		# after; in 1178 also the Shamiyyin of Fustat, the rival Gaonate.
+		if = {
+			limit = { game_start_date >= 1000.1.1 }
+			if = { limit = { exists = title:d_kehillah_tyre.holder } title:d_kehillah_tyre = { kehillah_set_community_minhag_yerushalmi_effect = yes } }
+			if = { limit = { exists = title:d_kehillah_damascus.holder } title:d_kehillah_damascus = { kehillah_set_community_minhag_yerushalmi_effect = yes } }
+			if = { limit = { exists = title:d_kehillah_fustat_shamiyyin.holder } title:d_kehillah_fustat_shamiyyin = { kehillah_set_community_minhag_yerushalmi_effect = yes } }
+		}
 		# Palestinian-influenced Apulian and Byzantine communities remain
 		# Yerushalmi at all bookmarks; Otranto appears from 1066. This is a
 		# broad representation of local traditions, not identical liturgies.
