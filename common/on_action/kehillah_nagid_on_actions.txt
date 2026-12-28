@@ -27,8 +27,36 @@ kehillah_nagid_quarterly = {
 # Engine-driven loss outside the shared departure path. Defer until the
 # title transaction has committed before checking the departing holder.
 on_title_lost = {
-	on_actions = { kehillah_nagid_on_title_lost }
+	on_actions = { kehillah_nagid_on_title_lost kehillah_former_leader_style_on_title_lost }
 }
+# 2026-12-27: a living man who has lost his last community is no longer styled as its
+# leader (he stayed "Nasi" on the road). kehillah_update_leader_flavor_effect only ever
+# runs for sitting leaders, so nothing cleared these. The dead keep theirs: the death
+# screen and kehillah_dead_leader_style_effects read them.
+# root = the old holder.
+kehillah_former_leader_style_on_title_lost = {
+	trigger = {
+		scope:title = { is_kehillah_title_trigger = yes }
+		is_alive = yes
+		NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+	}
+	effect = {
+		remove_character_flag = kehillah_leader_flag
+		remove_character_flag = kehillah_rabbinic_leader_flag
+		remove_character_flag = kehillah_regional_nasi_flag
+		remove_character_flag = kehillah_rabbenu_leader_flag
+		remove_character_flag = kehillah_gaon_flag
+		if = {
+			limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
+			remove_character_flag = kehillah_exilarch_flag
+		}
+		if = {
+			limit = { kehillah_is_sanhedrin_head_trigger = no }
+			remove_character_flag = kehillah_nasi_flag
+		}
+	}
+}
+
 
 kehillah_nagid_on_title_lost = {
 	trigger = {
