@@ -1,0 +1,420 @@
+﻿namespace = kehillah_learned_debug
+
+# =====================================================================
+# Learned work for a lord, for tests. Console: event kehillah_learned_debug.<n>
+# docs/implementation/2026-12-27-scholarly-contracts-redesign.md
+#   .1        offer a book to translate (the Kuzari), and take it up the next day
+#   .2        the same with the Torah
+#   .3        Hebrew lessons for a lord
+#   .4        lessons for a lord's child
+#   .21-.24   the job in hand goes to window 1-4 now, wherever our leader is;
+#             .25 what is owed; .26 the library on the way
+#   .31/.32   our leader has studied the book deeply / never opened it. Before
+#             or after taking the job; it counts for the contracts there are now
+#   .33/.34   the book is / is not in our library. Before taking the job
+#   .41-.43   years later: the plain passage is quoted, the soft one is found
+#             out, the partner writes
+#   .44/.45   a grown pupil is fond of us / speaks against us
+#   .50       log the job in hand (debug.log)
+# =====================================================================
+
+# --- helpers, only for this file
+scripted_effect kehillah_learned_debug_load_effect = {
+	random_character_task_contract = {
+		limit = {
+			kehillah_ct_in_hand_trigger = yes
+			has_variable = kehillah_sc
+		}
+		save_scope_as = kehillah_ct
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+		var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+		var:kehillah_job_town ?= { save_scope_as = kehillah_job_town }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct } }
+		debug_log = "kehillah_learned_debug: no translation or lessons in hand"
+	}
+}
+scripted_effect kehillah_learned_debug_part_effect = {
+	kehillah_learned_debug_load_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_sc_part value = $PART$ }
+			if = {
+				limit = { has_variable = kehillah_job_sent }
+				remove_variable = kehillah_job_sent
+			}
+			if = {
+				limit = { has_variable = kehillah_sc_to_library }
+				remove_variable = kehillah_sc_to_library
+			}
+			if = {
+				limit = { NOT = { has_variable = kehillah_sc_copy } }
+				set_variable = { name = kehillah_sc_copy value = flag:sc_good }
+			}
+		}
+		debug_log = "kehillah_learned_debug: part $PART$"
+		kehillah_job_play_next_effect = yes
+	}
+}
+# A lord of the cast, and somebody at his court.
+scripted_effect kehillah_learned_debug_people_effect = {
+	kehillah_ct_gather_cast_effect = yes
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { any_courtier = { is_adult = yes is_ai = yes } }
+		save_scope_as = kehillah_ct_lord
+	}
+	scope:kehillah_ct_lord ?= {
+		ordered_courtier = {
+			limit = { is_adult = yes is_ai = yes }
+			order_by = learning
+			save_scope_as = kehillah_ct_person
+		}
+	}
+	scope:kehillah_ct_person ?= { set_variable = { name = kehillah_sc_book value = flag:work_tanakh_neviim } }
+	ordered_courtier = {
+		limit = { kehillah_ct_errand_trigger = yes }
+		order_by = learning
+		save_scope_as = kehillah_ct_scholar
+	}
+}
+scripted_effect kehillah_learned_debug_pupil_effect = {
+	kehillah_ct_gather_cast_effect = yes
+	random_in_list = { list = kehillah_ct_cast save_scope_as = kehillah_learned_debug_pupil }
+	save_scope_as = kehillah_learned_debug_me
+	scope:kehillah_learned_debug_pupil ?= {
+		kehillah_sc_forget_school_effect = yes
+		set_variable = { name = kehillah_sc_school value = scope:kehillah_learned_debug_me.primary_title }
+		set_variable = { name = kehillah_sc_teacher value = scope:kehillah_learned_debug_me }
+		set_variable = { name = kehillah_sc_lesson value = flag:$LESSON$ }
+	}
+}
+
+kehillah_learned_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			kehillah_ct_find_contact_effect = yes
+			clear_saved_scope = kehillah_ct_person
+			kehillah_sc_take_book_effect = { WORK = work_kuzari }
+			kehillah_ct_post_offer_effect = { TYPE = kehillah_translation_contract WHAT = translation }
+			debug_log = "kehillah_learned_debug.1: the Kuzari offered"
+			trigger_event = { id = kehillah_work_debug.30 days = 1 }
+		}
+		else = { debug_log = "kehillah_learned_debug.1: no lord fits" }
+	}
+}
+
+kehillah_learned_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			kehillah_ct_find_contact_effect = yes
+			clear_saved_scope = kehillah_ct_person
+			save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
+			save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_torah }
+			kehillah_ct_post_offer_effect = { TYPE = kehillah_translation_contract WHAT = translation }
+			debug_log = "kehillah_learned_debug.2: the Torah offered"
+			trigger_event = { id = kehillah_work_debug.30 days = 1 }
+		}
+		else = { debug_log = "kehillah_learned_debug.2: no lord fits" }
+	}
+}
+
+kehillah_learned_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			kehillah_ct_find_contact_effect = yes
+			clear_saved_scope = kehillah_ct_person
+			scope:kehillah_ct_lord = { save_scope_as = kehillah_ct_person }
+			save_scope_value_as = { name = kehillah_ct_why value = flag:self }
+			kehillah_ct_post_offer_effect = { TYPE = kehillah_hebrew_tutor_contract WHAT = lessons }
+			debug_log = "kehillah_learned_debug.3: Hebrew offered"
+			trigger_event = { id = kehillah_work_debug.30 days = 1 }
+		}
+		else = { debug_log = "kehillah_learned_debug.3: no lord fits" }
+	}
+}
+
+kehillah_learned_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			limit = { any_child = { kehillah_ct_tutored_trigger = yes } }
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			kehillah_ct_find_contact_effect = yes
+			clear_saved_scope = kehillah_ct_person
+			scope:kehillah_ct_lord = {
+				random_child = {
+					limit = { kehillah_ct_tutored_trigger = yes }
+					save_scope_as = kehillah_ct_person
+				}
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:tutor }
+			kehillah_ct_post_offer_effect = { TYPE = kehillah_tutor_contract WHAT = lessons }
+			debug_log = "kehillah_learned_debug.4: a child's lessons offered"
+			trigger_event = { id = kehillah_work_debug.30 days = 1 }
+		}
+		else = { debug_log = "kehillah_learned_debug.4: no lord fits" }
+	}
+}
+
+kehillah_learned_debug.21 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_part_effect = { PART = 1 }
+	}
+}
+
+kehillah_learned_debug.22 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_part_effect = { PART = 2 }
+	}
+}
+
+kehillah_learned_debug.23 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_part_effect = { PART = 3 }
+	}
+}
+
+kehillah_learned_debug.24 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_part_effect = { PART = 4 }
+	}
+}
+
+kehillah_learned_debug.25 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_part_effect = { PART = 5 }
+	}
+}
+
+kehillah_learned_debug.26 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_sc_find_keeper_effect = yes
+			if = {
+				limit = { exists = scope:kehillah_sc_keeper }
+				scope:kehillah_ct = { set_variable = { name = kehillah_sc_to_library value = yes } }
+				kehillah_job_play_next_effect = yes
+			}
+			else = { debug_log = "kehillah_learned_debug.26: no other community has the book" }
+		}
+	}
+}
+
+kehillah_learned_debug.31 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		every_character_task_contract = {
+			set_variable = { name = kehillah_sc_debug_depth value = 4 }
+			if = {
+				limit = { has_variable = kehillah_sc_depth }
+				set_variable = { name = kehillah_sc_depth value = 4 }
+			}
+		}
+		debug_log = "kehillah_learned_debug.31: depth 4 on every contract there is"
+	}
+}
+
+kehillah_learned_debug.32 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		every_character_task_contract = {
+			set_variable = { name = kehillah_sc_debug_depth value = 0 }
+			if = {
+				limit = { has_variable = kehillah_sc_depth }
+				set_variable = { name = kehillah_sc_depth value = 0 }
+			}
+		}
+		debug_log = "kehillah_learned_debug.32: depth 0 on every contract there is"
+	}
+}
+
+# The books of .1 and .2, and the Prophets.
+kehillah_learned_debug.33 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		var:kehillah_own_library ?= {
+			kehillah_days_give_copy_effect = { WORK = flag:work_tanakh_torah }
+			kehillah_days_give_copy_effect = { WORK = flag:work_tanakh_neviim }
+			kehillah_days_give_copy_effect = { WORK = flag:work_kuzari }
+		}
+		debug_log = "kehillah_learned_debug.33: the Torah, the Prophets and the Kuzari are ours"
+	}
+}
+
+kehillah_learned_debug.34 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		var:kehillah_own_library ?= {
+			remove_list_variable = { name = kehillah_library_works target = flag:work_tanakh_torah }
+			remove_list_variable = { name = kehillah_library_works target = flag:work_tanakh_neviim }
+			remove_list_variable = { name = kehillah_library_works target = flag:work_kuzari }
+			kehillah_lib_refresh_cache_effect = yes
+		}
+		debug_log = "kehillah_learned_debug.34: we have none of the three"
+	}
+}
+
+kehillah_learned_debug.41 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_people_effect = yes
+		trigger_event = kehillah_learned.0210
+	}
+}
+
+kehillah_learned_debug.42 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_people_effect = yes
+		trigger_event = kehillah_learned.0220
+	}
+}
+
+kehillah_learned_debug.43 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_people_effect = yes
+		trigger_event = kehillah_learned.0230
+	}
+}
+
+kehillah_learned_debug.44 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_pupil_effect = { LESSON = child }
+		scope:kehillah_learned_debug_pupil ?= {
+			set_variable = kehillah_sc_fond
+			trigger_event = { id = kehillah_learned.0500 days = 1 }
+		}
+	}
+}
+
+kehillah_learned_debug.45 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_pupil_effect = { LESSON = hebrew }
+		scope:kehillah_learned_debug_pupil ?= { trigger_event = { id = kehillah_learned.0500 days = 1 } }
+	}
+}
+
+kehillah_learned_debug.50 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_learned_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_learned_debug.50: THE JOB IN HAND"
+			scope:kehillah_ct = {
+				save_scope_value_as = { name = part value = var:kehillah_sc_part }
+				save_scope_value_as = { name = late value = var:kehillah_sc_late }
+				if = { limit = { has_variable = kehillah_ct_worth } save_scope_value_as = { name = worth value = var:kehillah_ct_worth } }
+				if = { limit = { has_variable = kehillah_sc_depth } save_scope_value_as = { name = depth value = var:kehillah_sc_depth } }
+			}
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_copy ?= flag:sc_good } } debug_log = "  kehillah_sc_copy: sc_good" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_copy ?= flag:sc_poor } } debug_log = "  kehillah_sc_copy: sc_poor" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_manner ?= flag:sc_plain } } debug_log = "  kehillah_sc_manner: sc_plain" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_manner ?= flag:sc_soft } } debug_log = "  kehillah_sc_manner: sc_soft" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_manner ?= flag:sc_both } } debug_log = "  kehillah_sc_manner: sc_both" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_quick } } debug_log = "  kehillah_sc_nature: sc_quick" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_proud } } debug_log = "  kehillah_sc_nature: sc_proud" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_idle } } debug_log = "  kehillah_sc_nature: sc_idle" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_devout } } debug_log = "  kehillah_sc_nature: sc_devout" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_curious } } debug_log = "  kehillah_sc_nature: sc_curious" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_subject ?= flag:sc_letters } } debug_log = "  kehillah_sc_subject: sc_letters" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_subject ?= flag:sc_sums } } debug_log = "  kehillah_sc_subject: sc_sums" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_subject ?= flag:sc_speech } } debug_log = "  kehillah_sc_subject: sc_speech" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_answer ?= flag:sc_truth } } debug_log = "  kehillah_sc_answer: sc_truth" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_answer ?= flag:sc_aside } } debug_log = "  kehillah_sc_answer: sc_aside" }
+			if = { limit = { scope:kehillah_ct = { var:kehillah_sc_answer ?= flag:sc_lie } } debug_log = "  kehillah_sc_answer: sc_lie" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_sc_to_library } } debug_log = "  kehillah_sc_to_library" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_sc_helper } } debug_log = "  kehillah_sc_helper" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_sc_taught } } debug_log = "  kehillah_sc_taught" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_sc_flattered } } debug_log = "  kehillah_sc_flattered" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_sc_stayed } } debug_log = "  kehillah_sc_stayed" }
+			if = { limit = { scope:kehillah_ct = { has_variable = kehillah_job_sent } } debug_log = "  kehillah_job_sent" }
+			debug_log_scopes = yes
+		}
+	}
+}
