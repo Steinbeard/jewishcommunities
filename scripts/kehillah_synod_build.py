@@ -293,6 +293,7 @@ def activity(kind):
 		base = 50
 		base_activity_modifier = yes
 		activity_guest_shared_ai_accept_modifier = yes
+		kehillah_member_guest_rank_modifier = yes
 		activity_guest_health_ai_accept_modifier = yes
 		modifier = {{
 			add = 30
