@@ -239,3 +239,107 @@ kehillah_job_tax_town_trigger = {
 		}
 	}
 }
+
+# --- Taxes, accounts and goods (2026-12-27): kehillah_job_coin_effects.txt.
+# Scope: a courtier of the leader. He is here, or on the road with the leader.
+kehillah_job_own_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_jewish_character_trigger = yes
+	is_ruler = no
+	NOT = { is_spouse_of = root }
+	NOT = { has_character_modifier = kehillah_ct_away_modifier }
+	OR = {
+		is_travelling = no
+		location = root.location
+	}
+}
+# The town he stands in remembers our community so. $HOW$: squeezed, spared, fair.
+kehillah_job_town_trigger = {
+	exists = scope:kehillah_job_county
+	scope:kehillah_job_county = {
+		var:kehillah_job_tax_memory ?= flag:town_$HOW$
+		var:kehillah_job_tax_who ?= root.primary_title
+	}
+}
+# Not more than three years ago.
+kehillah_job_town_lately_trigger = {
+	exists = scope:kehillah_job_county
+	scope:kehillah_job_county = {
+		has_variable = kehillah_job_tax_year
+		var:kehillah_job_tax_year >= { value = current_year subtract = 3 }
+	}
+}
+kehillah_job_town_scene_free_trigger = {
+	scope:kehillah_ct = { NOT = { has_variable = kehillah_job_town_scene } }
+}
+# Scope: a county. We collected here before.
+kehillah_job_town_known_trigger = {
+	has_variable = kehillah_job_tax_memory
+	var:kehillah_job_tax_who ?= $LEADER$.primary_title
+}
+kehillah_job_ease_town_glad_trigger = { kehillah_job_town_trigger = { HOW = spared } }
+kehillah_job_ease_town_angry_trigger = { kehillah_job_town_trigger = { HOW = squeezed } }
+kehillah_job_ease_known_friend_trigger = {
+	scope:kehillah_ct = { has_variable = kehillah_job_folk_known }
+	scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_friend }
+}
+kehillah_job_ease_known_foe_trigger = {
+	scope:kehillah_ct = { has_variable = kehillah_job_folk_known }
+	scope:kehillah_job_folk ?= { var:kehillah_job_knows_us ?= flag:known_foe }
+}
+kehillah_job_ease_clerk_clue_trigger = { scope:kehillah_ct = { has_variable = kehillah_job_clerk_clue } }
+# Scope: somebody we made a friend or an enemy of. He can be met again.
+kehillah_job_known_here_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_travelling = no
+	has_variable = kehillah_job_knows_us
+}
+kehillah_job_any_clue_trigger = {
+	scope:kehillah_ct = {
+		OR = {
+			has_variable = kehillah_job_clue_books
+			has_variable = kehillah_job_clue_talk
+			has_variable = kehillah_job_clue_supper
+		}
+	}
+}
+# Scope: a lord. How he takes it that a town was squeezed for him.
+kehillah_job_likes_hard_trigger = {
+	OR = {
+		has_trait = greedy
+		has_trait = callous
+		has_trait = sadistic
+	}
+}
+kehillah_job_minds_hard_trigger = {
+	OR = {
+		has_trait = compassionate
+		has_trait = just
+		has_trait = generous
+	}
+}
+# Scope: the contract. The last scene speaks of whoever was made for this job.
+kehillah_job_folk_spoken_of_trigger = {
+	OR = {
+		var:kehillah_job_clerk_fate ?= flag:clerk_proved
+		has_variable = kehillah_job_clerk_talked
+		AND = {
+			has_variable = kehillah_job_found_thief
+			var:kehillah_job_thief ?= flag:cellar
+			var:kehillah_ct_worth >= kehillah_ct_good_worth
+		}
+	}
+}
+# Scope: a character. Not at home to be called on: on the road, or at an activity.
+kehillah_away_from_study_trigger = {
+	OR = {
+		is_travelling = yes
+		exists = involved_activity
+	}
+}
