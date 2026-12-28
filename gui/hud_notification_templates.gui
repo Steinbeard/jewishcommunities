@@ -4,7 +4,10 @@
     ###################### ALERTS ########################
     ######################################################
     type notifications_alerts = widget {
-        size = { 720 116 }
+        ### Jewish Communities (2026-12-28): 720 wide, room for ten icons, in the base game. At
+        ### the start of a game the tutorial tips fill all ten and push ours off. Room for thirteen;
+        ### wider would run into the resource bar on a 16:10 screen.
+        size = { 936 116 }
         scissor = yes
 
         hbox = {
@@ -579,7 +582,7 @@
             ### Jewish Communities (2026-11-24): the spark toasts carry the
             ### kehillah_spark flag (common/messages/kehillah_spark_messages.txt) so
             ### a click on them can open the Sparks; they keep the default look.
-            visible = "[Or( Not( PlayerMessageItem.GetType.HasFlags ), PlayerMessageItem.GetType.HasFlag( 'kehillah_spark' ) )]"
+            visible = "[Or( Not( PlayerMessageItem.GetType.HasFlags ), Or( PlayerMessageItem.GetType.HasFlag( 'kehillah_spark' ), PlayerMessageItem.GetType.HasFlag( 'kehillah_realm_priest' ) ) )]"
         }
 
         notifications_toasts_contests = {
@@ -2051,10 +2054,20 @@
 																	
 																	layoutpolicy_horizontal = expanding
 																	
+																	### Jewish Communities (2026-12-28): a new Dayyan is no bishop (common/messages/kehillah_realm_priest_messages.txt).
 																	icon = {
 																		name = "message_type"
+																		visible = "[Not( And( PlayerMessageItem.GetType.HasFlag( 'kehillah_realm_priest' ), GetPlayer.GetGovernment.IsType( 'kehillah_government' ) ) )]"
 																		size = { 28 28 }
 																		texture = "[PlayerMessageItem.GetType.GetIcon]"
+																		tooltip = "[PlayerMessageItem.GetTooltip]"
+																		using = tooltip_ws
+																	}
+																	icon = {
+																		name = "message_type_kehillah_dayyan"
+																		visible = "[And( PlayerMessageItem.GetType.HasFlag( 'kehillah_realm_priest' ), GetPlayer.GetGovernment.IsType( 'kehillah_government' ) )]"
+																		size = { 28 28 }
+																		texture = "gfx/interface/icons/message_feed/law.dds"
 																		tooltip = "[PlayerMessageItem.GetTooltip]"
 																		using = tooltip_ws
 																	}
