@@ -1,0 +1,467 @@
+﻿# =====================================================================
+# THE HOLIDAY SCENES -- console probes. Hidden, never fired by the game.
+# docs/implementation/2026-12-27-holiday-scenes-by-circumstance.md
+# Every line starts with HOLIDAY SCENE:   findstr /C:"HOLIDAY SCENE" debug.log
+#
+#   event jewish_holiday_scene_debug.1    log every choice from now on, with the people and
+#                                         facts it was made from (again: stop logging)
+#   event jewish_holiday_scene_debug.2    my year and the people found, without a scene
+#   event jewish_holiday_scene_debug.3    forget which scenes came last, and whom I asked
+#
+#   A festival's chooser now:  .11 New Year  .12 Atonement  .13 Booths  .14 Hanukkah
+#                              .15 Purim     .16 Passover   .17 Weeks
+#   One scene, whoever is there: event jewish_holiday_scene.0101 and so on opens it without
+#   its people. Use .3 and the choosers instead.
+#
+#   Circumstances (use a test save):
+#   .21  a child is born to me now            .22  a child of seven is mine
+#   .23  a close kinsman of mine dies now (he or she is made for it, if I have none)
+#   .24  my present spouse counts as newly married; .25 so does my eldest married child
+#   .26  someone at my court has lost a post because of me
+#   .27  one person at my court becomes my rival, another my friend
+#   .28  one householder is poor, another rich
+#   .29  the community's Affluence is at its lowest
+#   .30  the community was attacked, and remembers it
+#   .31  we are exiles from this county
+#   .32  a stranger is a guest here
+#   .33  a courtier of mine is in my prison
+#   .34  someone at my court was forced by a hook of mine
+#
+#   Elsewhere already: a crisis, kehillah_crisis_debug.10; talk of the Messiah,
+#   kehillah_messiah_debug.4 and .5; a claimant, .8; the Sanhedrin, kehillah_synod_debug.8;
+#   the Temple and its High Priest, kehillah_temple_rebuilt_debug.1; the lord's outlook,
+#   kehillah_outlook_debug.2.
+# =====================================================================
+namespace = jewish_holiday_scene_debug
+
+jewish_holiday_scene_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_character_flag = jhs_log }
+			remove_character_flag = jhs_log
+			debug_log = "HOLIDAY SCENE: logging off"
+		}
+		else = {
+			add_character_flag = jhs_log
+			debug_log = "HOLIDAY SCENE: logging on"
+		}
+	}
+}
+
+jewish_holiday_scene_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		debug_log = "HOLIDAY SCENE: who and what is found, no scene"
+		# As jewish_holiday_begin_effect, without remembering a festival.
+		save_scope_as = hs_me
+		if = {
+			limit = { is_ruler = no exists = court_owner }
+			court_owner = { save_scope_as = hs_court }
+		}
+		else = { save_scope_as = hs_court }
+		location.county ?= { save_scope_as = hs_place }
+		jewish_holiday_find_lord_effect = yes
+		jewish_holiday_find_vassal_effect = yes
+		jewish_holiday_find_companion_effect = yes
+		jewish_holiday_find_elder_effect = yes
+		jewish_holiday_find_notable_effect = yes
+		jewish_holiday_find_poor_effect = yes
+		jewish_holiday_find_rich_effect = yes
+		jewish_holiday_find_guest_effect = yes
+		jewish_holiday_find_child_effect = { FROM = 5 TO = 12 }
+		jewish_holiday_find_dead_effect = yes
+		jewish_holiday_find_scholars_effect = yes
+		jewish_holiday_find_enemy_effect = yes
+		jewish_holiday_find_rival_and_friend_effect = yes
+		jewish_holiday_purim_play_people_effect = yes
+		jewish_holiday_find_wronged_effect = yes
+		jewish_holiday_log_year_effect = yes
+		debug_log_scopes = yes
+	}
+}
+
+jewish_holiday_scene_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		remove_variable = jhs_last_day
+		remove_variable = jhs_last_new_year
+		remove_variable = jhs_last_atonement
+		remove_variable = jhs_last_booths
+		remove_variable = jhs_last_hanukkah
+		remove_variable = jhs_last_purim
+		remove_variable = jhs_last_passover
+		remove_variable = jhs_last_weeks
+		remove_variable = jhs_play_rest
+		clear_variable_list = jhs_asked_pardon
+		debug_log = "HOLIDAY SCENE: forgotten"
+	}
+}
+
+jewish_holiday_scene_debug.11 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0001
+	}
+}
+
+jewish_holiday_scene_debug.12 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0002
+	}
+}
+
+jewish_holiday_scene_debug.13 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0003
+	}
+}
+
+jewish_holiday_scene_debug.14 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0004
+	}
+}
+
+jewish_holiday_scene_debug.15 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0005
+	}
+}
+
+jewish_holiday_scene_debug.16 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0006
+	}
+}
+
+jewish_holiday_scene_debug.17 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = jewish_holiday_scene.0007
+	}
+}
+
+jewish_holiday_scene_debug.21 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		create_character = {
+			age = 0
+			location = root.location
+			gender_female_chance = 50
+			faith = root.faith
+			rite = root.rite
+			culture = root.culture
+			dynasty_house = root.house
+			save_scope_as = hs_made_child
+		}
+		if = {
+			limit = { is_female = yes }
+			scope:hs_made_child = { set_mother = root }
+		}
+		else = { scope:hs_made_child = { set_father = root } }
+		hidden_effect = { add_courtier = scope:hs_made_child }
+		debug_log = "HOLIDAY SCENE: a newborn child of mine"
+	}
+}
+
+jewish_holiday_scene_debug.22 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		create_character = {
+			age = 7
+			location = root.location
+			gender_female_chance = 50
+			faith = root.faith
+			rite = root.rite
+			culture = root.culture
+			dynasty_house = root.house
+			save_scope_as = hs_made_child
+		}
+		if = {
+			limit = { is_female = yes }
+			scope:hs_made_child = { set_mother = root }
+		}
+		else = { scope:hs_made_child = { set_father = root } }
+		hidden_effect = { add_courtier = scope:hs_made_child }
+		debug_log = "HOLIDAY SCENE: a child of seven"
+	}
+}
+
+jewish_holiday_scene_debug.23 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_close_family_member = {
+			limit = { is_alive = yes is_player = no }
+			save_scope_as = hs_to_die
+		}
+		if = {
+			limit = { NOT = { exists = scope:hs_to_die } }
+			create_character = {
+				age = 20
+				location = root.location
+				gender_female_chance = 50
+				faith = root.faith
+				rite = root.rite
+				culture = root.culture
+				dynasty_house = root.house
+				save_scope_as = hs_to_die
+			}
+			if = {
+				limit = { is_female = yes }
+				scope:hs_to_die = { set_mother = root }
+			}
+			else = { scope:hs_to_die = { set_father = root } }
+		}
+		scope:hs_to_die = { death = natural }
+		debug_log = "HOLIDAY SCENE: someone of the house has died"
+	}
+}
+
+jewish_holiday_scene_debug.24 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_spouse ?= {
+			save_scope_as = hs_newly_wed
+			root = { set_variable = { name = jhs_married value = scope:hs_newly_wed years = 1 } }
+			debug_log = "HOLIDAY SCENE: my spouse counts as newly married"
+		}
+	}
+}
+
+jewish_holiday_scene_debug.25 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_child = {
+			limit = { is_alive = yes exists = primary_spouse }
+			save_scope_as = hs_newly_wed
+			root = { set_variable = { name = jhs_child_married value = scope:hs_newly_wed years = 1 } }
+			debug_log = "HOLIDAY SCENE: a child of mine counts as newly married"
+		}
+	}
+}
+
+jewish_holiday_scene_debug.26 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+			}
+			save_scope_as = hs_a
+			add_opinion = { target = root modifier = revoked_court_position_opinion }
+		}
+		debug_log = "HOLIDAY SCENE: someone holds a lost post against me"
+	}
+}
+
+jewish_holiday_scene_debug.27 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+				NOT = { has_relation_rival = root }
+			}
+			save_scope_as = hs_a
+			set_relation_rival = root
+		}
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+				NOT = { this = scope:hs_a }
+				NOT = { has_relation_friend = root }
+			}
+			save_scope_as = hs_b
+			set_relation_friend = root
+		}
+		debug_log = "HOLIDAY SCENE: a rival and a friend"
+	}
+}
+
+jewish_holiday_scene_debug.28 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+				is_councillor = no
+			}
+			save_scope_as = hs_a
+			remove_short_term_gold = { value = gold min = 0 }
+		}
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+				NOT = { this = scope:hs_a }
+			}
+			save_scope_as = hs_b
+			add_gold = 200
+		}
+		debug_log = "HOLIDAY SCENE: one is poor, another rich"
+	}
+}
+
+jewish_holiday_scene_debug.29 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { is_kehillah_leader_trigger = yes }
+			primary_title = { set_variable = { name = kehillah_var_prosperity value = 50 } }
+			debug_log = "HOLIDAY SCENE: a lean year"
+		}
+	}
+}
+
+jewish_holiday_scene_debug.30 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { is_kehillah_leader_trigger = yes }
+			primary_title = { set_variable = { name = kehillah_pogrom_memory value = 50 years = 10 } }
+			debug_log = "HOLIDAY SCENE: attacked within memory"
+		}
+	}
+}
+
+jewish_holiday_scene_debug.31 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		location.county ?= {
+			save_scope_as = hs_left
+			root = { set_variable = { name = kehillah_exiles_from value = scope:hs_left } }
+		}
+		debug_log = "HOLIDAY SCENE: exiles from here (this is also what the founding decision reads)"
+	}
+}
+
+jewish_holiday_scene_debug.32 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		create_character = {
+			age = 40
+			location = root.location
+			gender_female_chance = 50
+			faith = root.faith
+			rite = root.rite
+			culture = root.culture
+			dynasty = none
+			save_scope_as = hs_made_guest
+		}
+		add_visiting_courtier = scope:hs_made_guest
+		debug_log = "HOLIDAY SCENE: a guest has come"
+	}
+}
+
+jewish_holiday_scene_debug.33 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+			}
+			save_scope_as = hs_a
+			save_scope_as = hs_to_jail
+		}
+		if = {
+			limit = { exists = scope:hs_to_jail }
+			imprison = { target = scope:hs_to_jail type = house_arrest }
+		}
+		debug_log = "HOLIDAY SCENE: a prisoner"
+	}
+}
+
+jewish_holiday_scene_debug.34 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { is_consort_of = root }
+			}
+			save_scope_as = hs_a
+			root = { add_to_variable_list = { name = jhs_hooked target = scope:hs_a years = 2 } }
+		}
+		debug_log = "HOLIDAY SCENE: a hook was used"
+	}
+}
