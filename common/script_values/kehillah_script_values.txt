@@ -143,7 +143,41 @@ kehillah_tzedakah_stability_gain = {
 # is RETIRED as of 2026-09-15 (see its own retirement note, common/
 # decisions/kehillah_decisions.txt), so this is now this mod's only
 # "compose a scholarly work" mechanic, full stop.
-kehillah_rabbi_book_piety_cost = 75
+# 2026-12-28 (Daniel, cost rebalance): for a player it rises with the books he
+# has finished: the first, the second, each one after. The computer pays 75, as
+# before, or it would seldom write. Scope: the author.
+kehillah_book_piety_cost_ai = 75
+kehillah_book_piety_cost_first = 250
+kehillah_book_piety_cost_second = 500
+kehillah_book_piety_cost_later = 1000
+kehillah_rabbi_book_piety_cost = {
+	value = kehillah_book_piety_cost_ai
+	if = {
+		limit = { is_ai = no }
+		value = kehillah_book_piety_cost_first
+		if = {
+			limit = { kehillah_finished_books_value >= 2 }
+			value = kehillah_book_piety_cost_later
+		}
+		else_if = {
+			limit = { kehillah_finished_books_value >= 1 }
+			value = kehillah_book_piety_cost_second
+		}
+	}
+}
+# The books he has finished, from the two lists his profile in the Ledger shows
+# (kehillah_sefer_write_named_work_effect, and the write_authored_work effects).
+kehillah_finished_books_value = {
+	value = 0
+	if = {
+		limit = { has_variable_list = kehillah_written_works }
+		every_in_list = { variable = kehillah_written_works add = 1 }
+	}
+	if = {
+		limit = { has_variable_list = kehillah_written_great_works }
+		every_in_list = { variable = kehillah_written_great_works add = 1 }
+	}
+}
 
 # THE TALLY. Same shape as the Bet Din docket's own tally (common/
 # script_values/kehillah_script_values.txt's "BET DIN CONFERENCE"
