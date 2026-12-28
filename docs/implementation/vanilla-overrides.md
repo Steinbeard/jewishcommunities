@@ -36,7 +36,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 12 | `kehillah_build_barbershop.py` |
 | `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
 | `gui/frontend_bookmarks.gui` | 10 | `kehillah_bookmark_contrast.py` |
-| `gui/hud_notification_templates.gui` | 27 | - |
+| `gui/hud_notification_templates.gui` | 18 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/window_character.gui` | 217 | - |
 | `gui/window_county_view.gui` | 894 | - |
@@ -48,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (194)
+## Single definitions (192)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -86,7 +86,6 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/event_themes/kehillah_pilgrimage_theme.txt` | `common/event_themes/00_event_themes.txt` | `pilgrimage_destination` | - |
 | `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning`, `feast_activity` | - |
 | `common/important_actions/kehillah_inheritance_actions_override.txt` | `common/important_actions/00_inheritance_actions.txt` | `action_no_heir`, `action_no_player_heir_but_replacement_exists_gameover_risk`, `action_primary_heir_wrong_dynasty_no_replacement_exists`, `action_primary_heir_wrong_dynasty_but_replacement_exists` | - |
-| `common/messages/kehillah_realm_priest_messages.txt` | `common/messages/01_religious_messages.txt` | `msg_new_theocracy_lesee_approve`, `msg_new_theocracy_lesee_disapprove` | - |
 | `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine`, `temple_authority_kohanim_doctrine` | - |
 | `common/religion/faith_types/kehillah_jewish_visual_faith_overrides.txt` | `common/religion/faith_types/00_faith_types.txt` | `haymanot`, `malabarism` | - |
 | `common/religion/faith_types/kehillah_judaism_faith_names.txt` | `common/religion/faith_types/00_faith_types.txt` | `rabbinic_faith`, `karaism`, `samaritan`, `kabarism` | - |
