@@ -34,6 +34,51 @@ kehillah_dispute_answer_lost = 6
 kehillah_dispute_gifts = 5
 kehillah_dispute_offer_refused = 3
 
+# --- What a dispute costs in prestige (2026-12-28, Daniel) -----------
+# Both prices follow the place of the community among all communities, by the
+# same rank in Standing that prices standing for a seat
+# (kehillah_cand_declare_cost_value). Scope: the community's title.
+# 1 = the lower half, or not ranked; 2 = the upper half; 3 = the first ten,
+# where they are in the upper half as well.
+kehillah_seat_first_ranks = 10
+kehillah_seat_upper_half_value = {
+	value = var:kehillah_rank_of
+	multiply = 0.5
+}
+kehillah_seat_band_value = {
+	value = 1
+	if = {
+		limit = {
+			exists = var:kehillah_rank_standing
+			exists = var:kehillah_rank_of
+			var:kehillah_rank_standing <= kehillah_seat_upper_half_value
+		}
+		add = 1
+		if = {
+			limit = { var:kehillah_rank_standing <= kehillah_seat_first_ranks }
+			add = 1
+		}
+	}
+}
+
+# To open a dispute (kehillah_press_community_claim_interaction); it was 150
+# everywhere. A computer's claimant opens his without the interaction and pays
+# nothing (common/on_action/kehillah_dispute_on_actions.txt).
+kehillah_dispute_press_cost_low = 150
+kehillah_dispute_press_cost_high = 350
+kehillah_dispute_press_cost_first = 750
+kehillah_dispute_press_cost_value = {
+	value = kehillah_dispute_press_cost_low
+	if = {
+		limit = { kehillah_seat_band_value >= 3 }
+		value = kehillah_dispute_press_cost_first
+	}
+	else_if = {
+		limit = { kehillah_seat_band_value >= 2 }
+		value = kehillah_dispute_press_cost_high
+	}
+}
+
 # The Stability a man set over the community costs it: a major loss.
 kehillah_dispute_set_over_stability = -50
 kehillah_dispute_no_welcome = -50
