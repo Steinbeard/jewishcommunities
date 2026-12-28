@@ -1,0 +1,128 @@
+﻿# =====================================================================
+# LEARNED WORK FOR A LORD (2026-12-27): a translation, Hebrew lessons, a
+# child's lessons. docs/implementation/2026-12-27-scholarly-contracts-redesign.md
+# The checks. common/scripted_effects/kehillah_learned_work_effects.txt has the variables.
+# =====================================================================
+
+# Scope: the contract. A translation of a book or of Scripture: not the letter,
+# and not the one book we would rather not be asked for.
+kehillah_sc_translation_trigger = {
+	NOT = { var:kehillah_ct_why ?= flag:chaplain_book }
+	OR = {
+		var:kehillah_job ?= flag:scripture
+		var:kehillah_job ?= flag:book
+	}
+}
+kehillah_sc_lessons_trigger = {
+	OR = {
+		var:kehillah_job ?= flag:hebrew
+		var:kehillah_job ?= flag:child
+	}
+}
+kehillah_sc_kind_trigger = {
+	OR = {
+		kehillah_sc_translation_trigger = yes
+		kehillah_sc_lessons_trigger = yes
+	}
+}
+# Scope: the contract. Our leader does the work, and is in the middle of it.
+kehillah_sc_own_work_trigger = {
+	has_variable = kehillah_sc
+	NOT = { has_variable = kehillah_job_sent }
+}
+# Scope: the contract. In hand from before this rework, its scenes gone.
+kehillah_sc_old_shape_trigger = {
+	kehillah_sc_kind_trigger = yes
+	NOR = {
+		has_variable = kehillah_sc
+		has_variable = kehillah_job_sent
+	}
+	var:kehillah_job_stage <= 3
+}
+# Scope: the contract. What the work came to.
+kehillah_sc_good_trigger = { var:kehillah_ct_worth >= kehillah_ct_good_worth }
+kehillah_sc_too_late_trigger = {
+	has_variable = kehillah_sc_late
+	var:kehillah_sc_late >= kehillah_sc_late_max
+}
+kehillah_sc_full_fee_trigger = {
+	OR = {
+		AND = {
+			kehillah_sc_good_trigger = yes
+			kehillah_sc_too_late_trigger = no
+		}
+		# The lord was told that all is well.
+		AND = {
+			has_variable = kehillah_sc_flattered
+			var:kehillah_ct_worth >= kehillah_ct_fair_worth
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct. The book is on our own shelf.
+kehillah_sc_in_our_library_trigger = {
+	var:kehillah_own_library ?= {
+		is_target_in_variable_list = {
+			name = kehillah_library_works
+			target = scope:kehillah_ct.var:kehillah_ct_book
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct. The book has to be found first.
+kehillah_sc_needs_book_trigger = {
+	scope:kehillah_ct = {
+		kehillah_sc_translation_trigger = yes
+		has_variable = kehillah_ct_book
+		NOT = { has_variable = kehillah_sc_copy }
+	}
+	kehillah_sc_in_our_library_trigger = no
+}
+# Scope: the head of another community.
+kehillah_sc_keeper_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_ai = yes
+	is_imprisoned = no
+	government_has_flag = government_is_kehillah
+	exists = domicile.domicile_location
+}
+# Scope: the leader; scope:kehillah_sc_keeper. Near enough to go there.
+kehillah_sc_keeper_near_trigger = {
+	custom_tooltip = {
+		text = kehillah_sc_keeper_near_tt
+		scope:kehillah_sc_keeper.domicile.domicile_location = {
+			squared_distance = { target = root.domicile.domicile_location value <= kehillah_job_realm_far }
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct_lord. Some community has $WORK$, and the
+# lord could not read it for himself.
+kehillah_sc_book_wanted_trigger = {
+	scope:kehillah_ct_lord = { NOT = { knows_language = $LANGUAGE$ } }
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		is_target_in_variable_list = { name = kehillah_library_works target = flag:$WORK$ }
+	}
+}
+# Scope: somebody at the lord's court who could sit across the table.
+kehillah_sc_partner_trigger = {
+	kehillah_job_present_trigger = yes
+	learning >= 8
+	NOT = { is_close_family_of = scope:kehillah_ct_lord }
+}
+# Scope: the contract. I know the book well enough to give two readings of it.
+kehillah_sc_knows_it_well_trigger = {
+	custom_tooltip = {
+		text = kehillah_sc_knows_it_well_tt
+		has_variable = kehillah_sc_depth
+		var:kehillah_sc_depth >= 2
+	}
+}
+kehillah_sc_nature_trigger = { scope:kehillah_ct = { var:kehillah_sc_nature ?= flag:sc_$NATURE$ } }
+
+# Scope: the leader, years later.
+kehillah_sc_leader_trigger = {
+	is_alive = yes
+	is_ai = no
+	is_imprisoned = no
+	government_has_flag = government_is_kehillah
+}

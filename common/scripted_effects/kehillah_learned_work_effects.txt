@@ -1,0 +1,903 @@
+﻿# =====================================================================
+# LEARNED WORK FOR A LORD (2026-12-27): a translation, Hebrew lessons, a
+# child's lessons. docs/implementation/2026-12-27-scholarly-contracts-redesign.md
+#
+# The road, the stay and the waiting are those of every other job
+# (kehillah_job_effects.txt). Here is what is played at the court
+# (events/kehillah_learned_work_events.txt). While our leader is there the job
+# stands at kehillah_job_stage 1, and kehillah_sc_part counts the windows. Whoever
+# is sent instead makes the one roll of kehillah_job_send_effect, as before.
+#
+# On the contract:
+#   kehillah_sc            the work has this shape (older work ends as it stands)
+#   kehillah_sc_part       1 to 4: the windows; 5: what is owed
+#   kehillah_sc_late       how many things have held it up; at
+#                          kehillah_sc_late_max the lord pays half
+#   kehillah_ct_worth      how good the work is, as for every job
+#   kehillah_ct_book       the book, a flag of the catalog
+#   kehillah_sc_depth      how deeply our leader has studied it
+#   kehillah_sc_copy       flag:sc_good or flag:sc_poor, the text on the table
+#   kehillah_sc_library    title: the community whose library has it
+#   kehillah_sc_to_library our leader goes there first
+#   kehillah_sc_helper     a scholar was paid to help
+#   kehillah_sc_manner     flag:sc_plain, sc_soft, sc_both: the hard passage
+#   kehillah_sc_taught     the partner was taught why, not only what
+#   kehillah_sc_nature     flag:sc_quick, sc_proud, sc_idle, sc_devout, sc_curious
+#   kehillah_sc_subject    flag:sc_letters, sc_sums, sc_speech: what the child learns
+#   kehillah_sc_answer     flag:sc_truth, sc_aside, sc_lie: the question about us
+#   kehillah_sc_flattered  the lord was told that it goes better than it does
+#   kehillah_sc_stayed     the lessons went on because the child asked
+# kehillah_ct_person is whoever sits across the table: the partner or the pupil.
+# He belongs to the court, and stays there when the work is over.
+#
+# On a partner, afterwards: kehillah_sc_book. On a pupil: kehillah_sc_school (our
+# title), _teacher, _lesson, _fond. On our title: kehillah_sc_quoted, for ten years
+# (kehillah_disputation_book_odds_modifier).
+# =====================================================================
+
+# --- 1. THE OFFER. Scope: the leader, a player; scope:kehillah_ct_lord, and
+# scope:kehillah_ct_chaplain if he has one. Only books that some community has.
+kehillah_sc_choose_book_effect = {
+	clear_saved_scope = kehillah_ct_person
+	clear_saved_scope = kehillah_ct_book
+	random_list = {
+		45 = { kehillah_sc_take_scripture_effect = yes }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_mekor_hayyim LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_mekor_hayyim } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_emunot_vedeot LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_emunot_vedeot } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_chovot_halevavot LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_chovot_halevavot } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_kuzari LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_kuzari } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_moreh_nevukhim LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_moreh_nevukhim } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_theology_of_aristotle LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_theology_of_aristotle } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_galen_de_usu_partium LANGUAGE = language_arabic } } kehillah_sc_take_book_effect = { WORK = work_galen_de_usu_partium } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_josephus_jewish_war LANGUAGE = language_greek } } kehillah_sc_take_book_effect = { WORK = work_josephus_jewish_war } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_sefer_yosippon LANGUAGE = language_israelite } } kehillah_sc_take_book_effect = { WORK = work_sefer_yosippon } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_massaot_binyamin LANGUAGE = language_israelite } } kehillah_sc_take_book_effect = { WORK = work_massaot_binyamin } }
+		12 = { trigger = { kehillah_sc_book_wanted_trigger = { WORK = work_sefer_hakhmoni LANGUAGE = language_israelite } } kehillah_sc_take_book_effect = { WORK = work_sefer_hakhmoni } }
+		# The book his chaplain has heard of.
+		15 = {
+			trigger = {
+				exists = scope:kehillah_ct_chaplain
+				scope:kehillah_ct_lord = { faith.religion = religion:christianity_religion }
+				kehillah_ct_has_toldot_trigger = yes
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:chaplain_book }
+			save_scope_value_as = { name = kehillah_ct_book value = flag:work_toldot_yeshu }
+			scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
+		}
+	}
+}
+kehillah_sc_take_book_effect = {
+	save_scope_value_as = { name = kehillah_ct_why value = flag:learned_book }
+	save_scope_value_as = { name = kehillah_ct_book value = flag:$WORK$ }
+}
+# Christians asked most about the Prophets.
+kehillah_sc_take_scripture_effect = {
+	save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
+	random_list = {
+		50 = { save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_torah } }
+		50 = {
+			trigger = { scope:kehillah_ct_lord = { faith.religion = religion:christianity_religion } }
+			save_scope_value_as = { name = kehillah_ct_book value = flag:work_tanakh_neviim }
+		}
+	}
+}
+
+# --- 2. TAKEN UP. Scope: the leader; kehillah_job_prepare_effect has run.
+kehillah_sc_prepare_effect = {
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_sc value = yes }
+		set_variable = { name = kehillah_sc_part value = 1 }
+		set_variable = { name = kehillah_sc_late value = 0 }
+		# Scripture from an offer of before this rework.
+		if = {
+			limit = { var:kehillah_job = flag:scripture NOT = { has_variable = kehillah_ct_book } }
+			set_variable = { name = kehillah_ct_book value = flag:work_tanakh_torah }
+		}
+		# Books no library of ours has, from the same: the lord has a copy.
+		if = {
+			limit = { var:kehillah_ct_why = flag:science }
+			set_variable = { name = kehillah_sc_copy value = flag:sc_good }
+		}
+	}
+	kehillah_sc_know_people_effect = yes
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_translation_trigger = yes } kehillah_sc_in_our_library_trigger = yes }
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_good } }
+	}
+}
+# Who is there, and how well I know the book. Scope: the leader.
+kehillah_sc_know_people_effect = {
+	kehillah_ct_pick_scholar_effect = yes
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_translation_trigger = yes } }
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_depth value = kehillah_sc_my_depth_value } }
+		if = {
+			limit = {
+				NOT = {
+					scope:kehillah_ct_person ?= {
+						kehillah_job_present_trigger = yes
+						NOT = { this = scope:kehillah_ct_lord }
+					}
+				}
+			}
+			kehillah_sc_find_partner_effect = yes
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				scope:kehillah_ct = { NOT = { has_variable = kehillah_sc_nature } }
+				scope:kehillah_ct_person ?= { is_alive = yes }
+			}
+			kehillah_sc_read_nature_effect = yes
+		}
+		if = {
+			limit = { scope:kehillah_ct_person ?= { is_alive = yes is_adult = no } }
+			kehillah_sc_find_guardian_effect = yes
+		}
+	}
+}
+# The lord's chaplain, or the most learned of his court. Somebody new comes to
+# his court, and stays, only if there is neither.
+kehillah_sc_find_partner_effect = {
+	clear_saved_scope = kehillah_ct_person
+	scope:kehillah_ct_lord = {
+		random_councillor = {
+			limit = { kehillah_ct_chaplain_trigger = yes kehillah_job_present_trigger = yes }
+			save_scope_as = kehillah_ct_person
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_ct_person } }
+			ordered_courtier = {
+				limit = { kehillah_sc_partner_trigger = yes }
+				order_by = learning
+				save_scope_as = kehillah_ct_person
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_ct_person } }
+			create_character = {
+				template = pool_repopulate_learning
+				employer = scope:kehillah_ct_lord
+				culture = scope:kehillah_ct_lord.culture
+				faith = scope:kehillah_ct_lord.faith
+				rite = scope:kehillah_ct_lord.rite
+				dynasty = none
+				save_scope_as = kehillah_ct_person
+			}
+		}
+	}
+	scope:kehillah_ct = { set_variable = { name = kehillah_ct_person value = scope:kehillah_ct_person } }
+}
+# Whoever brings the child up: a guardian, or the lord's husband or wife, or the lord.
+kehillah_sc_find_guardian_effect = {
+	clear_saved_scope = kehillah_sc_guardian
+	scope:kehillah_ct_person = {
+		random_relation = {
+			type = guardian
+			limit = { is_alive = yes is_ai = yes }
+			save_scope_as = kehillah_sc_guardian
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_sc_guardian }
+			scope:kehillah_ct_lord.primary_spouse ?= { is_alive = yes is_adult = yes is_ai = yes }
+		}
+		scope:kehillah_ct_lord.primary_spouse = { save_scope_as = kehillah_sc_guardian }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_sc_guardian } }
+		scope:kehillah_ct_lord = { save_scope_as = kehillah_sc_guardian }
+	}
+}
+# What kind of pupil: by traits, a grown one's or a child's.
+kehillah_sc_read_nature_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct_person = {
+				OR = { has_trait = arrogant has_trait = wrathful has_trait = ambitious has_trait = bossy }
+			}
+		}
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_nature value = flag:sc_proud } }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct_person = {
+				OR = { has_trait = lazy has_trait = impatient has_trait = gluttonous has_trait = rowdy }
+			}
+		}
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_nature value = flag:sc_idle } }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_person = { has_trait = zealous } }
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_nature value = flag:sc_devout } }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct_person = {
+				OR = {
+					has_trait = intellect_good_1
+					has_trait = intellect_good_2
+					has_trait = intellect_good_3
+					has_trait = pensive
+					has_trait = diligent
+					learning >= 12
+				}
+			}
+		}
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_nature value = flag:sc_quick } }
+	}
+	else = { scope:kehillah_ct = { set_variable = { name = kehillah_sc_nature value = flag:sc_curious } } }
+}
+
+# --- 3. GETTING THE BOOK. Scope: the leader.
+kehillah_sc_find_keeper_effect = {
+	clear_saved_scope = kehillah_sc_keeper
+	save_scope_as = kehillah_sc_me
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			is_target_in_variable_list = {
+				name = kehillah_library_works
+				target = scope:kehillah_ct.var:kehillah_ct_book
+			}
+			holder ?= {
+				kehillah_sc_keeper_trigger = yes
+				NOT = { this = scope:kehillah_sc_me }
+			}
+		}
+		order_by = {
+			value = 0
+			subtract = {
+				value = "holder.domicile.domicile_location.squared_distance(scope:kehillah_sc_me.domicile.domicile_location)"
+				divide = 1000
+			}
+		}
+		max = 1
+		check_range_bounds = no
+		save_scope_as = kehillah_sc_library
+		holder = { save_scope_as = kehillah_sc_keeper }
+	}
+	if = {
+		limit = { exists = scope:kehillah_sc_keeper }
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_library value = scope:kehillah_sc_library } }
+		scope:kehillah_sc_keeper.domicile.domicile_location.barony = { save_scope_as = kehillah_sc_town }
+	}
+}
+# To the library first, and on from there to the lord.
+kehillah_sc_go_to_library_effect = {
+	custom_tooltip = kehillah_sc_go_library_tt
+	kehillah_sc_late_effect = yes
+	hidden_effect = {
+		scope:kehillah_sc_keeper.domicile.domicile_location = { save_scope_as = kehillah_sc_there }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_sc_to_library value = yes }
+			set_variable = { name = kehillah_job_at value = scope:kehillah_sc_there }
+			set_variable = { name = kehillah_job_town value = scope:kehillah_sc_town }
+			if = {
+				limit = {
+					scope:kehillah_ct_lord.capital_province = {
+						NOT = { this = scope:kehillah_sc_there }
+						NOT = { this = root.domicile.domicile_location }
+					}
+				}
+				set_variable = { name = kehillah_job_at2 value = scope:kehillah_ct_lord.capital_province }
+			}
+		}
+		trigger_event = kehillah_job.0002
+	}
+}
+# It is copied there and sent; the copy stays ours.
+kehillah_sc_buy_copy_effect = {
+	remove_treasury_or_gold = kehillah_ct_cost_value
+	custom_tooltip = kehillah_sc_buy_copy_tt
+	kehillah_sc_late_effect = yes
+	kehillah_ct_wait_effect = { EVENT = kehillah_learned.0102 MIN = 35 MAX = 50 }
+}
+kehillah_sc_copy_arrives_effect = {
+	send_interface_toast = {
+		type = event_toast_effect_good
+		title = kehillah_sc_copy_arrives_title
+		left_icon = root
+		kehillah_sc_shelve_copy_effect = yes
+	}
+	scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_good } }
+	trigger_event = kehillah_job.0012
+}
+kehillah_sc_shelve_copy_effect = {
+	custom_tooltip = kehillah_sc_shelve_copy_tt
+	hidden_effect = {
+		var:kehillah_own_library ?= {
+			kehillah_days_give_copy_effect = { WORK = scope:kehillah_ct.var:kehillah_ct_book }
+		}
+	}
+}
+# The copy that lies at the lord's court, full of mistakes.
+kehillah_sc_use_poor_copy_effect = {
+	custom_tooltip = kehillah_sc_poor_copy_tt
+	hidden_effect = {
+		scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_poor } }
+		trigger_event = kehillah_job.0012
+	}
+}
+# Notes from one evening, no better than a bad copy.
+kehillah_sc_poor_copy_tt_effect = {
+	custom_tooltip = kehillah_sc_poor_copy_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_poor } } }
+}
+kehillah_sc_good_copy_effect = {
+	custom_tooltip = kehillah_sc_good_copy_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_good } } }
+}
+# Scope: the leader, at the library. The community is there, whoever leads it now.
+kehillah_sc_reload_keeper_effect = {
+	clear_saved_scope = kehillah_sc_keeper
+	scope:kehillah_ct = {
+		if = {
+			limit = { var:kehillah_sc_library.holder ?= { kehillah_sc_keeper_trigger = yes } }
+			var:kehillah_sc_library.holder = { save_scope_as = kehillah_sc_keeper }
+		}
+	}
+}
+# On to the lord. The journey has him as its second stop, unless he lives here
+# or in our own town.
+kehillah_sc_leave_library_effect = {
+	scope:kehillah_ct = {
+		if = {
+			limit = { has_variable = kehillah_sc_to_library }
+			remove_variable = kehillah_sc_to_library
+		}
+		if = {
+			limit = { has_variable = kehillah_job_at2 }
+			remove_variable = kehillah_job_at2
+		}
+		set_variable = { name = kehillah_job_at value = scope:kehillah_ct_lord.capital_province }
+		set_variable = { name = kehillah_job_town value = scope:kehillah_ct_lord.capital_province.barony }
+	}
+	if = {
+		limit = { scope:kehillah_ct_lord.capital_province = root.domicile.domicile_location }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_local value = yes }
+			set_variable = { name = kehillah_ct_was_heard value = yes }
+		}
+		kehillah_job_resume_effect = yes
+		trigger_event = { id = kehillah_job.0006 days = 3 }
+	}
+	else_if = {
+		limit = { location = scope:kehillah_ct_lord.capital_province }
+		kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 2 MAX = 5 }
+	}
+	else = { kehillah_job_resume_effect = yes }
+}
+
+# --- 4. WHAT IS PLAYED NEXT. Scope: the leader (kehillah_job_play_next_effect).
+kehillah_sc_play_next_effect = {
+	kehillah_sc_know_people_effect = yes
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_sc_to_library } }
+		kehillah_sc_reload_keeper_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_sc_keeper }
+			trigger_event = kehillah_learned.0103
+		}
+		# Nobody leads that community now, and nobody lends its books.
+		else = {
+			scope:kehillah_ct = { set_variable = { name = kehillah_sc_copy value = flag:sc_poor } }
+			kehillah_sc_leave_library_effect = yes
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_translation_trigger = yes } }
+		kehillah_sc_play_part_effect = { ONE = 0110 TWO = 0120 THREE = 0130 FOUR = 0140 END = 0150 }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:hebrew } }
+		kehillah_sc_play_part_effect = { ONE = 0310 TWO = 0320 THREE = 0330 FOUR = 0340 END = 0350 }
+	}
+	else = { kehillah_sc_play_part_effect = { ONE = 0410 TWO = 0420 THREE = 0430 FOUR = 0440 END = 0450 } }
+}
+kehillah_sc_play_part_effect = {
+	if = { limit = { scope:kehillah_ct = { var:kehillah_sc_part <= 1 } } trigger_event = kehillah_learned.$ONE$ }
+	else_if = { limit = { scope:kehillah_ct = { var:kehillah_sc_part = 2 } } trigger_event = kehillah_learned.$TWO$ }
+	else_if = { limit = { scope:kehillah_ct = { var:kehillah_sc_part = 3 } } trigger_event = kehillah_learned.$THREE$ }
+	else_if = { limit = { scope:kehillah_ct = { var:kehillah_sc_part = 4 } } trigger_event = kehillah_learned.$FOUR$ }
+	else = { trigger_event = kehillah_learned.$END$ }
+}
+# After a window: some weeks of work, longer where it was held up.
+kehillah_sc_onward_effect = {
+	hidden_effect = {
+		if = {
+			limit = { kehillah_ct_chain_trigger = yes }
+			scope:kehillah_ct = { change_variable = { name = kehillah_sc_part add = 1 } }
+			if = {
+				limit = { scope:kehillah_ct = { has_variable = kehillah_sc_slow } }
+				scope:kehillah_ct = { remove_variable = kehillah_sc_slow }
+				kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 28 MAX = 40 }
+			}
+			else = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 14 MAX = 22 } }
+		}
+	}
+}
+# Work of the old shape: from the beginning if nothing was played yet, and
+# otherwise he pays for what there is.
+kehillah_sc_old_shape_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job_stage = 1 NOT = { has_variable = kehillah_job_local } } }
+		kehillah_sc_prepare_effect = yes
+		scope:kehillah_ct = {
+			if = {
+				limit = { NOT = { has_variable = kehillah_sc_copy } }
+				set_variable = { name = kehillah_sc_copy value = flag:sc_good }
+			}
+		}
+		kehillah_sc_play_next_effect = yes
+	}
+	else = {
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_stage value = 4 }
+			if = {
+				limit = { has_variable = kehillah_job_trouble_next }
+				remove_variable = kehillah_job_trouble_next
+			}
+		}
+		kehillah_job_last_scene_effect = yes
+	}
+}
+
+# --- 5. WHAT A CHOICE DOES. Scope: the leader, in a window.
+kehillah_sc_show_effect = { custom_tooltip = kehillah_sc_progress }
+kehillah_sc_late_effect = {
+	custom_tooltip = kehillah_sc_late_tt
+	hidden_effect = {
+		scope:kehillah_ct = {
+			change_variable = { name = kehillah_sc_late add = 1 }
+			set_variable = kehillah_sc_slow
+		}
+	}
+}
+kehillah_sc_early_effect = {
+	custom_tooltip = kehillah_sc_early_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_sc_late subtract = 1 } } }
+}
+kehillah_sc_note_effect = {
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_sc_$WHAT$ value = flag:sc_$HOW$ } } }
+}
+kehillah_sc_likes_effect = {
+	scope:$WHO$ = { add_opinion = { target = root modifier = pleased_opinion opinion = $BY$ } }
+}
+kehillah_sc_dislikes_effect = {
+	scope:$WHO$ = { add_opinion = { target = root modifier = disappointed_opinion opinion = $BY$ } }
+}
+# Not where the pupil is the lord: one person, one opinion.
+kehillah_sc_lord_likes_effect = {
+	if = {
+		limit = { NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person } }
+		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = $BY$ }
+	}
+}
+kehillah_sc_lord_dislikes_effect = {
+	if = {
+		limit = { NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person } }
+		kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = $BY$ }
+	}
+}
+# A roll over the book.
+kehillah_sc_test_effect = {
+	duel = {
+		skill = $SKILL$
+		value = kehillah_ct_difficulty_value
+		50 = {
+			desc = $KEY$.win
+			compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+			kehillah_sc_odds_modifier = yes
+			min = 5
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = $KEY$.win
+				left_icon = root
+				right_icon = scope:kehillah_ct_person
+				$WIN$ = yes
+			}
+		}
+		50 = {
+			desc = $KEY$.lose
+			compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+			min = 5
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = $KEY$.lose
+				left_icon = root
+				right_icon = scope:kehillah_ct_person
+				$LOSE$ = yes
+			}
+		}
+	}
+}
+# A roll years later, with no contract any more.
+kehillah_sc_later_test_effect = {
+	duel = {
+		skill = $SKILL$
+		value = kehillah_sc_later_difficulty
+		50 = {
+			desc = $KEY$.win
+			compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -45 }
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = $KEY$.win
+				left_icon = root
+				right_icon = $WHO$
+				$WIN$ = yes
+			}
+		}
+		50 = {
+			desc = $KEY$.lose
+			compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -45 }
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = $KEY$.lose
+				left_icon = root
+				right_icon = $WHO$
+				$LOSE$ = yes
+			}
+		}
+	}
+}
+
+# The translation.
+kehillah_sc_hire_helper_effect = {
+	remove_treasury_or_gold = kehillah_ct_small_cost_value
+	custom_tooltip = kehillah_sc_helper_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_helper } }
+}
+kehillah_sc_plain_won_effect = { kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 15 } }
+kehillah_sc_plain_lost_effect = {
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_person BY = -15 }
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -10 }
+}
+kehillah_sc_teach_partner_effect = {
+	kehillah_job_well_effect = yes
+	scope:kehillah_ct_person = { add_learning_skill = 1 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 25 }
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_taught } }
+}
+kehillah_sc_teach_openly_effect = {
+	kehillah_sc_teach_partner_effect = yes
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_taught_stability }
+}
+kehillah_sc_teach_found_out_effect = {
+	kehillah_sc_teach_partner_effect = yes
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_told_stability }
+}
+
+# The lessons.
+kehillah_sc_lesson_won_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 10 }
+}
+kehillah_sc_mischief_mended_effect = {
+	kehillah_job_well_effect = yes
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 10 }
+	kehillah_sc_likes_effect = { WHO = kehillah_sc_guardian BY = 5 }
+}
+kehillah_sc_mischief_worse_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_sc_dislikes_effect = { WHO = kehillah_sc_guardian BY = -10 }
+}
+# What I said about our faith is repeated at supper.
+kehillah_sc_truth_repeated_effect = {
+	random = {
+		chance = 30
+		custom_tooltip = kehillah_sc_truth_repeated_tt
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+	}
+}
+kehillah_sc_told_truth_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_good_trigger = yes } }
+		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = 15 }
+	}
+	else = {
+		kehillah_job_well_effect = yes
+		kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -15 }
+	}
+}
+kehillah_sc_flatter_effect = {
+	custom_tooltip = kehillah_sc_flatter_tt
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = 15 }
+	stress_impact = {
+		honest = medium_stress_impact_gain
+		just = minor_stress_impact_gain
+	}
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_flattered } }
+}
+kehillah_sc_another_month_effect = {
+	kehillah_job_well_effect = yes
+	custom_tooltip = kehillah_job_slow_tt
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_away_stability }
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_slow } }
+}
+# What a child takes away, by what was taught.
+kehillah_sc_child_learned_effect = {
+	scope:kehillah_ct_person = {
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_sc_subject ?= flag:sc_sums } }
+			add_stewardship_skill = $BY$
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_sc_subject ?= flag:sc_speech } }
+			add_diplomacy_skill = $BY$
+		}
+		else = { add_learning_skill = $BY$ }
+	}
+}
+kehillah_sc_child_leaves_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_good_trigger = yes } }
+		kehillah_sc_child_learned_effect = { BY = 2 }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } }
+		kehillah_sc_child_learned_effect = { BY = 1 }
+	}
+}
+# The grown pupil reads Hebrew, or has made a start.
+kehillah_sc_pupil_leaves_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_good_trigger = yes } }
+		kehillah_ct_pupil_learned_effect = yes
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } }
+		scope:kehillah_ct_person = { add_learning_lifestyle_xp = kehillah_ct_lord_reading_value }
+	}
+}
+# Paid in full for less than it was: he finds out.
+kehillah_sc_flattery_found_out_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_sc_flattered kehillah_sc_good_trigger = no } }
+		custom_tooltip = kehillah_sc_flattery_found_out_tt
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -25 } }
+	}
+}
+# The child asked, and I stay: more lessons, and the same question again after them.
+kehillah_sc_stay_on_effect = {
+	kehillah_sc_child_learned_effect = { BY = 1 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 30 }
+	custom_tooltip = kehillah_sc_stay_on_tt
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_taught_stability }
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_stayed } }
+	kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 50 MAX = 65 }
+}
+
+# --- 6. WHAT THE WORK LEAVES BEHIND.
+# In place of the fee for a translation: his word for our people. Scope: the leader.
+kehillah_sc_own_protection_effect = {
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_protection_stability }
+	custom_tooltip = kehillah_ct_lord_outlook_much_better_tt
+	hidden_effect = { scope:kehillah_ct_lord = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_job_protector_outlook } } }
+}
+kehillah_sc_book_made_tt_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_good_trigger = yes } }
+		custom_tooltip = kehillah_sc_book_made_tt
+	}
+}
+# Scope: the contract, completed, hidden (kehillah_ct_completed_effect).
+kehillah_sc_completed_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_sc
+			has_variable = kehillah_ct_worth
+			var:kehillah_ct_worth >= kehillah_ct_fair_worth
+			task_contract_employer ?= { is_alive = yes }
+			task_contract_taker ?= { is_alive = yes }
+		}
+		save_scope_as = kehillah_ct
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		task_contract_taker = { save_scope_as = kehillah_sc_me }
+		clear_saved_scope = kehillah_ct_person
+		var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+		if = {
+			limit = { kehillah_sc_translation_trigger = yes }
+			if = {
+				limit = { kehillah_sc_good_trigger = yes }
+				kehillah_sc_make_translation_effect = yes
+			}
+			if = {
+				limit = { kehillah_sc_own_work_trigger = yes scope:kehillah_ct_person ?= { is_alive = yes } }
+				kehillah_sc_translation_later_effect = yes
+			}
+		}
+		else_if = {
+			limit = { kehillah_sc_own_work_trigger = yes scope:kehillah_ct_person ?= { is_alive = yes is_ai = yes } }
+			kehillah_sc_pupil_later_effect = yes
+		}
+	}
+}
+# The translation itself, a book in the lord's keeping. Not a book of the library
+# system: that wants an author's niche, reading and style, and a gentile lord keeps
+# no library there.
+kehillah_sc_make_translation_effect = {
+	scope:kehillah_ct_lord = {
+		create_artifact = {
+			name = kehillah_sc_tr_other
+			description = kehillah_sc_tr_desc
+			creator = scope:kehillah_sc_me
+			visuals = book
+			type = book
+			modifier = kehillah_sc_translation_modifier
+			wealth = 40
+			quality = 60
+			save_scope_as = kehillah_sc_translation
+		}
+		scope:kehillah_sc_translation ?= {
+			if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_tanakh_torah } } set_artifact_name = kehillah_sc_tr_work_tanakh_torah }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_tanakh_neviim } } set_artifact_name = kehillah_sc_tr_work_tanakh_neviim }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_mekor_hayyim } } set_artifact_name = kehillah_sc_tr_work_mekor_hayyim }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_emunot_vedeot } } set_artifact_name = kehillah_sc_tr_work_emunot_vedeot }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_chovot_halevavot } } set_artifact_name = kehillah_sc_tr_work_chovot_halevavot }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_kuzari } } set_artifact_name = kehillah_sc_tr_work_kuzari }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_moreh_nevukhim } } set_artifact_name = kehillah_sc_tr_work_moreh_nevukhim }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_theology_of_aristotle } } set_artifact_name = kehillah_sc_tr_work_theology_of_aristotle }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_galen_de_usu_partium } } set_artifact_name = kehillah_sc_tr_work_galen_de_usu_partium }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_josephus_jewish_war } } set_artifact_name = kehillah_sc_tr_work_josephus_jewish_war }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_sefer_yosippon } } set_artifact_name = kehillah_sc_tr_work_sefer_yosippon }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_massaot_binyamin } } set_artifact_name = kehillah_sc_tr_work_massaot_binyamin }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book ?= flag:work_sefer_hakhmoni } } set_artifact_name = kehillah_sc_tr_work_sefer_hakhmoni }
+		}
+	}
+}
+# One thing comes of it later. Scope: the contract.
+kehillah_sc_translation_later_effect = {
+	if = {
+		limit = { has_variable = kehillah_ct_book }
+		scope:kehillah_ct_person = { set_variable = { name = kehillah_sc_book value = scope:kehillah_ct.var:kehillah_ct_book } }
+	}
+	task_contract_taker = {
+		random_list = {
+			60 = {
+				trigger = { scope:kehillah_ct = { var:kehillah_sc_manner ?= flag:sc_plain } }
+				trigger_event = { id = kehillah_learned.0210 days = { 400 800 } }
+			}
+			60 = {
+				trigger = {
+					scope:kehillah_ct = { var:kehillah_sc_manner ?= flag:sc_soft }
+					any_courtier = { kehillah_ct_errand_trigger = yes learning >= 6 }
+				}
+				trigger_event = { id = kehillah_learned.0220 days = { 250 600 } }
+			}
+			30 = {
+				trigger = { scope:kehillah_ct_person = { opinion = { target = root value >= 0 } } }
+				modifier = { factor = 2 scope:kehillah_ct = { has_variable = kehillah_sc_taught } }
+				trigger_event = { id = kehillah_learned.0230 days = { 300 700 } }
+			}
+		}
+	}
+}
+# Scope: the contract. The pupil carries it: whoever leads our community when he
+# is grown hears of it (kehillah_learned.0500).
+kehillah_sc_pupil_later_effect = {
+	scope:kehillah_ct_person = {
+		kehillah_sc_forget_school_effect = yes
+		set_variable = { name = kehillah_sc_school value = scope:kehillah_sc_me.primary_title }
+		set_variable = { name = kehillah_sc_teacher value = scope:kehillah_sc_me }
+		set_variable = { name = kehillah_sc_lesson value = scope:kehillah_ct.var:kehillah_job }
+		if = {
+			limit = {
+				opinion = { target = scope:kehillah_sc_me value >= 20 }
+				NOT = { scope:kehillah_ct = { var:kehillah_sc_answer ?= flag:sc_lie } }
+			}
+			set_variable = kehillah_sc_fond
+		}
+		if = {
+			limit = { is_adult = yes }
+			trigger_event = { id = kehillah_learned.0500 days = { 900 1500 } }
+		}
+		else = { trigger_event = { id = kehillah_learned.0500 days = 365 } }
+	}
+}
+# Scope: the pupil.
+kehillah_sc_forget_school_effect = {
+	if = { limit = { has_variable = kehillah_sc_school } remove_variable = kehillah_sc_school }
+	if = { limit = { has_variable = kehillah_sc_teacher } remove_variable = kehillah_sc_teacher }
+	if = { limit = { has_variable = kehillah_sc_lesson } remove_variable = kehillah_sc_lesson }
+	if = { limit = { has_variable = kehillah_sc_fond } remove_variable = kehillah_sc_fond }
+}
+
+# --- 7. YEARS LATER. Scope: the leader.
+kehillah_sc_quoted_effect = {
+	primary_title = { set_variable = { name = kehillah_sc_quoted value = yes years = 10 } }
+}
+kehillah_sc_page_gone_effect = {
+	custom_tooltip = kehillah_sc_page_gone_tt
+	hidden_effect = {
+		primary_title = {
+			if = {
+				limit = { has_variable = kehillah_sc_quoted }
+				remove_variable = kehillah_sc_quoted
+			}
+		}
+	}
+}
+kehillah_sc_page_stays_effect = { custom_tooltip = kehillah_sc_page_stays_tt }
+kehillah_sc_explained_effect = {
+	kehillah_sc_page_gone_effect = yes
+	add_prestige = medium_prestige_gain
+	kehillah_job_outlook_better_effect = yes
+}
+kehillah_sc_not_explained_effect = {
+	kehillah_sc_page_stays_effect = yes
+	kehillah_job_outlook_worse_effect = yes
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_quoted_stability }
+}
+kehillah_sc_scribe_blamed_effect = { kehillah_sc_page_gone_effect = yes }
+kehillah_sc_scribe_lie_known_effect = {
+	kehillah_sc_page_stays_effect = yes
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -25 }
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_person BY = -15 }
+}
+kehillah_sc_scholar_persuaded_effect = { kehillah_sc_likes_effect = { WHO = kehillah_ct_scholar BY = 10 } }
+kehillah_sc_scholar_tells_effect = {
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_scholar BY = -20 }
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_quoted_stability }
+}
+# A book from the partner. Scope: the leader; kept as a variable for the texts.
+kehillah_sc_pick_gift_effect = {
+	kehillah_library_refresh_acquisition_candidates_effect = yes
+	if = { limit = { has_variable = kehillah_sc_gift } remove_variable = kehillah_sc_gift }
+	scope:kehillah_own_library_scope ?= {
+		random_in_list = {
+			variable = kehillah_library_acquisition_candidates
+			save_scope_as = kehillah_sc_gift_book
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_sc_gift_book }
+		set_variable = { name = kehillah_sc_gift value = scope:kehillah_sc_gift_book }
+	}
+}
+kehillah_sc_take_gift_effect = {
+	custom_tooltip = kehillah_sc_gift_tt
+	hidden_effect = {
+		var:kehillah_own_library ?= {
+			kehillah_days_give_copy_effect = { WORK = root.var:kehillah_sc_gift }
+		}
+	}
+}
+# The grown pupil speaks for us, wherever he is heard.
+kehillah_sc_pupil_speaks_effect = {
+	custom_tooltip = kehillah_sc_pupil_speaks_tt
+	hidden_effect = {
+		scope:kehillah_sc_pupil = {
+			if = {
+				limit = { is_landed = yes }
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_job_protector_outlook }
+			}
+			else_if = {
+				limit = { exists = liege }
+				liege = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_friend_at_court_outlook } }
+			}
+		}
+	}
+}
+kehillah_sc_pupil_against_effect = {
+	custom_tooltip = kehillah_sc_pupil_against_tt
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_quoted_stability }
+	hidden_effect = {
+		scope:kehillah_sc_pupil = {
+			if = {
+				limit = { is_landed = yes }
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_caught_outlook }
+			}
+			else_if = {
+				limit = { exists = liege }
+				liege = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_caught_outlook } }
+			}
+		}
+	}
+}
+kehillah_sc_pupil_ashamed_effect = {
+	custom_tooltip = kehillah_sc_pupil_quiet_tt
+	scope:kehillah_sc_pupil = { add_opinion = { target = root modifier = respect_opinion opinion = 20 } }
+}
