@@ -1217,20 +1217,32 @@ kehillah_on_death_player_continuation = {
 		# courtiers (v1 implementation doc, section 14).
 		is_ruler = yes
 		government_has_flag = government_is_kehillah
-		NOT = { exists = player_heir }
+		# 2026-12-28: also when a player heir exists, for he may be the stored, old one.
 		exists = primary_title
 	}
 	effect = {
 		# 2026-11-01: a living successor only. On Granada's night the heir may have been killed in
 		# the same hour (the massacre runs just before the leader's death), and an heir list not
 		# yet updated still names him: enrolling a dead man left no player heir, and Game Over.
+		# 2026-12-28: the stored heir can be days old. Seven men were given court positions in
+		# the leader's last fortnight, the stored heir was still the old one, the engine counted
+		# again at the death and seated another man, who was neither enrolled nor marked: Game Over
+		# (the tester). So the man is chosen here by the appointment's own score, and everyone who
+		# could be seated is prepared below, not only he.
+		ordered_courtier = {
+			order_by = "appointment_candidate_score(root.primary_title)"
+			limit = { kehillah_continuation_candidate_trigger = yes }
+			save_scope_as = kehillah_continuation_successor
+		}
 		if = {
 			limit = {
+				NOT = { exists = scope:kehillah_continuation_successor }
 				primary_heir ?= { is_ai = yes is_alive = yes }
 			}
 			primary_heir = { save_scope_as = kehillah_continuation_successor }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { exists = scope:kehillah_continuation_successor } }
 			primary_title = {
 				ordered_title_heir = {
 					order_by = "appointment_candidate_score(root.primary_title)"
@@ -1245,6 +1257,21 @@ kehillah_on_death_player_continuation = {
 			# Not always the primary heir marked above.
 			scope:kehillah_continuation_successor = {
 				add_character_flag = { flag = kehillah_taking_office days = 5 }
+			}
+
+			# Everyone else the engine might seat. The quarterly pulse takes those who were not
+			# seated out of the organization again (kehillah_laicize_court_effect); the mark lasts
+			# five days.
+			every_courtier = {
+				limit = { kehillah_continuation_candidate_trigger = yes }
+				add_character_flag = { flag = kehillah_taking_office days = 5 }
+				if = {
+					limit = {
+						NOT = { exists = organization }
+						exists = faith.organization
+					}
+					join_organization = faith.organization
+				}
 			}
 
 			# Just-in-time enrolment of both ends of the succession.
