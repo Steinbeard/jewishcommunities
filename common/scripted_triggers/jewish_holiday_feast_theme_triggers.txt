@@ -1,23 +1,56 @@
 ﻿# What a Jewish host's feast is held for (2026-12-23). Scope: the host, on the
 # day the guests sit down. The opening scenes (events/jewish_holiday_feast_
-# events.txt) are tried in this order: siyum, festival, Shabbat. The festival
-# months and who keeps which festival are the jewish_holiday_season_* triggers.
+# events.txt) are tried in this order: siyum, festival, Shabbat. Who keeps which
+# festival is in the jewish_holiday_observes_* triggers.
 
 # He finished a Foundational book of Talmudics in the last two years, and has
 # not held its siyum. Set in kehillah_study_specific_work_effect.
 jewish_feast_siyum_trigger = { has_variable = jewish_feast_siyum_work }
 
-# Purim and Pesach share March. Pesach fell from about the 20th on.
+# The days on which each festival could fall in the 9th to 13th centuries, by
+# the Julian calendar: from the earliest first day to the latest last day
+# (2026-12-27; reckoned from the fixed Hebrew calendar). A play test had a
+# Sukkot feast open on 29 October, when the windows were whole months. A feast
+# that begins outside all of them is a Shabbat table.
 jewish_feast_purim_trigger = {
-	jewish_holiday_season_purim_trigger = yes
-	NAND = {
-		current_month = 3
-		current_day >= 20
-	}
+	jewish_holiday_observes_purim_trigger = yes
+	time_of_year = { min = 2.13 max = 3.14 }
 }
 jewish_feast_pesach_trigger = {
-	jewish_holiday_season_passover_trigger = yes
-	jewish_feast_purim_trigger = no
+	jewish_holiday_observes_passover_trigger = yes
+	time_of_year = { min = 3.15 max = 4.22 }
+}
+jewish_feast_shavuot_trigger = {
+	jewish_holiday_observes_weeks_trigger = yes
+	time_of_year = { min = 5.4 max = 6.5 }
+}
+jewish_feast_sukkot_trigger = {
+	jewish_holiday_observes_booths_trigger = yes
+	time_of_year = { min = 9.8 max = 10.17 }
+}
+jewish_feast_hanukkah_trigger = {
+	jewish_holiday_observes_hanukkah_trigger = yes
+	time_of_year = { min = 11.16 max = 12.24 }
+}
+
+# A community leader: he has a house and a synagogue, and no hall, guards or
+# vassals. Scope: a character.
+kehillah_feast_leader_trigger = { government_has_flag = government_is_kehillah }
+
+# He is at a feast in a community leader's house, as its host or as a guest.
+# Used by our copies of vanilla's feast events (events/activities/
+# feast_activity/kehillah_feast_table_events.txt), some of which vanilla also
+# fires at weddings and funerals. Scope: a character, with scope:activity.
+kehillah_feast_house_trigger = {
+	scope:activity ?= {
+		has_activity_type = activity_feast
+		activity_host = { kehillah_feast_leader_trigger = yes }
+	}
+}
+
+# Scope: a character, with scope:host.
+kehillah_feast_jewish_host_trigger = {
+	scope:host = { is_jewish_character_trigger = yes }
 }
 
 # The host of an ordinary feast, not a murder feast. Scope: a character, with
