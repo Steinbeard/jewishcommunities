@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Balance after the first long run 2026-12-27, by reading only: not linted, not played.** Counted 1066 to 1100 without a player: the cases waiting for the Bet Din rose to 87 of 100 and its standing fell to 4; five Messianic movements began. Now each further member adds less Pressure, a computer leader looks twice a year whether to sit, a crowded docket alone no longer takes a court's standing below Heeded, and fewer movements arise, fewest in the twelve years after another. [Causes, tables, what to count next, and two reports on buildings, members and seat disputes](docs/implementation/2026-12-27-balance-after-the-first-long-run.md).
+
 **How a story opens 2026-12-27, Daniel's request, not yet seen in game.** The first events of David ben Hezekiah and Petahiah were fullscreen pictures with one empty button. Each is now a scene with a second person in it and three choices: set out, wait and prepare, or decline the story. [The note, the pattern and what to look at](docs/implementation/2026-12-27-how-stories-open.md).
 
 **A courtroom and synagogues 2026-12-27, Daniel's request, not yet seen in game.** About 600 of our events, 490 of them Bet Din cases, stood in vanilla's empty stone church. Sittings of the Bet Din now have a painted courtroom, and other `faith` events of a Jewish character a painted synagogue, European or MENA. Seven decisions lost awkward vanilla pictures. Note and checklist: [court and synagogue rooms](docs/implementation/2026-12-27-court-and-synagogue-rooms.md).

@@ -67,6 +67,8 @@ He is kept on the region (`kms_war_leader`), and the yearly check asks him wheth
 
 ## How often
 
+**Retuned 2026-12-27 after the first long run:** the chances and the estimate below are the old ones; see [the balance note](2026-12-27-balance-after-the-first-long-run.md).
+
 *Since legitimacy:* the bar to arise removes few movements, because a feverish region finds a preacher. The chance of each year is unchanged, so the count below should hold. About one movement in six, instead of one in sixteen, should now reach the Land, and fewer of those march. These are estimates by hand; an observer run must confirm them. To change the number of movements, turn the yearly chances (`kehillah_ms_rise_*`).
 
 
