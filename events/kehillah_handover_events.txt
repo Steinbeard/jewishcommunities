@@ -97,6 +97,7 @@ kehillah_handover.0001 = {
 		}
 		triggered_desc = {
 			trigger = {
+				NOT = { exists = scope:kehillah_ho_from_elsewhere }
 				NOR = {
 					exists = scope:kehillah_ho_dayyan
 					exists = scope:kehillah_ho_gabbai
@@ -229,14 +230,26 @@ kehillah_handover.0001 = {
 				}
 			}
 		}
+		# 2026-12-28: a leader called from another seat still has that seat's council today, and
+		# the burial named three strangers (the tester). He names no officers here; "The Officers
+		# I Inherit" introduces the right ones a few days later.
+		if = {
+			limit = {
+				any_held_title = {
+					is_kehillah_title_trigger = yes
+					NOT = { this = scope:kehillah_ho_seat }
+				}
+			}
+			save_scope_value_as = { name = kehillah_ho_from_elsewhere value = yes }
+		}
 		cp:councillor_court_chaplain ?= {
-			if = { limit = { NOT = { this = root } is_ruler = no } save_scope_as = kehillah_ho_dayyan }
+			if = { limit = { NOT = { this = root } is_ruler = no NOT = { exists = scope:kehillah_ho_from_elsewhere } } save_scope_as = kehillah_ho_dayyan }
 		}
 		cp:councillor_steward ?= {
-			if = { limit = { NOT = { this = root } is_ruler = no } save_scope_as = kehillah_ho_gabbai }
+			if = { limit = { NOT = { this = root } is_ruler = no NOT = { exists = scope:kehillah_ho_from_elsewhere } } save_scope_as = kehillah_ho_gabbai }
 		}
 		cp:councillor_chancellor ?= {
-			if = { limit = { NOT = { this = root } is_ruler = no } save_scope_as = kehillah_ho_shtadlan }
+			if = { limit = { NOT = { this = root } is_ruler = no NOT = { exists = scope:kehillah_ho_from_elsewhere } } save_scope_as = kehillah_ho_shtadlan }
 		}
 	}
 
