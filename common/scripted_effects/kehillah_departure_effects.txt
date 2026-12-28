@@ -333,6 +333,53 @@ kehillah_departure_restore_wives_effect = {
 	}
 }
 
+# 2026-12-28: a successor from within holds no chest of his own, and the
+# game turns the chest of a seat handed to such a man into his own gold.
+# Root: the leader who hands the seat on. Call the first before the change
+# and the second after it is resolved.
+kehillah_departure_note_chest_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			scope:kehillah_departure_successor ?= { has_treasury = no }
+		}
+		save_scope_value_as = {
+			name = kehillah_departure_chest
+			value = { value = treasury min = 0 }
+		}
+		scope:kehillah_departure_successor = {
+			save_scope_value_as = { name = kehillah_departure_heir_gold value = gold }
+		}
+	}
+}
+
+kehillah_departure_put_back_chest_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_departure_chest
+			exists = scope:kehillah_departure_heir_gold
+			scope:kehillah_departure_successor ?= { has_treasury = yes }
+		}
+		scope:kehillah_departure_successor = {
+			save_scope_value_as = {
+				name = kehillah_departure_chest_in_purse
+				value = {
+					value = gold
+					subtract = scope:kehillah_departure_heir_gold
+					max = scope:kehillah_departure_chest
+					min = 0
+				}
+			}
+			if = {
+				limit = { scope:kehillah_departure_chest_in_purse > 0 }
+				remove_short_term_gold = scope:kehillah_departure_chest_in_purse
+				add_treasury = scope:kehillah_departure_chest_in_purse
+				debug_log = "KEHILLAH_DEPARTURE: the chest had become the successor's gold; put back"
+			}
+		}
+	}
+}
+
 kehillah_step_down_effect = {
 	debug_log = "kehillah_step_down_effect: begin"
 	kehillah_record_quarter_effect = yes
@@ -368,6 +415,7 @@ kehillah_step_down_effect = {
 			kehillah_seat_claims_grant_effect = yes
 		}
 
+		kehillah_departure_note_chest_effect = yes
 		kehillah_departure_remember_wives_effect = yes
 		kehillah_departure_prepare_effect = yes
 		kehillah_exilarch_leave_office_effect = {
@@ -395,6 +443,7 @@ kehillah_step_down_effect = {
 		}
 		resolve_title_and_vassal_change = scope:kehillah_departure_change
 		debug_log = "kehillah_step_down_effect: handed the community to its appointment heir"
+		kehillah_departure_put_back_chest_effect = yes
 
 		kehillah_departure_finish_effect = yes
 		kehillah_departure_restore_wives_effect = yes
