@@ -28,6 +28,8 @@
 kehillah_exilarch_find_host_effect = {
 	clear_saved_scope = kehillah_exilarch_host
 	clear_saved_scope = kehillah_exilarch_host_county
+	clear_saved_scope = kehillah_exilarch_host_seat
+	primary_title ?= { save_scope_as = kehillah_exilarch_host_seat }
 	# His quarter's county; a leader who has only just taken the seat may not
 	# have a quarter yet, so the seat's own county stands in.
 	if = {
@@ -41,9 +43,23 @@ kehillah_exilarch_find_host_effect = {
 	if = {
 		limit = { exists = scope:kehillah_exilarch_host_county.holder }
 		scope:kehillah_exilarch_host_county.holder = {
+			# 2026-12-28 (Daniel): the capital of a head of faith with an
+			# emperor in his faith may be the seat too.
+			scope:kehillah_exilarch_host_county = { save_temporary_scope_as = kehillah_place_county }
 			if = {
 				limit = { kehillah_is_caliph_trigger = yes }
 				save_scope_as = kehillah_exilarch_host
+			}
+			else_if = {
+				limit = { kehillah_exilarch_faith_head_here_trigger = yes }
+				save_scope_as = kehillah_exilarch_host
+			}
+			else_if = {
+				limit = { any_liege_or_above = { kehillah_exilarch_faith_head_here_trigger = yes } }
+				random_liege_or_above = {
+					limit = { kehillah_exilarch_faith_head_here_trigger = yes }
+					save_scope_as = kehillah_exilarch_host
+				}
 			}
 			else_if = {
 				limit = { any_liege_or_above = { kehillah_is_caliph_trigger = yes } }
@@ -56,6 +72,15 @@ kehillah_exilarch_find_host_effect = {
 				limit = {
 					exists = top_liege
 					top_liege = { highest_held_title_tier >= tier_empire }
+				}
+				top_liege = { save_scope_as = kehillah_exilarch_host }
+			}
+			# At a former seat the office belongs to the place: whoever rules
+			# there now may give it (2026-12-28).
+			else_if = {
+				limit = {
+					exists = top_liege
+					scope:kehillah_exilarch_host_seat ?= { kehillah_exilarch_former_seat_trigger = yes }
 				}
 				top_liege = { save_scope_as = kehillah_exilarch_host }
 			}
@@ -104,6 +129,8 @@ kehillah_exilarch_take_office_effect = {
 		title:d_kehillah_exilarchate = { set_capital_county = scope:kehillah_new_exilarch_seat.title_capital_county }
 	}
 	set_global_variable = { name = kehillah_exilarch_seat value = scope:kehillah_new_exilarch_seat }
+	# An Exilarch has sat here: the office may be restored here later.
+	scope:kehillah_new_exilarch_seat = { set_variable = { name = kehillah_exilarch_old_seat value = yes } }
 	remove_global_variable = kehillah_exilarchate_lapsed_year
 	remove_global_variable = kehillah_exilarchate_lapse_reason
 	# The office follows the primary heir elected to the seat.
@@ -439,6 +466,8 @@ kehillah_exilarch_host_confirms_effect = {
 # awaiting confirmation. He refuses: the office lapses.
 kehillah_exilarch_host_refuses_effect = {
 	save_scope_as = kehillah_exilarch_host
+	# He remembers the quarrel when somebody asks him for the office again.
+	add_opinion = { target = scope:kehillah_exilarch_seeker modifier = kehillah_exilarch_quarrel_opinion }
 	scope:kehillah_exilarch_seeker = {
 		add_opinion = { target = scope:kehillah_exilarch_host modifier = disappointed_opinion opinion = -30 }
 		set_variable = { name = kehillah_exilarch_refused value = yes years = kehillah_exilarch_refused_wait_years }
@@ -806,6 +835,8 @@ kehillah_exilarch_yearly_effect = {
 		}
 	}
 	else = {
+		# An older save in which the memories were never rolled.
+		kehillah_return_memories_effect = yes
 		# A restorer who is gone, or no longer leads a community.
 		if = {
 			limit = {
@@ -844,7 +875,8 @@ kehillah_exilarch_yearly_effect = {
 # THE TWO GEONIM OF THE EXILE (section 11.5). Scope: any. The House of
 # David's scholarly electors: the rabbi leaders of the two greatest
 # yeshivot near the seat, Gaonates first, then by renown (Sura and
-# Pumbedita in 867). Fewer than two within medium distance: the search
+# Pumbedita in 867). Counted while the office is empty as well (2026-12-28):
+# they have a say in its return. Fewer than two within medium distance: the search
 # widens to large distance, then to the whole faith. Kept as the global
 # list kehillah_exilarch_geonim, read by the election.
 # ---------------------------------------------------------------------
@@ -854,7 +886,6 @@ kehillah_exilarch_geonim_refresh_effect = {
 		limit = {
 			exists = global_var:kehillah_exilarch_seat
 			exists = global_var:kehillah_exilarch_seat.holder
-			NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
 		}
 		global_var:kehillah_exilarch_seat = { save_scope_as = kehillah_geonim_seat }
 		ordered_in_global_list = {
@@ -1175,6 +1206,7 @@ kehillah_exilarch_game_start_effect = {
 	if = {
 		limit = { exists = title:d_kehillah_baghdad.holder }
 		set_global_variable = { name = kehillah_exilarch_seat value = title:d_kehillah_baghdad }
+		title:d_kehillah_baghdad = { set_variable = { name = kehillah_exilarch_old_seat value = yes } }
 		title:d_kehillah_baghdad.holder = {
 			if = {
 				limit = {
@@ -1187,14 +1219,15 @@ kehillah_exilarch_game_start_effect = {
 			}
 			else_if = {
 				limit = { NOT = { kehillah_exilarch_exists_trigger = yes } }
-				# 1066 and 1178: the office has lapsed.
+				# 1066 and 1178: the office has lapsed. 1066: Hezekiah was
+				# denounced about 1040 (Ibn Daud).
 				if = {
 					limit = { current_year >= 1150 }
 					set_global_variable = { name = kehillah_exilarchate_lapsed_year value = 1175 }
 					set_global_variable = { name = kehillah_exilarchate_lapse_reason value = flag:disputed }
 				}
 				else = {
-					set_global_variable = { name = kehillah_exilarchate_lapsed_year value = 1058 }
+					set_global_variable = { name = kehillah_exilarchate_lapsed_year value = 1040 }
 					set_global_variable = { name = kehillah_exilarchate_lapse_reason value = flag:line_broken }
 				}
 			}
@@ -1202,4 +1235,7 @@ kehillah_exilarch_game_start_effect = {
 	}
 	# A bookmark that never had an Exilarch's seat registers none.
 	kehillah_refresh_rite_leadership_effect = yes
+	# Who remembers the fall of the House, and how (2026-12-28).
+	kehillah_exilarch_geonim_refresh_effect = yes
+	kehillah_return_memories_effect = yes
 }

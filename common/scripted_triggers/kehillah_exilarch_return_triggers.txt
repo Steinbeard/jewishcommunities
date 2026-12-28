@@ -1,0 +1,120 @@
+﻿# =====================================================================
+# THE EXILARCH'S RETURN -- triggers (2026-12-28).
+# What it is: common/scripted_effects/kehillah_exilarch_return_effects.txt.
+# =====================================================================
+
+# --- Where the office may stand again ----------------------------------
+
+# Scope: a community title. An Exilarch has sat here.
+kehillah_exilarch_former_seat_trigger = {
+	OR = {
+		has_variable = kehillah_exilarch_old_seat
+		kehillah_is_exilarch_seat_trigger = yes
+	}
+}
+
+# Scope: a character; scope:kehillah_place_county is saved. He heads a faith,
+# this county is his capital, and an emperor follows that faith.
+kehillah_exilarch_faith_head_here_trigger = {
+	is_landed = yes
+	exists = faith.religious_head
+	faith.religious_head = this
+	capital_county ?= scope:kehillah_place_county
+	faith = { save_temporary_scope_as = kehillah_place_faith }
+	any_independent_ruler = {
+		highest_held_title_tier >= tier_empire
+		faith = scope:kehillah_place_faith
+	}
+}
+
+# Scope: a community title. The Exilarchate may be restored here: a former
+# seat, an emperor's capital, or the capital of a head of faith whose faith
+# an emperor follows.
+kehillah_exilarch_place_trigger = {
+	OR = {
+		kehillah_exilarch_former_seat_trigger = yes
+		AND = {
+			exists = title_capital_county.holder
+			title_capital_county = {
+				save_temporary_scope_as = kehillah_place_county
+				holder = {
+					OR = {
+						top_liege = {
+							highest_held_title_tier >= tier_empire
+							capital_county ?= scope:kehillah_place_county
+						}
+						kehillah_exilarch_faith_head_here_trigger = yes
+						any_liege_or_above = { kehillah_exilarch_faith_head_here_trigger = yes }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: a character. A man of the House of David who may work for the
+# return: the office is empty, and he claims a former seat or leads a
+# community.
+kehillah_return_claimant_trigger = {
+	kehillah_davidic_prince_trigger = yes
+	NOT = { kehillah_exilarch_exists_trigger = yes }
+	OR = {
+		government_has_flag = government_is_kehillah
+		AND = {
+			has_government = landless_adventurer_government
+			exists = global_var:kehillah_exilarch_seat
+			kehillah_has_seat_claim_trigger = { SEAT = global_var:kehillah_exilarch_seat }
+		}
+	}
+}
+
+# --- The people --------------------------------------------------------
+
+# Scope: an academy head. He has promised to speak for $WHO$.
+kehillah_return_backs_trigger = {
+	is_alive = yes
+	has_variable = kehillah_return_backs
+	var:kehillah_return_backs = $WHO$
+}
+
+# Scope: an academy head. He speaks against $WHO$.
+kehillah_return_opposes_trigger = {
+	is_alive = yes
+	NOT = { this = $WHO$ }
+	NOT = { kehillah_return_backs_trigger = { WHO = $WHO$ } }
+	opinion = { target = $WHO$ value <= kehillah_return_cold_opinion }
+}
+
+# Scope: somebody with a say in the return. What he shows $WHO$ of his mind.
+kehillah_return_warm_trigger = {
+	opinion = { target = $WHO$ value >= kehillah_return_warm_opinion }
+}
+kehillah_return_cold_trigger = {
+	opinion = { target = $WHO$ value <= kehillah_return_cold_opinion }
+}
+kehillah_return_regrets_trigger = {
+	has_opinion_modifier = { target = $WHO$ modifier = kehillah_exilarch_regrets_fall_opinion }
+}
+kehillah_return_believed_trigger = {
+	has_opinion_modifier = { target = $WHO$ modifier = kehillah_exilarch_believed_charges_opinion }
+}
+
+# Scope: the head of a former seat. A man to write to the ruler against
+# $WHO$.
+kehillah_return_writes_against_trigger = {
+	is_alive = yes
+	is_ai = yes
+	opinion = { target = $WHO$ value < 0 }
+	NOR = {
+		has_trait = forgiving
+		has_trait = craven
+	}
+	OR = {
+		kehillah_return_believed_trigger = { WHO = $WHO$ }
+		has_trait = ambitious
+		has_trait = arrogant
+		has_trait = deceitful
+		has_trait = vengeful
+		has_trait = paranoid
+	}
+}
