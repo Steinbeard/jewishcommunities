@@ -48,9 +48,12 @@ kehillah_return_memories_effect = {
 		scope:kehillah_exilarch_host ?= {
 			if = {
 				limit = {
-					years_as_ruler >= {
-						value = current_year
-						subtract = global_var:kehillah_exilarchate_lapsed_year
+					# years_as_ruler counts from the start of the game (tester, 2026-12-28).
+					any_held_title = {
+						title_held_years >= {
+							value = current_year
+							subtract = global_var:kehillah_exilarchate_lapsed_year
+						}
 					}
 				}
 				kehillah_return_remember_effect = yes
@@ -87,11 +90,16 @@ kehillah_return_remember_effect = {
 
 # Scope: scope:kehillah_return_judge.
 kehillah_return_remember_as_effect = {
-	title:d_kehillah_exilarchate = {
-		every_claimant = {
+	# The grown men of the fallen House. Not the title's claimants: a claim on a
+	# title nobody holds does not last (tester, 2026-12-28). 9002055 is Yitzhak,
+	# David's brother, in history.
+	if = {
+		limit = { exists = character:9002055 }
+		every_living_character = {
 			limit = {
-				is_alive = yes
 				has_trait = ben_david
+				is_adult = yes
+				dynasty ?= character:9002055.dynasty
 				NOT = { this = scope:kehillah_return_judge }
 			}
 			save_scope_as = kehillah_return_remembered

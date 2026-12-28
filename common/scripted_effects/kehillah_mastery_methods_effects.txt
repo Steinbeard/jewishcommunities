@@ -9,6 +9,29 @@ kehillah_choose_reading_method_effect = {
 	}
 }
 
+# 2026-12-28: what a course costs a player by its depth
+# (kehillah_study_method_price_value). The price is worked out once, as the
+# window opens, and kept as scope:$PRICE$ for the option's trigger and effect.
+# Scope: the reader, with his open book. $METHOD$ is a way of reading's number.
+kehillah_study_price_method_effect = {
+	save_temporary_scope_value_as = { name = kst_method value = $METHOD$ }
+	save_scope_value_as = { name = $PRICE$ value = kehillah_study_method_price_value }
+}
+# The same where the way of reading is in a variable that may not be set: free.
+kehillah_study_price_kept_method_effect = {
+	if = {
+		limit = { has_variable = $VAR$ }
+		kehillah_study_price_method_effect = { METHOD = var:$VAR$ PRICE = $PRICE$ }
+	}
+	else = { save_scope_value_as = { name = $PRICE$ value = 0 } }
+}
+kehillah_study_pay_price_effect = {
+	if = {
+		limit = { scope:$PRICE$ > 0 }
+		add_piety = { value = scope:$PRICE$ multiply = -1 }
+	}
+}
+
 # These two real teachers are already present in the bookmark. Each volume is
 # a coarse representation of their expertise, not a record of an examination.
 kehillah_seed_rhineland_talmud_study_effect = {
