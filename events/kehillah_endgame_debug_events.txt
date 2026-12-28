@@ -24,7 +24,9 @@
 #   31  the Temple has just been finished: its story begins
 #   32  the last step: only the first service is still to come
 #   33  the High Priest is in office
-#   40  my community in the Land may petition for its county
+#   40  my community in the Land may petition for its county. Needs a lord who
+#       holds that county himself; debug.log says which community has one. At
+#       both starts, 1066 and 1178, none has
 #   41  I am granted my community's county (any land)
 #   42  I may raise the banner against my lord
 #   43  I am a wanderer with the means to conquer a county
@@ -34,6 +36,8 @@
 #   70  a strong challenger for my seat
 #   71  ... who goes to the lord
 #   80  a son of David on the road at Baghdad, with claims on its seat
+#
+#   90  debug.log only: how far each Rabbinic rite stands from the main one
 #
 # 110 and above are the later days of the same set-ups. Not for the console.
 #
@@ -79,6 +83,17 @@ scripted_trigger kehillah_egd_landless_leader_trigger = {
 	is_kehillah_leader_trigger = yes
 	is_landed = no
 	exists = domicile.domicile_location.county.holder.top_liege
+}
+
+# A community title: its leader could ask his lord for the county (.40).
+scripted_trigger kehillah_egd_may_petition_trigger = {
+	exists = holder
+	holder = {
+		is_landed = no
+		faith = faith:rabbinic_faith
+		kehillah_community_in_the_land_trigger = yes
+		kehillah_liege_can_grant_county_trigger = yes
+	}
 }
 
 # What Step Down and Take to the Road asks.
@@ -735,6 +750,7 @@ kehillah_endgame_debug.40 = {
 	hidden = yes
 	orphan = yes
 	immediate = {
+		kehillah_egd_who_may_petition_effect = yes
 		if = {
 			limit = {
 				kehillah_egd_landless_leader_trigger = yes
@@ -768,6 +784,26 @@ kehillah_endgame_debug.140 = {
 		}
 		else = { kehillah_egd_refuse_effect = { KEY = petition } }
 	}
+}
+
+# Which communities in the Land may ask for their county, whoever is played.
+scripted_effect kehillah_egd_who_may_petition_effect = {
+	if = {
+		limit = {
+			any_in_global_list = {
+				variable = kehillah_registered_communities
+				kehillah_egd_may_petition_trigger = yes
+			}
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_egd_may_petition_trigger = yes }
+			save_scope_as = kehillah_egd_can_ask
+			debug_log = "KEHILLAH_ENDGAME: this community in the Land may petition for its county"
+			debug_log_scopes = yes
+		}
+	}
+	else = { debug_log = "KEHILLAH_ENDGAME: NO community in the Land may petition: no lord holds the county of one himself" }
 }
 
 # The grant itself, wherever the community is. Not a man's capital.
@@ -1018,23 +1054,79 @@ kehillah_endgame_debug.161 = {
 # 8. A CONTEST FOR THE SEAT
 # =====================================================================
 
+# As kehillah_dispute_debug.2, but he is strong before the dispute opens, so that
+# the opening event tells of a strong claim and shows how it leans to him.
 scripted_effect kehillah_egd_dispute_effect = {
 	if = {
 		limit = { NOT = { primary_title = { has_variable = kehillah_dispute_claimant } } }
-		trigger_event = kehillah_dispute_debug.2
+		primary_title = {
+			save_scope_as = kds_seat
+			save_scope_as = kehillah_claims_seat
+		}
+		random_courtier = {
+			limit = {
+				is_male = yes
+				is_adult = yes
+				is_jewish_character_trigger = yes
+				is_imprisoned = no
+				is_incapable = no
+				is_ruler = no
+			}
+			save_scope_as = kds_claimant
+			save_scope_as = kehillah_claims_taker
+		}
+		if = {
+			limit = { exists = scope:kds_claimant }
+			scope:kds_claimant = {
+				kehillah_egd_strong_man_effect = yes
+				if = {
+					limit = {
+						is_target_in_variable_list = {
+							name = kehillah_weak_community_claims
+							target = scope:kds_seat
+						}
+					}
+					remove_list_variable = {
+						name = kehillah_weak_community_claims
+						target = scope:kds_seat
+					}
+				}
+				if = {
+					limit = {
+						NOT = {
+							is_target_in_variable_list = {
+								name = kehillah_community_claims
+								target = scope:kds_seat
+							}
+						}
+					}
+					add_to_variable_list = {
+						name = kehillah_community_claims
+						target = scope:kds_seat
+					}
+				}
+				kehillah_seat_claims_enter_effect = yes
+				kehillah_dispute_open_effect = yes
+			}
+			# The opening sets his points to nothing, so they come after it, and the
+			# bar in the window is worked out again.
+			kehillah_egd_strengthen_effect = yes
+			kehillah_dispute_load_effect = yes
+		}
+	}
+}
+scripted_effect kehillah_egd_strong_man_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_egd_strengthened } }
+		add_character_flag = kehillah_egd_strengthened
+		add_learning_skill = 10
+		add_diplomacy_skill = 6
+		add_piety = 2000
 	}
 }
 # He is learned and devout, and has already won much of the community over.
 scripted_effect kehillah_egd_strengthen_effect = {
-	primary_title.var:kehillah_dispute_claimant ?= {
-		if = {
-			limit = { NOT = { has_character_flag = kehillah_egd_strengthened } }
-			add_character_flag = kehillah_egd_strengthened
-			add_learning_skill = 10
-			add_diplomacy_skill = 6
-			add_piety = 2000
-		}
-	}
+	primary_title.var:kehillah_dispute_claimant ?= { kehillah_egd_strong_man_effect = yes }
 	primary_title = {
 		if = {
 			limit = {
@@ -1216,5 +1308,29 @@ kehillah_endgame_debug.181 = {
 			kehillah_egd_ready_effect = { KEY = exilarch }
 		}
 		else = { kehillah_egd_refuse_effect = { KEY = exilarch } }
+	}
+}
+
+# =====================================================================
+# 10. THE RITES (log only)
+# A rite splits off at 100 (kehillah_rite_kinship_effects.txt).
+# =====================================================================
+kehillah_endgame_debug.90 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		faith:rabbinic_faith.main_rite = { save_scope_as = kehillah_egd_main_rite }
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				save_scope_as = kehillah_egd_rite
+				save_scope_value_as = {
+					name = kehillah_egd_distance
+					value = "divergence(faith.main_rite)"
+				}
+				debug_log = "KEHILLAH_ENDGAME: a rite and its distance from the main one"
+				debug_log_scopes = yes
+			}
+		}
 	}
 }
