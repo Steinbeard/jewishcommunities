@@ -41,14 +41,22 @@ INPUTS = {
     'stability': [
         ('court', [(4, 'The court is respected'), (1, 'The court is heeded')], None),
         ('cases', None, [(3, 'Cases wait unheard'), (1, 'A few cases wait to be heard')]),
-        # down only when there is no Hekdesh at all
-        ('care', 'The poor and sick are cared for', 'No one tends the sick'),
+        ('care', 'The poor and sick are cared for', [(3, 'No one tends the sick'), (1, 'Too few tend the poor and sick')]),
         ('gathering', 'Our synagogue draws us together', None),
         ('council', 'The [council|E] serves us well', None),
         # not an input of its own: the news that a seat is empty
         ('seats', None, 'Seats on the [council|E] stand empty'),
         ('families', 'The leading families stand with us', None),
         ('events', 'The community pulled together', 'The community is shaken'),
+        # What weighs on it (2026-12-28). New ones go last: see 'greatness'.
+        ('lord', None, [(3, 'The lord is hostile to us'), (1, 'The lord is cold to us')]),
+        ('new_lord', None, 'A new lord sits on the throne'),
+        ('new_leader', None, 'The leader is not yet accepted'),
+        ('attack', None, 'We live with violence'),
+        ('decrees', None, 'Decrees weigh on us'),
+        ('crowd', None, 'The Quarter is overcrowded'),
+        ('rites', None, 'Our members keep different customs'),
+        ('fear', None, 'People are afraid'),
     ],
     # A record (kehillah_record_values.txt): what the community is known for.
     # KehillahRecord...: the words, with the names on hover (scripts/kehillah_record_build.py).
@@ -79,7 +87,6 @@ INPUTS = {
 }
 # Values that are not simply kehillah_in_<pillar>_<input>_value.
 ABSENT = {
-    ('stability', 'care'): 'kehillah_in_stability_care_value < 1',
     ('stability', 'seats'): 'kehillah_council_seats_filled_value < kehillah_council_seats',
     ('greatness', 'shelf'): ('kehillah_in_greatness_shelf_value < 1 primary_title = { kehillah_lib_foundational_missing_count_value > 0 } '
                              'NOT = { kehillah_cached_charter_text_proscribed_trigger = yes }'),
@@ -253,7 +260,9 @@ def custom():
             absent = [i for i, r in enumerate(rows, 1) if (p, r[0]) in ABSENT]
             if absent:
                 either = ' '.join(f'var:{rs} = {i}' for i in absent)
-                o.append(f'\ttext = {{ trigger = {{ OR = {{ {either} }} var:{rz} < 0 }} localization_key = kehillah_reason_row_{p}_{s}_absent }}\n')
+                if len(absent) > 1:
+                    either = f'OR = {{ {either} }}'
+                o.append(f'\ttext = {{ trigger = {{ {either} var:{rz} < 0 }} localization_key = kehillah_reason_row_{p}_{s}_absent }}\n')
             for size, name in ((4, 'major'), (3, 'moderate'), (1, 'minor')):
                 o.append(f'\ttext = {{ trigger = {{ var:{rz} >= {size} }} localization_key = kehillah_reason_row_{p}_{s}_up_{name} }}\n')
                 o.append(f'\ttext = {{ trigger = {{ var:{rz} <= -{size} }} localization_key = kehillah_reason_row_{p}_{s}_down_{name} }}\n')

@@ -11,9 +11,9 @@
 #
 # Scope: the Kehillah leader (character), as the kehillah_bd_*_value terms.
 #
-# RULE 2: nothing counts in two pillars, and what the outside world does to
-# the community counts in Danger (kehillah_danger_values.txt), not in
-# Stability.
+# RULE 2: nothing counts in two pillars. Since 2026-12-28 what the outside
+# world does to the community counts in Stability again, as well as in Danger
+# (Daniel: Stability only ever rose). See "What weighs on the community".
 # =====================================================================
 
 # --- Affluence. The baseline is kehillah_employment_baseline_value, which
@@ -22,26 +22,25 @@
 # Trade beyond kehillah_in_trades_knee counts for less: a town has only so
 # many buyers. Without it 10 of 54 communities were Wealthy after fifteen
 # years.
-kehillah_in_trades_knee = 250
-kehillah_in_trades_over = 0.6
-kehillah_in_prosperity_trades_all_value = {
-	value = kehillah_employment_affluence_value
-	subtract = kehillah_in_trades_knee
-	min = 0
-	multiply = kehillah_in_trades_over
-	add = {
-		value = kehillah_employment_affluence_value
-		max = kehillah_in_trades_knee
-	}
-	round = yes
-}
-# What the times add or take away (kehillah_earnings_values.txt). The rest is
-# what our trades bring in an ordinary year.
+# 2026-12-28: after forty years the middle community stood at 824. Up to the
+# knee trade counts in full (few communities start above it), from there to
+# the second knee a fifth, beyond it three fifths, so that a great trading
+# town still stands out. What an ordinary year brings never counts for more
+# than kehillah_in_trades_max: with work for all and the best charter
+# (260 + 60 + 100) that is 920, short of Legendary.
+kehillah_in_trades_knee = 150
+kehillah_in_trades_over = 0.2
+kehillah_in_trades_knee_second = 500
+kehillah_in_trades_over_second = 0.6
+kehillah_in_trades_max = 500
+# What the times add or take away (kehillah_earnings_values.txt), of all our
+# trade and not of the part that counts above. So good years can carry a rich
+# community to Legendary, and bad ones are felt.
 kehillah_in_prosperity_events_value = {
 	value = 0
 	if = {
 		limit = { kehillah_earnings_times_value != 0 }
-		value = kehillah_in_prosperity_trades_all_value
+		value = kehillah_employment_affluence_value
 		multiply = kehillah_earnings_times_value
 		divide = {
 			value = 100
@@ -50,9 +49,34 @@ kehillah_in_prosperity_events_value = {
 		round = yes
 	}
 }
-kehillah_in_prosperity_trades_value = {
-	value = kehillah_in_prosperity_trades_all_value
+# What our trades bring in an ordinary year, before the knees.
+kehillah_in_trades_ordinary_value = {
+	value = kehillah_employment_affluence_value
 	subtract = kehillah_in_prosperity_events_value
+	min = 0
+}
+kehillah_in_prosperity_trades_value = {
+	value = kehillah_in_trades_ordinary_value
+	max = kehillah_in_trades_knee
+	add = {
+		value = kehillah_in_trades_ordinary_value
+		max = kehillah_in_trades_knee_second
+		subtract = kehillah_in_trades_knee
+		min = 0
+		multiply = kehillah_in_trades_over
+	}
+	add = {
+		value = kehillah_in_trades_ordinary_value
+		subtract = kehillah_in_trades_knee_second
+		min = 0
+		multiply = kehillah_in_trades_over_second
+	}
+	max = kehillah_in_trades_max
+	round = yes
+}
+kehillah_in_prosperity_trades_all_value = {
+	value = kehillah_in_prosperity_trades_value
+	add = kehillah_in_prosperity_events_value
 }
 kehillah_in_prosperity_plunder_value = {
 	value = 0
@@ -82,12 +106,47 @@ kehillah_in_prosperity_debts_value = { value = kehillah_bd_debts_prosperity_valu
 # --- Stability.
 kehillah_in_stability_court_value = { value = kehillah_bd_court_authority_value }
 kehillah_in_stability_cases_value = { value = kehillah_bd_court_pressure_value }
-# What the community builds and who runs it weigh kehillah_in_stability_weight
-# times their old points, with a lower footing, so that communities differ.
-kehillah_in_stability_weight = 1.4
+# 2026-12-28 (docs/implementation/2026-12-28-pillar-rebalance.md): what stands
+# by itself was halved, the council a little more, so that a Quarter fully
+# built and staffed, with an ordinary court, rests at the foot of Flourishing.
+# The court and its waiting cases keep their weight: they are the leader's own
+# doing.
+# The buildings' points and the council's, each times its weight (both 1.4).
+kehillah_in_stability_weight = 0.7
+kehillah_in_council_weight = 0.5
+# Care: how many adult members the Hekdesh, its annexes and the people who work
+# there can tend, against how many there are. All tended is +60, half of them
+# nothing, none -60. It was the same 63 for every community with a Hekdesh.
+kehillah_care_places_hekdesh_tier = 8
+kehillah_care_places_annex = 3
+# The posts' own care (kehillah_employment_care_value, 14 to 20 a post by an
+# able officer), in members tended for each point.
+kehillah_care_places_per_staff_care = 0.25
+kehillah_care_stability_full = 120
+kehillah_care_stability_none = -60
+kehillah_care_places_value = {
+	value = 0
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_hekdesh_01 } } add = kehillah_care_places_hekdesh_tier }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_hekdesh_02 } } add = kehillah_care_places_hekdesh_tier }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_hekdesh_03 } } add = kehillah_care_places_hekdesh_tier }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_kuppah_01 } } add = kehillah_care_places_annex }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_tamchui_01 } } add = kehillah_care_places_annex }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_hostel_01 } } add = kehillah_care_places_annex }
+	if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_burial_society_01 } } add = kehillah_care_places_annex }
+	add = {
+		value = kehillah_employment_care_value
+		multiply = kehillah_care_places_per_staff_care
+	}
+}
 kehillah_in_stability_care_value = {
-	value = kehillah_bd_hekdesh_value
-	multiply = kehillah_in_stability_weight
+	value = kehillah_care_places_value
+	divide = {
+		value = kehillah_employment_adults_value
+		min = 1
+	}
+	max = 1
+	multiply = kehillah_care_stability_full
+	add = kehillah_care_stability_none
 	round = yes
 }
 kehillah_in_stability_gathering_value = {
@@ -128,12 +187,224 @@ kehillah_in_stability_council_value = {
 		value = kehillah_offices_stability_value
 		multiply = kehillah_in_officers_weight
 	}
-	multiply = kehillah_in_stability_weight
+	multiply = kehillah_in_council_weight
 	# 2026-12-24: the Rosh ha-Shmirah carries out the court's rulings.
 	add = kehillah_council_rulings_stability_value
 	round = yes
 }
-kehillah_in_stability_families_value = { value = kehillah_bd_households_stability_value }
+# 2026-12-28: half of what the families give (kehillah_household_pillar_cap).
+kehillah_in_families_weight = 0.5
+kehillah_in_stability_families_value = {
+	value = kehillah_bd_households_stability_value
+	multiply = kehillah_in_families_weight
+	round = yes
+}
+
+# --- What weighs on the community (2026-12-28). Each is 0 or below, lasts as
+# long as its cause, and has its own line in the tooltip. Through
+# kehillah_stability_steady_value a new weight is cushioned: it is felt in
+# full after about two years.
+# The hope a new leader brings: a deed, added on his first day.
+kehillah_new_leader_hope = 20
+
+# The lord: his outlook on the Jews (Cold from -15, Hostile from -40), and what
+# he thinks of the leader.
+kehillah_pull_lord_cold = -40
+kehillah_pull_lord_hostile = -80
+kehillah_pull_lord_dislikes = -15
+kehillah_pull_lord_hates = -40
+kehillah_in_stability_lord_value = {
+	value = 0
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege }
+		if = {
+			limit = { NOT = { domicile.domicile_location.county.holder.top_liege = this } }
+			if = {
+				limit = { kehillah_host_outlook_value <= -40 }
+				add = kehillah_pull_lord_hostile
+			}
+			else_if = {
+				limit = { kehillah_host_outlook_value <= -15 }
+				add = kehillah_pull_lord_cold
+			}
+			if = {
+				limit = { reverse_opinion = { target = domicile.domicile_location.county.holder.top_liege value <= -40 } }
+				add = kehillah_pull_lord_hates
+			}
+			else_if = {
+				limit = { reverse_opinion = { target = domicile.domicile_location.county.holder.top_liege value <= -10 } }
+				add = kehillah_pull_lord_dislikes
+			}
+		}
+	}
+}
+
+# A lord new to his throne: no one knows yet what he will confirm. Full for the
+# first years, then half. title_held_years, since years_as_ruler counts from
+# the start of the game.
+kehillah_pull_new_lord = -40
+kehillah_pull_new_lord_later = -20
+kehillah_pull_new_leader = -50
+kehillah_pull_new_leader_later = -25
+kehillah_pull_new_years = 2
+kehillah_pull_new_years_later = 5
+kehillah_in_stability_new_lord_value = {
+	value = 0
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege.primary_title }
+		if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { title_held_years < kehillah_pull_new_years } }
+			value = kehillah_pull_new_lord
+		}
+		else_if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { title_held_years < kehillah_pull_new_years_later } }
+			value = kehillah_pull_new_lord_later
+		}
+	}
+}
+
+# A leader new to his seat, or one whom the lord set over the community after a
+# dispute (kehillah_dispute_set_over_modifier, ten years); the larger counts.
+# A founder is not new: only one who followed another has
+# kehillah_inherited_stability_level.
+kehillah_pull_set_over = -75
+kehillah_in_stability_new_leader_value = {
+	value = 0
+	if = {
+		limit = { has_character_modifier = kehillah_dispute_set_over_modifier }
+		value = kehillah_pull_set_over
+	}
+	else_if = {
+		limit = { primary_title ?= { has_variable = kehillah_inherited_stability_level title_held_years < kehillah_pull_new_years } }
+		value = kehillah_pull_new_leader
+	}
+	else_if = {
+		limit = { primary_title ?= { has_variable = kehillah_inherited_stability_level title_held_years < kehillah_pull_new_years_later } }
+		value = kehillah_pull_new_leader_later
+	}
+}
+
+# An attack: remembered for ten years by its severity (10 to 100,
+# kehillah_pogrom_memory), a rising for five; and an armed host now marching.
+# The blow itself is a deed of its own.
+kehillah_pull_attack_per_severity = -1
+kehillah_pull_rising = -40
+kehillah_in_stability_attack_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_pogrom_memory } }
+		value = primary_title.var:kehillah_pogrom_memory
+		multiply = kehillah_pull_attack_per_severity
+	}
+	else_if = {
+		limit = { primary_title ?= { has_variable = kehillah_rising_struck } }
+		value = kehillah_pull_rising
+	}
+	add = kehillah_bd_mob_threat_stability_value
+	round = yes
+}
+
+# Decrees in force: the badge, the servants' decree, a ban on our settlement,
+# and living on in defiance of an expulsion.
+kehillah_pull_badge = -30
+kehillah_pull_servants = -20
+kehillah_pull_ban = -40
+kehillah_pull_defiance = -60
+kehillah_in_stability_decrees_value = {
+	value = 0
+	if = { limit = { primary_title ?= { has_variable = kehillah_badge } } add = kehillah_pull_badge }
+	if = { limit = { primary_title ?= { has_variable = kehillah_servants_decree } } add = kehillah_pull_servants }
+	if = { limit = { primary_title ?= { has_variable = kehillah_expulsion_defiant } } add = kehillah_pull_defiance }
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege.primary_title }
+		if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+			add = kehillah_pull_ban
+		}
+	}
+}
+
+# More people than the Quarter can carry: each adult beyond its comfortable size
+# and some patience (kehillah_size_excess_value), and each without work beyond
+# what the community carries (kehillah_idle_excess_value).
+kehillah_pull_crowd_patience = 10
+kehillah_pull_crowd_each = -2
+kehillah_pull_idle_each = -3
+kehillah_pull_crowd_max = -80
+kehillah_in_stability_crowd_value = {
+	value = kehillah_size_excess_value
+	subtract = kehillah_pull_crowd_patience
+	min = 0
+	multiply = kehillah_pull_crowd_each
+	add = {
+		value = kehillah_idle_excess_value
+		multiply = kehillah_pull_idle_each
+	}
+	min = kehillah_pull_crowd_max
+	round = yes
+}
+
+# Two customs in one community: the share of adult members whose rite is not the
+# leader's. A fifth is borne easily; each percent beyond it takes one point.
+kehillah_pull_rites_free_share = 0.2
+kehillah_pull_rites_all = -100
+kehillah_pull_rites_max = -60
+kehillah_other_rite_members_value = {
+	value = 0
+	every_courtier = {
+		limit = {
+			is_adult = yes
+			is_jewish_character_trigger = yes
+			NOT = { rite = prev.rite }
+		}
+		add = 1
+	}
+}
+kehillah_in_stability_rites_value = {
+	value = kehillah_other_rite_members_value
+	divide = {
+		value = kehillah_employment_adults_value
+		min = 1
+	}
+	subtract = kehillah_pull_rites_free_share
+	min = 0
+	multiply = kehillah_pull_rites_all
+	min = kehillah_pull_rites_max
+	round = yes
+}
+
+# Fear: Danger beyond kehillah_pull_fear_from (about 2 percent a quarter of an
+# incident). Danger reads last quarter's Stability, so the two feed each other;
+# a point of one moves the other by at most a tenth, which settles.
+kehillah_pull_fear_from = 20
+kehillah_pull_fear_each = -2
+kehillah_pull_fear_max = -80
+kehillah_in_stability_fear_value = {
+	value = kehillah_danger_value
+	subtract = kehillah_pull_fear_from
+	min = 0
+	multiply = kehillah_pull_fear_each
+	min = kehillah_pull_fear_max
+	round = yes
+}
+
+# All of them together.
+kehillah_stability_pulls_value = {
+	value = kehillah_in_stability_lord_value
+	add = kehillah_in_stability_new_lord_value
+	add = kehillah_in_stability_new_leader_value
+	add = kehillah_in_stability_attack_value
+	add = kehillah_in_stability_decrees_value
+	add = kehillah_in_stability_crowd_value
+	add = kehillah_in_stability_rites_value
+	add = kehillah_in_stability_fear_value
+}
+# The cushion a game opens with: what already weighs on a community in the first
+# week is felt over the first two years, not on the first day.
+kehillah_stability_start_cushion_value = {
+	value = kehillah_stability_pulls_value
+	multiply = -1
+}
 
 # --- Greatness: common/script_values/kehillah_record_values.txt.
 

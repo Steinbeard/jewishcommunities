@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Stability and Affluence, rebalanced, 2026-12-28, approved by Daniel. No new linter findings, not played.** In forty years without a player everything rose and nothing fell. Buildings and council now give about half, care follows the number of members, and eight things weigh on Stability while they last: a cold lord, a new lord, a new leader, an attack, decrees, crowding, different customs, fear. Affluence climbs more slowly, and deeds last longer. 1066 opens as before. Needs another run from 1066. [Tables, what to expect and what to measure](docs/implementation/2026-12-28-pillar-rebalance.md).
+
 **Titles of landed Jewish rulers, 2026-12-28, Daniel's choice. Linted, not played.** A Jewish baron is a Parnas, a count a Sar, a duke an Aluf, a king a Melekh; a tribal count or duke is a Shofet; emperors stay Emperor. Offices, wanderers, Beta Israel and Khazars keep their own titles. [The women's forms, who is left out and what to look at](docs/implementation/2026-12-28-landed-jewish-titles.md).
 
 **Cost rebalance, 2026-12-28, approved by Daniel. Built by reading only: not linted, not played.** Standing for a seat starts at 250 prestige; disputing one costs 150, 350 or 750 by the community's rank; either side of a dispute may once spend prestige for support; deeper study costs a player up to 50 piety; a player's books cost 250, 500, then 1000. The computer pays what it paid. [Before and after, and what to test](docs/implementation/2026-12-28-cost-rebalance.md).
