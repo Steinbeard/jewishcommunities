@@ -273,6 +273,62 @@ kehillah_review_approver_reads_effect = {
 	}
 }
 
+# Scope: the approver, who sets his name to no book of scope:kehillah_appr_asker's;
+# scope:kehillah_review_stance is his view of it. A player is told why (2026-12-28): the first of
+# the grounds of kehillah_review_approbation_chance_value that spoke against him.
+kehillah_review_tell_refused_effect = {
+	save_scope_as = kehillah_refused_by
+	if = {
+		limit = { scope:kehillah_review_stance < 0 }
+		save_scope_value_as = { name = kehillah_refused_why value = flag:book }
+	}
+	else_if = {
+		limit = { opinion = { target = scope:kehillah_appr_asker value < 0 } }
+		save_scope_value_as = { name = kehillah_refused_why value = flag:opinion }
+	}
+	else_if = {
+		limit = { scope:kehillah_appr_asker = { prestige_level < 2 } }
+		save_scope_value_as = { name = kehillah_refused_why value = flag:renown }
+	}
+	else_if = {
+		limit = { scope:kehillah_appr_asker = { piety_level < 2 } }
+		save_scope_value_as = { name = kehillah_refused_why value = flag:devotion }
+	}
+	else = { save_scope_value_as = { name = kehillah_refused_why value = flag:none } }
+	scope:kehillah_appr_asker = {
+		if = {
+			limit = { is_ai = no }
+			send_interface_toast = {
+				type = event_toast_text_neutral
+				title = kehillah_review_approbation_refused_t
+				desc = {
+					desc = kehillah_review_approbation_refused_desc
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kehillah_refused_why = flag:book }
+							desc = kehillah_review_refused_why_book
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_refused_why = flag:opinion }
+							desc = kehillah_review_refused_why_opinion
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_refused_why = flag:renown }
+							desc = kehillah_review_refused_why_renown
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_refused_why = flag:devotion }
+							desc = kehillah_review_refused_why_devotion
+						}
+						desc = kehillah_review_refused_why_none
+					}
+				}
+				left_icon = scope:kehillah_refused_by
+			}
+		}
+	}
+}
+
 # Scope: an AI approver. Grants a haskamah, refuses, or (standing hard against
 # it) pronounces a cherem; the author hears which.
 kehillah_review_approver_decides_effect = {
@@ -295,12 +351,7 @@ kehillah_review_approver_decides_effect = {
 				kehillah_review_cherem_effect = { KEY = $KEY$ READ = read }
 			}
 			else = {
-				scope:kehillah_appr_asker = {
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = { type = event_toast_text_neutral title = kehillah_review_approbation_refused_t desc = kehillah_review_approbation_refused_desc left_icon = scope:kehillah_approver }
-					}
-				}
+				kehillah_review_tell_refused_effect = yes
 			}
 		}
 	}
