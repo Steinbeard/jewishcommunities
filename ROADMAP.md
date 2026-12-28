@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**The Exilarch's return, 2026-12-28, approved by Daniel. Built by reading only: not linted, not played.** David hears at the start why his house fell. The leader of Baghdad, the two academy heads and the caliph each have a view of him, different in each game, that sways, gifts and favors can move. He asks for the seat or disputes it, then petitions the ruler for the office; the petition shows its reasons, and a refusal can be tried again after five years. The office can also return in an emperor's or a head of faith's capital. [What was built, what was left out, and how to test it](docs/implementation/2026-12-28-exilarchs-return.md).
+
 **Headgear under a decree, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** While a badge decree is enforced, the men of the community wear a pointed hat in the decree's colour under a Latin lord, or a yellow turban under a Muslim one. It ends with the decree, or when a man leaves. [Who wears it, how it ends and what to look at](docs/implementation/2026-12-28-decree-headgear.md).
 
 **Notification audit, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** Icons fit their subjects; peaceful news of other communities needs range and dealings; an attack, expulsion or persecution elsewhere is an event in diplomatic range and a line in the feed outside it. New alerts for an affordable upgrade and a waiting inspiration. [Every message, before and after, and what to look at](docs/implementation/2026-12-28-notification-fixes.md).
