@@ -1,4 +1,4 @@
-**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stages A, B and C of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end.
+**Status:** built 2026-12-28 by reading only. The validator shows no new error or warning. **Not played: nothing here has been seen in the game.** Builds stages A, B and C of [the proposal](../spec/2026-12-28-realm-wide-crises.md) as [the evaluation](../spec/2026-12-28-realm-crises-evaluation.md) recommended and Daniel approved. What is not built is listed at the end. The last two sections, the lord of the town and refuge, were added the same day, after stages A to C had reached master; they are read, not linted and not played.
 
 # Crises of a whole realm
 
@@ -134,3 +134,79 @@ Console: `event kehillah_realm_crisis_debug.N <character id>`, on a ruler or on 
 - The head of a faith issues nothing himself; he only raises the chance (Daniel's choice).
 - Decrees do not reach communities that arrive later.
 - The purse does not take different sums from rich and poor communities.
+
+## 2026-12-28, later: the lord of the town
+
+Daniel asked that a community under a decree may also turn to its own lord. Files: `kehillah_town_lord_*` (triggers, values, effects, events, text).
+
+**What it is.** In the crisis window, beside the common plea: *Turn to the Lord of the Town*. It is offered while the decree is proclaimed or enforced, once for each decree, and only where the holder of the county is not the ruler himself. The leader asks him to speak at court, asks him to look away, or sends silver from the chest first. He answers after some days: he speaks, he looks away, he refuses, he keeps the silver and does nothing, or he goes to court and presses for the decree. A hostile lord never agrees.
+
+**One answer still holds for the realm.** A lord who speaks adds weight to the common plea and no more. Looking away is a separate, local layer (`kehillah_tl_shield` on the community title): the community stays under the decree, but its fines and its mark are lifted and it feels less Danger, Stability and Prosperity loss from it. It ends when the county changes hands or the lord turns hostile, and everything comes back. A lord who promised before the answer keeps the promise only if the decree is enforced; one already looking away from an older decree covers a new one too.
+
+**Who sees what.** A computer leader asks by a roll. A player who is the lord gets the request with four answers (speak, look away, take the purse and do nothing, refuse). A player ruler has news of each vassal who speaks for or against, and may notice a lord who looks away.
+
+**A mistake of stage B, corrected.** A ruler who refused to expel one town was given the record for standing by while the Quarter was struck; he now has the one for keeping his word (`kehillah_town_edict.0003`).
+
+| Number | Value |
+|---|---|
+| Days until he answers | 5 |
+| Chance he speaks / looks away, before his mind | 20 / 30, held between 3 and 90 |
+| His mind | outlook +30, +15, −15; just or compassionate +10; zealous or callous −10; opinion up to ±15; the Shtadlan up to 20, or the leader up to 10; a debt of his +15; a hook +20 |
+| Silver | +20, greedy +15 more, at most 95; the price is `kehillah_incident_small_bribe_cost_value` |
+| Of refusals, the share who press for the decree | friend 0, neutral 10%, cold 30%, hostile 60% |
+| Weight of his voice in the plea | 8, +5 a direct vassal, +7 a powerful one, ±5 by the ruler's opinion; half after three voices; against: 12 |
+| The ruler's opinion of him | −10 for speaking; −15 if he notices the looking away (25%) |
+| Under his cover | Danger from the mark 10 to 4, from the servants' decree 3 to 1; Stability −30 to −12 and −20 to −8; Prosperity −60 to −25 |
+| Computer communities that ask | 40% |
+
+**To test** (root a community leader, a decree running; `kehillah_realm_crisis_debug`): `.20` he speaks, `.21` looks away, `.22` both, `.23` refuses, `.24` presses for the decree, `.25` keeps the silver, `.26` the request as a player lord sees it, `.27` the state and every chance, `.28` the cover ends.
+- The action shows only where the lord is not the ruler; the option tooltips show chances and sizes, and error.log stays clean while they are open.
+- After `.21` and an enforced decree (`.4`), the fines and the mark are gone, the portrait has no badge, and the Danger card is lower. After `.28` they are back, with news.
+- `.20` moves the plea's bar; a player ruler has the news.
+
+**Limits.** A player lord cannot take back his cover. A new lord is not asked afterward: the action closes with the decree's crisis, about a month after the answer. A community held by another crisis does not ask.
+
+## 2026-12-28, later: refuge
+
+Daniel asked for shelter in a lord's castle or a church during a pogrom. Files: `kehillah_refuge_*` (triggers, values, effects, events, debug events, text).
+
+**What was already there, and is unchanged.** Every armed host gives the plea for the lord's castle: the popular crusade, a host raised in the town, the host that Holy Week, a claim over bonds or an accusation can bring, and the host a rising sends. The player asks in the crisis window (*protection*, then *refuge*), or calls in a neighbouring lord's favor. A lord who agrees slows the assault, may give the community up, and if the castle falls the attack comes through its gate. The chronicle tells it. Hiding people in the stone houses and the synagogue, and the Refuge Tower, are separate and also remain.
+
+**An accusation has no riot of its own any more.** Since 2026-11-01 it opens the crisis, and only an armed host brings violence. `kehillah_accusation_violence_effect`, `kehillah_accusation_riot_effect` and events `.0002` and `.0003` are still in the files, but nothing calls them, so they were left alone and given no refuge.
+
+**What was missing.** One attack fell without a choice: a popular rising that reaches the Quarter when no host can form. And no one could ask a priest.
+
+**The priest.** He is the priest on the council of the county's holder, in any religion, if he shares the religion of the county. Under *refuge* there is now a third door: *Go to the lord's priest instead* (`kehillah_refuge.0001`). The leader asks, or brings a gift. He opens, turns us away, or asks that those who come in take his faith (`.0002`). That price can be refused, left to each person, or bargained down with silver. If it is left to them, one or two grown members of the community, never an officer, the heir or the leader's spouse, become forced converts as after a pogrom. A priest of a pluralist faith never asks it.
+
+He stands where the lord's refuge stands (`kehillah_mob_refuge`), with `kehillah_sr_priest` beside it, so the race, the attack, the losses and the chronicle count him the same way. The differences: his house holds for less time, slows the assault less, and at each step of the siege the crowd may break his doors, however well he means. The siege, the report that it is lost, the attack scene and the chronicle have their own words for a house.
+
+**The rising in the street.** The player now chooses before the blow (`.0020`): the lord's castle, the priest's house, or his own doors. The blow follows (`.0021`), smaller if the refuge holds and larger if it does not, and then someone may be killed. The report says whose door it was.
+
+**Computer communities** ask the lord as before; where he is cold or hostile they ask the priest. They refuse his price.
+
+| Number | Value |
+|---|---|
+| Chance he opens, before his character | 30, held between 3 and 85 |
+| His outlook (it counts his faith's teaching) | +30, +15, −10, −25 |
+| Character | compassionate +15, brave +10, just +5; callous −15, zealous −10, craven −10 |
+| Opinion; the Shtadlan, or the leader | up to ±15; up to +10, or +7 |
+| A gift (minor gold) | +15, greedy +10 more |
+| Of those who do not open, the share who ask the price | 40%; zealous +30, cynical −20, friend −20 |
+| Silver in its place (medium gold) | 50%; greedy +20, compassionate +10, zealous −25 |
+| The price | one convert, a second at 50%; Stability −30, medium piety, stress |
+| Race: he opens / turns us away | 12 toward Quarter held / 8 toward Quarter struck |
+| Assault at each step | 12 (castle 6, open town 25) |
+| Siege where no race runs | 30 days (castle 60, +20 for each fort level) |
+| Doors broken, each step | 4%; brave ×0.6, craven ×1.5, cold ×1.5 |
+| Rising: the blow if refuge holds / fails | ×0.4 / ×1.2, and 40% that one adult is killed |
+| Rising: refuge fails | castle 10%, priest 30%; friend −10, cold or hostile +15, brave −5, craven +10 |
+
+**To test** (root a community leader; `kehillah_refuge_debug`): `.1` the state and chances, `.2` `.3` `.4` the priest opens, asks his price, refuses (first `kehillah_mob_debug.1` for a host), `.5` a rising in the street, `.6` his doors are broken at the next step.
+- Under *refuge* the third option names the priest properly, in a Christian town and in a Muslim one, and is absent where the lord keeps no such priest. *Back* returns to the category without using it up.
+- Look at the first use of the action by hand: the debug answers skip `.0001` and do not use the category up.
+- After `.3`, leaving it to each person makes adult forced converts only. Silver and gifts leave the chest, not the leader's purse.
+- `.2`, then `kehillah_mob_debug.4` and `.5`: the siege text, the attack scene and the chronicle speak of a house and not a castle. `.2` and `.6`: *The Doors Broken*, and the chronicle says so.
+- `.5` in turn with each choice: one report each, the right door named, and smaller losses when it held.
+- No new lines in error.log while the options are open.
+
+**Limits.** There is one plea for refuge in a crisis, so a community turned away by its lord cannot then try the priest. Where the county's holder is himself a prince of the Church, the castle plea is to him. The old help hub (`kehillah_mob.0101`), which the crisis window replaced, has no priest option. If a player leaves the rising's event open and the leader dies, the blow does not fall.

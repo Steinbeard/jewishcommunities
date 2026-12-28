@@ -1,0 +1,195 @@
+﻿# Refuge with the lord's priest, and refuge from a rising in the street
+# (docs/implementation/2026-12-28-realm-wide-crises.md, "Refuge"), 2026-12-28.
+#   .0001  the priest is asked, an armed host coming (from kehillah_crisis_phase_actions.0104)
+#   .0002  what he answers
+#   .0003  hidden: those who took his faith
+#   .0020  a rising is in the street
+#   .0021  hidden: the blow
+namespace = kehillah_refuge
+
+kehillah_refuge.0001 = {
+	type = character_event
+	title = kehillah_refuge.0001.t
+	desc = {
+		desc = kehillah_refuge.0001.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_sr_priest = { kehillah_outlook_band_value >= 1 } } desc = kehillah_refuge.0001.warm }
+			triggered_desc = { trigger = { scope:kehillah_sr_priest = { kehillah_outlook_band_value <= -1 } } desc = kehillah_refuge.0001.cold }
+			desc = kehillah_refuge.0001.neutral
+		}
+	}
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_sr_priest animation = idle }
+	trigger = {
+		kehillah_crisis_armed_open_trigger = yes
+		kehillah_sr_has_priest_trigger = yes
+	}
+	immediate = {
+		kehillah_sr_scopes_effect = yes
+		kehillah_sr_start_effect = { PATH = host }
+	}
+	option = {
+		name = kehillah_refuge.0001.ask
+		hidden_effect = { kehillah_crisis_commit_action_effect = yes }
+		kehillah_sr_ask_effect = yes
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_refuge.0001.gift
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_sr_gift_cost
+			}
+		}
+		show_as_unavailable = { always = yes }
+		hidden_effect = { kehillah_crisis_commit_action_effect = yes }
+		kehillah_sr_ask_gift_effect = yes
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_crisis_phase_actions.back
+		hidden_effect = { kehillah_crisis_return_to_options_effect = yes }
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_refuge.0002 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { primary_title.var:kehillah_sr_answer ?= flag:open } desc = kehillah_refuge.0002.t_open }
+			triggered_desc = { trigger = { primary_title.var:kehillah_sr_answer ?= flag:price } desc = kehillah_refuge.0002.t_price }
+			desc = kehillah_refuge.0002.t_refused
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { primary_title.var:kehillah_sr_answer ?= flag:open } desc = kehillah_refuge.0002.open }
+			triggered_desc = { trigger = { primary_title.var:kehillah_sr_answer ?= flag:price } desc = kehillah_refuge.0002.price }
+			desc = kehillah_refuge.0002.refused
+		}
+	}
+	theme = faith
+	left_portrait = { character = root animation = worry }
+	right_portrait = { character = scope:kehillah_sr_priest animation = personality_rational }
+	option = {
+		name = kehillah_refuge.0002.open.a
+		trigger = { primary_title.var:kehillah_sr_answer ?= flag:open }
+		kehillah_sr_taken_in_effect = yes
+	}
+	# His price: refuse it, leave it to each of them, or offer silver in its place.
+	option = {
+		name = kehillah_refuge.0002.price.refuse
+		trigger = { primary_title.var:kehillah_sr_answer ?= flag:price }
+		hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_price_refused value = yes } } }
+		kehillah_sr_turned_away_effect = yes
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = kehillah_refuge.0002.price.accept
+		trigger = { primary_title.var:kehillah_sr_answer ?= flag:price }
+		custom_tooltip = kehillah_sr_converts_tt
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sr_price_stability }
+		add_piety = medium_piety_loss
+		stress_impact = {
+			base = minor_stress_impact_gain
+			zealous = medium_stress_impact_gain
+		}
+		hidden_effect = { trigger_event = kehillah_refuge.0003 }
+		kehillah_sr_taken_in_effect = yes
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = kehillah_refuge.0002.price.silver
+		trigger = {
+			primary_title.var:kehillah_sr_answer ?= flag:price
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_sr_silver_cost
+			}
+		}
+		show_as_unavailable = { primary_title.var:kehillah_sr_answer ?= flag:price }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sr_silver_cost }
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_sr_silver_chance_value always = yes }
+				desc = kehillah_sr_silver_taken
+				kehillah_sr_taken_in_effect = yes
+			}
+			0 = {
+				modifier = { add = kehillah_sr_silver_fail_value always = yes }
+				desc = kehillah_sr_silver_kept
+				kehillah_sr_turned_away_effect = yes
+			}
+		}
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = kehillah_refuge.0002.refused.a
+		trigger = {
+			NOR = {
+				primary_title.var:kehillah_sr_answer ?= flag:open
+				primary_title.var:kehillah_sr_answer ?= flag:price
+			}
+		}
+		kehillah_sr_turned_away_effect = yes
+	}
+}
+
+kehillah_refuge.0003 = {
+	type = character_event
+	hidden = yes
+	trigger = { scope:kehillah_sr_priest ?= { is_alive = yes } }
+	immediate = { kehillah_sr_converts_effect = yes }
+}
+
+kehillah_refuge.0020 = {
+	type = character_event
+	title = kehillah_refuge.0020.t
+	desc = kehillah_refuge.0020.desc
+	theme = dread
+	left_portrait = { character = root animation = fear }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rising_leader }
+		character = scope:kehillah_rising_leader
+		animation = rage
+	}
+	lower_left_portrait = {
+		trigger = { kehillah_sr_lord_can_open_trigger = yes }
+		character = scope:kehillah_sr_lord
+	}
+	lower_right_portrait = {
+		trigger = { kehillah_sr_has_priest_trigger = yes }
+		character = scope:kehillah_sr_priest
+	}
+	immediate = {
+		kehillah_sr_scopes_effect = yes
+		# The lord's odds (kehillah_mob_ask_refuge_chance_value) read these two.
+		save_scope_as = actor
+		scope:kehillah_sr_lord ?= { save_scope_as = recipient }
+	}
+	option = {
+		name = kehillah_refuge.0020.castle
+		trigger = { kehillah_sr_lord_can_open_trigger = yes }
+		kehillah_sr_rising_castle_effect = yes
+	}
+	option = {
+		name = kehillah_refuge.0020.church
+		trigger = { kehillah_sr_has_priest_trigger = yes }
+		kehillah_sr_ask_effect = yes
+	}
+	option = {
+		name = kehillah_refuge.0020.stay
+		custom_tooltip = kehillah_sr_rising_open_street_tt
+		hidden_effect = { trigger_event = kehillah_refuge.0021 }
+	}
+}
+
+kehillah_refuge.0021 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = primary_title }
+	immediate = { kehillah_sr_rising_resolve_effect = yes }
+}

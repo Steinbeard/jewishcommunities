@@ -1,0 +1,88 @@
+﻿# Refuge, console only (docs/implementation/2026-12-28-realm-wide-crises.md, "Refuge"), 2026-12-28.
+# Root: a community leader.
+#   .1  the state and every chance, in debug.log
+#   .2 .3 .4  the priest answers now: he opens, he asks his price, he refuses (an armed host first:
+#       kehillah_mob_debug.1; without one the answer belongs to a rising, .5)
+#   .5  a rising reaches the street now (no host is sent)
+#   .6  the crowd breaks the priest's doors at the host's next step (the host at the gates first)
+#   To see the attack come through his door: kehillah_mob_debug.5
+namespace = kehillah_refuge_debug
+
+scripted_effect kehillah_sr_debug_answer_effect = {
+	if = {
+		limit = { kehillah_sr_has_priest_trigger = yes }
+		kehillah_sr_scopes_effect = yes
+		if = {
+			limit = { primary_title = { has_variable = kehillah_mob_threat } }
+			kehillah_sr_start_effect = { PATH = host }
+		}
+		else = { kehillah_sr_start_effect = { PATH = rising } }
+		primary_title = {
+			set_variable = { name = kehillah_sr_priest value = scope:kehillah_sr_priest }
+			set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_priest }
+			set_variable = { name = kehillah_sr_answer value = flag:$ANSWER$ }
+		}
+		trigger_event = kehillah_refuge.0002
+	}
+	else = { debug_log = "kehillah_refuge_debug: this town's lord has no priest of the town's faith" }
+}
+
+kehillah_refuge_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_refuge_debug.1: start"
+		kehillah_sr_scopes_effect = yes
+		save_scope_as = actor
+		scope:kehillah_sr_lord ?= { save_scope_as = recipient }
+		if = { limit = { kehillah_sr_has_priest_trigger = yes } debug_log = "kehillah_refuge_debug.1: the priest can be asked" }
+		if = { limit = { kehillah_sr_lord_can_open_trigger = yes } debug_log = "kehillah_refuge_debug.1: the lord can be asked" }
+		if = { limit = { primary_title = { has_variable = kehillah_mob_refuge } } debug_log = "kehillah_refuge_debug.1: the community has a refuge" }
+		if = { limit = { primary_title = { kehillah_sr_with_priest_trigger = yes } } debug_log = "kehillah_refuge_debug.1: it is the priest's" }
+		save_scope_value_as = { name = kehillah_srd_open value = kehillah_sr_open_chance_value }
+		save_scope_value_as = { name = kehillah_srd_price value = kehillah_sr_open_price_value }
+		save_scope_value_as = { name = kehillah_srd_gift value = kehillah_sr_open_gift_chance_value }
+		save_scope_value_as = { name = kehillah_srd_silver value = kehillah_sr_silver_chance_value }
+		save_scope_value_as = { name = kehillah_srd_storm value = kehillah_sr_storm_tick_chance_value }
+		if = {
+			limit = { exists = scope:recipient }
+			save_scope_value_as = { name = kehillah_srd_castle value = kehillah_mob_ask_refuge_chance_value }
+		}
+		debug_log_scopes = yes
+		debug_log = "kehillah_refuge_debug.1: end"
+	}
+}
+kehillah_refuge_debug.2 = { type = character_event hidden = yes immediate = { kehillah_sr_debug_answer_effect = { ANSWER = open } } }
+kehillah_refuge_debug.3 = { type = character_event hidden = yes immediate = { kehillah_sr_debug_answer_effect = { ANSWER = price } } }
+kehillah_refuge_debug.4 = { type = character_event hidden = yes immediate = { kehillah_sr_debug_answer_effect = { ANSWER = refused } } }
+kehillah_refuge_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		create_character = {
+			faith = domicile.domicile_location.county.faith
+			culture = domicile.domicile_location.county.culture
+			age = { 25 40 }
+			location = domicile.domicile_location
+			trait = peasant_leader
+			trait = zealous
+			gender_female_chance = 0
+			save_scope_as = kehillah_rising_leader
+		}
+		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_rising_host }
+		kehillah_sr_rising_start_effect = yes
+		debug_log = "kehillah_refuge_debug.5: a rising is in the street"
+	}
+}
+kehillah_refuge_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { primary_title = { kehillah_sr_with_priest_trigger = yes } }
+			primary_title = { set_variable = { name = kehillah_sr_debug_storm value = yes } }
+			debug_log = "kehillah_refuge_debug.6: the doors will be broken"
+		}
+		else = { debug_log = "kehillah_refuge_debug.6: no priest shelters this community" }
+	}
+}

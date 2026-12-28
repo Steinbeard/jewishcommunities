@@ -1,0 +1,283 @@
+﻿# Refuge with the lord's priest, and refuge from a rising in the street
+# (docs/implementation/2026-12-28-realm-wide-crises.md, "Refuge"), 2026-12-28.
+#
+# With an armed host, the priest who opens is written where the lord's refuge is
+# (kehillah_mob_refuge on the community title), so the siege, the race, the attack and the chronicle
+# reckon with him as they do with a lord; kehillah_sr_priest beside it says that he is a priest.
+#
+# On the community title: kehillah_sr_path (flag:host, flag:rising), _priest, _answer (flag:open,
+# price, refused), _price_refused, _convert, _stormed; for a rising _shelter (flag:castle, church),
+# _asked (whose door it was) and _fell.
+
+# Scope: a community title.
+kehillah_sr_clear_effect = {
+	remove_variable = kehillah_sr_path
+	remove_variable = kehillah_sr_priest
+	remove_variable = kehillah_sr_answer
+	remove_variable = kehillah_sr_price_refused
+	remove_variable = kehillah_sr_convert
+	remove_variable = kehillah_sr_stormed
+	remove_variable = kehillah_sr_shelter
+	remove_variable = kehillah_sr_asked
+	remove_variable = kehillah_sr_fell
+	remove_variable = kehillah_sr_debug_storm
+}
+
+# Scope: the community's leader.
+kehillah_sr_scopes_effect = {
+	domicile.domicile_location.county.holder ?= {
+		save_scope_as = kehillah_sr_lord
+		cp:councillor_court_chaplain ?= { save_scope_as = kehillah_sr_priest }
+	}
+}
+kehillah_sr_start_effect = {
+	primary_title = {
+		kehillah_sr_clear_effect = yes
+		set_variable = { name = kehillah_sr_path value = flag:$PATH$ }
+	}
+}
+
+# Scope: the leader, in an option; scope:kehillah_sr_priest saved. The priest is asked.
+kehillah_sr_ask_effect = {
+	hidden_effect = {
+		primary_title = {
+			set_variable = { name = kehillah_sr_priest value = scope:kehillah_sr_priest }
+			set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_priest }
+		}
+	}
+	custom_tooltip = kehillah_sr_odds_tt
+	random_list = {
+		0 = {
+			modifier = { add = kehillah_sr_open_chance_value always = yes }
+			desc = kehillah_sr_opens
+			custom_tooltip = kehillah_sr_opens_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:open } } }
+		}
+		0 = {
+			trigger = { kehillah_sr_open_price_value > 0 }
+			modifier = { add = kehillah_sr_open_price_value always = yes }
+			desc = kehillah_sr_price
+			custom_tooltip = kehillah_sr_price_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:price } } }
+		}
+		0 = {
+			modifier = { add = kehillah_sr_open_refuse_value always = yes }
+			desc = kehillah_sr_refuses
+			custom_tooltip = kehillah_sr_refuses_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:refused } } }
+		}
+	}
+	hidden_effect = { trigger_event = kehillah_refuge.0002 }
+}
+kehillah_sr_ask_gift_effect = {
+	hidden_effect = {
+		primary_title = {
+			set_variable = { name = kehillah_sr_priest value = scope:kehillah_sr_priest }
+			set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_priest }
+		}
+	}
+	kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sr_gift_cost }
+	custom_tooltip = kehillah_sr_odds_tt
+	random_list = {
+		0 = {
+			modifier = { add = kehillah_sr_open_gift_chance_value always = yes }
+			desc = kehillah_sr_opens
+			custom_tooltip = kehillah_sr_opens_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:open } } }
+		}
+		0 = {
+			trigger = { kehillah_sr_open_gift_price_value > 0 }
+			modifier = { add = kehillah_sr_open_gift_price_value always = yes }
+			desc = kehillah_sr_price
+			custom_tooltip = kehillah_sr_price_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:price } } }
+		}
+		0 = {
+			modifier = { add = kehillah_sr_open_gift_refuse_value always = yes }
+			desc = kehillah_sr_refuses
+			custom_tooltip = kehillah_sr_refuses_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_answer value = flag:refused } } }
+		}
+	}
+	hidden_effect = { trigger_event = kehillah_refuge.0002 }
+}
+
+# Scope: the leader, in an option; scope:kehillah_sr_priest saved. His doors are open to us.
+kehillah_sr_taken_in_effect = {
+	if = {
+		limit = { primary_title.var:kehillah_sr_path ?= flag:host }
+		if = {
+			limit = { primary_title = { has_variable = kehillah_mob_threat } }
+			primary_title = {
+				hidden_effect = {
+					set_variable = { name = kehillah_mob_refuge value = scope:kehillah_sr_priest }
+					kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_shield_catalyst POINTS = kehillah_sr_opened_points }
+				}
+				custom_tooltip = kehillah_crisis_tt_held_moderate
+			}
+			custom_tooltip = kehillah_sr_holds_tt
+			custom_tooltip = kehillah_sr_doors_tt
+		}
+	}
+	else = {
+		custom_tooltip = kehillah_sr_rising_held_tt
+		custom_tooltip = kehillah_sr_doors_tt
+		hidden_effect = {
+			primary_title = { set_variable = { name = kehillah_sr_shelter value = flag:church } }
+			trigger_event = kehillah_refuge.0021
+		}
+	}
+}
+# Scope: the leader, in an option. No refuge there.
+kehillah_sr_turned_away_effect = {
+	if = {
+		limit = { primary_title.var:kehillah_sr_path ?= flag:host }
+		if = {
+			limit = { primary_title = { has_variable = kehillah_mob_threat } }
+			primary_title = {
+				hidden_effect = {
+					set_variable = { name = kehillah_mob_refuge_refused_by value = scope:kehillah_sr_priest }
+					set_variable = { name = kehillah_crisis_failed_refuge value = yes }
+					kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_abandoned_catalyst POINTS = kehillah_sr_refused_points }
+				}
+				custom_tooltip = kehillah_crisis_tt_struck_small
+			}
+		}
+	}
+	else = {
+		custom_tooltip = kehillah_sr_rising_open_street_tt
+		hidden_effect = { trigger_event = kehillah_refuge.0021 }
+	}
+}
+
+# Scope: the leader. Those who took the priest's price: grown members of the community, by their own
+# choice; never an officer, the heir or the leader's spouse. They live on in the town as other forced
+# converts do (kehillah_anus_baptize_effect reads scope:kehillah_mob_leader for the faith; this runs
+# in its own hidden event, so the host's leader keeps his name elsewhere).
+kehillah_sr_converts_effect = {
+	save_scope_as = kehillah_sr_leader
+	primary_title = { save_scope_as = kehillah_sr_title }
+	domicile.domicile_location = { save_scope_as = kehillah_sr_town }
+	scope:kehillah_sr_priest = { save_scope_as = kehillah_mob_leader }
+	kehillah_sr_one_convert_effect = yes
+	random = {
+		chance = kehillah_sr_second_convert_chance
+		kehillah_sr_one_convert_effect = yes
+	}
+}
+kehillah_sr_one_convert_effect = {
+	random_courtier = {
+		limit = {
+			is_adult = yes
+			is_jewish_character_trigger = yes
+			is_councillor = no
+			NOT = { has_trait = zealous }
+			NOT = { is_spouse_of = scope:kehillah_sr_leader }
+			NOT = { scope:kehillah_sr_leader.player_heir ?= this }
+		}
+		save_scope_as = kehillah_sr_convert
+		scope:kehillah_sr_title = {
+			set_variable = { name = kehillah_sr_convert value = scope:kehillah_sr_convert }
+			add_to_variable_list = { name = kehillah_anusim target = scope:kehillah_sr_convert }
+		}
+		kehillah_anus_baptize_effect = yes
+		set_variable = { name = kehillah_anus value = scope:kehillah_sr_title }
+		move_to_pool_at = scope:kehillah_sr_town
+		debug_log = "kehillah_sr: one of the community took the priest's faith for his roof"
+	}
+}
+
+# Scope: a computer leader with an armed host coming (kehillah_mob_ai_answers_effect). A priest who
+# asks the price is refused.
+kehillah_sr_ai_host_effect = {
+	kehillah_sr_scopes_effect = yes
+	kehillah_sr_start_effect = { PATH = host }
+	primary_title = { set_variable = { name = kehillah_sr_priest value = scope:kehillah_sr_priest } }
+	random = {
+		chance = kehillah_sr_open_chance_value
+		primary_title = { set_variable = { name = kehillah_mob_refuge value = scope:kehillah_sr_priest } }
+		debug_log = "kehillah_sr: a priest takes a computer-led community in"
+	}
+}
+
+# --- A rising in the street, where no host could form. ---
+# Scope: the leader; scope:kehillah_rising_leader and, for a lord, scope:kehillah_rising_host saved.
+kehillah_sr_rising_start_effect = {
+	kehillah_sr_start_effect = { PATH = rising }
+	kehillah_sr_scopes_effect = yes
+	if = {
+		limit = { is_ai = no }
+		trigger_event = kehillah_refuge.0020
+	}
+	else = {
+		save_scope_as = actor
+		# He goes to the lord, or to the priest where the lord is no friend.
+		if = {
+			limit = {
+				kehillah_sr_has_priest_trigger = yes
+				scope:kehillah_sr_lord ?= { kehillah_outlook_band_value <= -1 }
+			}
+			primary_title = { set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_priest } }
+			random = {
+				chance = kehillah_sr_open_chance_value
+				primary_title = { set_variable = { name = kehillah_sr_shelter value = flag:church } }
+			}
+		}
+		else_if = {
+			limit = { kehillah_sr_lord_can_open_trigger = yes }
+			scope:kehillah_sr_lord = { save_scope_as = recipient }
+			primary_title = { set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_lord } }
+			random = {
+				chance = kehillah_mob_ask_refuge_chance_value
+				primary_title = { set_variable = { name = kehillah_sr_shelter value = flag:castle } }
+			}
+		}
+		clear_saved_scope = actor
+		clear_saved_scope = recipient
+		kehillah_sr_rising_resolve_effect = yes
+	}
+}
+# Scope: the leader, in an option of kehillah_refuge.0020.
+kehillah_sr_rising_castle_effect = {
+	hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_asked value = scope:kehillah_sr_lord } } }
+	custom_tooltip = kehillah_sr_castle_odds_tt
+	random_list = {
+		0 = {
+			modifier = { add = kehillah_mob_ask_refuge_chance_value always = yes }
+			desc = kehillah_sr_castle_opens
+			custom_tooltip = kehillah_sr_rising_held_tt
+			hidden_effect = { primary_title = { set_variable = { name = kehillah_sr_shelter value = flag:castle } } }
+		}
+		0 = {
+			modifier = { add = kehillah_mob_ask_refuge_fail_value always = yes }
+			desc = kehillah_sr_castle_shut
+			custom_tooltip = kehillah_sr_rising_open_street_tt
+		}
+	}
+	hidden_effect = { trigger_event = kehillah_refuge.0021 }
+}
+# Scope: the leader. Whether the refuge held, and then the blow.
+kehillah_sr_rising_resolve_effect = {
+	if = {
+		limit = { primary_title = { has_variable = kehillah_sr_shelter } }
+		random = {
+			chance = kehillah_sr_rising_fall_chance_value
+			primary_title = { set_variable = { name = kehillah_sr_fell value = yes } }
+			random = {
+				chance = kehillah_sr_rising_dead_chance
+				random_courtier = {
+					limit = {
+						is_adult = yes
+						is_jewish_character_trigger = yes
+						NOT = { is_spouse_of = root }
+						NOT = { root.player_heir ?= this }
+					}
+					save_scope_as = kehillah_sr_dead
+					death = { death_reason = death_murder }
+				}
+			}
+		}
+	}
+	kehillah_popular_rising_blow_effect = yes
+	debug_log = "kehillah_sr: the rising's blow has fallen"
+}

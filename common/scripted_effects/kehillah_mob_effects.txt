@@ -647,6 +647,16 @@ kehillah_mob_tick_effect = {
 					chance = scope:kehillah_mob_victim.kehillah_mob_handover_tick_chance_value
 					# Who it was, for the news (kehillah_mob.0005): not always the holder of the county.
 					scope:kehillah_mob_victim_title = { var:kehillah_mob_refuge = { save_scope_as = kehillah_mob_betrayer } }
+					# 2026-12-28: a priest's doors are broken; the chronicle tells it as a refuge lost.
+					scope:kehillah_mob_victim_title = {
+						if = {
+							limit = { kehillah_sr_with_priest_trigger = yes }
+							set_variable = { name = kehillah_sr_stormed value = yes }
+							set_variable = { name = kehillah_mob_refuge_refused_by value = scope:kehillah_mob_betrayer }
+							set_variable = { name = kehillah_crisis_failed_refuge value = yes }
+						}
+						remove_variable = kehillah_sr_debug_storm
+					}
 					scope:kehillah_mob_victim_title = { remove_variable = kehillah_mob_refuge }
 					set_variable = { name = kehillah_mob_siege_days value = 4 }
 					scope:kehillah_mob_victim_title = { hidden_effect = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_abandoned_catalyst POINTS = kehillah_crisis_struck_handover_points } } custom_tooltip = kehillah_crisis_tt_struck_large }
@@ -736,6 +746,10 @@ kehillah_mob_report_position_effect = {
 kehillah_mob_arrive_effect = {
 	add_character_flag = kehillah_mob_at_gates
 	if = {
+		limit = { scope:kehillah_mob_victim_title = { kehillah_sr_with_priest_trigger = yes } }
+		set_variable = { name = kehillah_mob_siege_days value = kehillah_sr_siege_days }
+	}
+	else_if = {
 		limit = { scope:kehillah_mob_victim_title = { has_variable = kehillah_mob_refuge } }
 		set_variable = { name = kehillah_mob_siege_days value = kehillah_mob_refuge_siege_days_value }
 	}
@@ -1787,6 +1801,7 @@ kehillah_mob_clear_title_effect = {
 		limit = { has_variable = kehillah_mob_castle_fell }
 		remove_variable = kehillah_mob_castle_fell
 	}
+	kehillah_sr_clear_effect = yes
 	if = {
 		limit = { has_variable = kehillah_mob_near_warned }
 		remove_variable = kehillah_mob_near_warned
@@ -2032,8 +2047,15 @@ kehillah_mob_set_band_effect = {
 # scope:kehillah_mob_leader saved.
 kehillah_mob_ai_answers_effect = {
 	save_scope_as = actor
-	# Refuge with the county's lord.
-	domicile.domicile_location.county.holder ?= {
+	# Refuge with the county's lord; where he is no friend, with his priest (2026-12-28).
+	if = {
+		limit = {
+			domicile.domicile_location.county.holder ?= { kehillah_outlook_band_value <= -1 }
+			kehillah_sr_has_priest_trigger = yes
+		}
+		kehillah_sr_ai_host_effect = yes
+	}
+	else = { domicile.domicile_location.county.holder ?= {
 		if = {
 			limit = { NOT = { this = scope:actor } }
 			save_scope_as = recipient
@@ -2043,7 +2065,7 @@ kehillah_mob_ai_answers_effect = {
 				scope:actor.primary_title = { set_variable = { name = kehillah_mob_refuge value = scope:recipient } }
 			}
 		}
-	}
+	} }
 	# The Church, if it can pay, and if its head has not already decided
 	# about this preacher (V42).
 	if = {
@@ -2411,7 +2433,7 @@ kehillah_mob_show_standing_measures_effect = {
 		if = {
 			limit = {
 				OR = {
-					primary_title = { has_variable = kehillah_mob_refuge }
+					primary_title = { has_variable = kehillah_mob_refuge NOT = { kehillah_sr_with_priest_trigger = yes } }
 					domicile ?= { has_domicile_parameter = kehillah_fortified_quarter }
 					domicile ?= { has_domicile_parameter = kehillah_has_refuge_tower }
 				}
@@ -2419,7 +2441,12 @@ kehillah_mob_show_standing_measures_effect = {
 			custom_tooltip = kehillah_mob_siege_pace_small_tt
 		}
 		else_if = {
-			limit = { domicile ?= { has_domicile_parameter = kehillah_has_quarter_wall } }
+			limit = {
+				OR = {
+					domicile ?= { has_domicile_parameter = kehillah_has_quarter_wall }
+					primary_title = { kehillah_sr_with_priest_trigger = yes }
+				}
+			}
 			custom_tooltip = kehillah_mob_siege_pace_moderate_tt
 		}
 		else = { custom_tooltip = kehillah_mob_siege_pace_large_tt }

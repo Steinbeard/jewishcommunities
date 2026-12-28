@@ -1,0 +1,38 @@
+﻿# Refuge with the lord's priest, and refuge from a rising in the street
+# (docs/implementation/2026-12-28-realm-wide-crises.md, "Refuge"), 2026-12-28.
+
+# Scope: a community's leader. The lord of the town keeps a priest of the faith the town follows, in
+# any religion: the priest of his council.
+kehillah_sr_has_priest_trigger = {
+	domicile.domicile_location.county.holder ?= {
+		save_temporary_scope_as = kehillah_sr_t_lord
+		cp:councillor_court_chaplain ?= {
+			is_alive = yes
+			is_adult = yes
+			is_ai = yes
+			is_imprisoned = no
+			NOT = { this = scope:kehillah_sr_t_lord }
+			is_jewish_character_trigger = no
+		}
+	}
+	domicile.domicile_location.county = {
+		save_temporary_scope_as = kehillah_sr_t_county
+		holder.cp:councillor_court_chaplain ?= { faith.religion = scope:kehillah_sr_t_county.faith.religion }
+	}
+}
+
+# Scope: a community title. Those who shelter it are the priest and his house, not a castle.
+kehillah_sr_with_priest_trigger = {
+	has_variable = kehillah_mob_refuge
+	has_variable = kehillah_sr_priest
+	var:kehillah_mob_refuge = var:kehillah_sr_priest
+}
+
+# Scope: a community's leader. The town has a lord, and he is not the leader himself.
+kehillah_sr_lord_can_open_trigger = {
+	save_temporary_scope_as = kehillah_sr_t_leader
+	domicile.domicile_location.county.holder ?= {
+		NOT = { this = scope:kehillah_sr_t_leader }
+		is_imprisoned = no
+	}
+}

@@ -1,0 +1,166 @@
+﻿# Refuge with the lord's priest, and refuge from a rising in the street
+# (docs/implementation/2026-12-28-realm-wide-crises.md, "Refuge"), 2026-12-28. Every number.
+
+# --- What the priest answers. Scope: the community's leader. ---
+# His mind: his outlook (which already counts what his faith teaches of the Jews), his character,
+# what he thinks of the leader, and who speaks for us.
+kehillah_sr_mind_value = {
+	save_temporary_scope_as = kehillah_sr_asker
+	value = 30
+	domicile.domicile_location.county.holder.cp:councillor_court_chaplain ?= {
+		if = { limit = { kehillah_outlook_band_value >= 2 } add = 30 }
+		else_if = { limit = { kehillah_outlook_band_value = 1 } add = 15 }
+		else_if = { limit = { kehillah_outlook_band_value = -1 } add = -10 }
+		else_if = { limit = { kehillah_outlook_band_value <= -2 } add = -25 }
+		if = { limit = { has_trait = compassionate } add = 15 }
+		if = { limit = { has_trait = callous } add = -15 }
+		if = { limit = { has_trait = just } add = 5 }
+		if = { limit = { has_trait = zealous } add = -10 }
+		if = { limit = { has_trait = brave } add = 10 }
+		if = { limit = { has_trait = craven } add = -10 }
+		add = {
+			value = "opinion(scope:kehillah_sr_asker)"
+			divide = 5
+			min = -15
+			max = 15
+		}
+	}
+	if = {
+		limit = { exists = cp:councillor_chancellor }
+		add = {
+			value = cp:councillor_chancellor.diplomacy
+			divide = 2
+			max = 10
+		}
+	}
+	else = {
+		add = {
+			value = diplomacy
+			divide = 3
+			max = 7
+		}
+	}
+}
+kehillah_sr_open_chance_value = {
+	value = kehillah_sr_mind_value
+	min = 3
+	max = 85
+	round = yes
+}
+kehillah_sr_gift_cost = { value = minor_gold_value }
+kehillah_sr_open_gift_chance_value = {
+	value = kehillah_sr_mind_value
+	add = 15
+	domicile.domicile_location.county.holder.cp:councillor_court_chaplain ?= {
+		if = { limit = { has_trait = greedy } add = 10 }
+	}
+	min = 5
+	max = 90
+	round = yes
+}
+# Of those who do not simply open, the share who ask that the refugees take their faith.
+kehillah_sr_price_share_value = {
+	value = 0.4
+	domicile.domicile_location.county.holder.cp:councillor_court_chaplain ?= {
+		if = { limit = { has_trait = zealous } add = 0.3 }
+		if = { limit = { has_trait = cynical } add = -0.2 }
+		if = { limit = { kehillah_outlook_band_value >= 1 } add = -0.2 }
+		if = { limit = { rite ?= { rite_has_doctrine = doctrine_pluralism_pluralistic } } value = 0 }
+	}
+	min = 0
+}
+kehillah_sr_open_price_value = {
+	value = 100
+	subtract = kehillah_sr_open_chance_value
+	multiply = kehillah_sr_price_share_value
+	round = yes
+}
+kehillah_sr_open_refuse_value = {
+	value = 100
+	subtract = kehillah_sr_open_chance_value
+	subtract = kehillah_sr_open_price_value
+}
+kehillah_sr_open_gift_price_value = {
+	value = 100
+	subtract = kehillah_sr_open_gift_chance_value
+	multiply = kehillah_sr_price_share_value
+	round = yes
+}
+kehillah_sr_open_gift_refuse_value = {
+	value = 100
+	subtract = kehillah_sr_open_gift_chance_value
+	subtract = kehillah_sr_open_gift_price_value
+}
+# Silver in place of the price.
+kehillah_sr_silver_cost = { value = medium_gold_value }
+kehillah_sr_silver_chance_value = {
+	value = 50
+	domicile.domicile_location.county.holder.cp:councillor_court_chaplain ?= {
+		if = { limit = { has_trait = greedy } add = 20 }
+		if = { limit = { has_trait = zealous } add = -25 }
+		if = { limit = { has_trait = compassionate } add = 10 }
+	}
+}
+kehillah_sr_silver_fail_value = {
+	value = 100
+	subtract = kehillah_sr_silver_chance_value
+}
+# Those who take the price: one always, a second at this chance; and what it does to the community.
+kehillah_sr_second_convert_chance = 50
+kehillah_sr_price_stability = -30
+
+# --- With an armed host. ---
+kehillah_sr_opened_points = 12
+kehillah_sr_refused_points = 8
+# A house with a yard wall holds for less time than a castle (60 days and 20 for each fort level).
+kehillah_sr_siege_days = 30
+# Toward Quarter struck, each four days at the gates (a castle: 6; the open town: 25).
+kehillah_sr_siege_points = 12
+# Each four days at the gates, the chance that the crowd breaks the doors. Scope: the community's
+# leader. No garrison: even a friend's house is at risk; a brave priest stands in the doorway.
+kehillah_sr_storm_tick_chance_value = {
+	value = 4
+	primary_title.var:kehillah_sr_priest ?= {
+		if = { limit = { has_trait = brave } multiply = 0.6 }
+		if = { limit = { has_trait = craven } multiply = 1.5 }
+		if = { limit = { kehillah_outlook_on_jews_value <= -15 } multiply = 1.5 }
+	}
+	if = {
+		limit = { primary_title = { has_variable = kehillah_sr_debug_storm } }
+		value = 100
+	}
+}
+
+# --- A rising in the street (no host, no siege): the blow, as a share of what it would have been. ---
+kehillah_sr_rising_held_mult = 0.4
+kehillah_sr_rising_fell_mult = 1.2
+kehillah_sr_rising_dead_chance = 40
+kehillah_sr_rising_mult_value = {
+	value = 1
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_sr_shelter has_variable = kehillah_sr_fell }
+			value = kehillah_sr_rising_fell_mult
+		}
+		else_if = {
+			limit = { has_variable = kehillah_sr_shelter }
+			value = kehillah_sr_rising_held_mult
+		}
+	}
+}
+# The chance that the refuge does not hold. Scope: the community's leader; the one who sheltered it
+# is var:kehillah_sr_asked on the title.
+kehillah_sr_rising_fall_chance_value = {
+	value = 10
+	if = {
+		limit = { primary_title.var:kehillah_sr_shelter ?= flag:church }
+		value = 30
+	}
+	primary_title.var:kehillah_sr_asked ?= {
+		if = { limit = { kehillah_outlook_band_value >= 2 } add = -10 }
+		if = { limit = { kehillah_outlook_band_value <= -1 } add = 15 }
+		if = { limit = { has_trait = brave } add = -5 }
+		if = { limit = { has_trait = craven } add = 10 }
+	}
+	min = 0
+}
