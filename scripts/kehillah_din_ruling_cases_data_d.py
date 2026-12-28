@@ -56,7 +56,7 @@ def desc67(f):
     chazzan, gabbai = f
     a = f"{A}, the chazzan," if chazzan else A
     b = f"{B}, the gabbai of the synagogue," if gabbai else B
-    return (f"On the first day of Rosh Hashanah, {a} blew the shofar for the congregation, as he has for twenty "
+    return (f"On the first day of Rosh Hashanah, {a} blew the [kehillah_shofar|E] for the congregation, as he has for twenty "
             f"years. Afterwards {b} held the horn up to the window and showed the court a crack along its length, "
             f"stopped with pitch. {B} says that {A} knew, and that the town did not hear a shofar this year. {A} "
             "says that the crack is old, that the sound was clear, and that the second day is tomorrow.\n\n"
@@ -79,7 +79,7 @@ def desc117(f):
     a = f"{A}, {L}’s cousin," if cousin else A
     she = "she" if cousin else L
     m = "Her family say" if mother_dead else "Her mother says"
-    return (f"{B} is a kohen, a priest of the line of Aaron, and may not marry a divorced woman. He is betrothed "
+    return (f"{B} is a [kehillah_kohen_lower|E], a priest of the line of Aaron, and may not marry a divorced woman. He is betrothed "
             f"to {L}. Now {a} has told the court that {she} was divorced as a child. When she was ten, her father "
             "promised her to a boy in his town, and when the match was broken a scribe wrote a bill of divorce, "
             f"to be safe. {m} that there was never a betrothal, only two fathers’ words over wine, and that the "
@@ -135,7 +135,7 @@ CASES = [
         cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
                      "POSITION = kehillah_office_master_baker_position FEMALE = 0 }"),
               hidden("kehillah_din_d_cast_b_other_house_effect = yes")],
-        desc=(f"The town’s matzah is baked in the oven of {A}, the baker, as it is every year. This year {B} says "
+        desc=(f"The town’s [kehillah_matzah|E] is baked in the oven of {A}, the baker, as it is every year. This year {B} says "
               "that the oven was never heated until it glowed after the winter’s bread, so crumbs of leaven may "
               f"still be burnt into its walls. {A} says that {A_SHE} swept it and fired it all morning. The first "
               "seder is tonight, and every family’s matzah came out of that oven.\n\n"
@@ -245,7 +245,7 @@ CASES = [
                      "POSITION = shochet_kehillah_position FEMALE = 0 }"),
               hidden(OLD_KOHEN_B),
               hidden(MAKE_KOHEN_B)],
-        desc=(f"{B} is a kohen, of the line of Aaron. Whenever a cow is slaughtered he asks the shochet for the "
+        desc=(f"{B} is a [kehillah_kohen_lower|E], of the line of Aaron. Whenever a cow is slaughtered he asks the [kehillah_shochet|E] for the "
               f"foreleg, the cheeks and the maw, which the Torah gives to the priests. {A}, the shochet, says that "
               "nobody here has given them in living memory, and that the butchers set their prices without them. "
               f"{B} has gone without for thirty years. He says that he will not go without any longer.\n\n"
@@ -282,7 +282,7 @@ CASES = [
               hidden(MAKE_KOHEN_B)],
         desc=("A poor stranger died last night, with no family in the town. The burial society must carry him to "
               f"the cemetery outside the walls, and {A}, its gabbai, speaks for it. The only short way runs under "
-              f"{B}’s house, whose upper floor reaches across the lane. {B} is a kohen. He says that if the body "
+              f"{B}’s house, whose upper floor reaches across the lane. {B} is a [kehillah_kohen_lower|E]. He says that if the body "
               "passes under his roof, its impurity enters his house, and he may not stay there. The long way goes "
               "through the gentile market, and this is the day of the fair.\n\n"
               "The court must decide which way the body goes."),

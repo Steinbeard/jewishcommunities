@@ -64,7 +64,7 @@ def desc66(a_who):
 
 
 def desc74(b_who):
-    return (A + ", the community’s scribe, spent a year writing a new Torah scroll, and was paid half in advance. "
+    return (A + ", the community’s scribe, spent a year writing a new [kehillah_sefer_torah|E], and was paid half in advance. "
             "At its first reading, the reader found the Name of God misspelled in the third column. A wrong letter "
             "anywhere else can be scraped away and written again. The Name may never be erased. " + b_who + ", who "
             "keeps the fund that paid for the scroll, wants the money back. " + A + " offers to write the sheet "

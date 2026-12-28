@@ -110,7 +110,7 @@ CASES = [
               hidden("kehillah_din_case7_cast_effect = yes")],
         extras=["captive"],
         desc=("[kbd_captive.GetFirstName], a young man of the community, has been taken captive. The captors ask "
-              "four times the usual ransom. Their agent waits outside the court, and they sail tonight. "
+              "four times the usual [kehillah_ransom|E]. Their agent waits outside the court, and they sail tonight. "
               f"{A} speaks for his family, who have already sold their house. {B} speaks for householders whose own "
               "sons travel the same road: if the town pays four times over, it will be asked again.\n\n"
               "The court must decide what the community will offer."),

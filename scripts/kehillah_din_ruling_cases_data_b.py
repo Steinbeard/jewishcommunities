@@ -85,7 +85,7 @@ CASES = [
         cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = mikvah_attendant_kehillah_position }",
               "if = { limit = { NOT = { exists = scope:kbd_cast_pick } } kehillah_din_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_woman_trigger FEMALE = 100 } }",
               "kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_case15_householder_trigger FEMALE = 0 }"],
-        desc=(f"Last winter {B} paid for a stone channel to join the mikvah’s pool to the rain cistern beside it. "
+        desc=(f"Last winter {B} paid for a stone channel to join the [kehillah_mikvah|E]’s pool to the rain cistern beside it. "
               "Now he says that the pool sinks a finger’s breadth every night, so the channel must be leaking. "
               "If the pool has held too little water, every immersion in it since the frost was void. "
               f"{A}, who keeps the mikvah, says that the pool is full every morning when she opens it, "
@@ -174,7 +174,7 @@ CASES = [
         desc=(f"{A} lent {B} forty silver pieces, and two deeds were written. The Hebrew deed, signed before this "
               "community’s witnesses, asks for the forty and nothing more. The other, sealed in the lord’s court, "
               f"adds two pennies a week on every pound. {A} has now sued on the second. {B} says that a Jew may not "
-              f"take interest from a Jew. {A} says that {B} knew both deeds when {P('b', 'GetSheHe')} took the money, "
+              f"take [kehillah_ribbit_interest|E] from a Jew. {A} says that {B} knew both deeds when {P('b', 'GetSheHe')} took the money, "
               f"and asked for the lord’s seal {P('b', 'GetHerselfHimself')}.\n\n"
               f"The court must decide what {B} pays."),
         answers=[

@@ -99,7 +99,7 @@ CASES = [
         n=11, file="events/kehillah_bet_din_expansion_events.txt", base="011",
         title="The Notched Knife",
         cast=cast(11), extras=["witness"],
-        desc=(f"{A}, the slaughterer, killed three calves this morning for a wedding feast at {B}’s house. {A} broke up "
+        desc=(f"{A}, the [kehillah_slaughterer|E], killed three calves this morning for a wedding feast at {B}’s house. {A} broke up "
               f"the bones with the same knife, and only then saw a notch in its blade. If a bone made the notch, the "
               f"meat is fit. If the hide of a calf made it, no one may eat a bite. {who('witness')} saw the knife too, "
               f"and has already told the neighbors. The guests sit down at sunset.\n\n"
