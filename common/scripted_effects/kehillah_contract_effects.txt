@@ -729,10 +729,20 @@ kehillah_ct_offer_translation_from_effect = {
 		}
 		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
 	}
+	# 2026-12-27: a lord who reads may want a book even at one star.
+	clear_saved_scope = kehillah_sc_rather_a_book
+	if = {
+		limit = { is_ai = no scope:kehillah_ct_lord = { kehillah_ct_bookish_trigger = yes } }
+		random = {
+			chance = 60
+			save_scope_value_as = { name = kehillah_sc_rather_a_book value = yes }
+		}
+	}
 	# A letter only we can read, and the man it names.
 	if = {
 		limit = {
 			scope:kehillah_ct_rung = 1
+			NOT = { exists = scope:kehillah_sc_rather_a_book }
 			scope:kehillah_ct_lord = { any_courtier = { kehillah_ct_toll_man_trigger = yes } }
 		}
 		scope:kehillah_ct_lord = {
@@ -753,49 +763,57 @@ kehillah_ct_offer_translation_from_effect = {
 				}
 			}
 		}
-		random_list = {
-			50 = {
-				# Arabic learning, for a court that reads neither it nor Greek.
-				trigger = {
-					scope:kehillah_ct_lord = {
-						NOT = { faith.religion = religion:islam_religion }
-						NOT = { culture = { has_cultural_pillar = heritage_byzantine } }
+		# 2026-12-27: for a player, a book of the library system. The computer's
+		# communities make one roll, whatever the book.
+		if = {
+			limit = { is_ai = no }
+			kehillah_sc_choose_book_effect = yes
+		}
+		else = {
+			random_list = {
+				50 = {
+					# Arabic learning, for a court that reads neither it nor Greek.
+					trigger = {
+						scope:kehillah_ct_lord = {
+							NOT = { faith.religion = religion:islam_religion }
+							NOT = { culture = { has_cultural_pillar = heritage_byzantine } }
+						}
+					}
+					save_scope_value_as = { name = kehillah_ct_why value = flag:science }
+					random_list = {
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:euclid } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:ptolemy } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:galen } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:hippocrates } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:dioscorides } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_algebra } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_zij } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:kindi } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:jabir } }
+						10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:mashallah } }
 					}
 				}
-				save_scope_value_as = { name = kehillah_ct_why value = flag:science }
-				random_list = {
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:euclid } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:ptolemy } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:galen } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:hippocrates } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:dioscorides } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_algebra } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_zij } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:kindi } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:jabir } }
-					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:mashallah } }
+				50 = {
+					trigger = { exists = scope:kehillah_ct_chaplain }
+					save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
+					scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
 				}
-			}
-			50 = {
-				trigger = { exists = scope:kehillah_ct_chaplain }
-				save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
-				scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
-			}
-			# 2026-12-24: a book somebody here has Read.
-			70 = {
-				trigger = { kehillah_ct_knows_a_book_trigger = yes }
-				kehillah_ct_choose_known_book_effect = yes
-			}
-			# The book his chaplain has heard of.
-			15 = {
-				trigger = {
-					exists = scope:kehillah_ct_chaplain
-					scope:kehillah_ct_lord = { faith.religion = religion:christianity_religion }
-					kehillah_ct_has_toldot_trigger = yes
+				# 2026-12-24: a book somebody here has Read.
+				70 = {
+					trigger = { kehillah_ct_knows_a_book_trigger = yes }
+					kehillah_ct_choose_known_book_effect = yes
 				}
-				save_scope_value_as = { name = kehillah_ct_why value = flag:chaplain_book }
-				save_scope_value_as = { name = kehillah_ct_book value = flag:work_toldot_yeshu }
-				scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
+				# The book his chaplain has heard of.
+				15 = {
+					trigger = {
+						exists = scope:kehillah_ct_chaplain
+						scope:kehillah_ct_lord = { faith.religion = religion:christianity_religion }
+						kehillah_ct_has_toldot_trigger = yes
+					}
+					save_scope_value_as = { name = kehillah_ct_why value = flag:chaplain_book }
+					save_scope_value_as = { name = kehillah_ct_book value = flag:work_toldot_yeshu }
+					scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
+				}
 			}
 		}
 	}
@@ -806,6 +824,8 @@ kehillah_ct_offer_translation_from_effect = {
 			OR = {
 				exists = scope:kehillah_ct_contact
 				scope:kehillah_ct_why = flag:known_book
+				scope:kehillah_ct_why = flag:learned_book
+				AND = { is_ai = no scope:kehillah_ct_why = flag:scripture }
 				scope:kehillah_ct_why = flag:chaplain_book
 			}
 		}
@@ -1542,6 +1562,7 @@ kehillah_ct_completed_effect = {
 	kehillah_job_let_go_effect = yes
 	hidden_effect = {
 		kehillah_job_remember_effect = yes
+		kehillah_sc_completed_effect = yes
 		if = {
 			limit = {
 				exists = task_contract_taker

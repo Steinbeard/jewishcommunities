@@ -11,6 +11,7 @@
 #   .0900 .0901   whoever asked settles up
 #   .0910         the third job done well for the same ruler
 #   .1111-.2491   the scenes: kind (11 to 24), part (1 to 3, 9 = trouble), number
+#   .1411-.1791   stubs: translations and lessons are in kehillah_learned_work_events.txt
 #   .2501-.2504   a loan: what for, on what terms, where it went, the day it is due
 #
 # Which scene comes is in common/scripted_effects/kehillah_job_draw_effects.txt.
@@ -39,9 +40,13 @@ kehillah_job.0001 = {
 			trigger_event = kehillah_work.0245
 		}
 		else_if = {
-			limit = { scope:kehillah_ct = { var:kehillah_job = flag:book } }
-			scope:kehillah_ct = { set_variable = { name = kehillah_job_local value = yes } }
-			kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 3 MAX = 8 }
+			limit = { scope:kehillah_ct = { kehillah_sc_kind_trigger = yes } }
+			kehillah_sc_prepare_effect = yes
+			if = {
+				limit = { kehillah_sc_needs_book_trigger = yes }
+				trigger_event = kehillah_learned.0101
+			}
+			else = { trigger_event = kehillah_job.0012 }
 		}
 		else = { trigger_event = kehillah_job.0012 }
 	}
@@ -207,6 +212,10 @@ kehillah_job.0010 = {
 			triggered_desc = {
 				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:scripture } }
 				desc = kehillah_job.0010.desc_scripture
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:book has_variable = kehillah_sc } }
+				desc = kehillah_job.0010.desc_book
 			}
 			triggered_desc = {
 				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:hebrew } scope:kehillah_ct_person = scope:kehillah_ct_lord }
@@ -1001,6 +1010,17 @@ kehillah_job.0900 = {
 			}
 		}
 		kehillah_ct_pupil_learned_effect = yes
+		scope:kehillah_ct = { complete_task_contract = kehillah_ct_own }
+	}
+	# A translation: somebody else made it, but the lord's word is for all of us.
+	option = {
+		name = kehillah_job.0900.own_book
+		trigger = {
+			scope:kehillah_ct = {
+				var:kehillah_ct_worth >= kehillah_ct_good_worth
+				kehillah_sc_translation_trigger = yes
+			}
+		}
 		scope:kehillah_ct = { complete_task_contract = kehillah_ct_own }
 	}
 	option = {
@@ -2237,1423 +2257,237 @@ kehillah_job.1391 = {
 # --- OUR SCRIPTURES in his language
 kehillah_job.1411 = {
 	type = character_event
-	title = kehillah_job.1411.t
-	desc = kehillah_job.1411.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1411.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1411.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1411.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1411.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1411.c
-		kehillah_job_well_effect = yes
-		kehillah_job_sly_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-		add_piety = medium_piety_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1412 = {
 	type = character_event
-	title = kehillah_job.1412.t
-	desc = kehillah_job.1412.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1412.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1412.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1412.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1412.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1412.c
-		kehillah_job_well_effect = yes
-		kehillah_job_sly_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-		add_piety = medium_piety_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1413 = {
 	type = character_event
-	title = kehillah_job.1413.t
-	desc = kehillah_job.1413.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1413.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1413.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1413.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1413.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1413.c
-		custom_tooltip = kehillah_job_same_tt
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
-		kehillah_job_slow_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1421 = {
 	type = character_event
-	title = kehillah_job.1421.t
-	desc = kehillah_job.1421.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = boredom }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_person ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_person = scope:kehillah_ct_lord }
-		}
-		character = scope:kehillah_ct_person
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1421.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1421.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1421.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1421.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1421.c
-		kehillah_job_well_effect = yes
-		kehillah_job_sly_effect = yes
-		add_piety = minor_piety_loss
-	}
-	option = {
-		name = kehillah_job.1421.d
-		custom_tooltip = kehillah_job_same_tt
-		add_stress = minor_stress_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1422 = {
 	type = character_event
-	title = kehillah_job.1422.t
-	desc = kehillah_job.1422.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = disapproval }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1422.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1422.a WIN = kehillah_job_well_effect LOSE = kehillah_job_1422_a_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1422.b
-		kehillah_job_well_effect = yes
-		scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
-	}
-	option = {
-		name = kehillah_job.1422.c
-		kehillah_job_badly_effect = yes
-		kehillah_job_sly_effect = yes
-		scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
-		add_piety = minor_piety_gain
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1431 = {
 	type = character_event
-	title = kehillah_job.1431.t
-	desc = kehillah_job.1431.desc
-	theme = faith
-	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = schadenfreude }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1431.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1431.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1431.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1431.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1431.c
-		custom_tooltip = kehillah_job_same_tt
-		add_prestige = minor_prestige_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1432 = {
 	type = character_event
-	title = kehillah_job.1432.t
-	desc = kehillah_job.1432.desc
-	theme = faith
-	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = interested }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_person ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_person = scope:kehillah_ct_lord }
-		}
-		character = scope:kehillah_ct_person
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1432.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1432.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1432.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1432.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1432.c
-		custom_tooltip = kehillah_job_same_tt
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1491 = {
 	type = character_event
-	title = kehillah_job.1491.t
-	desc = kehillah_job.1491.desc
-	theme = faith
-	override_background = { reference = study }
-	left_portrait = { character = root animation = shock }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_cynical }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1491.a
-		add_stress = minor_stress_gain
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1491.a WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
-	}
-	option = {
-		name = kehillah_job.1491.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1491.b WIN = kehillah_job_well_effect LOSE = kehillah_job_1491_b_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1491.c
-		kehillah_job_slow_effect = yes
-		custom_tooltip = kehillah_job_same_tt
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 # --- A BOOK, translated at home
 kehillah_job.1511 = {
 	type = character_event
-	title = kehillah_job.1511.t
-	desc = kehillah_job.1511.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_contact ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_contact
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_contact ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1511.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1511.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1511.b
-		kehillah_job_test_effect = { WHO = scope:kehillah_ct_scholar SKILL = learning KEY = kehillah_job.1511.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1511.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_cost_value
-		kehillah_job_well_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1512 = {
 	type = character_event
-	title = kehillah_job.1512.t
-	desc = kehillah_job.1512.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1512.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1512.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1512.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1512.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1512.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		kehillah_job_well_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1513 = {
 	type = character_event
-	title = kehillah_job.1513.t
-	desc = kehillah_job.1513.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1513.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1513.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1513.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1513.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1513.c
-		custom_tooltip = kehillah_job_same_tt
-		add_stress = minor_stress_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1521 = {
 	type = character_event
-	title = kehillah_job.1521.t
-	desc = kehillah_job.1521.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1521.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1521.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1521.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1521.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1521.c
-		custom_tooltip = kehillah_job_same_tt
-		add_piety = minor_piety_gain
-	}
-	option = {
-		name = kehillah_job.1521.d
-		kehillah_job_badly_effect = yes
-		kehillah_job_sly_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1522 = {
 	type = character_event
-	title = kehillah_job.1522.t
-	desc = kehillah_job.1522.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = worry }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1522.a
-		add_stress = minor_stress_gain
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1522.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1522.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1522.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1522.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		kehillah_job_well_effect = yes
-	}
-	option = {
-		name = kehillah_job.1522.d
-		kehillah_job_slow_effect = yes
-		custom_tooltip = kehillah_job_same_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1523 = {
 	type = character_event
-	title = kehillah_job.1523.t
-	desc = kehillah_job.1523.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1523.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1523.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1523.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1523.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1523.c
-		kehillah_job_badly_effect = yes
-		kehillah_job_sly_effect = yes
-		add_stress = minor_stress_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1531 = {
 	type = character_event
-	title = kehillah_job.1531.t
-	desc = kehillah_job.1531.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_scholar animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_ct_pick_scholar_effect = yes
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1531.a
-		add_stress = minor_stress_gain
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1531.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1531.b
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		kehillah_job_well_effect = yes
-	}
-	option = {
-		name = kehillah_job.1531.c
-		kehillah_job_badly_effect = yes
-		kehillah_job_sly_effect = yes
-		kehillah_ct_keep_copy_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1532 = {
 	type = character_event
-	title = kehillah_job.1532.t
-	desc = kehillah_job.1532.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1532.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1532.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1532.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1532.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1532.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		kehillah_job_well_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1591 = {
 	type = character_event
-	title = kehillah_job.1591.t
-	desc = kehillah_job.1591.desc
-	theme = learning
-	override_background = { reference = study }
-	left_portrait = { character = root animation = shock }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1591.a
-		add_stress = minor_stress_gain
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1591.a WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
-	}
-	option = {
-		name = kehillah_job.1591.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1591.b WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
-	}
-	option = {
-		name = kehillah_job.1591.c
-		kehillah_job_badly_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 # --- HEBREW LESSONS
 kehillah_job.1611 = {
 	type = character_event
-	title = kehillah_job.1611.t
-	desc = kehillah_job.1611.desc
-	theme = education
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1611.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1611.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1611.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1611.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1611.c
-		kehillah_job_slow_effect = yes
-		kehillah_job_well_effect = yes
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1612 = {
 	type = character_event
-	title = kehillah_job.1612.t
-	desc = kehillah_job.1612.desc
-	theme = education
-	override_background = { reference = bp2_nursery }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1612.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1612.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1612.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1612.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1612.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		kehillah_job_well_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1621 = {
 	type = character_event
-	title = kehillah_job.1621.t
-	desc = kehillah_job.1621.desc
-	theme = education
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = disbelief }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1621.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1621.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1621.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1621.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1621.c
-		add_stress = minor_stress_gain
-		kehillah_job_well_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1622 = {
 	type = character_event
-	title = kehillah_job.1622.t
-	desc = kehillah_job.1622.desc
-	theme = education
-	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_job_x animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_person ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_person = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_person
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_job_pick_courtier_effect = { HOST = scope:kehillah_ct_lord }
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1622.a
-		kehillah_job_test_effect = { WHO = root SKILL = martial KEY = kehillah_job.1622.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1622.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1622.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1622.c
-		custom_tooltip = kehillah_job_same_tt
-		add_stress = minor_stress_gain
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1623 = {
 	type = character_event
-	title = kehillah_job.1623.t
-	desc = kehillah_job.1623.desc
-	theme = education
-	override_background = { reference = corridor_day }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_cynical }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_x ?= { is_alive = yes }
-			NOT = { scope:kehillah_job_x = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_job_x
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_job_pick_courtier_effect = { HOST = scope:kehillah_ct_lord }
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1623.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1623.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1623.b
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1623.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1623.c
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1623.c WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1631 = {
 	type = character_event
-	title = kehillah_job.1631.t
-	desc = kehillah_job.1631.desc
-	theme = education
-	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = worry }
-	right_portrait = { character = scope:kehillah_ct_person animation = fear }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1631.a
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1631.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1631.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1631.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1631.c
-		custom_tooltip = kehillah_job_same_tt
-		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1632 = {
 	type = character_event
-	title = kehillah_job.1632.t
-	desc = kehillah_job.1632.desc
-	theme = education
-	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1632.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1632.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1632.b
-		kehillah_job_sly_effect = yes
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1632.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1632.c
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1632.c WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1691 = {
 	type = character_event
-	title = kehillah_job.1691.t
-	desc = kehillah_job.1691.desc
-	theme = education
-	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = shock }
-	right_portrait = { character = scope:kehillah_ct_person animation = happiness }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_x ?= { is_alive = yes }
-			NOT = { scope:kehillah_job_x = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_job_x
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_job_pick_courtier_effect = { HOST = scope:kehillah_ct_lord }
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1691.a
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1691.a WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
-	}
-	option = {
-		name = kehillah_job.1691.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1691.b WIN = kehillah_job_well_effect LOSE = kehillah_job_1691_b_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1691.c
-		kehillah_job_badly_effect = yes
-		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 30 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 # --- A CHILD'S LESSONS
 kehillah_job.1711 = {
 	type = character_event
-	title = kehillah_job.1711.t
-	desc = kehillah_job.1711.desc
-	theme = education
-	override_background = { reference = docks }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = interested }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1711.a
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1711.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1711.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1711.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1711.c
-		custom_tooltip = kehillah_job_same_tt
-		kehillah_job_sly_effect = yes
-		add_stress = minor_stress_loss
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1712 = {
 	type = character_event
-	title = kehillah_job.1712.t
-	desc = kehillah_job.1712.desc
-	theme = education
-	override_background = { reference = bp2_nursery }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = schadenfreude }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1712.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1712.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1712.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1712.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1712.c
-		kehillah_job_well_effect = yes
-		kehillah_job_hard_effect = yes
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1721 = {
 	type = character_event
-	title = kehillah_job.1721.t
-	desc = kehillah_job.1721.desc
-	theme = education
-	override_background = { reference = bp2_nursery }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = boredom }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1721.a
-		kehillah_job_test_effect = { WHO = root SKILL = martial KEY = kehillah_job.1721.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1721.b
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1721.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1721.c
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1721.c WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1722 = {
 	type = character_event
-	title = kehillah_job.1722.t
-	desc = kehillah_job.1722.desc
-	theme = education
-	override_background = { reference = garden }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = sadness }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1722.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1722.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1722.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1722.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1722.c
-		custom_tooltip = kehillah_job_same_tt
-		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1723 = {
 	type = character_event
-	title = kehillah_job.1723.t
-	desc = kehillah_job.1723.desc
-	theme = education
-	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = rage }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_x ?= { is_alive = yes }
-			NOT = { scope:kehillah_job_x = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_job_x
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_job_pick_courtier_effect = { HOST = scope:kehillah_ct_lord }
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1723.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1723.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1723.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1723.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1723.c
-		kehillah_job_well_effect = yes
-		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1731 = {
 	type = character_event
-	title = kehillah_job.1731.t
-	desc = kehillah_job.1731.desc
-	theme = education
-	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_person ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_person = scope:kehillah_ct_lord }
-		}
-		character = scope:kehillah_ct_person
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1731.a
-		kehillah_job_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_job.1731.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1731.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1731.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1731.c
-		custom_tooltip = kehillah_job_same_tt
-		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1732 = {
 	type = character_event
-	title = kehillah_job.1732.t
-	desc = kehillah_job.1732.desc
-	theme = education
-	override_background = { reference = feast }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = worry }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1732.a
-		kehillah_job_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_job.1732.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1732.b
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1732.b WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1732.c
-		kehillah_job_badly_effect = yes
-		add_prestige = minor_prestige_gain
-		add_stress = minor_stress_loss
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 kehillah_job.1791 = {
 	type = character_event
-	title = kehillah_job.1791.t
-	desc = kehillah_job.1791.desc
-	theme = education
-	override_background = { reference = bp2_nursery }
-	left_portrait = { character = root animation = shock }
-	right_portrait = { character = scope:kehillah_ct_person animation = schadenfreude }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_x ?= { is_alive = yes }
-			NOT = { scope:kehillah_job_x = scope:kehillah_ct_person }
-		}
-		character = scope:kehillah_job_x
-	}
-	lower_left_portrait = {
-		trigger = {
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
-			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
-		}
-		character = scope:kehillah_ct_lord
-	}
-	trigger = {
-		kehillah_ct_chain_trigger = yes
-		scope:kehillah_ct_person ?= { is_alive = yes }
-	}
-	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = {
-		hidden_effect = {
-			kehillah_job_pick_courtier_effect = { HOST = scope:kehillah_ct_lord }
-		}
-		kehillah_job_show_effect = yes
-	}
-	option = {
-		name = kehillah_job.1791.a
-		kehillah_job_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_job.1791.a WIN = kehillah_job_well_effect LOSE = kehillah_job_1791_a_lost_effect }
-	}
-	option = {
-		name = kehillah_job.1791.b
-		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.1791.b WIN = kehillah_job_well_effect LOSE = kehillah_job_badly_effect }
-	}
-	option = {
-		name = kehillah_job.1791.c
-		trigger = {
-			treasury_or_gold >= kehillah_ct_small_cost_value
-		}
-		show_as_unavailable = { always = yes }
-		remove_treasury_or_gold = kehillah_ct_small_cost_value
-		custom_tooltip = kehillah_job_same_tt
-	}
-	after = {
-		kehillah_job_onward_effect = yes
-	}
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_ct_chain_trigger = yes }
+	immediate = { trigger_event = { id = kehillah_job.0004 days = 1 } }
 }
 # --- THE SICKBED: our healer and I
 kehillah_job.1811 = {

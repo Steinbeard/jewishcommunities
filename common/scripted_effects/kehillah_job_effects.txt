@@ -35,7 +35,7 @@ kehillah_job_prepare_effect = {
 	}
 	kehillah_job_find_place_effect = yes
 	if = {
-		limit = { scope:kehillah_ct = { NOT = { var:kehillah_job = flag:book } } }
+		limit = { scope:kehillah_ct = { NOT = { var:kehillah_ct_why ?= flag:chaplain_book } } }
 		scope:kehillah_ct = { set_variable = { name = kehillah_job_asked value = yes } }
 	}
 }
@@ -307,7 +307,7 @@ kehillah_job_find_place_effect = {
 		scope:kehillah_ct_lord.domicile.domicile_location = { save_scope_as = kehillah_job_at }
 	}
 	else_if = {
-		limit = { scope:kehillah_ct = { var:kehillah_job = flag:book } }
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why ?= flag:chaplain_book } }
 		domicile.domicile_location = { save_scope_as = kehillah_job_at }
 	}
 	else = { scope:kehillah_ct_lord.capital_province = { save_scope_as = kehillah_job_at } }
@@ -460,6 +460,14 @@ kehillah_job_man_sets_out_effect = {
 	scope:kehillah_ct = {
 		set_variable = { name = kehillah_ct_traveller value = scope:kehillah_ct_sent }
 		set_variable = { name = kehillah_job_sent value = scope:kehillah_ct_sent }
+	}
+	# Nobody is sent for the book first: the copy at the court has to do.
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_sc_to_library } }
+		scope:kehillah_ct = {
+			remove_variable = kehillah_sc_to_library
+			set_variable = { name = kehillah_job_at value = scope:kehillah_ct_lord.capital_province }
+		}
 	}
 	scope:kehillah_ct.var:kehillah_job_at = { save_scope_as = kehillah_job_at }
 	if = {
@@ -690,7 +698,16 @@ kehillah_job_play_next_effect = {
 		kehillah_job_stay_effect = yes
 	}
 	clear_saved_scope = kehillah_job_x
+	# 2026-12-27: translations and lessons have windows of their own.
 	if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_own_work_trigger = yes } }
+		kehillah_sc_play_next_effect = yes
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { kehillah_sc_old_shape_trigger = yes } }
+		kehillah_sc_old_shape_effect = yes
+	}
+	else_if = {
 		limit = { scope:kehillah_ct = { has_variable = kehillah_job_trouble_next } }
 		scope:kehillah_ct = {
 			remove_variable = kehillah_job_trouble_next
@@ -793,10 +810,6 @@ kehillah_job_step_effect = {
 		if = {
 			limit = { scope:kehillah_ct = { kehillah_job_moves_on_trigger = yes } }
 			kehillah_job_move_on_effect = yes
-		}
-		else_if = {
-			limit = { scope:kehillah_ct = { var:kehillah_job = flag:book var:kehillah_job_stage <= 3 } }
-			kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 25 MAX = 40 }
 		}
 		else = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 8 MAX = 15 } }
 	}
@@ -1228,8 +1241,12 @@ kehillah_job_own_effect = {
 			add_prestige = major_prestige_gain
 			kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord }
 		}
+		else_if = {
+			limit = { scope:kehillah_ct = { kehillah_sc_translation_trigger = yes } }
+			kehillah_sc_own_protection_effect = yes
+		}
 		else = {
-			# A physician, a translator of books: the lord speaks well of us.
+			# A physician: the lord speaks well of us.
 			kehillah_job_outlook_better_effect = yes
 			add_prestige = medium_prestige_gain
 		}
