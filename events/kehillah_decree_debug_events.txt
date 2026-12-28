@@ -3,6 +3,10 @@
 # Portraits under an enforced decree, at once and under any lord (docs/implementation/2026-12-28-decree-headgear.md):
 # .4 the badge, yellow hats; .5 the ghiyar, yellow turbans; .6 lifts either; .7 red hats; .8 saffron hats;
 # .9 exempts the leader's household from the one in force.
+# How an enforced decree ends (docs/implementation/2026-12-28-decree-repeal.md). .10 to .13 first enforce
+# the badge if nothing is enforced:
+# .10 the lord dies, and his heir reviews it; .11 (as a lord with a community under him) your review of
+# an inherited decree; .12 a petition may be sent now; .13 the lord has thought well of you for years.
 namespace = kehillah_decree_debug
 
 kehillah_decree_debug.1 = {
@@ -44,10 +48,15 @@ kehillah_decree_debug.3 = {
 }
 
 scripted_effect kehillah_decree_debug_enforce_effect = {
-	kehillah_badge_lift_effect = yes
-	primary_title = { set_variable = { name = kehillah_badge value = yes years = 30 } }
-	add_character_modifier = { modifier = kehillah_badge_modifier years = 30 }
-	kehillah_badge_dress_effect = { DRESS = $DRESS$ YEARS = 30 }
+	kehillah_dr_lift_effect = yes
+	primary_title = { set_variable = { name = kehillah_badge value = yes years = kehillah_decree_years_middle } }
+	add_character_modifier = { modifier = kehillah_badge_modifier years = kehillah_decree_years_middle }
+	kehillah_badge_dress_effect = { DRESS = $DRESS$ YEARS = kehillah_decree_years_middle }
+	kehillah_dr_begin_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_dr_now }
+		primary_title = { set_variable = { name = kehillah_dr_issuer value = scope:kehillah_dr_now } }
+	}
 	debug_log = "kehillah_decree_debug: enforced, $DRESS$"
 }
 kehillah_decree_debug.4 = {
@@ -64,6 +73,7 @@ kehillah_decree_debug.5 = {
 	trigger = { government_has_flag = government_is_kehillah }
 	immediate = {
 		kehillah_decree_debug_enforce_effect = { DRESS = turban_yellow }
+		primary_title = { set_variable = { name = kehillah_dr_ghiyar value = yes } }
 	}
 }
 kehillah_decree_debug.6 = {
@@ -71,7 +81,7 @@ kehillah_decree_debug.6 = {
 	hidden = yes
 	trigger = { government_has_flag = government_is_kehillah }
 	immediate = {
-		kehillah_badge_lift_effect = yes
+		kehillah_dr_lift_effect = yes
 		debug_log = "kehillah_decree_debug.6: lifted"
 	}
 }
@@ -98,8 +108,107 @@ kehillah_decree_debug.9 = {
 	immediate = {
 		if = {
 			limit = { primary_title = { has_variable = kehillah_badge_dress } }
-			kehillah_badge_exempt_household_effect = { YEARS = 30 }
+			kehillah_badge_exempt_household_effect = { YEARS = kehillah_decree_years_middle }
 			debug_log = "kehillah_decree_debug.9: household exempt"
 		}
+	}
+}
+
+# Scope: a community leader. Something to end.
+scripted_effect kehillah_decree_debug_ensure_effect = {
+	if = {
+		limit = { NOT = { kehillah_dr_standing_trigger = yes } }
+		kehillah_decree_debug_enforce_effect = { DRESS = hat_yellow }
+	}
+	else_if = {
+		limit = { NOT = { primary_title = { has_variable = kehillah_dr_lord } } }
+		kehillah_dr_begin_effect = yes
+	}
+}
+# The real path: his titles pass, on_title_gain sees it, and the heir reviews it two weeks later.
+kehillah_decree_debug.10 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		kehillah_decree_debug_ensure_effect = yes
+		domicile.domicile_location.county.holder.top_liege ?= {
+			if = {
+				limit = { is_ai = yes }
+				debug_log = "kehillah_decree_debug.10: the lord dies"
+				death = { death_reason = death_natural_causes }
+			}
+			else = { debug_log = "kehillah_decree_debug.10: the lord is a player; nothing done" }
+		}
+	}
+}
+# Play the lord. One community under him has a decree that another lord made.
+kehillah_decree_debug.11 = {
+	type = character_event
+	hidden = yes
+	trigger = { NOT = { government_has_flag = government_is_kehillah } }
+	immediate = {
+		save_scope_as = kehillah_dr_debug_lord
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					government_has_flag = government_is_kehillah
+					domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_dr_debug_lord
+				}
+			}
+			holder = { save_scope_as = kehillah_dr_debug_leader }
+		}
+		if = {
+			limit = { exists = scope:kehillah_dr_debug_leader }
+			scope:kehillah_dr_debug_leader = {
+				kehillah_decree_debug_ensure_effect = yes
+				# Not the player: any other character will do.
+				primary_title = {
+					set_variable = { name = kehillah_dr_lord value = scope:kehillah_dr_debug_leader }
+					set_variable = { name = kehillah_dr_issuer value = scope:kehillah_dr_debug_leader }
+				}
+				trigger_event = kehillah_decree_repeal.0002
+			}
+			debug_log = "kehillah_decree_debug.11: review sent"
+		}
+		else = { debug_log = "kehillah_decree_debug.11: no community under this ruler" }
+	}
+}
+kehillah_decree_debug.12 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		kehillah_decree_debug_ensure_effect = yes
+		primary_title = { remove_variable = kehillah_dr_wait }
+		debug_log = "kehillah_decree_debug.12: a petition may be sent"
+	}
+}
+# The yearly check itself, with the count one short and the lord's opinion raised.
+kehillah_decree_debug.13 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = {
+		kehillah_decree_debug_ensure_effect = yes
+		save_scope_as = kehillah_dr_debug_leader
+		domicile.domicile_location.county.holder.top_liege ?= {
+			add_opinion = { target = scope:kehillah_dr_debug_leader modifier = pleased_opinion opinion = 100 }
+			add_opinion = { target = scope:kehillah_dr_debug_leader modifier = kehillah_physician_saved_opinion }
+		}
+		primary_title = {
+			set_variable = {
+				name = kehillah_dr_good_years
+				value = {
+					value = kehillah_dr_good_years_needed
+					subtract = 1
+				}
+			}
+		}
+		kehillah_dr_yearly_effect = yes
+		debug_log = "kehillah_decree_debug.13: a good year counted"
+		debug_log_scopes = yes
 	}
 }
