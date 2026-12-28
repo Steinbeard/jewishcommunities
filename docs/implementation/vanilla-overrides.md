@@ -48,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (160)
+## Single definitions (191)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -69,6 +69,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_spymaster_tasks.txt` | `task_support_schemes` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_steward_tasks.txt` | `task_collect_taxes`, `task_develop_county`, `task_promote_culture`, `task_accept_culture`, `task_convince_dejure` | - |
 | `common/culture/cultures/kehillah_israelite_cultures_patch.txt` | `common/culture/cultures/00_israelite.txt` | `ashkenazi`, `sephardi`, `kochinim`, `bavlim`, `radhanite` | - |
+| `common/culture/name_equivalency/kehillah_names.txt` | `common/culture/name_equivalency/00_names.txt` | `aaron_male`, `abraham_male`, `elias_male`, `enoch_male`, `gabriel_male`, `isaac_male`, `isaiah_male`, `ismail_male`, `jeremiah_male`, `jesse_male`, `job_male`, `john_male`, `jonas_male`, `joseph_male`, `joshua_male`, `lazarus_male`, `manasseh_male`, `matthew_male`, `moses_male`, `raphael_male`, `reuben_male`, `samuel_male`, `solomon_male`, `thobias_male`, `zachary_male`, `anna_female`, `elisabeth_female`, `eva_female`, `judith_female`, `maria_female`, `rebecca_female` | - |
 | `common/culture/name_lists/kehillah_israelite_names.txt` | `common/culture/name_lists/00_israelite.txt` | `name_list_ashkenazi`, `name_list_sephardi`, `name_list_radhanite` | - |
 | `common/culture/name_lists/kehillah_khazar_kabarism_patch.txt` | `common/culture/name_lists/00_turkic.txt` | `name_list_khazar` | - |
 | `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
@@ -154,7 +155,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (157)
+## Localization keys (158)
 
 English text of vanilla's that this mod replaces.
 
@@ -164,7 +165,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/ha_levi_dynasty_names_l_english.yml` | `localization/english/historical_characters_l_english.yml` | `dynn_Gaon` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ce1/ce1_feast_l_english.yml` | `feast.7205.b` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/dlc/ep2/pulse actions/feast_pulse_actions_l_english.yml` | `excellent_food_title` | - |
-| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activities_l_english.yml` | `activity_feast_desc`, `activity_feast_courtly_opinion_desc`, `activity_invite_rule_fellow_vassals` | - |
+| `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activities_l_english.yml` | `activity_feast_desc`, `activity_feast_amenity_effect`, `activity_feast_courtly_opinion_desc`, `activity_invite_rule_fellow_vassals` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/activity_pulse_actions_l_english.yml` | `activity_pulse_action_lauded_food`, `activity_pulse_action_guest_of_honor_impressed`, `activity_pulse_action_ridiculed_food` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_alex_l_english.yml` | `feast_default_alex.200.desc` | - |
 | `localization/english/replace/jewish_holiday_feast_vanilla_l_english.yml` | `localization/english/event_localization/activities/feast_default_events_l_english.yml` | `feast_default.9002.desc_roughed_up`, `feast_default.8001.desc.compassionate`, `feast_default.1007.a` | - |

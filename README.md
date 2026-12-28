@@ -46,11 +46,11 @@ Captured in a 20-year playthrough of the Worms 1066 start (see the [soak report]
 
 The 1066 bookmark offers three ways to play:
 
-- **Isaac ben Eliezer ha-Levi, Rav of Worms**: leads a well-established Rhineland community with
+- **Yitzhak ben Eliezer ha-Levi, Rav of Worms**: leads a well-established Rhineland community with
   its own yeshiva.
 - **Shlomo Yitzhaki (Rashi), the Scholar of Troyes**: young, learned, and rabbi of a small, poor
   community in Champagne.
-- **Yosef ben Menahem, the Financier of Rouen**: a landless trader with no community of his own.
+- **Yosef ben Menachem, the Financier of Rouen**: a landless trader with no community of his own.
   After the Norman Conquest he can found a community in England and lend money to the new king.
 
 ## Features

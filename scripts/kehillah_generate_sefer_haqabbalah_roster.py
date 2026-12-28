@@ -45,10 +45,10 @@ SRC_EXIL = 'https://en.wikipedia.org/wiki/Exilarch'
 # extras: birth, death, father, kohen, levite, note
 # ---------------------------------------------------------------------------
 SURA = [
-    (9000715, 'Hanina', '689', '694', {}),
+    (9000715, 'Chanina', '689', '694', {}),
     (9000716, 'Hillai', '694', '712', {}),
-    (9000717, 'Jacob', '712', '730', {}),
-    (9000718, 'Samuel', '730', '748', {}),
+    (9000717, 'Yaakov', '712', '730', {}),
+    (9000718, 'Shmuel', '730', '748', {}),
     (9000719, 'Mari', '748', '756', {'kohen': 1}),
     (9000720, 'Aha', '756', '757', {}),
     (9000721, 'Yehudai', '757', '761', {}),
@@ -57,68 +57,68 @@ SURA = [
     (9000724, 'Mari', '774', '778', {'levite': 1}),
     (9000725, 'Bebai', '778', '789', {'levite': 1}),
     (9000726, 'Hilai', '789', '798', {}),
-    (9000727, 'Jacob', '798', '810', {'kohen': 1}),
-    (9000728, 'Zadok', '810', '812', {}),
+    (9000727, 'Yaakov', '798', '810', {'kohen': 1}),
+    (9000728, 'Tzadok', '810', '812', {}),
     (9000729, 'Hilai', '812', '816', {}),
     (9000731, 'Kimoi', '816', '820', {}),
     (9000732, 'Mesharsheya', '820', '830', {}),
     (9000733, 'Kohen Tzedek', '832', '843', {}),
     (9000734, 'Sar Shalom', '843', '853', {}),
     (9000735, 'Natronai', '853', '861', {}),
-    (9000737, 'Nahshon', '872', '879', {}),
-    (9000738, 'Zemah', '879', '886', {}),
+    (9000737, 'Nachshon', '872', '879', {}),
+    (9000738, 'Tzemach', '879', '886', {}),
     (9000740, 'Hai', '886', '896', {}),
     (9000741, 'Hilai', '896', '904', {}),
     (9000742, 'Shalom', '904', '911', {}),
-    (9000743, 'Jacob', '911', '924', {}),
+    (9000743, 'Yaakov', '911', '924', {}),
     (9000744, 'Yom Tov', '924', '928', {}),
-    (9000746, 'Zemah', '990', '998', {'note': 'Zemah Tzedek ben Paltoi; the staged roster dates him c. 990-998'}),
-    (9000747, 'Samuel', '998', '1013', {'birth': 950, 'death': '1013.7.1', 'note': 'Samuel ben Hophni; 1013 is the conventional death year'}),
+    (9000746, 'Tzemach', '990', '998', {'note': 'Zemah Tzedek ben Paltoi; the staged roster dates him c. 990-998'}),
+    (9000747, 'Shmuel', '998', '1013', {'birth': 950, 'death': '1013.7.1', 'note': 'Samuel ben Hophni; 1013 is the conventional death year'}),
     (9000748, 'Dosa', '1013', '1018', {'birth': 938, 'father': 9000224, 'note': 'Dosa ben Saadia; son of Saadia Gaon'}),
-    (9000749, 'Israel', '1018', '1033', {'birth': 980, 'father': 9000747, 'kohen': 1, 'note': 'Israel ha-Kohen, son of Samuel ben Hophni'}),
+    (9000749, 'Yisrael', '1018', '1033', {'birth': 980, 'father': 9000747, 'kohen': 1, 'note': 'Israel ha-Kohen, son of Samuel ben Hophni'}),
 ]
 
 PUMB = [
     (9000819, 'Huna', '689', '700', {}),
-    (9000820, 'Hiyya', '700', '710', {}),
+    (9000820, 'Chiya', '700', '710', {}),
     (9000821, 'Rabya', '710', '719', {}),
     (9000822, 'Natronai', '719', '730', {}),
-    (9000823, 'Judah', '730', '739', {}),
-    (9000824, 'Joseph', '739', '748', {}),
-    (9000825, 'Samuel', '748', '755', {}),
+    (9000823, 'Yehuda', '730', '739', {}),
+    (9000824, 'Yosef', '739', '748', {}),
+    (9000825, 'Shmuel', '748', '755', {}),
     (9000826, 'Natroi', '755', '761', {}),
-    (9000827, 'Abraham', '761', '761.7.1', {'birth': 705, 'note': 'Abraham Kahana; the staged roster gives only c. 761, so the year is split with Dodai'}),
+    (9000827, 'Avraham', '761', '761.7.1', {'birth': 705, 'note': 'Abraham Kahana; the staged roster gives only c. 761, so the year is split with Dodai'}),
     (9000828, 'Dodai', '761.7.1', '767', {'birth': 700}),
-    (9000829, 'Hananya', '767', '771', {}),
+    (9000829, 'Chananya', '767', '771', {}),
     (9000830, 'Malka', '771', '773', {}),
     (9000831, 'Rabba', '773', '782', {'father': 9000828}),
     (9000832, 'Shinwai', '782', '782.7.1', {'note': 'staged roster gives only 782; the year is split with Haninai'}),
     (9000833, 'Haninai', '782.7.1', '786', {'father': 9000827}),
     (9000834, 'Huna', '786', '788', {'levite': 1}),
-    (9000835, 'Manasseh', '788', '796', {}),
-    (9000836, 'Isaiah', '796', '798', {'levite': 1}),
-    (9000837, 'Joseph', '798', '804', {}),
+    (9000835, 'Menashe', '788', '796', {}),
+    (9000836, 'Yeshayahu', '796', '798', {'levite': 1}),
+    (9000837, 'Yosef', '798', '804', {}),
     (9000838, 'Kahana', '804', '810', {}),
     (9000839, 'Abumai', '810', '814', {}),
-    (9000840, 'Joseph', '814', '816', {}),
-    (9000841, 'Abraham', '816', '828', {}),
-    (9000842, 'Joseph', '828', '833', {}),
-    (9000843, 'Isaac', '833', '839', {}),
-    (9000844, 'Joseph', '839', '841', {}),
+    (9000840, 'Yosef', '814', '816', {}),
+    (9000841, 'Avraham', '816', '828', {}),
+    (9000842, 'Yosef', '828', '833', {}),
+    (9000843, 'Yitzhak', '833', '839', {}),
+    (9000844, 'Yosef', '839', '841', {}),
     (9000845, 'Paltoi', '841', '858', {}),
     (9000846, 'Aha', '858', '858.7.1', {'note': 'staged roster gives only 858; the year is split with Menahem'}),
-    (9000847, 'Menahem', '858.7.1', '860', {}),
-    (9000848, 'Mattithiah', '860', '869', {'kohen': 1, 'note': 'his title record is cut at 866.12.31 so the 867 bookmark starts with the office vacant'}),
+    (9000847, 'Menachem', '858.7.1', '860', {}),
+    (9000848, 'Matityahu', '860', '869', {'kohen': 1, 'note': 'his title record is cut at 866.12.31 so the 867 bookmark starts with the office vacant'}),
     (9000849, 'Abba', '869', '872', {}),
-    (9000850, 'Zemah', '872', '889', {'father': 9000845}),
+    (9000850, 'Tzemach', '872', '889', {'father': 9000845}),
     (9000851, 'Hai', '889', '896', {'note': 'Hai ben David; the roster gives c. 889/890 and a source inconsistency'}),
     (9000852, 'Kimoi', '896', '905', {'birth': 835}),
     (9000853, 'Mebasser', '918', '926', {'birth': 862, 'father': 9000852}),
     (9000854, 'Kohen Tzedek', '926', '936', {'birth': 869}),
-    (9000855, 'Zemah', '936', '938', {'birth': 887}),
-    (9000856, 'Hananiah', '938', '943', {'birth': 875}),
-    (9000857, 'Aaron', '943', '960', {}),
-    (9000858, 'Nehemiah', '960', '968', {'father': 9000854}),
+    (9000855, 'Tzemach', '936', '938', {'birth': 887}),
+    (9000856, 'Chananya', '938', '943', {'birth': 875}),
+    (9000857, 'Aharon', '943', '960', {}),
+    (9000858, 'Nechemya', '960', '968', {'father': 9000854}),
     (9000859, 'Sherira', '968', '1004', {'birth': 906, 'death': '1006.7.1', 'father': 9000856, 'note': 'Sherira, author of the Iggeret; 906-1006 are the conventional dates'}),
     (9000860, 'Hai', '1004', '1038', {'birth': 939, 'death': '1038.7.1', 'father': 9000859, 'note': 'Hai ben Sherira, last great Gaon; 939-1038 are the conventional dates'}),
 ]
@@ -126,7 +126,7 @@ PUMB = [
 # The Exilarchate's full succession is authored separately in history/titles.
 EXIL = [
     (9000597, 'David', '921', '940', {'birth': 890, 'father': 9003210, 'dynasty': 9000064, 'note': 'David ben Zakkai, who clashed with Saadia Gaon'}),
-    (9000599, 'Judah', None, None, {'birth': 910, 'death': '941.2.1', 'father': 9000597, 'dynasty': 9000064}),
+    (9000599, 'Yehuda', None, None, {'birth': 910, 'death': '941.2.1', 'father': 9000597, 'dynasty': 9000064}),
     (9000603, 'David', None, None, {'birth': 958, 'death': '1017.7.1', 'father': 9000604, 'dynasty': 9000064,
                                     'note': 'David ben Hezekiah, father of the final Pumbedita Gaon'}),
 ]
@@ -135,14 +135,14 @@ HEZEKIAH = 9002053  # existing live character; gets father = 9000603 and holds B
 # Standalone figures: id, name, culture, birth, death, extras, role text
 OTHERS = [
     (9003001, 'Gershom', 'ashkenazi', 960, 1028, {'note': 'Rabbenu Gershom Me\'or ha-Golah; Mainz academy c. 1000 (estimated start)'}, 'Mainz', 'Rabbenu Gershom, "Light of the Exile"'),
-    (9003002, 'Simeon', 'ashkenazi', 988, 1010, {'father': 9003001, 'note': 'son who left the faith in the traditional account; Gershom mourned him'}, 'Mainz', 'Gershom\'s son Simeon'),
+    (9003002, 'Shimon', 'ashkenazi', 988, 1010, {'father': 9003001, 'note': 'son who left the faith in the traditional account; Gershom mourned him'}, 'Mainz', 'Gershom\'s son Simeon'),
     (9003003, 'Eliezer', 'ashkenazi', 992, 1055, {'father': 9003001}, 'Mainz', 'Gershom\'s son Eliezer'),
-    (9003004, 'Jacob', 'ashkenazi', 990, 1064, {'note': 'Jacob ben Yakar, Rashi\'s teacher; his successor at Worms is Isaac ha-Levi (9000002)'}, 'Worms', 'Jacob ben Yakar, teacher of Rashi'),
+    (9003004, 'Yaakov', 'ashkenazi', 990, 1064, {'note': 'Jacob ben Yakar, Rashi\'s teacher; his successor at Worms is Isaac ha-Levi (9000002)'}, 'Worms', 'Jacob ben Yakar, teacher of Rashi'),
     (9003005, 'kehillah_sefer_author_menahem_ben_saruq', 'sephardi', 910, 970, {'note': 'Menahem ben Saruq, secretary to Hasdai ibn Shaprut and author of the Mahberet'}, 'Cordoba', 'Menahem ben Saruq'),
     (9003006, 'Dunash', 'sephardi', 920, 990, {'note': 'Dunash ibn Labrat, poet and grammarian who answered Menahem'}, 'Cordoba', 'Dunash ibn Labrat'),
-    (9003007, 'Judah', 'sephardi', 945, 1000, {'note': 'Judah ben David Hayyuj, founder of Hebrew grammar by the triliteral root'}, 'Cordoba', 'Judah Hayyuj'),
-    (9003008, 'Jonah', 'sephardi', 990, 1050, {'note': 'Jonah ibn Janah, grammarian and physician'}, 'Zaragoza', 'Jonah ibn Janah'),
-    (9003009, 'Joseph', 'sephardi', 930, 1010, {'note': 'Joseph ibn Abitur, who left Merida for the east'}, 'Cordoba', 'Joseph ibn Abitur'),
+    (9003007, 'Yehuda', 'sephardi', 945, 1000, {'note': 'Judah ben David Hayyuj, founder of Hebrew grammar by the triliteral root'}, 'Cordoba', 'Judah Hayyuj'),
+    (9003008, 'Yonah', 'sephardi', 990, 1050, {'note': 'Jonah ibn Janah, grammarian and physician'}, 'Zaragoza', 'Jonah ibn Janah'),
+    (9003009, 'Yosef', 'sephardi', 930, 1010, {'note': 'Joseph ibn Abitur, who left Merida for the east'}, 'Cordoba', 'Joseph ibn Abitur'),
 ]
 
 # Existing characters the Sefer chain needs, for the tracker and the title blocks only.
@@ -159,8 +159,8 @@ TRAITS_F = [
     ('compassionate', 'patient', 'content'), ('generous', 'gregarious', 'trusting'), ('calm', 'patient', 'forgiving'),
     ('honest', 'diligent', 'humble'), ('content', 'generous', 'compassionate'), ('patient', 'shy', 'honest'),
 ]
-FEMALE_NAMES = ['Hannah', 'Rachel', 'Miriam', 'Sarah', 'Rivka', 'Leah', 'Esther', 'Tamar', 'Yocheved', 'Devorah',
-                'Naomi', 'Dinah', 'Shifra', 'Abigail', 'Zipporah']
+FEMALE_NAMES = ['Chana', 'Rachel', 'Miriam', 'Sarah', 'Rivka', 'Leah', 'Ester', 'Tamar', 'Yocheved', 'Devorah',
+                'Naomi', 'Dina', 'Shifra', 'Avigayil', 'Tzipora']
 
 
 def year(text):
@@ -351,7 +351,7 @@ def father_court_1066(fid):
 # New fathers with children among the new people, plus existing fathers lacking wives.
 father_ids = set(p.father for p in people.values() if p.father)
 # Gershom's wife is added explicitly through children; Dunash gets a wife and son below.
-dunash_son = Person(9003010, 'Isaac', 'sephardi')
+dunash_son = Person(9003010, 'Yitzhak', 'sephardi')
 dunash_son.birth, dunash_son.death, dunash_son.father = 950, '1015.7.1', 9003006
 dunash_son.note = 'son named in Dunash\'s wife\'s poem; his name is invented'
 dunash_son.learning, dunash_son.kind = 2, 'other'

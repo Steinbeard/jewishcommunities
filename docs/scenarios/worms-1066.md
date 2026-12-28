@@ -37,7 +37,7 @@ Chosen deliberately, not just because it's a vanilla bookmark year:
   date sits in a real calm-before-the-storm window, useful once Phase 4
   exists.
 
-## 3. Starting character: Isaac ben Eliezer ha-Levi
+## 3. Starting character: Yitzhak ben Eliezer ha-Levi
 
 Verified via web search, not asserted from memory alone:
 - Became head of the Worms yeshiva and **chief rabbi of Worms in 1064**,
@@ -109,7 +109,7 @@ special risk particular to this mod.
   a pre-built showcase.
 - **Officers (Chief Rabbi, Treasurer, Shtadlan):** none appointed at
   start, since all gate on buildings that don't exist yet (v1 spec §3c).
-  Isaac ben Eliezer ha-Levi is the community's leader by virtue of holding
+  Yitzhak ben Eliezer ha-Levi is the community's leader by virtue of holding
   the Kehillah title itself, independent of the (not-yet-existing) Chief
   Rabbi office slot — worth flagging as a naming collision to resolve in
   technical design (the title-holder is *also* historically "the rabbi" in
@@ -127,7 +127,7 @@ with five cultures — ashkenazi, sephardi, radhanite, kochinim, bavlim. This
 isn't a stub; it's detailed (holy sites, doctrines, name lists, traits,
 graphics assignments).
 
-**Isaac ben Eliezer ha-Levi's faith/culture, concretely:**
+**Yitzhak ben Eliezer ha-Levi's faith/culture, concretely:**
 - **Faith: `rabbinism`.** Notably decentralized by design —
   `doctrine_no_head`, with the doctrine's own comment reading "Rabbinism
   is highly decentralised, leaving all decisions down to the individual
