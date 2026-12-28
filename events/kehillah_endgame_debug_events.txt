@@ -1,0 +1,1220 @@
+﻿# =====================================================================
+# END-GAME DEBUG STARTS (2026-12-28, Daniel's request). Console only, never
+# fired by the game. Each puts the PLAYER'S OWN character at the doorstep of an
+# end-game flow; from there he plays the real thing by hand.
+#
+#   event kehillah_endgame_debug.<n>
+#
+# Fire it, close the console, UNPAUSE for a few days, and wait for the message
+# that says what is ready and what to do next. A bad message says why it
+# refused. Use a save you can throw away. Every line in debug.log starts with
+# KEHILLAH_ENDGAME.
+#
+#   10  the Sanhedrin: everything but the approval of the heads of rite
+#   11  ... and every head of rite approves
+#   12  the Great Sanhedrin restored, ready to sit
+#   20  messianic anticipation: calm      21  stirring
+#   22  high                              23  feverish
+#   24  a claimant arises in my region
+#   25  I may declare myself, and am not of the House of David
+#   26  I may declare myself, as a son of David
+#   27  I am the acclaimed claimant, before Jerusalem
+#   28  another man's movement, acclaimed, its last trial near
+#   30  I hold Jerusalem, and may rebuild the Temple
+#   31  the Temple has just been finished: its story begins
+#   32  the last step: only the first service is still to come
+#   33  the High Priest is in office
+#   40  my community in the Land may petition for its county
+#   41  I am granted my community's county (any land)
+#   42  I may raise the banner against my lord
+#   43  I am a wanderer with the means to conquer a county
+#   50  I am king of Jerusalem, with communities under me
+#   60  for playing the host: a badge enforced, an expulsion to hear, and a
+#       disputed seat brought to him
+#   70  a strong challenger for my seat
+#   71  ... who goes to the lord
+#   80  a son of David on the road at Baghdad, with claims on its seat
+#
+# 110 and above are the later days of the same set-ups. Not for the console.
+#
+# The set-ups are those of the feature probes (kehillah_synod_debug,
+# kehillah_messiah_debug and so on), called in order. The scripted effects some
+# of those files keep to themselves are reached by firing their events.
+# =====================================================================
+namespace = kehillah_endgame_debug
+
+# A set-up is ready, or was refused. KEY = the end of its localization keys.
+scripted_effect kehillah_egd_ready_effect = {
+	debug_log = "KEHILLAH_ENDGAME: ready, $KEY$"
+	send_interface_toast = {
+		type = event_toast_effect_good
+		title = kehillah_egd_$KEY$_t
+		left_icon = root
+		custom_tooltip = kehillah_egd_$KEY$_d
+	}
+}
+scripted_effect kehillah_egd_refuse_effect = {
+	debug_log = "KEHILLAH_ENDGAME: NOT ready, $KEY$"
+	send_interface_toast = {
+		type = event_toast_effect_bad
+		title = kehillah_egd_not_ready_t
+		left_icon = root
+		custom_tooltip = kehillah_egd_no_$KEY$_d
+	}
+}
+
+# A community leader (landed or not) or a landed ruler, who is Jewish.
+scripted_trigger kehillah_egd_leads_or_rules_trigger = {
+	is_jewish_character_trigger = yes
+	OR = {
+		is_kehillah_leader_trigger = yes
+		is_landed = yes
+	}
+}
+scripted_trigger kehillah_egd_temple_stands_trigger = {
+	title:b_jerusalem.title_province = { has_building_or_higher = temple_in_jerusalem_01 }
+}
+# The leader of a community whose county another man holds.
+scripted_trigger kehillah_egd_landless_leader_trigger = {
+	is_kehillah_leader_trigger = yes
+	is_landed = no
+	exists = domicile.domicile_location.county.holder.top_liege
+}
+
+# What Step Down and Take to the Road asks.
+scripted_trigger kehillah_egd_may_step_down_trigger = {
+	is_kehillah_leader_trigger = yes
+	is_landed = no
+	is_adult = yes
+	is_imprisoned = no
+	exists = primary_title.current_heir
+	primary_title.current_heir = { is_jewish_character_trigger = yes }
+}
+# A community of the Land in a county not yet the player's.
+scripted_trigger kehillah_egd_county_to_take_trigger = {
+	exists = holder
+	title_capital_county ?= {
+		kehillah_county_in_the_land_trigger = yes
+		exists = holder
+		NOT = { holder = root }
+	}
+}
+# A leader's region has a movement.
+scripted_trigger kehillah_egd_movement_trigger = {
+	exists = primary_title.title_capital_county.duchy
+	primary_title.title_capital_county.duchy = {
+		has_variable = kehillah_antic_region
+		var:kehillah_antic_region = { has_variable = kms_man }
+	}
+}
+scripted_effect kehillah_egd_drop_modifier_effect = {
+	if = {
+		limit = { has_character_modifier = $MODIFIER$ }
+		remove_character_modifier = $MODIFIER$
+	}
+}
+
+# At least the given level, for the costs and requirements of the decisions.
+scripted_effect kehillah_egd_piety_effect = {
+	while = {
+		limit = { piety_level < $LEVEL$ }
+		count = 6
+		add_piety_level = 1
+	}
+	if = { limit = { piety < 5000 } add_piety = 5000 }
+}
+scripted_effect kehillah_egd_prestige_effect = {
+	while = {
+		limit = { prestige_level < $LEVEL$ }
+		count = 6
+		add_prestige_level = 1
+	}
+	if = { limit = { prestige < 5000 } add_prestige = 5000 }
+}
+
+# =====================================================================
+# 1 and 2. THE SANHEDRIN
+# =====================================================================
+
+# Everything Restore the Sanhedrin asks except the approvals. Two counties, so
+# that the choice of a seat has something to choose between.
+scripted_effect kehillah_egd_sanhedrin_effect = {
+	trigger_event = kehillah_sanhedrin_road_debug.1
+	kehillah_egd_piety_effect = { LEVEL = 4 }
+	kehillah_egd_prestige_effect = { LEVEL = 3 }
+	kehillah_tr_debug_hold_effect = yes
+	if = {
+		limit = { NOT = { title:c_tiberias.holder ?= root } }
+		create_title_and_vassal_change = { type = conquest save_scope_as = kehillah_egd_change }
+		title:c_tiberias = { change_title_holder = { holder = root change = scope:kehillah_egd_change } }
+		resolve_title_and_vassal_change = scope:kehillah_egd_change
+	}
+	kehillah_reconcile_landed_government_effect = yes
+	# The decision asks that nobody heads the faith; a High Priest does.
+	if = {
+		limit = { exists = faith.religious_head }
+		faith = { kehillah_kohen_gadol_lapse_effect = yes }
+	}
+	kehillah_refresh_rite_leadership_effect = yes
+}
+
+kehillah_endgame_debug.10 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_seat }
+			kehillah_egd_refuse_effect = { KEY = court_sits }
+		}
+		else_if = {
+			limit = {
+				kehillah_egd_leads_or_rules_trigger = yes
+				faith = faith:rabbinic_faith
+				is_adult = yes
+			}
+			kehillah_egd_sanhedrin_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.110 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = rabbinic_leader } }
+	}
+}
+# No rite has a head anywhere: he heads his own.
+kehillah_endgame_debug.110 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_rd_heads_value < 1 }
+			if = { limit = { learning < 16 } add_learning_skill = 8 }
+			trigger_event = kehillah_sitting_debug.2
+		}
+		trigger_event = { id = kehillah_endgame_debug.111 days = 1 }
+	}
+}
+kehillah_endgame_debug.111 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_masters_all_rabbinic_tracks_trigger = yes
+				kehillah_sanhedrin_tenet_gate_trigger = yes
+				piety_level >= 4
+				kehillah_holds_county_in_the_land_trigger = yes
+				NOT = { exists = faith.religious_head }
+				kehillah_rd_heads_value > 0
+			}
+			if = {
+				limit = { kehillah_rd_approved_trigger = yes }
+				kehillah_egd_ready_effect = { KEY = sanhedrin_approved }
+			}
+			else = { kehillah_egd_ready_effect = { KEY = sanhedrin } }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = sanhedrin } }
+	}
+}
+
+kehillah_endgame_debug.11 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_seat }
+			kehillah_egd_refuse_effect = { KEY = court_sits }
+		}
+		else = {
+			trigger_event = kehillah_sanhedrin_road_debug.2
+			trigger_event = { id = kehillah_endgame_debug.112 days = 1 }
+		}
+	}
+}
+kehillah_endgame_debug.112 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_rd_approved_trigger = yes
+				kehillah_masters_all_rabbinic_tracks_trigger = yes
+				kehillah_holds_county_in_the_land_trigger = yes
+			}
+			kehillah_egd_ready_effect = { KEY = sanhedrin_approved }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = approvals } }
+	}
+}
+
+kehillah_endgame_debug.12 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+				kehillah_is_sanhedrin_head_trigger = no
+			}
+			kehillah_egd_refuse_effect = { KEY = court_of_another }
+		}
+		else_if = {
+			limit = { kehillah_is_sanhedrin_head_trigger = yes }
+			trigger_event = { id = kehillah_endgame_debug.114 days = 1 }
+		}
+		else_if = {
+			limit = {
+				kehillah_egd_leads_or_rules_trigger = yes
+				faith = faith:rabbinic_faith
+				is_adult = yes
+			}
+			kehillah_egd_sanhedrin_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.113 days = 2 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = rabbinic_leader } }
+	}
+}
+kehillah_endgame_debug.113 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		trigger_event = kehillah_synod_debug.8
+		trigger_event = { id = kehillah_endgame_debug.114 days = 2 }
+	}
+}
+kehillah_endgame_debug.114 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_is_sanhedrin_head_trigger = yes }
+			if = {
+				limit = { has_global_variable = kehillah_sanhedrin_ruling_rest }
+				remove_global_variable = kehillah_sanhedrin_ruling_rest
+			}
+			kehillah_sanhedrin_refresh_seats_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.115 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = not_restored } }
+	}
+}
+kehillah_endgame_debug.115 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_sanhedrin_college_quorum_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = quorum }
+		}
+		else_if = {
+			limit = { kehillah_sanhedrin_has_question_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = question }
+		}
+		else_if = {
+			limit = { kehillah_no_crisis_blocks_hosting_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = crisis }
+		}
+		else = { kehillah_egd_ready_effect = { KEY = sitting } }
+	}
+}
+
+# =====================================================================
+# 3. THE MESSIAH
+# =====================================================================
+
+kehillah_endgame_debug.20 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_messiah_debug.2
+		trigger_event = { id = kehillah_endgame_debug.120 days = 1 }
+	}
+}
+kehillah_endgame_debug.21 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_messiah_debug.3
+		trigger_event = { id = kehillah_endgame_debug.120 days = 1 }
+	}
+}
+kehillah_endgame_debug.22 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_messiah_debug.4
+		trigger_event = { id = kehillah_endgame_debug.120 days = 1 }
+	}
+}
+kehillah_endgame_debug.23 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_messiah_debug.5
+		trigger_event = { id = kehillah_endgame_debug.120 days = 1 }
+	}
+}
+kehillah_endgame_debug.120 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_feverish_trigger } }
+			kehillah_egd_ready_effect = { KEY = feverish }
+		}
+		else_if = {
+			limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_high_trigger } }
+			kehillah_egd_ready_effect = { KEY = high }
+		}
+		else_if = {
+			limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_stirring_trigger } }
+			kehillah_egd_ready_effect = { KEY = stirring }
+		}
+		else_if = {
+			limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_known_trigger } }
+			kehillah_egd_ready_effect = { KEY = calm }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = region } }
+	}
+}
+
+# The unknown preacher, so that somebody always arises. Clears the movement
+# that ran here before.
+kehillah_endgame_debug.24 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { is_kehillah_leader_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = leader }
+		}
+		else_if = {
+			limit = { kehillah_ms_jerusalem_is_lost_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jerusalem_ours }
+		}
+		else = {
+			trigger_event = kehillah_messiah_debug.54
+			trigger_event = { id = kehillah_endgame_debug.124 days = 1 }
+		}
+	}
+}
+kehillah_endgame_debug.124 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_egd_movement_trigger = yes
+				NOT = { has_variable = kehillah_ms_region }
+			}
+			kehillah_egd_ready_effect = { KEY = claimant }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = claimant } }
+	}
+}
+
+# What Proclaim the Messiah asks, and what naming himself asks. A movement
+# that ran here is ended first, and what it left on him is taken away.
+scripted_effect kehillah_egd_may_declare_effect = {
+	kehillah_antic_ready_effect = yes
+	clear_saved_scope = kms_region
+	kehillah_antic_save_region_effect = { AS = kms_region }
+	if = {
+		limit = {
+			exists = scope:kms_region
+			scope:kms_region = { has_variable = kms_man }
+		}
+		scope:kms_region = {
+			kehillah_ms_load_effect = yes
+			save_scope_value_as = { name = kms_fate value = flag:renounced }
+			kehillah_ms_end_effect = yes
+		}
+	}
+	scope:kms_region ?= { kehillah_ms_forget_effect = { VAR = kms_rest } }
+	kehillah_egd_drop_modifier_effect = { MODIFIER = kehillah_messianic_claimant_modifier }
+	kehillah_egd_drop_modifier_effect = { MODIFIER = kehillah_messianic_disillusion_modifier }
+	kehillah_egd_drop_modifier_effect = { MODIFIER = kehillah_ms_led_home_modifier }
+	kehillah_egd_drop_modifier_effect = { MODIFIER = kehillah_ms_took_it_back_modifier }
+	remove_decision_cooldown = kehillah_messianic_mission_decision
+	remove_decision_cooldown = kehillah_messianic_herald_decision
+	kehillah_egd_piety_effect = { LEVEL = 4 }
+	# After the end of a movement, which lowers it.
+	trigger_event = { id = kehillah_messiah_debug.4 days = 1 }
+	trigger_event = { id = kehillah_endgame_debug.125 days = 2 }
+}
+
+kehillah_endgame_debug.25 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					kehillah_egd_leads_or_rules_trigger = no
+					is_male = no
+					is_adult = no
+				}
+			}
+			kehillah_egd_refuse_effect = { KEY = man_who_leads }
+		}
+		else_if = {
+			limit = { kehillah_ms_jerusalem_is_lost_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jerusalem_ours }
+		}
+		else = {
+			if = { limit = { has_trait = ben_david } remove_trait = ben_david }
+			kehillah_egd_may_declare_effect = yes
+		}
+	}
+}
+kehillah_endgame_debug.26 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					kehillah_egd_leads_or_rules_trigger = no
+					is_male = no
+					is_adult = no
+				}
+			}
+			kehillah_egd_refuse_effect = { KEY = man_who_leads }
+		}
+		else_if = {
+			limit = { kehillah_ms_jerusalem_is_lost_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jerusalem_ours }
+		}
+		else = {
+			if = { limit = { NOT = { has_trait = ben_david } } add_trait = ben_david }
+			kehillah_egd_may_declare_effect = yes
+		}
+	}
+}
+kehillah_endgame_debug.125 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_ms_could_say_it_trigger = yes
+				piety_level >= 4
+				NOT = { has_variable = kehillah_ms_region }
+				kehillah_antic_mine_trigger = { TEST = kehillah_antic_high_trigger }
+				kehillah_antic_mine_trigger = { TEST = kehillah_ms_region_free_trigger }
+			}
+			if = {
+				limit = { has_trait = ben_david }
+				kehillah_egd_ready_effect = { KEY = declare_david }
+			}
+			else = { kehillah_egd_ready_effect = { KEY = declare } }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = declare } }
+	}
+}
+
+# Also the doorstep of land by a movement's victory.
+kehillah_endgame_debug.27 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					kehillah_egd_leads_or_rules_trigger = no
+					is_male = no
+					is_adult = no
+				}
+			}
+			kehillah_egd_refuse_effect = { KEY = man_who_leads }
+		}
+		else_if = {
+			limit = { kehillah_ms_jerusalem_is_lost_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jerusalem_ours }
+		}
+		else = {
+			trigger_event = kehillah_messiah_debug.45
+			trigger_event = { id = kehillah_endgame_debug.127 days = 1 }
+		}
+	}
+}
+kehillah_endgame_debug.127 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_variable = kehillah_ms_region }
+			kehillah_egd_ready_effect = { KEY = before_jerusalem }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = before_jerusalem } }
+	}
+}
+
+kehillah_endgame_debug.28 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { is_kehillah_leader_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = leader }
+		}
+		else_if = {
+			limit = { kehillah_ms_jerusalem_is_lost_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jerusalem_ours }
+		}
+		else = {
+			trigger_event = kehillah_messiah_debug.54
+			trigger_event = { id = kehillah_endgame_debug.128 days = 1 }
+		}
+	}
+}
+# My community gives him everything, he is acclaimed, and the last trial is
+# announced.
+kehillah_endgame_debug.128 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_movement_trigger = yes }
+			trigger_event = kehillah_messiah_debug.12
+			trigger_event = { id = kehillah_messiah_debug.53 days = 1 }
+			trigger_event = { id = kehillah_messiah_debug.23 days = 2 }
+			trigger_event = { id = kehillah_endgame_debug.129 days = 3 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = claimant } }
+	}
+}
+kehillah_endgame_debug.129 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_movement_trigger = yes }
+			kehillah_egd_ready_effect = { KEY = last_trial }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = claimant } }
+	}
+}
+
+# =====================================================================
+# 4. THE LAND: THE TEMPLE AND THE KOHEN GADOL
+# =====================================================================
+
+kehillah_endgame_debug.30 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_leads_or_rules_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = jewish_ruler }
+		}
+		else_if = {
+			limit = { kehillah_egd_temple_stands_trigger = yes }
+			kehillah_egd_refuse_effect = { KEY = temple_stands }
+		}
+		else = {
+			trigger_event = kehillah_temple_rebuilt_debug.7
+			trigger_event = { id = kehillah_endgame_debug.130 days = 1 }
+		}
+	}
+}
+kehillah_endgame_debug.130 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_tr_lacks_temple_trigger = yes }
+			kehillah_egd_ready_effect = { KEY = rebuild }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = rebuild } }
+	}
+}
+
+kehillah_endgame_debug.31 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_leads_or_rules_trigger = yes }
+			trigger_event = kehillah_temple_rebuilt_debug.1
+			trigger_event = { id = kehillah_endgame_debug.131 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = jewish_ruler } }
+	}
+}
+kehillah_endgame_debug.131 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_tr_holds_the_house_trigger = yes }
+			kehillah_egd_ready_effect = { KEY = temple_done }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = temple } }
+	}
+}
+
+# The house stands, a High Priest is seated the next day, and the offerings are
+# passed over: only the wait for the first service is left.
+kehillah_endgame_debug.32 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_leads_or_rules_trigger = yes }
+			kehillah_tr_debug_ready_effect = yes
+			trigger_event = { id = kehillah_temple_rebuilt_debug.13 days = 1 }
+			trigger_event = { id = kehillah_endgame_debug.132 days = 3 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = jewish_ruler } }
+	}
+}
+kehillah_endgame_debug.132 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_tr_holds_the_house_trigger = yes
+				kehillah_tr_high_priest_sits_trigger = yes
+			}
+			# As kehillah_temple_rebuilt_debug.15, which also ends the wait.
+			kehillah_tr_answered_effect = yes
+			kehillah_tr_wait_for_service_effect = yes
+			kehillah_tr_beat_start_effect = yes
+			kehillah_egd_ready_effect = { KEY = first_service }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = high_priest } }
+	}
+}
+
+kehillah_endgame_debug.33 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_leads_or_rules_trigger = yes }
+			kehillah_tr_debug_ready_effect = yes
+			trigger_event = { id = kehillah_temple_rebuilt_debug.13 days = 1 }
+			trigger_event = { id = kehillah_endgame_debug.133 days = 3 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = jewish_ruler } }
+	}
+}
+kehillah_endgame_debug.133 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_tr_high_priest_sits_trigger = yes }
+			kehillah_egd_ready_effect = { KEY = high_priest }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = high_priest } }
+	}
+}
+
+# =====================================================================
+# 5. GAINING LAND
+# =====================================================================
+
+kehillah_endgame_debug.40 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_egd_landless_leader_trigger = yes
+				kehillah_community_in_the_land_trigger = yes
+				faith = faith:rabbinic_faith
+			}
+			trigger_event = kehillah_sanhedrin_road_debug.1
+			kehillah_egd_prestige_effect = { LEVEL = 3 }
+			if = {
+				limit = { has_variable = kehillah_land_petition_refused }
+				remove_variable = kehillah_land_petition_refused
+			}
+			kehillah_refresh_rite_leadership_effect = yes
+			trigger_event = { id = kehillah_sanhedrin_road_debug.3 days = 1 }
+			trigger_event = { id = kehillah_endgame_debug.140 days = 2 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = in_the_land } }
+	}
+}
+kehillah_endgame_debug.140 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_rd_begun_trigger = yes
+				kehillah_liege_can_grant_county_trigger = yes
+				prestige_level >= 3
+			}
+			kehillah_egd_ready_effect = { KEY = petition }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = petition } }
+	}
+}
+
+# The grant itself, wherever the community is. Not a man's capital.
+kehillah_endgame_debug.41 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_landless_leader_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = landless_leader }
+		}
+		else_if = {
+			limit = { kehillah_liege_can_grant_county_trigger = no }
+			kehillah_egd_refuse_effect = { KEY = grant }
+		}
+		else = {
+			trigger_event = kehillah_synod_debug.9
+			trigger_event = { id = kehillah_endgame_debug.141 days = 2 }
+		}
+	}
+}
+kehillah_endgame_debug.141 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				is_landed = yes
+				is_kehillah_leader_trigger = yes
+				exists = domicile
+			}
+			kehillah_egd_ready_effect = { KEY = granted }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = granted } }
+	}
+}
+
+kehillah_endgame_debug.42 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_landless_leader_trigger = yes }
+			trigger_event = kehillah_revolt_debug.2
+			trigger_event = kehillah_revolt_debug.3
+			trigger_event = kehillah_revolt_debug.6
+			primary_title = {
+				if = {
+					limit = { has_variable = kehillah_revolt_cooldown }
+					remove_variable = kehillah_revolt_cooldown
+				}
+			}
+			kehillah_egd_prestige_effect = { LEVEL = 2 }
+			trigger_event = { id = kehillah_endgame_debug.142 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = landless_leader } }
+	}
+}
+kehillah_endgame_debug.142 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_revolt_can_rise_trigger = yes }
+			kehillah_egd_ready_effect = { KEY = banner }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = banner } }
+	}
+}
+
+# Out of office by the way of Step Down and Take to the Road, which builds the
+# camp before the seat is gone. The conquest is the base game's.
+kehillah_endgame_debug.43 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { government_has_flag = government_is_landless_adventurer }
+			trigger_event = { id = kehillah_endgame_debug.143 days = 1 }
+		}
+		else_if = {
+			limit = { kehillah_egd_may_step_down_trigger = yes }
+			kehillah_step_down_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.143 days = 2 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = step_down } }
+	}
+}
+kehillah_endgame_debug.143 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				government_has_flag = government_is_landless_adventurer
+				exists = domicile
+			}
+			if = { limit = { gold < 3000 } add_gold = 3000 }
+			kehillah_egd_piety_effect = { LEVEL = 2 }
+			kehillah_egd_prestige_effect = { LEVEL = 3 }
+			kehillah_egd_ready_effect = { KEY = wanderer }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = wanderer } }
+	}
+}
+
+# =====================================================================
+# 6. A JEWISH KING
+# =====================================================================
+
+kehillah_endgame_debug.50 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_leads_or_rules_trigger = yes }
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_title = title:k_jerusalem }
+						NOT = { has_title = title:c_jerusalem }
+					}
+				}
+				trigger_event = kehillah_temple_rebuilt_debug.5
+			}
+			trigger_event = { id = kehillah_endgame_debug.150 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = jewish_ruler } }
+	}
+}
+# The counties of the Land where a community sits come to him.
+kehillah_endgame_debug.150 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					kehillah_egd_county_to_take_trigger = yes
+				}
+			}
+			create_title_and_vassal_change = { type = conquest save_scope_as = kehillah_egd_change }
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_egd_county_to_take_trigger = yes }
+				title_capital_county = {
+					change_title_holder = { holder = root change = scope:kehillah_egd_change }
+				}
+			}
+			resolve_title_and_vassal_change = scope:kehillah_egd_change
+		}
+		trigger_event = { id = kehillah_endgame_debug.151 days = 1 }
+	}
+}
+kehillah_endgame_debug.151 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				has_title = title:k_jerusalem
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					count >= 2
+					exists = holder
+					title_capital_county.holder.top_liege ?= root
+				}
+			}
+			kehillah_egd_ready_effect = { KEY = king }
+		}
+		else_if = {
+			limit = { has_title = title:k_jerusalem }
+			kehillah_egd_refuse_effect = { KEY = king_few }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = king } }
+	}
+}
+
+# =====================================================================
+# 7. FOR PLAYING THE HOST
+# He changes character himself. The third is a disputed seat brought to the
+# host: a petition against the decree needs a decree still open, and an open
+# decree and a pending expulsion cannot stand together.
+# =====================================================================
+
+kehillah_endgame_debug.60 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_landless_leader_trigger = yes }
+			trigger_event = kehillah_decree_debug.4
+			if = {
+				limit = { kehillah_expulsion_pending_trigger = no }
+				trigger_event = kehillah_expulsion_debug.2
+			}
+			if = {
+				limit = { NOT = { primary_title = { has_variable = kehillah_dispute_claimant } } }
+				trigger_event = kehillah_dispute_debug.2
+			}
+			trigger_event = { id = kehillah_endgame_debug.160 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = landless_leader } }
+	}
+}
+# The host hears the dispute five days from now, so there is time to become him.
+kehillah_endgame_debug.160 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				primary_title = {
+					has_variable = kehillah_dispute_claimant
+					NOT = { has_variable = kehillah_dispute_appealed_h }
+				}
+			}
+			trigger_event = kehillah_dispute_debug.12
+		}
+		trigger_event = { id = kehillah_endgame_debug.161 days = 1 }
+	}
+}
+kehillah_endgame_debug.161 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_expulsion_pending_trigger = yes
+				primary_title = {
+					has_variable = kehillah_badge
+					has_variable = kehillah_dispute_appealed_h
+				}
+			}
+			kehillah_egd_ready_effect = { KEY = host }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = host } }
+	}
+}
+
+# =====================================================================
+# 8. A CONTEST FOR THE SEAT
+# =====================================================================
+
+scripted_effect kehillah_egd_dispute_effect = {
+	if = {
+		limit = { NOT = { primary_title = { has_variable = kehillah_dispute_claimant } } }
+		trigger_event = kehillah_dispute_debug.2
+	}
+}
+# He is learned and devout, and has already won much of the community over.
+scripted_effect kehillah_egd_strengthen_effect = {
+	primary_title.var:kehillah_dispute_claimant ?= {
+		if = {
+			limit = { NOT = { has_character_flag = kehillah_egd_strengthened } }
+			add_character_flag = kehillah_egd_strengthened
+			add_learning_skill = 10
+			add_diplomacy_skill = 6
+			add_piety = 2000
+		}
+	}
+	primary_title = {
+		if = {
+			limit = {
+				has_variable = kehillah_dispute_points_c
+				var:kehillah_dispute_points_c < 30
+			}
+			change_variable = { name = kehillah_dispute_points_c add = 30 }
+		}
+	}
+}
+
+kehillah_endgame_debug.70 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { is_kehillah_leader_trigger = yes }
+			kehillah_egd_dispute_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.170 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = leader } }
+	}
+}
+kehillah_endgame_debug.170 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { primary_title = { has_variable = kehillah_dispute_claimant } }
+			kehillah_egd_strengthen_effect = yes
+			kehillah_egd_ready_effect = { KEY = challenger }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = challenger } }
+	}
+}
+
+kehillah_endgame_debug.71 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_egd_landless_leader_trigger = yes }
+			kehillah_egd_dispute_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.171 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = landless_leader } }
+	}
+}
+kehillah_endgame_debug.171 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { primary_title = { has_variable = kehillah_dispute_claimant } }
+			kehillah_egd_strengthen_effect = yes
+			if = {
+				limit = { primary_title = { NOT = { has_variable = kehillah_dispute_appealed_c } } }
+				trigger_event = kehillah_dispute_debug.5
+			}
+			trigger_event = { id = kehillah_endgame_debug.172 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = challenger } }
+	}
+}
+kehillah_endgame_debug.172 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { primary_title = { has_variable = kehillah_dispute_appealed_c } }
+			kehillah_egd_ready_effect = { KEY = appeal }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = appeal } }
+	}
+}
+
+# =====================================================================
+# 9. THE EXILARCHATE
+# The man, the place and the claims only. The petition to the caliph is being
+# rewritten elsewhere (2026-12-28); the events that jump between ITS stages
+# live in that work's own debug file, not here.
+# =====================================================================
+
+kehillah_endgame_debug.80 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					is_male = no
+					is_adult = no
+					NOT = { faith = faith:rabbinic_faith }
+				}
+			}
+			kehillah_egd_refuse_effect = { KEY = rabbinic_man }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { exists = title:d_kehillah_baghdad.holder }
+					title:d_kehillah_baghdad.holder = root
+				}
+			}
+			kehillah_egd_refuse_effect = { KEY = baghdad }
+		}
+		else_if = {
+			limit = { government_has_flag = government_is_landless_adventurer }
+			trigger_event = { id = kehillah_endgame_debug.180 days = 1 }
+		}
+		else_if = {
+			limit = { kehillah_egd_may_step_down_trigger = yes }
+			kehillah_step_down_effect = yes
+			trigger_event = { id = kehillah_endgame_debug.180 days = 2 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = step_down } }
+	}
+}
+kehillah_endgame_debug.180 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				government_has_flag = government_is_landless_adventurer
+				exists = domicile
+				exists = title:d_kehillah_baghdad.holder
+			}
+			if = { limit = { NOT = { has_trait = ben_david } } add_trait = ben_david }
+			if = {
+				limit = { NOT = { has_claim_on = title:d_kehillah_baghdad } }
+				add_unpressed_claim = title:d_kehillah_baghdad
+			}
+			if = {
+				limit = {
+					NOT = { has_title = title:d_kehillah_exilarchate }
+					NOT = { has_claim_on = title:d_kehillah_exilarchate }
+				}
+				add_unpressed_claim = title:d_kehillah_exilarchate
+			}
+			if = {
+				limit = {
+					NOT = {
+						is_target_in_variable_list = {
+							name = kehillah_community_claims
+							target = title:d_kehillah_baghdad
+						}
+					}
+				}
+				add_to_variable_list = {
+					name = kehillah_community_claims
+					target = title:d_kehillah_baghdad
+				}
+			}
+			save_scope_as = kehillah_claims_taker
+			title:d_kehillah_baghdad = { save_scope_as = kehillah_claims_seat }
+			kehillah_seat_claims_enter_effect = yes
+			domicile = { move_domicile = title:d_kehillah_baghdad.title_capital_county.title_province }
+			set_location = title:d_kehillah_baghdad.title_capital_county.title_province
+			if = { limit = { gold < 1000 } add_gold = 1000 }
+			kehillah_egd_prestige_effect = { LEVEL = 3 }
+			trigger_event = { id = kehillah_endgame_debug.181 days = 1 }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = wanderer } }
+	}
+}
+kehillah_endgame_debug.181 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_davidic_prince_trigger = yes
+				domicile.domicile_location.county ?= title:d_kehillah_baghdad.title_capital_county
+			}
+			kehillah_egd_ready_effect = { KEY = exilarch }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = exilarch } }
+	}
+}

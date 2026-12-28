@@ -5,12 +5,25 @@
 kehillah_david_story.0001 = {
  type = character_event
  title = kehillah_david_story.0001.t
- desc = kehillah_david_story.0001.desc
+ desc = {
+  desc = kehillah_david_story.0001.desc
+  # Only the caliph who reigned then (2026-12-28).
+  triggered_desc = {
+   trigger = { exists = scope:kehillah_david_caliph }
+   desc = kehillah_david_story.0001.desc_caliph
+  }
+  desc = kehillah_david_story.0001.desc_end
+ }
  theme = laamp
  override_background = { reference = bp1_relaxing_room_mena }
  left_portrait = { character = root animation = thinking }
  right_portrait = { character = scope:kehillah_david_host animation = personality_honorable }
- lower_right_portrait = { character = scope:kehillah_david_brother }
+ lower_left_portrait = { character = scope:kehillah_david_brother }
+ lower_center_portrait = { character = scope:kehillah_david_baghdad_leader }
+ lower_right_portrait = {
+  trigger = { exists = scope:kehillah_david_caliph }
+  character = scope:kehillah_david_caliph
+ }
  trigger = {
   this = character:9001102
   is_alive = yes
@@ -25,6 +38,19 @@ kehillah_david_story.0001 = {
   character:9000216 = { save_scope_as = kehillah_david_host }
   title:d_kehillah_baghdad.holder = { save_scope_as = kehillah_david_baghdad_leader }
   character:9002055 = { save_scope_as = kehillah_david_brother }
+  scope:kehillah_david_baghdad_leader = { kehillah_exilarch_find_host_effect = yes }
+  scope:kehillah_exilarch_host ?= {
+   if = {
+    limit = {
+     kehillah_is_caliph_trigger = yes
+     years_as_ruler >= {
+      value = current_year
+      subtract = 1040
+     }
+    }
+    save_scope_as = kehillah_david_caliph
+   }
+  }
  }
  # Set out now. The player's own planner opens, so he can see to provisions
  # and guards, or close it and leave later.
@@ -73,7 +99,9 @@ kehillah_david_story.0001 = {
  }
 }
 
-# Arrival opens a conversation, but does not grant the community seat.
+# Arrival: the man who leads the community now, and what he thinks of the
+# House (2026-12-28). The seat is asked for, disputed, or left for later; the
+# event itself grants nothing.
 kehillah_david_story.0002 = {
  type = character_event
  title = kehillah_david_story.0002.t
@@ -85,27 +113,123 @@ kehillah_david_story.0002 = {
    }
    desc = kehillah_david_story.0002.desc_no_leader
   }
+  first_valid = {
+   triggered_desc = {
+    trigger = { NOT = { exists = scope:kehillah_david_baghdad_leader } }
+    desc = kehillah_return_nobody
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_david_baghdad_leader = { kehillah_return_regrets_trigger = { WHO = root } NOT = { kehillah_return_cold_trigger = { WHO = root } } } }
+    desc = kehillah_david_story.0002.desc_regrets
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_david_baghdad_leader = { kehillah_return_believed_trigger = { WHO = root } kehillah_return_warm_trigger = { WHO = root } } }
+    desc = kehillah_david_story.0002.desc_won_over
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_david_baghdad_leader = { kehillah_return_believed_trigger = { WHO = root } } }
+    desc = kehillah_david_story.0002.desc_charges
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_david_baghdad_leader = { kehillah_return_warm_trigger = { WHO = root } } }
+    desc = kehillah_david_story.0002.desc_warm
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_david_baghdad_leader = { kehillah_return_cold_trigger = { WHO = root } } }
+    desc = kehillah_david_story.0002.desc_cold
+   }
+   desc = kehillah_david_story.0002.desc_neutral
+  }
  }
  theme = realm
+ override_background = { reference = kehillah_gathering_background }
  left_portrait = { character = root animation = personality_rational }
- right_portrait = { trigger = { exists = scope:kehillah_david_baghdad_leader } character = scope:kehillah_david_baghdad_leader animation = personality_honorable }
- immediate = { title:d_kehillah_baghdad.holder ?= { save_scope_as = kehillah_david_baghdad_leader } }
+ right_portrait = { trigger = { exists = scope:kehillah_david_baghdad_leader } character = scope:kehillah_david_baghdad_leader animation = thinking }
+ immediate = {
+  title:d_kehillah_baghdad.holder ?= { save_scope_as = kehillah_david_baghdad_leader }
+  # The two academies hear of it and write.
+  trigger_event = { id = kehillah_return.0040 days = 20 }
+ }
  option = {
   name = kehillah_david_story.0002.a
-  trigger = { exists = scope:kehillah_david_baghdad_leader scope:kehillah_david_baghdad_leader = { NOT = { this = root } } }
+  trigger = { exists = scope:kehillah_david_baghdad_leader NOT = { scope:kehillah_david_baghdad_leader = root } }
+  custom_tooltip = {
+   text = kehillah_david_story.0002.a.tt
+   open_interaction_window = {
+    interaction = kehillah_return_ask_keys_interaction
+    actor = root
+    recipient = scope:kehillah_david_baghdad_leader
+   }
+  }
+ }
+ option = {
+  name = kehillah_david_story.0002.b
+  trigger = { exists = scope:kehillah_david_baghdad_leader NOT = { scope:kehillah_david_baghdad_leader = root } }
+  custom_tooltip = {
+   text = kehillah_david_story.0002.b.tt
+   open_interaction_window = {
+    interaction = kehillah_press_community_claim_interaction
+    actor = root
+    recipient = scope:kehillah_david_baghdad_leader
+   }
+  }
+ }
+ option = {
+  name = kehillah_david_story.0002.c
+  trigger = { exists = scope:kehillah_david_baghdad_leader NOT = { scope:kehillah_david_baghdad_leader = root } }
   scope:kehillah_david_baghdad_leader = { add_opinion = { target = root modifier = respect_opinion opinion = 10 } }
  }
- option = { name = kehillah_david_story.0002.b add_prestige = 35 }
+ option = { name = kehillah_david_story.0002.d add_prestige = 35 }
 }
 
-# Winning Baghdad is a milestone; confirmation remains a separate process.
+# Baghdad is his. The office is another matter: the ruler gives it.
 kehillah_david_story.0003 = {
  type = character_event
  title = kehillah_david_story.0003.t
- desc = kehillah_david_story.0003.desc
+ desc = {
+  desc = kehillah_david_story.0003.desc
+  first_valid = {
+   triggered_desc = {
+    trigger = { NOT = { exists = scope:kehillah_exilarch_host } }
+    desc = kehillah_return_nobody
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_exilarch_host = { kehillah_return_regrets_trigger = { WHO = root } NOT = { kehillah_return_cold_trigger = { WHO = root } } } }
+    desc = kehillah_return_ruler_regrets
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_exilarch_host = { kehillah_return_believed_trigger = { WHO = root } kehillah_return_warm_trigger = { WHO = root } } }
+    desc = kehillah_return_ruler_won_over
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_exilarch_host = { kehillah_return_believed_trigger = { WHO = root } } }
+    desc = kehillah_return_ruler_charges
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_exilarch_host = { kehillah_return_warm_trigger = { WHO = root } } }
+    desc = kehillah_return_ruler_warm
+   }
+   triggered_desc = {
+    trigger = { scope:kehillah_exilarch_host = { kehillah_return_cold_trigger = { WHO = root } } }
+    desc = kehillah_return_ruler_cold
+   }
+   desc = kehillah_return_ruler_neutral
+  }
+ }
  theme = realm
  left_portrait = { character = root animation = personality_rational }
- option = { name = kehillah_david_story.0003.a add_prestige = 35 }
+ right_portrait = {
+  trigger = { exists = scope:kehillah_exilarch_host }
+  character = scope:kehillah_exilarch_host
+  animation = personality_rational
+ }
+ immediate = { hidden_effect = { kehillah_exilarch_find_host_effect = yes } }
+ option = {
+  name = kehillah_david_story.0003.a
+  trigger = { NOT = { kehillah_exilarch_exists_trigger = yes } }
+  custom_tooltip = kehillah_david_story.0003.a.tt
+  trigger_event = kehillah_return.0001
+ }
  option = { name = kehillah_david_story.0003.b add_piety = 35 }
 }
 

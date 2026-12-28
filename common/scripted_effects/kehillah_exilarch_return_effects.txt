@@ -1,0 +1,212 @@
+﻿# =====================================================================
+# THE EXILARCH'S RETURN (2026-12-28).
+# docs/implementation/2026-12-28-exilarchs-return.md.
+#
+# The people with a say in it are the leader of the former seat, the two
+# academy heads (global list kehillah_exilarch_geonim) and the ruler who
+# would give the office (kehillah_exilarch_find_host_effect). What each of
+# them thinks is his ordinary opinion. Those who were there when the House
+# fell also keep a memory of it, rolled by their traits: one of two opinion
+# modifiers (kehillah_exilarch_return_opinions.txt), or none. So a sway, a
+# gift, a favor or a friendship moves them as it moves anybody.
+#
+# Data:
+#   title var:kehillah_exilarch_old_seat    an Exilarch has sat here
+#   academy head var:kehillah_return_backs  the claimant he speaks for
+#   claimant var:kehillah_return_host       the ruler to petition
+#   claimant var:kehillah_return_case       flag:good or flag:poor
+#   claimant var:kehillah_return_keys       the seat promised to him
+#   claimant var:kehillah_return_post       the old head, promised a post
+#   claimant var:kehillah_return_written    a head has written against him
+#   global_var:kehillah_return_memories     the memories have been rolled
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# What they remember. Scope: any. Once in a game, where the House fell
+# before its start (1066): at the start, and by the yearly look in older
+# saves.
+# ---------------------------------------------------------------------
+kehillah_return_memories_effect = {
+	if = {
+		limit = {
+			NOT = { exists = global_var:kehillah_return_memories }
+			NOT = { kehillah_exilarch_exists_trigger = yes }
+			global_var:kehillah_exilarchate_lapse_reason ?= flag:line_broken
+			exists = global_var:kehillah_exilarch_seat.holder
+		}
+		set_global_variable = { name = kehillah_return_memories value = yes }
+		every_in_global_list = {
+			variable = kehillah_exilarch_geonim
+			limit = { is_alive = yes }
+			kehillah_return_remember_effect = yes
+		}
+		global_var:kehillah_exilarch_seat.holder = {
+			kehillah_return_remember_effect = yes
+			kehillah_exilarch_find_host_effect = yes
+		}
+		# A ruler only if he reigned when it happened.
+		scope:kehillah_exilarch_host ?= {
+			if = {
+				limit = {
+					years_as_ruler >= {
+						value = current_year
+						subtract = global_var:kehillah_exilarchate_lapsed_year
+					}
+				}
+				kehillah_return_remember_effect = yes
+			}
+		}
+	}
+}
+
+# Scope: one of them, grown when the House fell or not: who was a child has
+# it from his elders.
+kehillah_return_remember_effect = {
+	save_scope_as = kehillah_return_judge
+	random_list = {
+		30 = {
+			modifier = { add = 20 has_trait = just }
+			modifier = { add = 20 has_trait = compassionate }
+			modifier = { add = 15 has_trait = forgiving }
+			modifier = { add = 10 has_trait = humble }
+			modifier = { add = 10 has_trait = content }
+			kehillah_return_remember_as_effect = { OPINION = kehillah_exilarch_regrets_fall_opinion }
+		}
+		25 = {
+			modifier = { add = 20 has_trait = ambitious }
+			modifier = { add = 15 has_trait = arrogant }
+			modifier = { add = 15 has_trait = paranoid }
+			modifier = { add = 15 has_trait = vengeful }
+			modifier = { add = 10 has_trait = cynical }
+			modifier = { add = 10 has_trait = zealous }
+			kehillah_return_remember_as_effect = { OPINION = kehillah_exilarch_believed_charges_opinion }
+		}
+		35 = { }
+	}
+}
+
+# Scope: scope:kehillah_return_judge.
+kehillah_return_remember_as_effect = {
+	title:d_kehillah_exilarchate = {
+		every_claimant = {
+			limit = {
+				is_alive = yes
+				has_trait = ben_david
+				NOT = { this = scope:kehillah_return_judge }
+			}
+			save_scope_as = kehillah_return_remembered
+			scope:kehillah_return_judge = {
+				add_opinion = { target = scope:kehillah_return_remembered modifier = $OPINION$ }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: the claimant. Saves scope:kehillah_return_head_a and _b, the two
+# academy heads, and scope:kehillah_return_ask, the first of them who has
+# not promised to speak for him.
+# ---------------------------------------------------------------------
+kehillah_return_find_heads_effect = {
+	save_scope_as = kehillah_return_claimant
+	clear_saved_scope = kehillah_return_head_a
+	clear_saved_scope = kehillah_return_head_b
+	clear_saved_scope = kehillah_return_ask
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = {
+			is_alive = yes
+			NOT = { this = scope:kehillah_return_claimant }
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_return_head_a } }
+			save_scope_as = kehillah_return_head_a
+		}
+		else_if = {
+			limit = { NOT = { exists = scope:kehillah_return_head_b } }
+			save_scope_as = kehillah_return_head_b
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:kehillah_return_ask }
+				NOT = { kehillah_return_backs_trigger = { WHO = scope:kehillah_return_claimant } }
+			}
+			save_scope_as = kehillah_return_ask
+		}
+	}
+}
+
+# Scope: a leader. Notes the ruler to petition, and saves him as
+# scope:kehillah_exilarch_host.
+kehillah_return_note_host_effect = {
+	kehillah_exilarch_find_host_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_exilarch_host }
+		set_variable = { name = kehillah_return_host value = scope:kehillah_exilarch_host }
+	}
+	else_if = {
+		limit = { has_variable = kehillah_return_host }
+		remove_variable = kehillah_return_host
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: the claimant. HEAD, the leader of the former seat, may write to the
+# ruler against him (kehillah_return.0032): when he is refused the keys, and
+# when he opens a dispute. Once in ten years.
+# ---------------------------------------------------------------------
+kehillah_return_head_writes_effect = {
+	save_scope_as = kehillah_return_claimant
+	if = {
+		limit = {
+			has_trait = ben_david
+			NOT = { has_variable = kehillah_return_written }
+			NOT = { kehillah_exilarch_exists_trigger = yes }
+			$HEAD$ = {
+				primary_title ?= { kehillah_exilarch_former_seat_trigger = yes }
+				kehillah_return_writes_against_trigger = { WHO = scope:kehillah_return_claimant }
+			}
+		}
+		set_variable = { name = kehillah_return_written value = $HEAD$ years = 10 }
+		trigger_event = { id = kehillah_return.0032 days = 20 }
+	}
+}
+
+# Scope: the claimant, when the office is his. Nothing is
+# owed any more.
+kehillah_return_forget_effect = {
+	remove_variable = kehillah_return_host
+	remove_variable = kehillah_return_case
+	remove_variable = kehillah_return_written
+	every_in_global_list = {
+		variable = kehillah_exilarch_geonim
+		limit = { has_variable = kehillah_return_backs }
+		remove_variable = kehillah_return_backs
+	}
+}
+
+# ---------------------------------------------------------------------
+# For the debug events (kehillah_exilarch_return_debug_events.txt). Scope:
+# the claimant, saved as scope:kehillah_return_claimant. WHO's memory of the
+# House is replaced: regrets, charges or none.
+# ---------------------------------------------------------------------
+kehillah_return_debug_memory_effect = {
+	$WHO$ ?= {
+		if = {
+			limit = { kehillah_return_regrets_trigger = { WHO = scope:kehillah_return_claimant } }
+			remove_opinion = { target = scope:kehillah_return_claimant modifier = kehillah_exilarch_regrets_fall_opinion }
+		}
+		if = {
+			limit = { kehillah_return_believed_trigger = { WHO = scope:kehillah_return_claimant } }
+			remove_opinion = { target = scope:kehillah_return_claimant modifier = kehillah_exilarch_believed_charges_opinion }
+		}
+		if = {
+			limit = { flag:$MEMORY$ = flag:regrets }
+			add_opinion = { target = scope:kehillah_return_claimant modifier = kehillah_exilarch_regrets_fall_opinion }
+		}
+		else_if = {
+			limit = { flag:$MEMORY$ = flag:charges }
+			add_opinion = { target = scope:kehillah_return_claimant modifier = kehillah_exilarch_believed_charges_opinion }
+		}
+	}
+}

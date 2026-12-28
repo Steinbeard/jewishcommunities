@@ -7,6 +7,8 @@ named there (section 10 lists them). Supersedes the mechanism of
 Exilarch Claim) and of [the Nagid spec](2026-10-30-the-nagid.md) section 12. Builds on
 [yeshiva academies and reach](2026-12-05-yeshiva-academies-and-reach.md) (Gaonates).
 
+**2026-12-28:** Restore the Exilarchate (sections 6 and 11.6) is replaced by [the Exilarch's return](../implementation/2026-12-28-exilarchs-return.md): no price, a petition that shows its reasons, and more places.
+
 # The Exilarchate and the Geonim
 
 ## 1. What Daniel asked for (2026-12-06)

@@ -2,6 +2,8 @@
 
 **Status:** Source built 2026-12-16, live test pending. Extends the current [Exilarchate and Geonim design](../spec/2026-12-06-exilarchate-and-geonim.md) and the [1066 David setup](2026-11-16-david-and-the-exilarchate.md); the latter's original one-click restoration is superseded.
 
+**2026-12-28:** the texts, the arrival and the seat's event were rewritten; see [the Exilarch's return](2026-12-28-exilarchs-return.md).
+
 **2026-12-27:** the opening event was rebuilt with three choices; see [how a story opens](2026-12-27-how-stories-open.md).
 
 Daniel asked for Hezekiah ben David as an adventurer seeking Baghdad. The mod's playable 1066 claimant is **David ben Hezekiah** (9001102), his son; Hezekiah (9002053) was already Exilarch and dies before the bookmark. This story uses the existing claimant rather than changing the father's dates or inventing a second start. David's individual name and exile placement are scenario reconstructions. [Encyclopaedia Judaica on David](https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/david-ben-hezekiah) records a son and later Exilarch, while the [older exile narrative](https://jewishencyclopedia.com/articles/12364-princes-of-the-captivity) sends two sons to Spain. These traditions need not describe the same chronology.
