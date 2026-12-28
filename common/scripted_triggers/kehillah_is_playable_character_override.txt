@@ -44,34 +44,54 @@
 # theocracy/republic/mercenary/holy_order governments, which this fork
 # does not touch.
 #
-# CK3 1.20 (Crozier) NOTE, 2026-09-30: vanilla rewrote this trigger to
-# `is_ruler = yes` AND (exists = domicile | non-baron landed/theocracy |
-# tgp_is_any_minister | has_variable = laamp_transition). A Kehillah leader
-# holding the community title with a domicile may now pass vanilla on its
-# own, but that is unverified, and this override is what fixed a crash.
-# Conservative re-base: vanilla 1.20's logic verbatim as one branch, OR the
-# Kehillah flag on its own - so the Kehillah case behaves exactly as it did
-# in 1.19 (no new is_ruler requirement) and everyone else gets 1.20
-# vanilla behaviour unchanged. Revisit whether the override can be dropped
-# once a 1.20 boot + succession playtest passes. See
-# docs/implementation/ck3-1.20-crozier-port.md.
+# CK3 1.20 (Crozier) NOTE, 2026-09-30: vanilla rewrote this trigger around
+# `is_ruler = yes`. We re-based on it but left our own branch as the bare
+# flag, with no is_ruler, to keep the 1.19 behaviour. That was the fault below.
+#
+# 2026-12-28 (docs/implementation/2026-12-28-playable-character-override.md).
+# THE FAULT: `government_has_flag` on a courtier reads his LEADER's
+# government, so every member of a community counted as playable (8 of 8
+# adults at Worms, measured in play). Vanilla then left a leader's own people
+# out of the "Courtiers" of his feast, and treated them as rulers in prison,
+# marriage, wardship, hostage and court position script.
+# NOW:
+#   1. vanilla's part is the 1.21 text, word for word;
+#   2. our branch asks for is_ruler as well. For anybody who is a ruler the
+#      answer is what it was before, with or without a domicile: this is
+#      what the bookmark and a new leader's first day need. Vanilla itself
+#      asks is_ruler of every bookmark character, so it is true that early;
+#   3. a courtier passes only while he bears kehillah_taking_office, five
+#      days, given to a dying player leader's successor (kehillah_on_actions.txt,
+#      kehillah_on_death_mark_successor). set_player_character may hand him
+#      the player an instant before the title is his.
+# Where the mod means "a ruler, or a member of a community", it asks
+# kehillah_playable_or_community_member_trigger (kehillah_member_triggers.txt).
+#
+# By reading only: NOT linted, NOT played. To trust it, play: a fresh start
+# from the bookmark at Worms and at one other seat, an adventurer start, the
+# leader's death and "Continue as", a change of seat, a seat taken by an
+# adventurer. The override stays: a leader who has lost his domicile still
+# needs our branch.
 # =====================================================================
 
 is_playable_character = {
 	OR = {
-		# --- vanilla 1.20, verbatim ---
+		# --- vanilla 1.21, verbatim ---
 		AND = {
 			is_ruler = yes
 			OR = {
-				exists = domicile
+				custom_tooltip = {
+					text = GAME_OVER_CANNOT_PLAY_ESTATELESS
+					has_domicile = yes
+				}
 				# exclude barons
 				trigger_if = {
-					limit = {
-						OR = {
-							is_landed = yes
-							government_has_flag = government_is_theocracy
-						}
-					}
+				 	limit = {
+				 		OR = {
+				 			is_landed = yes
+				 			government_has_flag = government_is_theocracy
+				 		}
+				 	}
 					highest_held_title_tier > tier_barony
 				}
 				tgp_is_any_minister = yes # To keep ministers playable, regardless of having a noble family title or not
@@ -79,6 +99,15 @@ is_playable_character = {
 		}
 
 		# --- added by the Jewish Communities mod ---
-		government_has_flag = government_is_kehillah
+		# The leader of a community.
+		AND = {
+			is_ruler = yes
+			government_has_flag = government_is_kehillah
+		}
+		# The successor of a dying player leader, until the title is his.
+		AND = {
+			is_ruler = no
+			has_character_flag = kehillah_taking_office
+		}
 	}
 }

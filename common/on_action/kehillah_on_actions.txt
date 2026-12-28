@@ -1189,7 +1189,25 @@ kehillah_on_join_court = {
 # ---------------------------------------------------------------------
 
 on_death = {
-	on_actions = { kehillah_on_death_player_continuation }
+	on_actions = { kehillah_on_death_mark_successor kehillah_on_death_player_continuation }
+}
+
+# 2026-12-28: is_playable_character is no longer true of a community's
+# courtiers, and the successor is one until the title is his. For these few
+# days he bears a flag the trigger knows (kehillah_is_playable_character_
+# override.txt), so the game may hand him the player at any instant.
+kehillah_on_death_mark_successor = {
+	trigger = {
+		is_ai = no
+		is_ruler = yes
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+	}
+	effect = {
+		primary_heir ?= {
+			add_character_flag = { flag = kehillah_taking_office days = 5 }
+		}
+	}
 }
 
 kehillah_on_death_player_continuation = {
@@ -1223,6 +1241,11 @@ kehillah_on_death_player_continuation = {
 		}
 		if = {
 			limit = { exists = scope:kehillah_continuation_successor }
+
+			# Not always the primary heir marked above.
+			scope:kehillah_continuation_successor = {
+				add_character_flag = { flag = kehillah_taking_office days = 5 }
+			}
 
 			# Just-in-time enrolment of both ends of the succession.
 			if = {
