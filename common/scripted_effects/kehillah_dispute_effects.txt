@@ -16,6 +16,7 @@
 #                                       answered; the decision waits for him
 #   kehillah_dispute_appealed_c, _h     he has been to the lord
 #   kehillah_dispute_gift_c, _h         and brought him a gift
+#   kehillah_dispute_name_c, _h         he has spent his good name
 #   kehillah_dispute_ruling             what the lord said
 #   kehillah_dispute_lean, _lord_lean   the widget's two bars
 #   kehillah_dispute_lean_last          the community's bar a round ago, its mark
@@ -620,6 +621,65 @@ kehillah_dispute_ai_goes_effect = {
 	}
 }
 
+# --- His good name (2026-12-28, Daniel) ---------------------------------
+# Scope: either man. Prestige for the community's leaning, once in a dispute.
+# A player does it from kehillah_dispute.0006, a computer character at the end
+# of a round. It is no act of the round: the other man does not answer it, and
+# if he is a player he gets a message.
+kehillah_dispute_spend_name_effect = {
+	add_prestige = {
+		value = scope:kds_seat.kehillah_dispute_name_cost_value
+		multiply = -1
+	}
+	if = {
+		limit = { this = scope:kds_claimant }
+		kehillah_dispute_gain_effect = { SIDE = c AMOUNT = kehillah_dispute_name_worth }
+	}
+	else = { kehillah_dispute_gain_effect = { SIDE = h AMOUNT = kehillah_dispute_name_worth } }
+	custom_tooltip = kehillah_dispute_name_once_tt
+	hidden_effect = {
+		save_scope_as = kds_namer
+		if = {
+			limit = { this = scope:kds_claimant }
+			scope:kds_seat = { set_variable = { name = kehillah_dispute_name_c value = yes } }
+			scope:kds_head = { kehillah_dispute_hears_of_name_effect = yes }
+		}
+		else = {
+			scope:kds_seat = { set_variable = { name = kehillah_dispute_name_h value = yes } }
+			scope:kds_claimant = { kehillah_dispute_hears_of_name_effect = yes }
+		}
+	}
+}
+
+# Scope: the other man. Requires scope:kds_namer.
+kehillah_dispute_hears_of_name_effect = {
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = msg_kehillah_news_office_bad
+			title = kehillah_dispute_named_t
+			desc = kehillah_dispute_named_d
+			left_icon = scope:kds_namer
+		}
+	}
+}
+
+# Scope: either man, at the end of a round, if he is a computer character.
+kehillah_dispute_ai_name_effect = {
+	if = {
+		limit = {
+			is_ai = yes
+			kehillah_dispute_name_unspent_trigger = yes
+			kehillah_dispute_name_heard_trigger = yes
+			prestige >= scope:kds_seat.kehillah_dispute_ai_name_needs_value
+		}
+		random = {
+			chance = kehillah_dispute_ai_name_chance
+			kehillah_dispute_spend_name_effect = yes
+		}
+	}
+}
+
 # --- What a round offers ----------------------------------------------
 # Three acts and one way of doing nothing. Each round asks for its acts in its
 # own order, and the first three that can be done are offered: saved as
@@ -743,6 +803,8 @@ kehillah_dispute_next_effect = {
 			# The mark on the bar until the next round is over.
 			set_variable = { name = kehillah_dispute_lean_last value = kehillah_dispute_lean_bar_value }
 		}
+		scope:kds_claimant = { kehillah_dispute_ai_name_effect = yes }
+		scope:kds_head = { kehillah_dispute_ai_name_effect = yes }
 		kehillah_dispute_ai_grave_steps_effect = yes
 		if = {
 			limit = { scope:kds_seat = { var:kehillah_dispute_round < 3 } }
@@ -784,6 +846,8 @@ kehillah_dispute_forget_effect = {
 	remove_variable = kehillah_dispute_appealed_h
 	remove_variable = kehillah_dispute_gift_c
 	remove_variable = kehillah_dispute_gift_h
+	remove_variable = kehillah_dispute_name_c
+	remove_variable = kehillah_dispute_name_h
 	remove_variable = kehillah_dispute_ruling
 	remove_variable = kehillah_dispute_lean
 	remove_variable = kehillah_dispute_lean_last
