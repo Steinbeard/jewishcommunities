@@ -14,12 +14,16 @@ kehillah_dispute_decision_days = 30
 kehillah_dispute_alive_days = 300
 
 # --- What an act is worth in the community's leaning ----------------
-kehillah_dispute_speech_won = 10
-kehillah_dispute_speech_lost = 6
+# 2026-12-28 (Daniel: "making challengers a little more competitive is a good
+# idea"): the claimant's own acts were 10/6, 4/3, 7 and 8/5.
+kehillah_dispute_speech_won = 12
+kehillah_dispute_speech_lost = 5
+# An officer won over by the claimant is won from the head himself.
+kehillah_dispute_officer_won_c = 6
 kehillah_dispute_officer_won = 4
 kehillah_dispute_officer_lost = 3
-kehillah_dispute_poor = 7
-kehillah_dispute_reply_won = 8
+kehillah_dispute_poor = 8
+kehillah_dispute_reply_won = 9
 kehillah_dispute_reply_lost = 5
 kehillah_dispute_debtor = 10
 kehillah_dispute_absent = 5
@@ -51,6 +55,8 @@ kehillah_dispute_named_him = 4
 kehillah_dispute_calmed_stability = 8
 
 # --- The community's leaning ----------------------------------------
+kehillah_dispute_full_claim_worth = 12
+kehillah_dispute_weak_claim_worth = 6
 # Root = the seat, with scope:kds_claimant and scope:kds_head. Above 0 it
 # wants the claimant. Also read by the event widget
 # (gui/event_window_widgets/event_window_widget_kehillah_dispute.gui).
@@ -81,10 +87,11 @@ kehillah_dispute_officers_value = {
 			}
 		}
 		divide = kehillah_dispute_officer_count_value
-		multiply = 0.25
+		# 2026-12-28: was a quarter, at most 25. They are the head's own men.
+		multiply = 0.2
 	}
-	min = -25
-	max = 25
+	min = -20
+	max = 20
 }
 
 # The same for the heads of the householder families who are not officers.
@@ -130,16 +137,18 @@ kehillah_dispute_householders_value = {
 kehillah_dispute_learning_value = {
 	value = scope:kds_claimant.learning
 	subtract = scope:kds_head.learning
-	min = -15
-	max = 15
+	# 2026-12-28: was one for one, at most 15.
+	multiply = 1.5
+	min = -20
+	max = 20
 }
 
 kehillah_dispute_piety_value = {
 	value = scope:kds_claimant.piety_level
 	subtract = scope:kds_head.piety_level
-	multiply = 4
-	min = -12
-	max = 12
+	multiply = 5
+	min = -15
+	max = 15
 }
 
 # How the community has fared under the head. Root = the seat.
@@ -184,15 +193,15 @@ kehillah_dispute_lean_value = {
 	value = 0
 	if = {
 		limit = { exists = scope:kds_claimant exists = scope:kds_head }
-		# He sits there already.
-		add = { value = -15 desc = KEHILLAH_DISPUTE_LEAN_SITS }
+		# He sits there already (2026-12-28: was -15; a strong claim 10, a weak one 3).
+		add = { value = -8 desc = KEHILLAH_DISPUTE_LEAN_SITS }
 		if = {
 			limit = {
 				has_variable = kehillah_dispute_full_claim
 			}
-			add = { value = 10 desc = KEHILLAH_DISPUTE_LEAN_FULL_CLAIM }
+			add = { value = kehillah_dispute_full_claim_worth desc = KEHILLAH_DISPUTE_LEAN_FULL_CLAIM }
 		}
-		else = { add = { value = 3 desc = KEHILLAH_DISPUTE_LEAN_WEAK_CLAIM } }
+		else = { add = { value = kehillah_dispute_weak_claim_worth desc = KEHILLAH_DISPUTE_LEAN_WEAK_CLAIM } }
 		if = {
 			limit = { kehillah_dispute_officers_value > 0 }
 			add = { value = kehillah_dispute_officers_value desc = KEHILLAH_DISPUTE_LEAN_OFFICERS_FOR }
@@ -344,8 +353,11 @@ kehillah_dispute_lord_bar_value = {
 # Root = the sitting head, scope:kds_claimant = the man chosen: his chance to
 # open a dispute this year. His traits decided already whether he is a man to
 # do it at all (kehillah_dispute_driven_trigger); they do not count again.
+# 2026-12-28 (Daniel: "reducing the chance of unlikely candidates of actually
+# launching a dispute"): a weak claim 2, a strong one 7 (was 3 and 8), and all
+# of it is then measured by how the community would lean if he spoke today.
 kehillah_dispute_ai_open_chance_value = {
-	value = 3
+	value = 2
 	if = {
 		limit = {
 			scope:kds_claimant = {
@@ -370,8 +382,40 @@ kehillah_dispute_ai_open_chance_value = {
 		limit = { scope:kds_seat = { kehillah_dispute_officers_value > 0 } }
 		add = scope:kds_seat.kehillah_dispute_officers_value
 	}
+	# His prospects: he knows whether anyone would stand with him.
+	if = {
+		limit = { kehillah_dispute_prospect_value < -15 }
+		multiply = 0.1
+	}
+	else_if = {
+		limit = { kehillah_dispute_prospect_value < -5 }
+		multiply = 0.5
+	}
+	else_if = {
+		limit = { kehillah_dispute_prospect_value > 5 }
+		multiply = 1.5
+	}
 	min = 0
 	max = 40
+}
+
+# Root = the sitting head, with scope:kds_seat, kds_head and kds_claimant. The
+# leaning as it would stand on the day he opened the dispute. The seat is only
+# marked with a strong claim once it opens, so that is made up here.
+kehillah_dispute_prospect_value = {
+	value = scope:kds_seat.kehillah_dispute_lean_value
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				is_target_in_variable_list = {
+					name = kehillah_community_claims
+					target = scope:kds_seat
+				}
+			}
+		}
+		add = kehillah_dispute_full_claim_worth
+		subtract = kehillah_dispute_weak_claim_worth
+	}
 }
 
 # The lord's leaning, turned round: how far he prefers the head.

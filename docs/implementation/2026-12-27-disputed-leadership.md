@@ -69,6 +69,8 @@ The opening for the head (.0005), the claimant's own opening (.0010) and the lor
 
 Daniel, 27 December 2026: only the ambitious, the arrogant and the stubborn; a vengeful man only if he led this community before; a wanderer who already set out to press this seat. The content, humble, craven and lazy never do (`kehillah_dispute_driven_trigger`). Traits no longer change the yearly chance: 3 in 100 for a weak claim, 8 for a full one, 18 for a wanderer who set out with a full one, and more where the community is unstable or its officers prefer him. Then ten years' rest.
 
+**Numbers changed 2026-12-28** ([balance pass](2026-12-28-balance-buildings-size-disputes.md), section D): 2 in 100 for a weak claim and 7 for a full one, then multiplied by how the community would lean that day, down to a tenth for a man nobody wants. In the contest the sitting leader starts 8 ahead, not 15, and a claimant's own learning, piety and acts count for more.
+
 ## Choices that are not Daniel's
 
 - **Carrier: dated events, not a scheme.** The game's documentation gives a scheme that is not secret full secrecy, so it is never exposed and nothing in it shows the head that it runs. Its odds belong to its owner, it needs a free hostile slot, and no hostile scheme of the base game is open.
