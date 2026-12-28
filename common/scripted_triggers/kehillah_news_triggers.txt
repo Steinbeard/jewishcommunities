@@ -1,0 +1,39 @@
+﻿# Who hears of what happens in other communities (2026-12-28, notification audit).
+
+# Scope: a player. $OTHER$ (a character) is somebody he has to do with: of his rite, bound to him
+# by blood, study, friendship or enmity, under the same sovereign, not far away, or of a community
+# that gave or took help with his own. Diplomatic range alone reaches from Worms to Egypt.
+kehillah_has_dealings_trigger = {
+	OR = {
+		kehillah_shares_rite_trigger = { OTHER = $OTHER$ }
+		has_any_scripted_relation = $OTHER$
+		is_close_or_extended_family_of = $OTHER$
+		domicile.domicile_location.county.holder.top_liege ?= $OTHER$.domicile.domicile_location.county.holder.top_liege
+		AND = {
+			exists = location
+			exists = $OTHER$.location
+			location = { squared_distance = { target = $OTHER$.location value <= squared_distance_large } }
+		}
+		AND = {
+			exists = primary_title
+			exists = $OTHER$.primary_title
+			primary_title = { save_temporary_scope_as = kehillah_news_hearer_seat }
+			OR = {
+				primary_title = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = $OTHER$.primary_title } }
+				primary_title = { is_target_in_variable_list = { name = kehillah_sheltered_from target = $OTHER$.primary_title } }
+				# They remember what we gave them, or our refugees.
+				$OTHER$.primary_title = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_news_hearer_seat } }
+				$OTHER$.primary_title = { is_target_in_variable_list = { name = kehillah_sheltered_from target = scope:kehillah_news_hearer_seat } }
+			}
+		}
+	}
+}
+
+# Scope: a student at a yeshiva. $LEADER$ takes a personal interest in him: his own disciple, or
+# his kin. Other students' progress is routine.
+kehillah_yeshiva_own_student_trigger = {
+	OR = {
+		$LEADER$ = { has_relation_kehillah_disciple = scope:kehillah_msg_talmid }
+		is_close_or_extended_family_of = $LEADER$
+	}
+}
