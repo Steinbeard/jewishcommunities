@@ -15,7 +15,7 @@ stakes are small. Daniel did not like the first samples, which were staff proble
 | `.0001` A Knock from Inside | Shammash | Rabbanites |
 | `.0002` Lentils Again | Gabbai of the Tamchui | any time |
 | `.0003` A Fire on the Wall | Captain of the Watch | November to February; Rabbanites |
-| `.0004` The Judge, the Donkey and the Pot | Dragoman | any time |
+| `.0004` What He Left Out | Dragoman | any time; a householder and a merchant who is not a Jew |
 | `.0005` A Cubit Left Bare | Stonemason | Rabbanites |
 | `.0006` Boiling Day | Soap Maker | any time |
 | `.0007` The Cloak | Communal Banker | November to February; a householder with little gold |
@@ -43,6 +43,8 @@ The scene, then one of three lines for ability, then one line for character.
 - **After Daniel's first look, 2026-12-29:** Two Knocks was replaced. Options are at most 58 characters, a name counted
   as eight, because longer ones shrink or are cut. The neighbor may now be a council member or a newcomer; at Troyes
   the old rule found nobody, so six of the eight could not have been drawn. A settled householder is still preferred.
+- **The Judge, the Donkey and the Pot was replaced** the same day: Jews have Hebrew in common, so a Jewish merchant needs no
+  Dragoman. The new merchant takes his people and faith from an independent court within diplomatic range.
 - **Knocking on the synagogue door** before opening it, to warn the dead who pray there, is reported by Trachtenberg,
   *Jewish Magic and Superstition*. Read only as a search excerpt; its date and place are not checked.
 
@@ -50,6 +52,6 @@ The scene, then one of three lines for ability, then one line for character.
 
 1. `event kehillah_post.0001` to `.0008`, with the post filled: portraits, names, he and she, and the length of the
    text. The console ignores an event's trigger; with the post empty, another courtier stands in.
-2. Boiling Day and The Judge, the Donkey and the Pot with a good and a poor holder: the choices differ.
-3. The merchant of `.0004` is of a people whose language you do not speak.
+2. Boiling Day with a good and a poor holder: the choices differ.
+3. The merchant of `.0004` is not a Jew, and is of a people whose language you do not speak.
 4. `event kehillah_days_debug.4` can draw one of them.

@@ -20,7 +20,7 @@
 #   .0001  A Knock from Inside                  (The Shammash; a man of the community; Rabbanites)
 #   .0002  Lentils Again                        (The Gabbai of the Tamchui)
 #   .0003  A Fire on the Wall                   (The Captain of the Watch; a man of the quarter; winter; Rabbanites)
-#   .0004  The Judge, the Donkey and the Pot    (The Dragoman; a merchant who speaks none of our language)
+#   .0004  What He Left Out                     (The Dragoman; a householder; a merchant who is not a Jew)
 #   .0005  A Cubit Left Bare                    (The Stonemason; a householder; Rabbanites)
 #   .0006  Boiling Day                          (The Soap Maker; a householder)
 #   .0007  The Cloak                            (The Communal Banker; a householder with little money; winter)
@@ -311,22 +311,27 @@ kehillah_post.0004 = {
 				desc = kehillah_post.0004.deceitful
 			}
 			triggered_desc = {
-				trigger = { scope:kh_post_holder = { has_trait = shy } }
-				desc = kehillah_post.0004.shy
+				trigger = { scope:kh_post_holder = { has_trait = wrathful } }
+				desc = kehillah_post.0004.wrathful
 			}
-			desc = kehillah_post.nothing
+			desc = kehillah_post.0004.other
 		}
-		desc = kehillah_post.0004.close
 	}
 	theme = diplomacy
 	override_background = { reference = gdp_merchant_domicile }
-	left_portrait = { character = scope:kh_post_holder animation = storyteller }
-	right_portrait = { character = scope:kh_post_merchant animation = laugh }
+	left_portrait = { character = scope:kh_post_holder animation = shame }
+	right_portrait = { character = scope:kh_post_merchant animation = anger }
+	lower_right_portrait = { character = scope:kh_post_neighbor }
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
 		kehillah_days_due_trigger = { ID = post_0004 }
+		any_independent_ruler = { kehillah_post_foreign_court_trigger = yes }
 		kehillah_post_filled_trigger = { TYPE = kehillah_office_dragoman_position }
+		any_courtier = {
+			kehillah_post_neighbor_trigger = yes
+			NOT = { has_court_position = kehillah_office_dragoman_position }
+		}
 	}
 
 	weight_multiplier = {
@@ -337,56 +342,52 @@ kehillah_post.0004 = {
 	immediate = {
 		kehillah_days_mark_effect = { ID = post_0004 }
 		kehillah_post_cast_effect = { TYPE = kehillah_office_dragoman_position }
-		kehillah_post_far_merchant_effect = yes
+		kehillah_post_cast_neighbor_effect = { TYPE = kehillah_office_dragoman_position WHO = kehillah_post_neighbor_trigger }
+		kehillah_post_foreign_merchant_effect = yes
 	}
 
 	option = {
 		name = kehillah_post.0004.a
-		trigger = { scope:kh_post_holder = { kehillah_post_good_trigger = { JOB = dragoman } } }
-		add_stress = minor_stress_loss
-		scope:kh_post_holder = { add_opinion = { target = root modifier = kehillah_post_thanks_opinion } }
-	}
-	option = {
-		name = kehillah_post.0004.b
-		trigger = { NOT = { scope:kh_post_holder = { kehillah_post_good_trigger = { JOB = dragoman } } } }
 		duel = {
 			skill = intrigue
 			value = average_skill_rating
 			50 = {
-				desc = kehillah_post.0004.b.success
+				desc = kehillah_post.0004.a.success
 				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
 				send_interface_toast = {
 					type = event_toast_effect_good
-					title = kehillah_post.0004.b.success
+					title = kehillah_post.0004.a.success
 					left_icon = root
 					right_icon = scope:kh_post_merchant
-					add_prestige = minor_prestige_gain
-					scope:kh_post_holder = { add_opinion = { target = root modifier = kehillah_post_thanks_opinion } }
+					kehillah_earnings_gain_effect = { SIZE = minor }
+					scope:kh_post_neighbor = { add_opinion = { target = root modifier = kehillah_post_thanks_opinion } }
 				}
 			}
 			50 = {
-				desc = kehillah_post.0004.b.failure
+				desc = kehillah_post.0004.a.failure
 				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
 				send_interface_toast = {
 					type = event_toast_effect_bad
-					title = kehillah_post.0004.b.failure
+					title = kehillah_post.0004.a.failure
 					left_icon = root
 					right_icon = scope:kh_post_merchant
 					add_prestige = minor_prestige_loss
+					scope:kh_post_neighbor = { add_opinion = { target = root modifier = kehillah_post_grumble_opinion } }
 				}
 			}
 		}
 	}
 	option = {
-		name = kehillah_post.0004.c
-		trigger = { NOT = { scope:kh_post_holder = { kehillah_post_good_trigger = { JOB = dragoman } } } }
-		add_learning_lifestyle_xp = minor_lifestyle_xp
-		scope:kh_post_holder = { add_opinion = { target = root modifier = kehillah_post_grumble_opinion } }
+		name = kehillah_post.0004.b
+		add_piety = minor_piety_gain
+		scope:kh_post_neighbor = { add_opinion = { target = root modifier = kehillah_post_grumble_opinion } }
 	}
 	option = {
-		name = kehillah_post.0004.d
-		add_prestige = minor_prestige_gain
-		add_stress = minor_stress_gain
+		name = kehillah_post.0004.c
+		trigger = { gold >= kehillah_days_gift_cost }
+		remove_short_term_gold = kehillah_days_gift_cost
+		scope:kh_post_neighbor = { add_opinion = { target = root modifier = kehillah_post_thanks_opinion } }
+		scope:kh_post_holder = { add_opinion = { target = root modifier = kehillah_post_thanks_opinion } }
 	}
 }
 

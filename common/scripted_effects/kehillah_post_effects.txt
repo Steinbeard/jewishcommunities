@@ -42,28 +42,33 @@ kehillah_post_cast_neighbor_effect = {
 	}
 }
 
-# Scope: the leader. A Jewish merchant on the road whose language the leader
-# does not speak.
-kehillah_post_far_merchant_effect = {
+# Scope: the leader, after scope:kh_post_neighbor. A merchant of the people
+# and faith of a real court within reach (kehillah_post_foreign_court_trigger),
+# if possible one whose language the neighbor does not speak either.
+kehillah_post_foreign_merchant_effect = {
+	random_independent_ruler = {
+		limit = {
+			kehillah_post_foreign_court_trigger = yes
+			culture = { save_temporary_scope_as = kh_post_tongue }
+			trigger_if = {
+				limit = { exists = scope:kh_post_neighbor }
+				scope:kh_post_neighbor = { NOT = { knows_language_of_culture = scope:kh_post_tongue } }
+			}
+		}
+		alternative_limit = { kehillah_post_foreign_court_trigger = yes }
+		save_scope_as = kh_post_court
+	}
 	if = {
-		limit = { NOT = { knows_language_of_culture = culture:sephardi } }
-		kehillah_post_make_merchant_effect = { CULTURE = sephardi }
-	}
-	else_if = {
-		limit = { NOT = { knows_language_of_culture = culture:romaniote } }
-		kehillah_post_make_merchant_effect = { CULTURE = romaniote }
-	}
-	else = { kehillah_post_make_merchant_effect = { CULTURE = ashkenazi } }
-}
-kehillah_post_make_merchant_effect = {
-	create_character = {
-		location = root.domicile.domicile_location
-		gender = male
-		age = { 35 60 }
-		faith = root.faith
-		culture = culture:$CULTURE$
-		stewardship = { min_template_decent_skill max_template_high_skill }
-		random_traits = yes
-		save_scope_as = kh_post_merchant
+		limit = { exists = scope:kh_post_court }
+		create_character = {
+			location = root.domicile.domicile_location
+			gender = male
+			age = { 35 60 }
+			faith = scope:kh_post_court.faith
+			culture = scope:kh_post_court.culture
+			stewardship = { min_template_decent_skill max_template_high_skill }
+			random_traits = yes
+			save_scope_as = kh_post_merchant
+		}
 	}
 }
