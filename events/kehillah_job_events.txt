@@ -386,7 +386,7 @@ kehillah_job.0010 = {
 		# On the road he is asked again at home (.0011); it costs their patience once.
 		if = {
 			limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_put_off } } }
-			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
+			kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = word }
 			hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_put_off value = yes } } }
 		}
 		if = {
@@ -518,7 +518,7 @@ kehillah_job.0024 = {
 		trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } }
 		scope:kehillah_ct_sent = {
 			kehillah_job_man_learns_effect = yes
-			add_opinion = { target = root modifier = grateful_opinion opinion = 20 }
+			add_opinion = { target = root modifier = kehillah_ct_goodwill_opinion opinion = kehillah_ct_warms_deed }
 		}
 	}
 	option = {
@@ -553,7 +553,7 @@ kehillah_job.0024 = {
 			scope:kehillah_ct_sent = { is_alive = yes }
 			scope:kehillah_ct = { var:kehillah_ct_worth < kehillah_ct_fair_worth }
 		}
-		scope:kehillah_ct_sent = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_sent SIZE = deed }
 	}
 	option = {
 		name = kehillah_job.0024.f
@@ -574,6 +574,7 @@ kehillah_job.0024 = {
 # --- Whoever asked settles up.
 kehillah_job.0900 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.0900.t
 	desc = {
 		first_valid = {
@@ -1126,6 +1127,7 @@ kehillah_job.0900 = {
 # The post: they take whom we named, or they do not.
 kehillah_job.0901 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.0901.t
 	desc = {
 		first_valid = {
@@ -1235,6 +1237,7 @@ kehillah_job.0901 = {
 # --- The third job done well for the same ruler.
 kehillah_job.0910 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.0910.t
 	desc = kehillah_job.0910.desc
 	theme = friendly
@@ -1250,7 +1253,7 @@ kehillah_job.0910 = {
 	option = {
 		name = kehillah_job.0910.a
 		add_character_modifier = { modifier = kehillah_job_service_modifier years = 10 }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = deed }
 		stress_impact = { arrogant = minor_stress_impact_gain lazy = medium_stress_impact_gain }
 	}
 	option = {
@@ -1258,7 +1261,6 @@ kehillah_job.0910 = {
 		trigger = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord } }
 		show_as_unavailable = { always = yes }
 		add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
 	}
 	option = {
 		name = kehillah_job.0910.c
@@ -1291,6 +1293,7 @@ kehillah_job.0911 = {
 # --- RARE GOODS: another community has what he wants
 kehillah_job.1111 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1111.t
 	desc = {
 		desc = kehillah_job.1111.desc
@@ -1305,7 +1308,7 @@ kehillah_job.1111 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = gdp_artisan_street }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = survey }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_greedy }
 	lower_right_portrait = {
 		trigger = {
@@ -1319,6 +1322,11 @@ kehillah_job.1111 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1374,6 +1382,7 @@ kehillah_job.1111 = {
 }
 kehillah_job.1112 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1112.t
 	desc = {
 		desc = kehillah_job.1112.desc
@@ -1388,13 +1397,18 @@ kehillah_job.1112 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = market }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_cynical }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1436,6 +1450,7 @@ kehillah_job.1112 = {
 }
 kehillah_job.1121 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1121.t
 	desc = {
 		first_valid = {
@@ -1448,7 +1463,7 @@ kehillah_job.1121 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = ep2_travel_settlement }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disapproval }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_dishonorable }
 	lower_right_portrait = {
 		trigger = {
@@ -1462,6 +1477,11 @@ kehillah_job.1121 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1505,7 +1525,7 @@ kehillah_job.1121 = {
 				}
 			}
 		}
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_contact SIZE = deed }
 		kehillah_job_test_effect = { WHO = scope:kehillah_job_own SKILL = martial KEY = kehillah_job.1121.d WIN = kehillah_job_1121_d_won_effect LOSE = kehillah_job_1121_d_lost_effect }
 	}
 	after = {
@@ -1514,11 +1534,12 @@ kehillah_job.1121 = {
 }
 kehillah_job.1122 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1122.t
 	desc = kehillah_job.1122.desc
 	theme = travel_stewardship
 	override_background = { reference = ep3_city_gate }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
@@ -1531,6 +1552,11 @@ kehillah_job.1122 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1591,11 +1617,12 @@ kehillah_job.1122 = {
 }
 kehillah_job.1131 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1131.t
 	desc = kehillah_job.1131.desc
 	theme = travel_stewardship
 	override_background = { reference = gdp_merchant_domicile }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	right_portrait = { character = scope:kehillah_job_x animation = steward }
 	lower_right_portrait = {
 		trigger = {
@@ -1603,6 +1630,11 @@ kehillah_job.1131 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1618,7 +1650,7 @@ kehillah_job.1131 = {
 		name = kehillah_job.1131.a
 		kehillah_job_fee_down_effect = yes
 		kehillah_job_well_effect = yes
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_job_x SIZE = word }
 	}
 	option = {
 		name = kehillah_job.1131.b
@@ -1633,8 +1665,7 @@ kehillah_job.1131 = {
 		remove_treasury_or_gold = kehillah_ct_small_cost_value
 		kehillah_job_well_effect = yes
 		kehillah_job_sly_effect = yes
-		kehillah_job_outlook_better_effect = yes
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_job_x SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -1642,11 +1673,12 @@ kehillah_job.1131 = {
 }
 kehillah_job.1132 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1132.t
 	desc = kehillah_job.1132.desc
 	theme = travel_stewardship
 	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	right_portrait = { character = scope:kehillah_ct_lord animation = thinking }
 	lower_right_portrait = {
 		trigger = {
@@ -1654,6 +1686,11 @@ kehillah_job.1132 = {
 			NOT = { scope:kehillah_job_x = scope:kehillah_ct_lord }
 		}
 		character = scope:kehillah_job_x
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1678,7 +1715,7 @@ kehillah_job.1132 = {
 		name = kehillah_job.1132.c
 		kehillah_job_fee_far_down_effect = yes
 		kehillah_job_very_well_effect = yes
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -1686,6 +1723,7 @@ kehillah_job.1132 = {
 }
 kehillah_job.1191 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1191.t
 	desc = kehillah_job.1191.desc
 	theme = travel_stewardship
@@ -1696,6 +1734,11 @@ kehillah_job.1191 = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1730,6 +1773,7 @@ kehillah_job.1191 = {
 # --- THE TAXES: three towns
 kehillah_job.1211 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1211.t
 	desc = {
 		desc = kehillah_job.1211.desc
@@ -1771,13 +1815,18 @@ kehillah_job.1211 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = village }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = writing }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1824,6 +1873,7 @@ kehillah_job.1211 = {
 }
 kehillah_job.1212 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1212.t
 	desc = {
 		desc = kehillah_job.1212.desc
@@ -1865,7 +1915,7 @@ kehillah_job.1212 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = gdp_smithy_workshop }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -1879,6 +1929,11 @@ kehillah_job.1212 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1936,6 +1991,7 @@ kehillah_job.1212 = {
 # A town where we collected before: once in a job, in any of the three.
 kehillah_job.1213 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1213.t
 	desc = {
 		first_valid = {
@@ -1956,7 +2012,7 @@ kehillah_job.1213 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = village }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = shame }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -1970,6 +2026,11 @@ kehillah_job.1213 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2029,6 +2090,7 @@ kehillah_job.1213 = {
 }
 kehillah_job.1214 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1214.t
 	desc = {
 		first_valid = {
@@ -2049,13 +2111,18 @@ kehillah_job.1214 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = village }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = steward }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2101,6 +2168,7 @@ kehillah_job.1214 = {
 }
 kehillah_job.1221 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1221.t
 	desc = {
 		desc = kehillah_job.1221.desc
@@ -2134,13 +2202,13 @@ kehillah_job.1221 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = farmland }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_job_x animation = personality_callous }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_folk ?= { is_alive = yes }
-		}
-		character = scope:kehillah_job_folk
+	left_portrait = { character = root animation = pondering }
+	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	lower_right_portrait = { character = scope:kehillah_job_x }
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2171,7 +2239,7 @@ kehillah_job.1221 = {
 		name = kehillah_job.1221.d
 		kehillah_job_well_effect = yes
 		kehillah_job_hard_effect = yes
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -25 } }
+		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
 	}
 	after = {
 		kehillah_job_town_after_effect = yes
@@ -2180,6 +2248,7 @@ kehillah_job.1221 = {
 }
 kehillah_job.1222 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1222.t
 	desc = {
 		desc = kehillah_job.1222.desc
@@ -2225,8 +2294,13 @@ kehillah_job.1222 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = ep2_travel_settlement }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = boredom }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -2267,6 +2341,7 @@ kehillah_job.1222 = {
 }
 kehillah_job.1231 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1231.t
 	desc = {
 		first_valid = {
@@ -2314,6 +2389,11 @@ kehillah_job.1231 = {
 		}
 		character = scope:kehillah_ct_lord
 	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -2360,6 +2440,7 @@ kehillah_job.1231 = {
 }
 kehillah_job.1232 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1232.t
 	desc = {
 		desc = kehillah_job.1232.desc
@@ -2397,7 +2478,7 @@ kehillah_job.1232 = {
 	}
 	theme = travel_stewardship
 	override_background = { reference = tavern }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disbelief }
 	right_portrait = { character = scope:kehillah_job_folk animation = fear }
 	lower_right_portrait = {
 		trigger = {
@@ -2411,6 +2492,11 @@ kehillah_job.1232 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2464,6 +2550,7 @@ kehillah_job.1232 = {
 }
 kehillah_job.1291 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1291.t
 	desc = {
 		first_valid = {
@@ -2484,6 +2571,11 @@ kehillah_job.1291 = {
 			NOT = { scope:kehillah_job_own = root }
 		}
 		character = scope:kehillah_job_own
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2535,11 +2627,12 @@ kehillah_job.1291 = {
 # --- A HEBREW LETTER, and the merchant who carried it
 kehillah_job.1311 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1311.t
 	desc = kehillah_job.1311.desc
 	theme = intrigue
 	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_job_folk animation = fear }
 	lower_right_portrait = {
 		trigger = {
@@ -2547,12 +2640,17 @@ kehillah_job.1311 = {
 		}
 		character = scope:kehillah_ct_person
 	}
-	lower_left_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = personality_rational
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2577,7 +2675,7 @@ kehillah_job.1311 = {
 		name = kehillah_job.1311.c
 		kehillah_job_well_effect = yes
 		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_person SIZE = word }
 		add_piety = medium_piety_loss
 	}
 	after = {
@@ -2586,11 +2684,12 @@ kehillah_job.1311 = {
 }
 kehillah_job.1312 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1312.t
 	desc = kehillah_job.1312.desc
 	theme = intrigue
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_job_folk animation = worry }
 	lower_right_portrait = {
 		trigger = {
@@ -2598,12 +2697,17 @@ kehillah_job.1312 = {
 		}
 		character = scope:kehillah_ct_person
 	}
-	lower_left_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = personality_rational
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2628,7 +2732,7 @@ kehillah_job.1312 = {
 		name = kehillah_job.1312.c
 		kehillah_job_well_effect = yes
 		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_person SIZE = word }
 		add_piety = medium_piety_loss
 	}
 	after = {
@@ -2637,11 +2741,12 @@ kehillah_job.1312 = {
 }
 kehillah_job.1313 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1313.t
 	desc = kehillah_job.1313.desc
 	theme = intrigue
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_job_folk animation = disbelief }
 	lower_right_portrait = {
 		trigger = {
@@ -2649,12 +2754,17 @@ kehillah_job.1313 = {
 		}
 		character = scope:kehillah_ct_person
 	}
-	lower_left_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = pondering
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2679,7 +2789,7 @@ kehillah_job.1313 = {
 		name = kehillah_job.1313.c
 		custom_tooltip = kehillah_job_same_tt
 		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_person SIZE = word }
 		add_piety = minor_piety_loss
 	}
 	after = {
@@ -2688,11 +2798,12 @@ kehillah_job.1313 = {
 }
 kehillah_job.1321 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1321.t
 	desc = kehillah_job.1321.desc
 	theme = intrigue
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_ct_person animation = paranoia }
 	lower_right_portrait = {
 		trigger = {
@@ -2700,12 +2811,17 @@ kehillah_job.1321 = {
 		}
 		character = scope:kehillah_job_folk
 	}
-	lower_left_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = interested
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2721,8 +2837,8 @@ kehillah_job.1321 = {
 	option = {
 		name = kehillah_job.1321.a
 		kehillah_job_well_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -35 } }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 5 } }
+		scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = word }
 	}
 	option = {
 		name = kehillah_job.1321.b
@@ -2740,17 +2856,23 @@ kehillah_job.1321 = {
 }
 kehillah_job.1322 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1322.t
 	desc = kehillah_job.1322.desc
 	theme = intrigue
 	override_background = { reference = dungeon }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = personality_compassionate }
 	right_portrait = { character = scope:kehillah_job_folk animation = beg }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2784,17 +2906,23 @@ kehillah_job.1322 = {
 }
 kehillah_job.1331 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1331.t
 	desc = kehillah_job.1331.desc
 	theme = intrigue
 	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
-		character = scope:kehillah_job_folk
+		character = scope:kehillah_job_folk animation = worry
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -2837,6 +2965,7 @@ kehillah_job.1331 = {
 }
 kehillah_job.1391 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1391.t
 	desc = kehillah_job.1391.desc
 	theme = intrigue
@@ -2849,12 +2978,17 @@ kehillah_job.1391 = {
 		}
 		character = scope:kehillah_job_folk
 	}
-	lower_left_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = pondering
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3121,23 +3255,29 @@ kehillah_job.1791 = {
 # --- THE SICKBED: our healer and I
 kehillah_job.1811 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1811.t
 	desc = kehillah_job.1811.desc
 	theme = medicine
 	override_background = { reference = bedchamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disapproval }
 	right_portrait = { character = scope:kehillah_job_folk animation = physician }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_man ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_man
+		character = scope:kehillah_ct_man animation = disapproval
 	}
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_person ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_person
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3162,8 +3302,11 @@ kehillah_job.1811 = {
 	option = {
 		name = kehillah_job.1811.c
 		kehillah_job_badly_effect = yes
-		scope:kehillah_job_folk = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-		add_stress = minor_stress_loss
+		kehillah_ct_warms_effect = { WHO = kehillah_job_folk SIZE = deed }
+		stress_impact = {
+			compassionate = medium_stress_impact_gain
+			callous = minor_stress_impact_loss
+		}
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -3171,23 +3314,29 @@ kehillah_job.1811 = {
 }
 kehillah_job.1812 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1812.t
 	desc = kehillah_job.1812.desc
 	theme = medicine
 	override_background = { reference = bedchamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = interested }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_man ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_man
+		character = scope:kehillah_ct_man animation = pondering
 	}
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_person ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_person
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3221,23 +3370,29 @@ kehillah_job.1812 = {
 }
 kehillah_job.1821 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1821.t
 	desc = kehillah_job.1821.desc
 	theme = medicine
 	override_background = { reference = bedchamber }
 	left_portrait = { character = root animation = worry }
 	right_portrait = { character = scope:kehillah_ct_person animation = sick }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_man ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_man
+		character = scope:kehillah_ct_man animation = physician
 	}
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
 		character = scope:kehillah_job_folk
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3271,11 +3426,12 @@ kehillah_job.1821 = {
 }
 kehillah_job.1822 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1822.t
 	desc = kehillah_job.1822.desc
 	theme = medicine
 	override_background = { reference = physicians_study }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = pondering }
 	right_portrait = { character = scope:kehillah_ct_man animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -3289,6 +3445,11 @@ kehillah_job.1822 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3322,17 +3483,18 @@ kehillah_job.1822 = {
 }
 kehillah_job.1831 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1831.t
 	desc = kehillah_job.1831.desc
 	theme = medicine
 	override_background = { reference = bedchamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disapproval }
 	right_portrait = { character = scope:kehillah_ct_person animation = personality_bold }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_man ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_man
+		character = scope:kehillah_ct_man animation = disapproval
 	}
 	lower_left_portrait = {
 		trigger = {
@@ -3340,6 +3502,11 @@ kehillah_job.1831 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3363,7 +3530,7 @@ kehillah_job.1831 = {
 		name = kehillah_job.1831.c
 		custom_tooltip = kehillah_job_same_tt
 		kehillah_job_slow_effect = yes
-		scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_person SIZE = word }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -3371,6 +3538,7 @@ kehillah_job.1831 = {
 }
 kehillah_job.1832 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1832.t
 	desc = kehillah_job.1832.desc
 	theme = medicine
@@ -3389,6 +3557,11 @@ kehillah_job.1832 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3422,11 +3595,12 @@ kehillah_job.1832 = {
 }
 kehillah_job.1891 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1891.t
 	desc = kehillah_job.1891.desc
 	theme = medicine
 	override_background = { reference = bp1_kitchen_western }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = personality_honorable }
 	right_portrait = { character = scope:kehillah_job_x animation = paranoia }
 	lower_right_portrait = {
 		trigger = {
@@ -3440,6 +3614,11 @@ kehillah_job.1891 = {
 			NOT = { scope:kehillah_ct_person = scope:kehillah_job_x }
 		}
 		character = scope:kehillah_ct_person
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3465,7 +3644,7 @@ kehillah_job.1891 = {
 		name = kehillah_job.1891.c
 		custom_tooltip = kehillah_job_same_tt
 		add_piety = minor_piety_loss
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_job_x SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -3474,6 +3653,7 @@ kehillah_job.1891 = {
 # --- WHERE THE SILVER GOES: somebody in his house takes it
 kehillah_job.1911 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1911.t
 	desc = {
 		desc = kehillah_job.1911.desc
@@ -3488,7 +3668,7 @@ kehillah_job.1911 = {
 	}
 	theme = stewardship
 	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = page_flipping }
 	right_portrait = { character = scope:kehillah_job_x animation = steward }
 	lower_right_portrait = {
 		trigger = {
@@ -3502,6 +3682,11 @@ kehillah_job.1911 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3558,6 +3743,7 @@ kehillah_job.1911 = {
 }
 kehillah_job.1921 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1921.t
 	desc = {
 		desc = kehillah_job.1921.desc
@@ -3600,13 +3786,18 @@ kehillah_job.1921 = {
 	}
 	theme = stewardship
 	override_background = { reference = corridor_night }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_job_x animation = personality_cynical }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
 		character = scope:kehillah_job_folk
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3678,6 +3869,7 @@ kehillah_job.1921 = {
 }
 kehillah_job.1931 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1931.t
 	desc = {
 		desc = kehillah_job.1931.desc
@@ -3720,20 +3912,25 @@ kehillah_job.1931 = {
 	}
 	theme = stewardship
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = steward }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_job_x ?= { is_alive = yes }
 			NOT = { scope:kehillah_job_x = scope:kehillah_ct_lord }
 		}
-		character = scope:kehillah_job_x
+		character = scope:kehillah_job_x animation = steward
 	}
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
 		character = scope:kehillah_job_folk
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3749,7 +3946,7 @@ kehillah_job.1931 = {
 	option = {
 		name = kehillah_job.1931.a
 		custom_tooltip = kehillah_job_accuse_tt
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
+		scope:kehillah_job_x = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
 		hidden_effect = { kehillah_job_accuse_effect = { WHO = steward } }
 	}
 	option = {
@@ -3773,6 +3970,7 @@ kehillah_job.1931 = {
 }
 kehillah_job.1991 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.1991.t
 	desc = kehillah_job.1991.desc
 	theme = stewardship
@@ -3791,6 +3989,11 @@ kehillah_job.1991 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3815,7 +4018,7 @@ kehillah_job.1991 = {
 	option = {
 		name = kehillah_job.1991.c
 		kehillah_job_same_effect = yes
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = word }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -3824,11 +4027,12 @@ kehillah_job.1991 = {
 # --- NEWS OF ANOTHER RULER
 kehillah_job.2011 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2011.t
 	desc = kehillah_job.2011.desc
 	theme = travel_intrigue
 	override_background = { reference = ep3_city_gate }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = nervous }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_cynical }
 	lower_right_portrait = {
 		trigger = {
@@ -3842,6 +4046,11 @@ kehillah_job.2011 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3879,11 +4088,12 @@ kehillah_job.2011 = {
 }
 kehillah_job.2012 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2012.t
 	desc = kehillah_job.2012.desc
 	theme = travel_intrigue
 	override_background = { reference = tavern }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = eavesdrop }
 	right_portrait = { character = scope:kehillah_job_folk animation = personality_greedy }
 	lower_right_portrait = {
 		trigger = {
@@ -3897,6 +4107,11 @@ kehillah_job.2012 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3927,24 +4142,25 @@ kehillah_job.2012 = {
 }
 kehillah_job.2021 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2021.t
 	desc = kehillah_job.2021.desc
 	theme = travel_intrigue
 	override_background = { reference = bp1_kitchen_western }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_folk ?= { is_alive = yes }
-		}
-		character = scope:kehillah_job_folk
-	}
+	left_portrait = { character = root animation = interested }
+	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	lower_right_portrait = { character = scope:kehillah_ct_person }
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -3979,24 +4195,25 @@ kehillah_job.2021 = {
 }
 kehillah_job.2022 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2022.t
 	desc = kehillah_job.2022.desc
 	theme = travel_intrigue
 	override_background = { reference = army_camp }
-	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_person animation = personality_bold }
-	lower_right_portrait = {
-		trigger = {
-			scope:kehillah_job_folk ?= { is_alive = yes }
-		}
-		character = scope:kehillah_job_folk
-	}
+	left_portrait = { character = root animation = survey }
+	right_portrait = { character = scope:kehillah_job_folk animation = personality_rational }
+	lower_right_portrait = { character = scope:kehillah_ct_person }
 	lower_left_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4026,11 +4243,12 @@ kehillah_job.2022 = {
 }
 kehillah_job.2023 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2023.t
 	desc = kehillah_job.2023.desc
 	theme = travel_intrigue
 	override_background = { reference = relaxing_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = interested }
 	right_portrait = { character = scope:kehillah_ct_contact animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -4044,6 +4262,11 @@ kehillah_job.2023 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4063,7 +4286,7 @@ kehillah_job.2023 = {
 	option = {
 		name = kehillah_job.2023.c
 		kehillah_job_well_effect = yes
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_contact SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4071,6 +4294,7 @@ kehillah_job.2023 = {
 }
 kehillah_job.2031 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2031.t
 	desc = kehillah_job.2031.desc
 	theme = travel_intrigue
@@ -4089,6 +4313,11 @@ kehillah_job.2031 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4119,11 +4348,12 @@ kehillah_job.2031 = {
 }
 kehillah_job.2032 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2032.t
 	desc = kehillah_job.2032.desc
 	theme = travel_intrigue
 	override_background = { reference = ep3_city_gate }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = personality_compassionate }
 	right_portrait = { character = scope:kehillah_ct_contact animation = worry }
 	lower_right_portrait = {
 		trigger = {
@@ -4138,6 +4368,11 @@ kehillah_job.2032 = {
 		}
 		character = scope:kehillah_ct_lord
 	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -4147,7 +4382,7 @@ kehillah_job.2032 = {
 	}
 	option = {
 		name = kehillah_job.2032.a
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_contact SIZE = word }
 		kehillah_job_test_effect = { WHO = root SKILL = learning KEY = kehillah_job.2032.a WIN = kehillah_job_well_effect LOSE = kehillah_job_lost_effect }
 	}
 	option = {
@@ -4158,7 +4393,7 @@ kehillah_job.2032 = {
 		name = kehillah_job.2032.c
 		kehillah_job_well_effect = yes
 		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4166,6 +4401,7 @@ kehillah_job.2032 = {
 }
 kehillah_job.2091 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2091.t
 	desc = kehillah_job.2091.desc
 	theme = travel_intrigue
@@ -4186,6 +4422,11 @@ kehillah_job.2091 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4222,6 +4463,7 @@ kehillah_job.2091 = {
 # --- A POEM
 kehillah_job.2111 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2111.t
 	desc = {
 		first_valid = {
@@ -4245,13 +4487,18 @@ kehillah_job.2111 = {
 	}
 	theme = learning
 	override_background = { reference = garden }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = pondering }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_other ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_other
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4278,17 +4525,23 @@ kehillah_job.2111 = {
 }
 kehillah_job.2121 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2121.t
 	desc = kehillah_job.2121.desc
 	theme = learning
 	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = writing }
 	right_portrait = { character = scope:kehillah_job_folk animation = storyteller }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4325,17 +4578,23 @@ kehillah_job.2121 = {
 }
 kehillah_job.2122 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2122.t
 	desc = kehillah_job.2122.desc
 	theme = learning
 	override_background = { reference = corridor_day }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = personality_rational }
 	right_portrait = { character = scope:kehillah_job_folk animation = dismissal }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4363,7 +4622,7 @@ kehillah_job.2122 = {
 		show_as_unavailable = { always = yes }
 		remove_treasury_or_gold = kehillah_ct_cost_value
 		kehillah_job_well_effect = yes
-		scope:kehillah_job_folk = { add_opinion = { target = root modifier = pleased_opinion opinion = 30 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_job_folk SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4371,17 +4630,23 @@ kehillah_job.2122 = {
 }
 kehillah_job.2191 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2191.t
 	desc = kehillah_job.2191.desc
 	theme = learning
 	override_background = { reference = relaxing_room }
 	left_portrait = { character = root animation = shock }
 	right_portrait = { character = scope:kehillah_job_folk animation = schadenfreude }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = pondering
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4413,6 +4678,7 @@ kehillah_job.2191 = {
 }
 kehillah_job.2131 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2131.t
 	desc = {
 		first_valid = {
@@ -4447,6 +4713,11 @@ kehillah_job.2131 = {
 			scope:kehillah_job_folk ?= { is_alive = yes }
 		}
 		character = scope:kehillah_job_folk
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4490,7 +4761,7 @@ kehillah_job.2131 = {
 			scope:kehillah_ct_other ?= { is_alive = yes }
 		}
 		kehillah_job_badly_effect = yes
-		scope:kehillah_ct_other = { add_opinion = { target = root modifier = pleased_opinion opinion = 25 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_other SIZE = deed }
 	}
 	after = {
 		cleanup_poem_effect = yes
@@ -4500,17 +4771,23 @@ kehillah_job.2131 = {
 # --- AN EMPTY POST: with whomever I named, in their town
 kehillah_job.2221 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2221.t
 	desc = kehillah_job.2221.desc
 	theme = learning
 	override_background = { reference = gdp_jewish_temple }
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_named animation = thinking }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = interested
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4531,7 +4808,7 @@ kehillah_job.2221 = {
 		name = kehillah_job.2221.c
 		kehillah_job_slow_effect = yes
 		custom_tooltip = kehillah_job_same_tt
-		scope:kehillah_ct_named = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_named SIZE = word }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4539,17 +4816,23 @@ kehillah_job.2221 = {
 }
 kehillah_job.2222 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2222.t
 	desc = kehillah_job.2222.desc
 	theme = learning
 	override_background = { reference = study }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_ct_named animation = shame }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4569,7 +4852,7 @@ kehillah_job.2222 = {
 	option = {
 		name = kehillah_job.2222.c
 		custom_tooltip = kehillah_job_same_tt
-		scope:kehillah_ct_named = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_named SIZE = word }
 		add_stress = minor_stress_loss
 	}
 	after = {
@@ -4578,17 +4861,23 @@ kehillah_job.2222 = {
 }
 kehillah_job.2231 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2231.t
 	desc = kehillah_job.2231.desc
 	theme = learning
 	override_background = { reference = gdp_jewish_temple }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = interested }
 	right_portrait = { character = scope:kehillah_ct_named animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4630,17 +4919,23 @@ kehillah_job.2231 = {
 }
 kehillah_job.2232 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2232.t
 	desc = kehillah_job.2232.desc
 	theme = learning
 	override_background = { reference = ep2_travel_settlement }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disapproval }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_named ?= { is_alive = yes }
 		}
-		character = scope:kehillah_ct_named
+		character = scope:kehillah_ct_named animation = disappointed
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4661,7 +4956,7 @@ kehillah_job.2232 = {
 		name = kehillah_job.2232.c
 		custom_tooltip = kehillah_job_same_tt
 		kehillah_job_hard_effect = yes
-		scope:kehillah_ct_named = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_named SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4670,11 +4965,12 @@ kehillah_job.2232 = {
 # --- AN OLD DEBT: at his door
 kehillah_job.2311 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2311.t
 	desc = kehillah_job.2311.desc
 	theme = stewardship
 	override_background = { reference = corridor_day }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = boredom }
 	right_portrait = { character = scope:kehillah_job_x animation = dismissal }
 	lower_right_portrait = {
 		trigger = {
@@ -4682,6 +4978,11 @@ kehillah_job.2311 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4713,12 +5014,18 @@ kehillah_job.2311 = {
 }
 kehillah_job.2312 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2312.t
 	desc = kehillah_job.2312.desc
 	theme = stewardship
 	override_background = { reference = feast }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = toast_goblet }
 	right_portrait = { character = scope:kehillah_ct_lord animation = happiness }
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -4745,18 +5052,24 @@ kehillah_job.2312 = {
 }
 kehillah_job.2321 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2321.t
 	desc = kehillah_job.2321.desc
 	theme = stewardship
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disbelief }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_dishonorable }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_job_x ?= { is_alive = yes }
 			NOT = { scope:kehillah_job_x = scope:kehillah_ct_lord }
 		}
-		character = scope:kehillah_job_x
+		character = scope:kehillah_job_x animation = personality_dishonorable
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4780,7 +5093,7 @@ kehillah_job.2321 = {
 		name = kehillah_job.2321.c
 		custom_tooltip = kehillah_job_same_tt
 		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = deed }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4788,12 +5101,18 @@ kehillah_job.2321 = {
 }
 kehillah_job.2322 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2322.t
 	desc = kehillah_job.2322.desc
 	theme = stewardship
 	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = disapproval }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_content }
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
+	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
@@ -4813,7 +5132,7 @@ kehillah_job.2322 = {
 		name = kehillah_job.2322.c
 		kehillah_job_slow_effect = yes
 		custom_tooltip = kehillah_job_same_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 5 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = word }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4821,18 +5140,24 @@ kehillah_job.2322 = {
 }
 kehillah_job.2323 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2323.t
 	desc = kehillah_job.2323.desc
 	theme = stewardship
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = debating }
 	right_portrait = { character = scope:kehillah_job_x animation = personality_zealous }
-	lower_right_portrait = {
+	center_portrait = {
 		trigger = {
 			scope:kehillah_ct_lord ?= { is_alive = yes }
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_job_x }
 		}
-		character = scope:kehillah_ct_lord
+		character = scope:kehillah_ct_lord animation = shame
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4856,8 +5181,8 @@ kehillah_job.2323 = {
 		name = kehillah_job.2323.c
 		kehillah_job_well_effect = yes
 		kehillah_job_soft_effect = yes
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
-		scope:kehillah_job_x = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = deed }
+		kehillah_ct_warms_effect = { WHO = kehillah_job_x SIZE = word }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -4866,11 +5191,12 @@ kehillah_job.2323 = {
 # --- THE ENVOY, before he is heard
 kehillah_job.2411 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2411.t
 	desc = kehillah_job.2411.desc
 	theme = diplomacy
 	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = obsequious_bow }
 	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -4878,6 +5204,11 @@ kehillah_job.2411 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4917,11 +5248,12 @@ kehillah_job.2411 = {
 }
 kehillah_job.2412 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2412.t
 	desc = kehillah_job.2412.desc
 	theme = diplomacy
 	override_background = { reference = courtyard }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = boredom }
 	right_portrait = { character = scope:kehillah_job_x animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -4937,6 +5269,11 @@ kehillah_job.2412 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -4968,11 +5305,12 @@ kehillah_job.2412 = {
 }
 kehillah_job.2421 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2421.t
 	desc = kehillah_job.2421.desc
 	theme = diplomacy
 	override_background = { reference = feast }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = personality_rational }
 	right_portrait = { character = scope:kehillah_job_x animation = chancellor }
 	lower_right_portrait = {
 		trigger = {
@@ -4988,6 +5326,11 @@ kehillah_job.2421 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -5018,11 +5361,12 @@ kehillah_job.2421 = {
 }
 kehillah_job.2422 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2422.t
 	desc = kehillah_job.2422.desc
 	theme = diplomacy
 	override_background = { reference = relaxing_room }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = interested }
 	right_portrait = { character = scope:kehillah_ct_contact animation = personality_rational }
 	lower_right_portrait = {
 		trigger = {
@@ -5036,6 +5380,11 @@ kehillah_job.2422 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -5057,7 +5406,6 @@ kehillah_job.2422 = {
 		name = kehillah_job.2422.c
 		custom_tooltip = kehillah_job_same_tt
 		add_stress = minor_stress_loss
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 	}
 	after = {
 		kehillah_job_onward_effect = yes
@@ -5065,11 +5413,12 @@ kehillah_job.2422 = {
 }
 kehillah_job.2491 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2491.t
 	desc = kehillah_job.2491.desc
 	theme = diplomacy
 	override_background = { reference = throne_room }
-	left_portrait = { character = root animation = worry }
+	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_ct_person animation = personality_vengeful }
 	lower_right_portrait = {
 		trigger = {
@@ -5077,6 +5426,11 @@ kehillah_job.2491 = {
 			NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person }
 		}
 		character = scope:kehillah_ct_lord
+	}
+	widget = {
+		gui = "event_window_widget_kehillah_work_steps"
+		container = "custom_widgets_container"
+		controller = event_chain_progress
 	}
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -5111,6 +5465,7 @@ kehillah_job.2491 = {
 # =====================================================================
 kehillah_job.2501 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2501.t
 	desc = {
 		first_valid = {
@@ -5127,7 +5482,7 @@ kehillah_job.2501 = {
 	}
 	theme = stewardship
 	override_background = { reference = council_chamber }
-	left_portrait = { character = root animation = thinking }
+	left_portrait = { character = root animation = interested }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
 	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_man } character = scope:kehillah_ct_man }
 
@@ -5150,12 +5505,13 @@ kehillah_job.2501 = {
 	}
 	option = {
 		name = kehillah_job.2501.d
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = word }
 	}
 	after = { kehillah_ct_wait_effect = { EVENT = kehillah_job.2502 MIN = 6 MAX = 12 } }
 }
 kehillah_job.2502 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.2502.t
 	desc = {
 		first_valid = {
@@ -5191,7 +5547,7 @@ kehillah_job.2502 = {
 			treasury_or_gold >= kehillah_ct_sum_value
 		}
 		show_as_unavailable = { scope:kehillah_ct = { has_variable = kehillah_ct_saw_books } }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = word }
 		custom_tooltip = kehillah_job_market_pledge_tt
 		kehillah_ct_lend_effect = { AMOUNT = kehillah_ct_sum_value HOW = open HOLD = strong }
 		kehillah_job_lent_effect = { HOLD = plate }
@@ -5218,7 +5574,7 @@ kehillah_job.2502 = {
 		name = kehillah_job.2502.e
 		trigger = { treasury_or_gold >= kehillah_ct_half_sum_value }
 		show_as_unavailable = { always = yes }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -5 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = word }
 		kehillah_ct_lend_effect = { AMOUNT = kehillah_ct_half_sum_value HOW = open HOLD = weak }
 		kehillah_job_lent_effect = { HOLD = word }
 	}
@@ -5291,13 +5647,13 @@ kehillah_job.2503 = {
 			kehillah_job_loan_part_there_trigger = yes
 		}
 		show_as_unavailable = { exists = scope:kehillah_job_loan_good }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = word }
 		kehillah_job_loan_part_back_effect = yes
 	}
 	option = {
 		name = kehillah_job.2503.c
 		trigger = { exists = scope:kehillah_job_loan_good }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_job_same_mind_effect = yes
 	}
 	option = {
 		name = kehillah_job.2503.d
@@ -5346,7 +5702,7 @@ kehillah_job.2504 = {
 		name = kehillah_job.2504.a
 		trigger = { scope:kehillah_job_due = flag:pays }
 		custom_tooltip = kehillah_job_repaid_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_warms_effect = { WHO = kehillah_ct_lord SIZE = word }
 		hidden_effect = { kehillah_job_loan_close_effect = { SHARE = 1 } }
 	}
 	option = {
@@ -5356,7 +5712,7 @@ kehillah_job.2504 = {
 			kehillah_job_loan_has_interest_trigger = yes
 		}
 		custom_tooltip = kehillah_job_repaid_bare_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
 		hidden_effect = { kehillah_job_loan_close_bare_effect = yes }
 	}
 	option = {
@@ -5383,7 +5739,7 @@ kehillah_job.2504 = {
 		}
 		add_treasury_or_gold = kehillah_job_plate_value
 		custom_tooltip = kehillah_job_plate_ours_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = deed }
 		hidden_effect = { kehillah_job_loan_forgive_effect = yes }
 	}
 	option = {
@@ -5395,7 +5751,7 @@ kehillah_job.2504 = {
 		show_as_unavailable = { NOT = { scope:kehillah_job_due = flag:pays } }
 		custom_tooltip = kehillah_job_debt_forgotten_tt
 		add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
 		hidden_effect = { kehillah_job_loan_forgive_effect = yes }
 	}
 	option = {

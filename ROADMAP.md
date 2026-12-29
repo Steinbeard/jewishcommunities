@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Contracts: opinions in proportion and large windows, 2026-12-29, Daniel's request. No new xTiger reports, not yet seen in game.** A remark to a lord now moves his opinion by 5 and a deed by 10, fading in two to four years; before, one course of lessons could swing it by 75 for decades. The scenes use the game's large window, as its own copying and teaching contracts do, with the people of the scene standing in it and a row that shows the part of the work. Ten unclear lines rewritten. [What changed, and what to look at](docs/implementation/2026-12-29-contracts-polish.md).
+
 **Rashi's story opens his game, 2026-12-29, Daniel's request. Loads without errors, not yet seen from a new start.** "What I Brought Home from Worms" comes on the second day instead of the seventy-fifth, with his years on the Rhine, his mother and his daughter, and each choice now has its own effect for ten years. [What it does and what to look at](docs/implementation/2026-12-27-how-stories-open.md).
 
 **The study scheme no longer halves the frame rate, 2026-12-29, reported by Daniel. Played.** While you read a book the game worked out your chance several times a frame, about 5 ms each; it is now kept and worked out again when something changes. His save went from about 30 to 60 frames a second or more. [Cause, numbers and what is untested](docs/implementation/2026-12-29-study-scheme-frame-cost.md).

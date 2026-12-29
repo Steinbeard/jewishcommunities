@@ -917,7 +917,7 @@ kehillah_job_lost_effect = {
 }
 kehillah_job_caught_effect = {
 	kehillah_job_badly_effect = yes
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = deed }
 }
 # Lost, and something worse comes of it, once in a job.
 kehillah_job_trouble_effect = {
@@ -983,7 +983,28 @@ kehillah_job_secret_kept_effect = {
 }
 # kehillah_job_county_squeezed_effect and _spared_: kehillah_job_coin_effects.txt.
 # Said in every scene: which part of the work this is, and how it goes.
-kehillah_job_show_effect = { custom_tooltip = kehillah_job_progress }
+kehillah_job_show_effect = {
+	custom_tooltip = kehillah_job_progress
+	# The row of steps in the window (event_window_widget_kehillah_work_steps).
+	save_scope_value_as = { name = event_chain_length value = 3 }
+	save_scope_value_as = {
+		name = event_chain_progress
+		value = { value = scope:kehillah_ct.var:kehillah_job_stage min = 1 max = 3 }
+	}
+}
+# What people think of us for one thing said or done in the work. Everything that
+# changes an opinion here has one of three sizes, so that no remark weighs like a wrong:
+#   word   a remark, a courtesy, a small favor or annoyance
+#   deed   something that cost them, or us, something
+#   beyond that, a real wrong or a real kindness: written out, with the game's own
+#          angry_opinion or grateful_opinion, which last
+# Words and deeds fade in two to four years (kehillah_contract_opinions.txt).
+kehillah_ct_warms_effect = {
+	scope:$WHO$ ?= { add_opinion = { target = root modifier = kehillah_ct_goodwill_opinion opinion = kehillah_ct_warms_$SIZE$ } }
+}
+kehillah_ct_cools_effect = {
+	scope:$WHO$ ?= { add_opinion = { target = root modifier = kehillah_ct_offence_opinion opinion = kehillah_ct_cools_$SIZE$ } }
+}
 
 # --- 5b. THE ROLLS. $EASE$ names a trigger, a value and a text: kehillah_job_ease_*.
 kehillah_job_test_effect = {
@@ -1362,7 +1383,7 @@ kehillah_job_own_pupil_effect = {
 	if = {
 		limit = { scope:kehillah_ct_person ?= { is_alive = yes } }
 		scope:kehillah_ct_person = {
-			add_opinion = { target = scope:kehillah_ct.task_contract_taker modifier = grateful_opinion opinion = 50 }
+			add_opinion = { target = scope:kehillah_ct.task_contract_taker modifier = grateful_opinion opinion = 30 }
 		}
 		# At the end of Hebrew lessons kehillah_ct_pupil_learned_effect says it already.
 		if = {
@@ -1459,7 +1480,7 @@ kehillah_job_mind_better_effect = {
 }
 kehillah_job_mind_worse_effect = {
 	custom_tooltip = kehillah_job_mind_worse_tt
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = deed }
 	hidden_effect = { scope:kehillah_ct_lord = { change_variable = { name = kehillah_job_loan_mind subtract = 1 } } }
 }
 kehillah_job_same_mind_effect = { custom_tooltip = kehillah_job_same_mind_tt }

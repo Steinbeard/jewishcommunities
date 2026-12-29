@@ -50,7 +50,7 @@ class JobTests(unittest.TestCase):
         self.assertEqual(set(), played - ids)
         loc = (ROOT / "localization/english/kehillah_learned_work_l_english.yml").read_text(encoding="utf-8-sig")
         keys = set(re.findall(r"^ ([\w.]+):\d", loc, re.M))
-        named = set(re.findall(r"\b(?:title|desc|name|KEY) = (kehillah_learned\.\d+\.[\w.]+)", events))
+        named = set(re.findall(r"\b(?:title|desc|name) = (kehillah_learned\.\d+\.[\w.]+)", events))
         rolled = {k + end for k in re.findall(r"KEY = (kehillah_learned\.\d+\.\w+)", events) for end in (".win", ".lose")}
         self.assertEqual(set(), (named | rolled) - keys)
 

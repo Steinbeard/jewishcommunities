@@ -11,6 +11,7 @@
 # On the contract:
 #   kehillah_sc            the work has this shape (older work ends as it stands)
 #   kehillah_sc_part       1 to 4: the windows; 5: what is owed
+#   kehillah_sc_bond       how close the pupil or partner has grown to me
 #   kehillah_sc_late       how many things have held it up; at
 #                          kehillah_sc_late_max the lord pays half
 #   kehillah_ct_worth      how good the work is, as for every job
@@ -102,6 +103,7 @@ kehillah_sc_prepare_effect = {
 		set_variable = { name = kehillah_sc value = yes }
 		set_variable = { name = kehillah_sc_part value = 1 }
 		set_variable = { name = kehillah_sc_late value = 0 }
+		set_variable = { name = kehillah_sc_bond value = 0 }
 		# Scripture from an offer of before this rework.
 		if = {
 			limit = { var:kehillah_job = flag:scripture NOT = { has_variable = kehillah_ct_book } }
@@ -460,7 +462,14 @@ kehillah_sc_old_shape_effect = {
 }
 
 # --- 5. WHAT A CHOICE DOES. Scope: the leader, in a window.
-kehillah_sc_show_effect = { custom_tooltip = kehillah_sc_progress }
+kehillah_sc_show_effect = {
+	custom_tooltip = kehillah_sc_progress
+	save_scope_value_as = { name = event_chain_length value = 4 }
+	save_scope_value_as = {
+		name = event_chain_progress
+		value = { value = scope:kehillah_ct.var:kehillah_sc_part min = 1 max = 4 }
+	}
+}
 kehillah_sc_late_effect = {
 	custom_tooltip = kehillah_sc_late_tt
 	hidden_effect = {
@@ -477,23 +486,41 @@ kehillah_sc_early_effect = {
 kehillah_sc_note_effect = {
 	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_sc_$WHAT$ value = flag:sc_$HOW$ } } }
 }
+# While the work lasts. Sizes: kehillah_ct_warms_effect. Whoever works with me also
+# grows closer to me or colder, whatever they think of Jews: kehillah_sc_bond.
 kehillah_sc_likes_effect = {
-	scope:$WHO$ = { add_opinion = { target = root modifier = pleased_opinion opinion = $BY$ } }
+	kehillah_ct_warms_effect = { WHO = $WHO$ SIZE = $SIZE$ }
+	kehillah_sc_bond_effect = { WHO = $WHO$ BY = kehillah_sc_bond_$SIZE$ }
 }
 kehillah_sc_dislikes_effect = {
-	scope:$WHO$ = { add_opinion = { target = root modifier = disappointed_opinion opinion = $BY$ } }
+	kehillah_ct_cools_effect = { WHO = $WHO$ SIZE = $SIZE$ }
+	kehillah_sc_bond_effect = { WHO = $WHO$ BY = kehillah_sc_bond_lost_$SIZE$ }
+}
+kehillah_sc_bond_effect = {
+	if = {
+		limit = { exists = scope:$WHO$ scope:$WHO$ = scope:kehillah_ct_person }
+		hidden_effect = {
+			scope:kehillah_ct = {
+				if = {
+					limit = { NOT = { has_variable = kehillah_sc_bond } }
+					set_variable = { name = kehillah_sc_bond value = 0 }
+				}
+				change_variable = { name = kehillah_sc_bond add = $BY$ }
+			}
+		}
+	}
 }
 # Not where the pupil is the lord: one person, one opinion.
 kehillah_sc_lord_likes_effect = {
 	if = {
 		limit = { NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person } }
-		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = $BY$ }
+		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord SIZE = $SIZE$ }
 	}
 }
 kehillah_sc_lord_dislikes_effect = {
 	if = {
 		limit = { NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person } }
-		kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = $BY$ }
+		kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord SIZE = $SIZE$ }
 	}
 }
 # A roll over the book.
@@ -564,15 +591,15 @@ kehillah_sc_hire_helper_effect = {
 	custom_tooltip = kehillah_sc_helper_tt
 	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_helper } }
 }
-kehillah_sc_plain_won_effect = { kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 15 } }
+kehillah_sc_plain_won_effect = { kehillah_sc_likes_effect = { WHO = kehillah_ct_person SIZE = word } }
 kehillah_sc_plain_lost_effect = {
-	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_person BY = -15 }
-	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -10 }
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_person SIZE = deed }
+	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord SIZE = word }
 }
 kehillah_sc_teach_partner_effect = {
 	kehillah_job_well_effect = yes
 	scope:kehillah_ct_person = { add_learning_skill = 1 }
-	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 25 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person SIZE = deed }
 	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_taught } }
 }
 kehillah_sc_teach_openly_effect = {
@@ -587,38 +614,59 @@ kehillah_sc_teach_found_out_effect = {
 # The lessons.
 kehillah_sc_lesson_won_effect = {
 	kehillah_job_well_effect = yes
-	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 10 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person SIZE = word }
 }
 kehillah_sc_mischief_mended_effect = {
 	kehillah_job_well_effect = yes
-	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 10 }
-	kehillah_sc_likes_effect = { WHO = kehillah_sc_guardian BY = 5 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person SIZE = word }
+	kehillah_sc_likes_effect = { WHO = kehillah_sc_guardian SIZE = word }
 }
 kehillah_sc_mischief_worse_effect = {
 	kehillah_job_badly_effect = yes
-	kehillah_sc_dislikes_effect = { WHO = kehillah_sc_guardian BY = -10 }
+	kehillah_sc_dislikes_effect = { WHO = kehillah_sc_guardian SIZE = word }
 }
 # What I said about our faith is repeated at supper.
 kehillah_sc_truth_repeated_effect = {
 	random = {
 		chance = 30
 		custom_tooltip = kehillah_sc_truth_repeated_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+		kehillah_ct_cools_effect = { WHO = kehillah_ct_lord SIZE = deed }
 	}
 }
+# "Not yet" is no insult to somebody who asked. Only a proud lord minds it for himself,
+# and an honest or humble one thinks better of me for it.
 kehillah_sc_told_truth_effect = {
 	if = {
 		limit = { scope:kehillah_ct = { kehillah_sc_good_trigger = yes } }
-		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = 15 }
+		kehillah_sc_likes_effect = { WHO = kehillah_ct_lord SIZE = word }
 	}
 	else = {
 		kehillah_job_well_effect = yes
-		kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -15 }
+		if = {
+			limit = {
+				scope:kehillah_ct_lord = {
+					OR = {
+						has_trait = honest
+						has_trait = humble
+						has_trait = just
+					}
+				}
+			}
+			kehillah_sc_likes_effect = { WHO = kehillah_ct_lord SIZE = word }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_ct_lord = scope:kehillah_ct_person
+				scope:kehillah_ct_lord = { has_trait = arrogant }
+			}
+			kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord SIZE = deed }
+		}
+		else = { kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord SIZE = word } }
 	}
 }
 kehillah_sc_flatter_effect = {
 	custom_tooltip = kehillah_sc_flatter_tt
-	kehillah_sc_likes_effect = { WHO = kehillah_ct_lord BY = 15 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_lord SIZE = word }
 	stress_impact = {
 		honest = medium_stress_impact_gain
 		just = minor_stress_impact_gain
@@ -671,13 +719,13 @@ kehillah_sc_flattery_found_out_effect = {
 	if = {
 		limit = { scope:kehillah_ct = { has_variable = kehillah_sc_flattered kehillah_sc_good_trigger = no } }
 		custom_tooltip = kehillah_sc_flattery_found_out_tt
-		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -25 } }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
 	}
 }
 # The child asked, and I stay: more lessons, and the same question again after them.
 kehillah_sc_stay_on_effect = {
 	kehillah_sc_child_learned_effect = { BY = 1 }
-	kehillah_sc_likes_effect = { WHO = kehillah_ct_person BY = 30 }
+	kehillah_sc_likes_effect = { WHO = kehillah_ct_person SIZE = deed }
 	custom_tooltip = kehillah_sc_stay_on_tt
 	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_taught_stability }
 	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_sc_stayed } }
@@ -810,7 +858,7 @@ kehillah_sc_pupil_later_effect = {
 		set_variable = { name = kehillah_sc_lesson value = scope:kehillah_ct.var:kehillah_job }
 		if = {
 			limit = {
-				opinion = { target = scope:kehillah_sc_me value >= 20 }
+				scope:kehillah_ct = { kehillah_sc_fond_trigger = yes }
 				NOT = { scope:kehillah_ct = { var:kehillah_sc_answer ?= flag:sc_lie } }
 			}
 			set_variable = kehillah_sc_fond
@@ -859,12 +907,12 @@ kehillah_sc_not_explained_effect = {
 kehillah_sc_scribe_blamed_effect = { kehillah_sc_page_gone_effect = yes }
 kehillah_sc_scribe_lie_known_effect = {
 	kehillah_sc_page_stays_effect = yes
-	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_lord BY = -25 }
-	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_person BY = -15 }
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+	kehillah_ct_cools_effect = { WHO = kehillah_ct_person SIZE = deed }
 }
-kehillah_sc_scholar_persuaded_effect = { kehillah_sc_likes_effect = { WHO = kehillah_ct_scholar BY = 10 } }
+kehillah_sc_scholar_persuaded_effect = { kehillah_ct_warms_effect = { WHO = kehillah_ct_scholar SIZE = word } }
 kehillah_sc_scholar_tells_effect = {
-	kehillah_sc_dislikes_effect = { WHO = kehillah_ct_scholar BY = -20 }
+	kehillah_ct_cools_effect = { WHO = kehillah_ct_scholar SIZE = deed }
 	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sc_quoted_stability }
 }
 # A book from the partner. Scope: the leader; kept as a variable for the texts.
@@ -924,5 +972,5 @@ kehillah_sc_pupil_against_effect = {
 }
 kehillah_sc_pupil_ashamed_effect = {
 	custom_tooltip = kehillah_sc_pupil_quiet_tt
-	scope:kehillah_sc_pupil = { add_opinion = { target = root modifier = respect_opinion opinion = 20 } }
+	kehillah_ct_warms_effect = { WHO = kehillah_sc_pupil SIZE = deed }
 }
