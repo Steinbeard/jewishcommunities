@@ -75,7 +75,86 @@ kehillah_samaritan_priesthood_setup_effect = {
 # families, is made court chaplain (a holder_council_members candidate).
 kehillah_samaritan_priesthood_yearly_effect = {
 	kehillah_samaritan_priesthood_law_effect = yes
+	title:d_samaritan.holder ?= { kehillah_samaritan_priesthood_seat_kohen_effect = yes }
 	title:d_samaritan.holder ?= { kehillah_priestly_line_keep_heir_effect = yes }
+}
+
+# Scope: the Samaritan High Priest. When the election has no candidate at all,
+# the engine falls back on the base game's clergy pool
+# (pool_theocratic_succession), which knows nothing of descent: a High Priest
+# who died the day he took office, before his heir was found, was followed by a
+# stranger who was no Kohen (Daniel, 2026-12-29). The office goes on to a Kohen
+# of the late High Priest's family, or one at this court, or a new one from the
+# priestly families. Run the day after the office changes hands
+# (kehillah_kohen_gadol.0002, which has scope:previous_holder) and yearly. The
+# same for Jerusalem's office: kehillah_kohen_gadol_pass_on_effect.
+kehillah_samaritan_priesthood_seat_kohen_effect = {
+	if = {
+		limit = { NAND = { is_male = yes has_trait = kohen } }
+		save_scope_as = kehillah_sp_stranger
+		clear_saved_scope = kehillah_sp_next
+		clear_saved_scope = kehillah_kg_late
+		if = {
+			limit = { scope:previous_holder ?= { is_alive = no } }
+			scope:previous_holder = {
+				save_scope_as = kehillah_kg_late
+				ordered_close_or_extended_family_member = {
+					limit = {
+						is_alive = yes
+						is_incapable = no
+						kehillah_priestly_heir_candidate_trigger = { HOLDER = scope:kehillah_sp_stranger }
+					}
+					order_by = kehillah_priestly_kin_value
+					save_scope_as = kehillah_sp_next
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_sp_next } }
+			ordered_courtier = {
+				limit = {
+					is_adult = yes
+					is_incapable = no
+					kehillah_priestly_heir_candidate_trigger = { HOLDER = scope:kehillah_sp_stranger }
+				}
+				order_by = learning
+				save_scope_as = kehillah_sp_next
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_sp_next } }
+			create_character = {
+				employer = scope:kehillah_sp_stranger
+				faith = scope:kehillah_sp_stranger.faith
+				culture = scope:kehillah_sp_stranger.culture
+				gender = male
+				age = { 25 45 }
+				learning = { 8 14 }
+				trait = kohen
+				trait = cleric
+				dynasty = none
+				save_scope_as = kehillah_sp_next
+			}
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = kehillah_sp_pass
+			add_claim_on_loss = no
+		}
+		title:d_samaritan = {
+			change_title_holder = {
+				holder = scope:kehillah_sp_next
+				change = scope:kehillah_sp_pass
+			}
+		}
+		resolve_title_and_vassal_change = scope:kehillah_sp_pass
+		if = {
+			limit = { exists = scope:kehillah_kg_late }
+			scope:kehillah_sp_next = { kehillah_kohen_gadol_tell_passed_effect = yes }
+		}
+		debug_log = "KEHILLAH_SAMARITAN_PRIESTHOOD: the office was with a man who is no Kohen, and goes on to a Kohen"
+		debug_log_scopes = yes
+	}
 }
 
 # Scope: a High Priest. The search above, for any office with the priestly law:

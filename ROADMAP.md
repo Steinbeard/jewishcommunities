@@ -812,6 +812,7 @@ from the two 2026-12-20 proposals is left to build.
 - **Yearly:** a guard keeps a Kohen within the election's reach, so the office never ends for lack of an heir.
 - **Cleric names:** vanilla's cleric trait no longer reads "Hazzan" for Samaritans (Priestly Elder), Rabbinic Jews (Talmid Hakham), Karaites (Maskil) or Beta Israel (Debtera). These names are proposals for Daniel to review.
 - Succession code, so it needs the four-step live checklist in [the build record](docs/implementation/2026-11-25-samaritan-priestly-succession.md).
+- **2026-12-29 (Daniel's screenshot):** a High Priest who died the day he took office was followed by a man who was no Kohen, from the base game's clergy pool. The office now goes on to a Kohen the next day, and yearly in older saves. xTiger-clean, not yet seen in the game; the build record's addendum has the check.
 
 **Dynamic Synod agenda and tenet picker: BUILT 2026-11-25, xTiger-clean, NOT live-tested.**
 See [the spec](docs/spec/2026-11-25-dynamic-synod-agenda.md), section 11. The Synod's third matter
@@ -1112,6 +1113,8 @@ xTiger-clean, live test pending (Daniel runs it by hand; steps in the spec's bui
   to Authoritative 5; Banned −4, Anathema −8; between −40 and +80), and the Greatness floor drops
   from 60 to 30. Works of other traditions are Obscure to the Beta Israel and the Samaritans, not
   Banned or Rejected (older saves repaired once).
+  *2026-12-29 (Daniel): the Torah itself was Divine to every rite. It is now Rejected by the
+  Samaritans and Obscure to the Beta Israel, who have a Torah of their own ([addendum](docs/spec/2026-11-11-standing-one-scale.md)). Not yet seen in the game.*
 - BUILT: AI reviews on vanilla's measures (no modded opposition table): a reviewer's stance on a
   book comes from his rite's tenet statuses, his personal tenets and leanings, the tenet's
   spiritual-fulfillment fit with his virtues and sins, faith hostility and the author. AI give

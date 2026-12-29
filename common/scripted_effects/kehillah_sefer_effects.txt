@@ -132,15 +132,29 @@ kehillah_lib_refresh_seat_effect = {
 	}
 }
 
-# Scope: a library title. Every Jewish library holds the Tanakh; if it is
-# ever lost it returns at the next yearly pass (spec section 5.1).
+# Scope: a library title. Every Jewish library holds its own Scripture; if it is
+# ever lost it returns at the next yearly pass (spec section 5.1). 2026-12-29: the
+# Samaritans' is their Pentateuch and the Beta Israel's the Orit, not the Tanakh.
 kehillah_lib_seed_tanakh_effect = {
 	if = {
-		limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_tanakh_torah } } }
-		add_to_variable_list = { name = kehillah_library_works target = flag:work_tanakh_torah }
+		limit = { holder ?= { rite ?= { kehillah_rite_samaritan_trigger = yes } } }
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_samaritan_pentateuch } } }
+			add_to_variable_list = { name = kehillah_library_works target = flag:work_samaritan_pentateuch }
+		}
 	}
-	if = {
-		limit = { NOT = { kehillah_lib_is_haymanot_library_trigger = yes } }
+	else_if = {
+		limit = { kehillah_lib_is_haymanot_library_trigger = yes }
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_orit } } }
+			add_to_variable_list = { name = kehillah_library_works target = flag:work_orit }
+		}
+	}
+	else = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_tanakh_torah } } }
+			add_to_variable_list = { name = kehillah_library_works target = flag:work_tanakh_torah }
+		}
 		if = {
 			limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_tanakh_neviim } } }
 			add_to_variable_list = { name = kehillah_library_works target = flag:work_tanakh_neviim }

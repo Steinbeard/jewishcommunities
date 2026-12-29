@@ -765,7 +765,19 @@ def write_standing_values(order, works):
         canon = w.get("canon")
         out.append(f"kehillah_lib_standing_{f} = {{")
         if canon == "torah":
-            out += [f"\tvalue = {CANON['torah']}"]
+            # 2026-12-29 (Daniel): the Samaritans and the Beta Israel have a Torah of their own.
+            # The first reject this one; the second, who read the Orit in Ge'ez, hardly know it.
+            out += [
+                f"\tvalue = {CANON['torah']}",
+                "\tif = {",
+                "\t\tlimit = { rite ?= { kehillah_rite_samaritan_trigger = yes } }",
+                f"\t\tvalue = {OUTSIDE_CANON}",
+                "\t}",
+                "\telse_if = {",
+                "\t\tlimit = { rite ?= { kehillah_rite_haymanot_trigger = yes } }",
+                f"\t\tvalue = {UNKNOWN_TO_FAITH}",
+                "\t}",
+            ]
         elif canon == "neviim_ketuvim":
             out += [
                 f"\tvalue = {CANON['neviim_ketuvim']}",
@@ -894,7 +906,17 @@ def write_standing_values(order, works):
         canon = w.get("canon")
         out.append(f"kehillah_lib_rite_standing_{f} = {{")
         if canon == "torah":
-            out += [f"\tvalue = {CANON['torah']}"]
+            out += [
+                f"\tvalue = {CANON['torah']}",
+                "\tif = {",
+                "\t\tlimit = { kehillah_rite_samaritan_trigger = yes }",
+                f"\t\tvalue = {OUTSIDE_CANON}",
+                "\t}",
+                "\telse_if = {",
+                "\t\tlimit = { kehillah_rite_haymanot_trigger = yes }",
+                f"\t\tvalue = {UNKNOWN_TO_FAITH}",
+                "\t}",
+            ]
         elif canon == "neviim_ketuvim":
             out += [
                 f"\tvalue = {CANON['neviim_ketuvim']}",

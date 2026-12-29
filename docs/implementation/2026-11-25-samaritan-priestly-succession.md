@@ -1,6 +1,6 @@
 # Samaritan priestly succession and Jewish cleric names
 
-**Status: BUILT 2026-11-25, xTiger-clean on the new files, NOT live-tested.** Daniel's
+**Status: BUILT 2026-11-25. The election was seen working in the game 2026-12-29 (Simeon to a Kohen); the gap found that day is closed in script, xTiger-clean, NOT yet seen in the game (last section).** Daniel's
 request, from a 1066 screenshot. Succession code has crashed this mod before
 ([v1 implementation](v1-kehillah-implementation.md) §6, §8), so this is not done until the
 live checklist below passes.
@@ -90,3 +90,28 @@ clergy. The Samaritan high priesthood was hereditary within the priestly family.
 3. Run `event kehillah_samaritan_priesthood_debug.3`, wait a day, then run `.1`. Expect the
    office held by a Kohen, with no Game Over and no `error.log` flood.
 4. Check a Rabbinic court cleric shows "Talmid Hakham", and its tooltip text renders.
+
+## Addendum 2026-12-29: a High Priest who was no Kohen
+
+Daniel's game: Simeon died and the Kohen Yehoshua followed him, as the law says. Yehoshua died
+soon after, and Yechezkel, a stranger who is no Kohen, took the office.
+
+**Why.** Yehoshua had no family and a new, empty council, so the election had nobody to choose
+(`Found [0] potential successor(s)` in `debug.log`), though two Kohanim stood at his court. A
+Kohen is put on the council only the day after the office changes hands, and then yearly. With
+no candidate the title is **not** destroyed, as this record assumed above. It goes to the heir
+of the church government's own law, whom the base game draws from its clergy pool
+(`pool_theocratic_succession`) without asking about descent. The same could happen in any year
+in which the chaplain died before the High Priest.
+
+**The fix.** `kehillah_samaritan_priesthood_seat_kohen_effect`: if the High Priest is no Kohen,
+the office goes on to a Kohen of the late High Priest's family, or else the most learned Kohen
+at court, or else a new one from the priestly families. It runs the day after the office changes
+hands and yearly, so a save with a wrong High Priest puts itself right at the new year. The
+restored High Priesthood of Jerusalem already had the same (`kehillah_kohen_gadol_pass_on_effect`).
+
+The stranger still holds the office for one day.
+
+**To see in the game:** kill two High Priests within one day (`event
+kehillah_samaritan_priesthood_debug.3` twice), let two days pass, run `.1`. Expect: High Priest
+is a Kohen, heir PASS, and he is still a vassal of the lord his predecessor served.

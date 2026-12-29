@@ -134,3 +134,26 @@ then "Let's change the standing and add some bookends".
 
 Live test (Daniel): in an Ashkenazi or Sephardi community, the Talmudics tab shows the Yerushalmi
 between two bookends, its held orders as full volumes; the hover card says Authoritative.
+
+## Addendum 2026-12-29: the Torah by rite
+
+**Status: built, xTiger-clean, not yet seen in the game.** Daniel: "we should make the normal
+Torah rejected in Samaritanism and obscure in Haymanot". It was Divine (11) to every rite.
+
+| Rite | The Torah | Its own Scripture |
+| --- | --- | --- |
+| Samaritan | 2 Rejected | Samaritan Pentateuch, 11 Divine |
+| Beta Israel (or any rite with the Orit Tradition) | 4 Obscure | Orit, 11 Divine |
+| every other | 11 Divine | |
+
+What followed from it:
+
+- **Adults' background learning.** Samaritans and the Beta Israel now know their own Torah. The
+  branches for this existed (`kehillah_depth_background_adult_effect`) but were never reached.
+- **Libraries.** A new Samaritan library starts with the Samaritan Pentateuch and a Beta Israel
+  one with the Orit, in place of the Tanakh. Older libraries gain theirs at the yearly pass and
+  keep what they have.
+- **Preaching and writing** ask for the Torah of one's own tradition
+  (`kehillah_has_mastered_own_torah_trigger`), or both peoples would have lost them.
+
+Not changed: the Prophets and the Writings are still Prophetic (10) to the Beta Israel.
