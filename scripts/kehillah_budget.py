@@ -129,6 +129,7 @@ kehillah_budget_students_value = {{
 }}
 ''']
     for p in PILLARS:
+        other = f'kehillah_business_worker_trigger = yes kehillah_budget_{p}_other_trigger = yes'
         usual = {'affluence': '	add = kehillah_employment_giving_need_value\n'}.get(p, '')
         more = {'affluence': '	add = kehillah_employment_relief_value\n',
                 'greatness': '	add = { value = kehillah_budget_students_value multiply = kehillah_employment_wage_month }\n'}.get(p, '')
@@ -165,6 +166,26 @@ kehillah_budget_{p}_staff_value = {{
 	value = 0
 	every_courtier = {{ limit = {{ {who} }} add = 1 }}
 }}
+# Everyone else whose work brings this pillar. A raise lifts what they bring
+# too, so they are paid the part above the usual.
+kehillah_budget_{p}_others_value = {{
+	value = 0
+	every_courtier = {{ limit = {{ {other} }} add = 1 }}
+}}
+kehillah_budget_{p}_raise_value = {{
+	value = kehillah_budget_{p}_rate_value
+	subtract = 1
+	min = 0
+	multiply = kehillah_employment_wage_month
+}}
+kehillah_budget_{p}_raises_value = {{
+	value = 0
+	if = {{
+		limit = {{ kehillah_budget_{p}_rate_value > 1 }}
+		value = kehillah_budget_{p}_raise_value
+		multiply = kehillah_budget_{p}_others_value
+	}}
+}}
 kehillah_budget_{p}_payable_value = {{
 	value = 0
 	every_courtier = {{ limit = {{ {who} NOT = {{ has_variable = kehillah_employment_paid_recently }} }} add = 1 }}
@@ -181,6 +202,7 @@ kehillah_budget_{p}_usual_value = {{
 {usual}}}
 kehillah_budget_{p}_more_value = {{
 	value = kehillah_budget_{p}_staff_value
+	add = kehillah_budget_{p}_others_value
 	multiply = kehillah_employment_wage_month
 {more}}}
 kehillah_budget_{p}_cost_value = {{
@@ -196,6 +218,7 @@ kehillah_budget_{p}_share_pct_value = {{
 }}
 kehillah_budget_{p}_people_value = {{
 	value = kehillah_budget_{p}_staff_value
+	if = {{ limit = {{ kehillah_budget_{p}_rate_value > 1 }} add = kehillah_budget_{p}_others_value }}
 {people}}}
 # The rate each button sets, and its cost today.
 ''')
@@ -220,11 +243,11 @@ kehillah_budget_cost_value = {
 ''' + ''.join(f'	add = kehillah_budget_{p}_cost_value\n' for p in PILLARS) + '''}
 kehillah_budget_wages_value = {
 	value = kehillah_budget_stipends_value
-''' + ''.join(f'	add = {{ value = kehillah_budget_{p}_staff_value multiply = kehillah_budget_{p}_wage_value }}\n' for p in PILLARS) + '''}
+''' + ''.join(f'	add = {{ value = kehillah_budget_{p}_staff_value multiply = kehillah_budget_{p}_wage_value }}\n	add = kehillah_budget_{p}_raises_value\n' for p in PILLARS) + '''}
 # The same for the quarter, without anyone already paid in it.
 kehillah_budget_wages_quarter_value = {
 	value = kehillah_budget_stipends_value
-''' + ''.join(f'	add = {{ value = kehillah_budget_{p}_payable_value multiply = kehillah_budget_{p}_wage_value }}\n' for p in PILLARS) + '''	multiply = 3
+''' + ''.join(f'	add = {{ value = kehillah_budget_{p}_payable_value multiply = kehillah_budget_{p}_wage_value }}\n	add = kehillah_budget_{p}_raises_value\n' for p in PILLARS) + '''	multiply = 3
 }
 # 0 to 1: how much of their usual pay the posts are promised. More for one
 # post does not make up for less for another.
@@ -301,8 +324,8 @@ kehillah_budget_need_greatness_value = {
 kehillah_budget_ai_funds_enough = 150
 kehillah_budget_ai_funds_low = 50
 kehillah_budget_ai_income_enough = 1
-# The most it gives to a raised budget: a tenth of the chest's income.
-kehillah_budget_ai_most_value = { value = kehillah_communal_native_income_value multiply = 0.1 }
+# The most it gives to a raised budget: a fifth of the chest's income.
+kehillah_budget_ai_most_value = { value = kehillah_communal_native_income_value multiply = 0.2 }
 ''')
     return ''.join(o)
 
@@ -425,7 +448,7 @@ def localization():
             f"One post: {sv(f'kehillah_budget_{p}_wage_value', '3')} [gold_i] a month\\n"
             f"Paid last quarter: {sv(f'kehillah_budget_{p}_paid_value', '2')} times the usual\\n\\n"
             f'More than the usual pay:\\n$kehillah_budget_{p}_more_effects$\\nLess:\\n$kehillah_budget_{p}_less_effects$'
-            f'\\n\\n#weak Better pay raises {p.title()} only, and only while this budget has someone to pay.#!')
+            f'\\n\\n#weak A raise is paid to everyone whose work brings {p.title()}, so it costs more in a larger community. No other pillar grows.#!')
         for key, _, rate in LEVELS:
             head = {'half': 'half pay', 'usual': 'the usual pay'}.get(key, f'{key} pay')
             does = {'half': f'$kehillah_budget_{p}_less_effects$\\n', 'usual': ''}.get(key)

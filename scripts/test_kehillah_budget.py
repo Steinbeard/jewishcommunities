@@ -102,11 +102,13 @@ class Script:
         return total, taken
 
 
-def community(income=4.9, posts=(2, 4, 3), students=5, poor=10, maaser=.05, rates=(1, 1, 1), paid=None, hardship=40):
+def community(income=4.9, posts=(2, 4, 3), students=5, poor=10, maaser=.05, rates=(1, 1, 1), paid=None, hardship=40, others=(5, 2, 1)):
     given = {'kehillah_communal_native_income_value': income, 'kehillah_budget_students_value': students,
              'kehillah_budget_poor_value': poor, 'kehillah_employment_relief_value': poor * .012,
              'kehillah_employment_maaser_value': maaser, 'kehillah_employment_salaried_value': sum(posts),
              'kehillah_employment_hardship_value': hardship}
+    for p, n in zip(PILLARS, others):
+        given[f'kehillah_budget_{p}_others_value'] = n
     for p, n, rate, got in zip(PILLARS, posts, rates, paid or rates):
         given[f'kehillah_budget_{p}_staff_value'] = given[f'kehillah_budget_{p}_payable_value'] = n
         given[f'kehillah_budget_{p}_rate_value'] = rate
@@ -137,6 +139,18 @@ class Budget(unittest.TestCase):
                     self.assertEqual([s.number(f'kehillah_budget_{p}_at_{key}_value') for key in KEYS], [.5, 1, 2, 3])
                     costs = [s.number(f'kehillah_budget_{p}_cost_{key}_value') for key in KEYS]
                     self.assertEqual(costs, sorted(set(costs)), (p, costs))
+
+    def test_a_raise_costs_a_wage_for_every_job_it_lifts(self):
+        import kehillah_employment as jobs
+        few, many = community(others=(0, 0, 0)), community(others=(40, 40, 40))
+        for p in PILLARS:
+            for key, _, rate in budget.LEVELS:
+                extra = many.number(f'kehillah_budget_{p}_cost_{key}_value') - few.number(f'kehillah_budget_{p}_cost_{key}_value')
+                self.assertAlmostEqual(extra, 40 * WAGE * max(0, rate - 1))
+            own, other = ({q for q in re.findall(r'has_court_position = (\w+)', body(JOB_TRIGGERS, f'kehillah_budget_{p}_{who}_trigger'))}
+                          for who in ('post', 'other'))
+            self.assertFalse(own & other)
+            self.assertEqual(own | other, {r['position'] for r in jobs.ROLES if jobs.brings(r, p)})
 
     def test_raised_pay_does_what_its_tooltip_says(self):
         loc = budget.localization()
@@ -226,7 +240,7 @@ class Budget(unittest.TestCase):
         posts = body(EFFECTS, 'kehillah_budget_pay_posts_effect')
         students = body(EFFECTS, 'kehillah_budget_pay_students_effect')
         poor = body(EFFECTS, 'kehillah_budget_pay_poor_effect')
-        for text in (posts, students):
+        for text in (posts, students, body(EFFECTS, 'kehillah_budget_pay_raises_effect')):
             self.assertEqual(text.count('add_gold = scope:ke_employer.var:ke_em_person_pay'), 1)
             self.assertEqual(text.count('kehillah_spend_communal_funds_effect = { AMOUNT = var:ke_em_person_pay }'), 1)
         self.assertIn('value = var:ke_em_given divide = var:ke_em_poor', poor)

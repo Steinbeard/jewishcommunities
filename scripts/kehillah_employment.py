@@ -510,6 +510,11 @@ def format_outputs():
         save_text(p, '\n'.join(lines) + '\n', encoding='utf-8-sig', newline='\n')
 
 
+def brings(role, pillar):
+    """Whether this job brings the pillar. A trade's Affluence is what it earns."""
+    return bool(role[pillar] or (pillar == 'affluence' and earns(role)))
+
+
 def generate():
     from kehillah_building_roles import has_parameter_expr
     # 2026-12-01 (Daniel): the employment economy is the only economy; the test
@@ -530,6 +535,10 @@ def generate():
         triggers += block(f'kehillah_budget_{pillar}_post_trigger',
                           'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES
                                                   if not earns(r) and budget_of(r) == pillar) + '\n}')
+        # Everyone else whose work brings this pillar: a raise is paid to them too (2026-12-29).
+        triggers += block(f'kehillah_budget_{pillar}_other_trigger',
+                          'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES
+                                                  if brings(r, pillar) and (earns(r) or budget_of(r) != pillar)) + '\n}')
     values = f'''# Employment economy, community leader scope unless marked.
 kehillah_employment_wage_month = {WAGE_MONTH}
 kehillah_employment_upkeep_month = 0.004

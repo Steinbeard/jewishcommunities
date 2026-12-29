@@ -22,7 +22,9 @@ Daniel, from play: 10% and 20% of the income showed the same cost and effect in 
 
 - A raised budget now lifts its pillar from **every** job, whoever pays the worker, tradespeople too: +50% at double, +100% at triple. Gold and care are never lifted.
 - It must have someone to pay. One that paid nobody last quarter costs nothing, so it lifts nothing.
-- What it costs has not changed: only its own people are paid more. So it is cheap for what it gives, above all Affluence in a town with many trades. To watch in play.
+- **Its cost grows with the jobs it lifts** (Daniel, same day: "Let's increase the costs"). The part above the usual, 0.015 gold a month at double and 0.03 at triple, is paid to everyone whose work brings the pillar, not only to the budget's own posts. Forty trades add 1.2 a month to a triple Affluence budget. The money reaches their purses. Tradespeople then think better of the leader (+2, +4); a salaried officer's opinion still follows the budget of the post.
+- The usual pay and half pay cost what they did.
+- An AI community now gives a raised budget up to a fifth of its chest's income (was a tenth), since a raise costs more.
 
 ## How vanilla does it
 A ruler with a treasury gives shares of its income to budgets. Passing a budget fixes a rate for each person it pays, so more people later cost more. The money goes to vassals and ministers, and their opinion follows it. A community has no vassals or ministers, so vanilla's laws paid nobody here. These budgets work the same way, but pay the people a community does have.
@@ -47,7 +49,7 @@ Tradespeople live from their trade and are not paid from any budget.
 ## Where it is
 - **The Gabbai's accounts** (`kehillah_budget.0001`): in the first year, every three years, and the year after a raised budget fell short. He suggests the lowest pillar; his nature counts for 100 points. An option gives one pillar double pay and the others the usual pay.
 - **The Community Economy panel:** a Budgets section with a row for each pillar.
-- **AI communities** give the suggested pillar double pay when the chest holds 150 or more, earns 1 or more a month, and double pay costs a tenth of that or less. Under 50, or after a short quarter, they go back to the usual pay.
+- **AI communities** give the suggested pillar double pay when the chest holds 150 or more, earns 1 or more a month, and double pay costs a fifth of that or less. Under 50, or after a short quarter, they go back to the usual pay.
 
 ## Decisions
 - **On the title, not in laws,** so the budgets outlive a leader.
