@@ -1,6 +1,6 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT and seen in the game 2026-12-28. [Who else has an inspiration](#who-else-has-an-inspiration-2026-12-29) BUILT 2026-12-29, not yet seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT and seen in the game 2026-12-28. [Who else has an inspiration](#who-else-has-an-inspiration-2026-12-29) BUILT and seen in the game 2026-12-29.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
@@ -338,7 +338,7 @@ Daniel asked whether Future Works could show who holds an inspiration, and chose
 only those the player knows.
 
 - **The grid:** a grey quill at the top left of a cell means another scholar has an inspiration for that kind.
-  The player's own stays at the top right, so both can show. The cell's tooltip says it too, and the legend names it.
+  The player's own is at the top right, so both can show. The cell's tooltip says it too, and the legend names it.
 - **The card:** "Who else has an inspiration" stands between "Who has written one" and "What it asks of you". Each
   row has a portrait, a name, a place and how near the scholar is: writing it now, ready, or how many things are missing.
   The nearest come first.
@@ -360,11 +360,14 @@ How it works:
 
 xTiger shows no new reports, and the five test files that read these generators give the same results as before.
 
-To check in the game (restart first):
+Seen in the game (Worms 1066, 15 scholars given ideas by the console, 2026-12-29):
 
-1. Open the Ledger and Future Works. The first opening may pause for a moment in an old save.
-2. `event kehillah_writing_debug.13` logs every scholar on the list and those the open card names. Compare with the grid.
-3. With none on the list, select a scholar and fire `event kehillah_writing_debug.3` for them, then click the Future Works tab again.
-4. The legend fits on one line; a grey and a bright quill fit in one cell and beside the longest names.
-5. The rows of the card: portrait, name, place, the line beneath, and a click opens the character.
-6. `error.log` stays quiet while the page is open.
+- The grid's quills and the cards I compared name the same scholars as `event kehillah_writing_debug.13`, which logs the
+  whole list. The kind with the most, a midrash on the Torah, listed 12.
+- The legend, the tooltip, an empty list ("No one yet."), a row for a tenet only another scholar argues for, and a click
+  on a name all work. `error.log` had nothing from this page.
+- Afterwards the quills moved from the corners of a cell to beside its book, since in the wide cells of the Talmud they
+  seemed to belong to no column, and "A book of the commandments", which was cut off, lost its article. **Neither change
+  has been seen in the game.**
+- Not seen: "Writing it now", a save from before the list, and two players.
+- A long list pushes "What it asks of you" far down the card.

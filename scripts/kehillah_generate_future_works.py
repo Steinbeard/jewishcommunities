@@ -42,7 +42,7 @@ GATE_TEXT = {
 # Names on the page, where the row and the column do not say it.
 NAMES = {
     "talmud_whole": "The whole Talmud", "t_work_mishnah_iyyun": "Novellae on the Mishnah", "law_code": "A code of the whole law",
-    "law_mitzvot": "A book of the commandments", "poetry": "Sacred poems", "grammar": "The holy tongue", "chronicle": "A chronicle",
+    "law_mitzvot": "Book of the commandments", "poetry": "Sacred poems", "grammar": "The holy tongue", "chronicle": "A chronicle",
     "siddur": "An order of prayer", "minhag": "Customs", "tradition_history": "A chain of the sages", "translation": "A glossed translation",
     "scriptural_law": "Scripture's commandments", "responsa": "Responsa",
 }
