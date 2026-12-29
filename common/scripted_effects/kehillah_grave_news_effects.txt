@@ -51,6 +51,43 @@ kehillah_grave_news_tell_effect = {
 	}
 }
 
+# 2026-12-28 (Daniel: "if multiple are expelled in a year, ones past the first are news"). A
+# community lost -- expelled, driven onto the road, or broken apart -- is told through these two:
+# the same as the pair above, but after one such event a player gets the rest of that year's as
+# lines in the feed (kehillah_fall_news_told). Scope and parameters as above.
+kehillah_grave_news_fall_effect = {
+	save_scope_as = kehillah_news_leader
+	primary_title ?= { save_scope_as = kehillah_news_title }
+	every_player = {
+		limit = {
+			NOT = { this = scope:kehillah_news_leader }
+			NOT = { has_character_flag = kehillah_news_skip }
+			government_has_flag = government_is_kehillah
+		}
+		kehillah_grave_news_fall_tell_effect = { EVENT = $EVENT$ TYPE = $TYPE$ TITLE = $TITLE$ DESC = $DESC$ }
+	}
+}
+kehillah_grave_news_fall_tell_effect = {
+	if = {
+		limit = {
+			in_diplomatic_range = scope:kehillah_news_leader
+			NOT = { has_character_flag = kehillah_grave_news_told }
+			NOT = { has_character_flag = kehillah_fall_news_told }
+		}
+		add_character_flag = { flag = kehillah_grave_news_told days = 60 }
+		add_character_flag = { flag = kehillah_fall_news_told years = 1 }
+		trigger_event = $EVENT$
+	}
+	else = {
+		send_interface_message = {
+			type = $TYPE$
+			title = $TITLE$
+			desc = $DESC$
+			left_icon = scope:kehillah_news_leader
+		}
+	}
+}
+
 # Scope: a ruler who has just banned Jews from his whole realm (kehillah_expulsion_proclaim_effect).
 # One piece of news for each player, however many communities the edict drives out: told by one of
 # them in his range, or else by any. Those who live under the ruler have the edict itself.
@@ -90,7 +127,7 @@ kehillah_grave_news_realm_edict_effect = {
 		}
 		if = {
 			limit = { exists = scope:kehillah_news_leader }
-			kehillah_grave_news_tell_effect = {
+			kehillah_grave_news_fall_tell_effect = {
 				EVENT = kehillah_grave_news.0005
 				TYPE = msg_kehillah_news_law_bad
 				TITLE = kehillah_news_edict_realm_t
