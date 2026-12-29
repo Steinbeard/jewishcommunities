@@ -1,0 +1,120 @@
+﻿# =====================================================================
+# A RULER TURNS AGAINST THE JEWS (Daniel, 2026-12-28: "some random events driving
+# story combined with some start date calibration"; after two long runs in which
+# no ruler was ever hostile). Yearly, a computer ruler who hosts a community may
+# harden for a reason of his own. One cause at a time, kehillah_turn_rest_years
+# apart. Values: kehillah_ruler_turn_values.txt. The Kehillah players under him get
+# kehillah_host_turn.0001; the yearly watch still reports the band he ends in.
+# Scope: an independent, non-Jewish ruler (kehillah_outlook_yearly).
+# =====================================================================
+kehillah_ruler_turn_yearly_effect = {
+	if = {
+		limit = {
+			is_ai = yes
+			NOT = { has_variable = kehillah_turn_rest }
+			kehillah_ruler_hosts_community_trigger = yes
+		}
+		# He owes a Jewish lender and resents it.
+		if = {
+			limit = { kehillah_owes_jewish_lender_trigger = yes }
+			random = {
+				chance = kehillah_turn_debtor_chance
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_debtor_shift }
+				kehillah_ruler_turned_effect = { CAUSE = debtor }
+			}
+		}
+		# A reformer has his ear: the old rules are enforced to the letter.
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_turn_rest }
+				NOR = {
+					has_character_modifier = kehillah_reformist_enforcement_modifier
+					has_character_modifier = kehillah_almoravid_reform_movement_modifier
+				}
+			}
+			random = {
+				chance = kehillah_turn_reform_chance_value
+				add_character_modifier = { modifier = kehillah_reformist_enforcement_modifier years = kehillah_turn_reform_years }
+				kehillah_ruler_turned_effect = { CAUSE = reform }
+			}
+		}
+		# A preacher at his court tells him stories about the Jews.
+		if = {
+			limit = { NOT = { has_variable = kehillah_turn_rest } }
+			random = {
+				chance = kehillah_turn_preacher_chance_value
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_preacher_shift }
+				kehillah_ruler_turned_effect = { CAUSE = preacher }
+			}
+		}
+	}
+}
+
+# Scope: the ruler who has just turned. CAUSE: debtor, reform, preacher, messiah.
+kehillah_ruler_turned_effect = {
+	set_variable = { name = kehillah_turn_rest value = yes years = kehillah_turn_rest_years }
+	debug_log = "KEHILLAH_TURN: a ruler turned against the Jews ($CAUSE$)"
+	save_scope_as = kehillah_turn_host
+	save_scope_value_as = { name = kehillah_turn_cause value = flag:$CAUSE$ }
+	kehillah_outlook_marker_refresh_effect = yes
+	every_player = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_turn_host
+		}
+		trigger_event = kehillah_host_turn.0001
+	}
+}
+
+# A messianic movement has failed (kehillah_ms end, any fate but arrival or victory).
+# The ruler of the land where its man stood remembers that Jews followed another king.
+# Scope: any, with scope:kms_man and scope:kms_fate.
+kehillah_ms_sours_ruler_effect = {
+	if = {
+		limit = {
+			exists = scope:kms_man
+			exists = scope:kms_fate
+			NOR = {
+				scope:kms_fate = flag:arrived
+				scope:kms_fate = flag:won
+			}
+			exists = scope:kms_man.location.county.holder.top_liege
+		}
+		scope:kms_man.location.county.holder.top_liege = {
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { is_jewish_character_trigger = yes }
+				}
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_messiah_shift }
+				kehillah_ruler_turned_effect = { CAUSE = messiah }
+			}
+		}
+	}
+}
+
+# At the start of a game: the rulers history remembers as enemies. Scope: none.
+kehillah_seed_hostile_rulers_effect = {
+	# The Almohads (1178): no dhimma at all in their lands.
+	every_ruler = {
+		limit = {
+			is_independent_ruler = yes
+			house ?= house:house_almohad
+			NOT = { has_character_modifier = kehillah_reformist_enforcement_modifier }
+		}
+		add_character_modifier = kehillah_reformist_enforcement_modifier
+	}
+	# 867: Basil the Macedonian, who ordered the Jews of the empire baptized.
+	if = {
+		limit = {
+			game_start_date < 900.1.1
+			exists = title:e_byzantium.holder
+		}
+		title:e_byzantium.holder = {
+			if = {
+				limit = { NOT = { has_character_modifier = kehillah_reformist_enforcement_modifier } }
+				add_character_modifier = { modifier = kehillah_reformist_enforcement_modifier years = kehillah_turn_reform_years }
+			}
+		}
+	}
+}
