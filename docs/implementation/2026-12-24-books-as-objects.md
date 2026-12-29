@@ -1,6 +1,6 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT and seen in the game 2026-12-28.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT and seen in the game 2026-12-28. [Who else has an inspiration](#who-else-has-an-inspiration-2026-12-29) BUILT 2026-12-29, not yet seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
@@ -331,3 +331,40 @@ from then on nearly every book was "The Novellae of X of Y on Z". A game from 10
 
 `event kehillah_writing_debug.9` has every community head write up to three books at once; `.10` logs the name of every
 book there is or was, one a line.
+
+## Who else has an inspiration (2026-12-29)
+
+Daniel asked whether Future Works could show who holds an inspiration, and chose every living scholar, not
+only those the player knows.
+
+- **The grid:** a grey quill at the top left of a cell means another scholar has an inspiration for that kind.
+  The player's own stays at the top right, so both can show. The cell's tooltip says it too, and the legend names it.
+- **The card:** "Who else has an inspiration" stands between "Who has written one" and "What it asks of you". Each
+  row has a portrait, a name, a place and how near the scholar is: writing it now, ready, or how many things are missing.
+  The nearest come first.
+- **Works of thought** go by form and tenet. A tenet only another scholar has in mind gets a row of its own, last.
+- **Glosses** have no cell in the grid, so an inspiration for one does not show.
+
+How it works:
+
+- The global list `kehillah_inspired_writers` holds everyone with an inspiration. `kehillah_spark_store_effect` adds
+  to it and `kehillah_spark_clear_slot_effect` takes out a scholar with none left. Opening the Ledger drops the dead.
+- A game from before this has no list, so the first opening of the Ledger asks every living character, once
+  (`kehillah_inspired_writers_found`).
+- Choosing a kind measures those scholars again, because the yearly measure reaches rulers and community leaders only.
+  Another player's places are not measured, since that can send him a message.
+- "Writing it now" is a writing project under way on that inspiration, or a patron paying for it.
+- `scripts/kehillah_generate_future_works.py` (`others_effects`) and `scripts/kehillah_writing_sparks.py` write the
+  script. The window is edited by hand. Running those generators alone undoes what `kehillah_open_book.py` does after
+  them, so only their changed lines were merged into the live files.
+
+xTiger shows no new reports, and the five test files that read these generators give the same results as before.
+
+To check in the game (restart first):
+
+1. Open the Ledger and Future Works. The first opening may pause for a moment in an old save.
+2. `event kehillah_writing_debug.13` logs every scholar on the list and those the open card names. Compare with the grid.
+3. With none on the list, select a scholar and fire `event kehillah_writing_debug.3` for them, then click the Future Works tab again.
+4. The legend fits on one line; a grey and a bright quill fit in one cell and beside the longest names.
+5. The rows of the card: portrait, name, place, the line beneath, and a click opens the character.
+6. `error.log` stays quiet while the page is open.

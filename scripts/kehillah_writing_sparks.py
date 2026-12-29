@@ -21,6 +21,8 @@ Two places per discipline, six slots: parshanut_1 .. hashkafa_2. Slot variables,
                                 1 if the line shows it, 1 if a book his rite esteems set the mark
   kehillah_spark_<slot>_left    lines still unmet;  _could_left the same for the historical work
   kehillah_spark_<slot>_told    1 told it is one line short, 2 told it is ready
+The global list kehillah_inspired_writers holds everyone with an inspiration, for the Ledger's Future
+Works page (scripts/kehillah_generate_future_works.py, which drops the dead from it).
 Each measure runs on local variables (kehillah_in_*, kehillah_out_*) through one shared
 dispatch, so a slot costs two copies and not a copy of the whole table.
 """
@@ -742,7 +744,9 @@ def effects() -> str:
 
     rowvars = tuple(f"{c}{n}" for n in ROWS for c in "rl")
     out += ["# ---- A slot's life ----", "kehillah_spark_clear_slot_effect = {"]
-    out += [f"\tremove_variable = kehillah_spark_$S$_{k}" for k in KEEP + WHAT + ("tenet_is",) + rowvars + ("could", "could_left", "left", "depth", "told", "gloss_size") + PROGRESS] + ["}"]
+    out += [f"\tremove_variable = kehillah_spark_$S$_{k}" for k in KEEP + WHAT + ("tenet_is",) + rowvars + ("could", "could_left", "left", "depth", "told", "gloss_size") + PROGRESS]
+    out += ["\tif = {", "\t\tlimit = { is_target_in_global_variable_list = { name = kehillah_inspired_writers target = this } NOT = { kehillah_has_any_spark_trigger = yes } }",
+            "\t\tremove_list_global_variable = { name = kehillah_inspired_writers target = this }", "\t}", "}"]
     out += ["# Copies the last measure into slot $S$.", "kehillah_spark_keep_measure_effect = {"]
     out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_out_{k} }}" for k in rowvars + ("could", "could_left", "left", "depth") + PROGRESS] + ["}"]
     out += ["# Measures slot $S$ again, and tells a player when it is one line short, then ready.",
@@ -803,6 +807,8 @@ def effects() -> str:
     out += ["\t" + when(f"NOT = {{ {is_in('tenet', 'none')} }}", "set_variable = { name = kehillah_spark_$S$_tenet_is value = local_var:kehillah_in_tenet_is }")]
     out += [f"\t{when(is_in('niche', 'super'), 'set_variable = { name = kehillah_spark_$S$_gloss_size value = local_var:kehillah_in_gloss_size }')}",
             "\tkehillah_spark_keep_measure_effect = { S = $S$ }",
+            "\tif = {", "\t\tlimit = { NOT = { is_target_in_global_variable_list = { name = kehillah_inspired_writers target = this } } }",
+            "\t\tadd_to_global_variable_list = { name = kehillah_inspired_writers target = this }", "\t}",
             "\t# Read by the study completion message (kehillah_study_torah.0001).",
             "\tset_variable = { name = kehillah_spark_just_gained value = local_var:kehillah_in_niche days = 5 }",
             *(f"\tset_variable = {{ name = kehillah_spark_gained_{k} value = local_var:kehillah_in_{k} days = 5 }}" for k in SAID),

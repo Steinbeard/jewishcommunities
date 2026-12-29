@@ -10,6 +10,10 @@ A work of thought argues for any tenet (section 7 of that spec), so those have a
 a row for each tenet the player or his rite holds, then for any other a lasting work argues for, and
 a column for each form. The rows are the flags in the player's list kehillah_fw_tenets.
 
+Who else has an inspiration (2026-12-29): every living scholar in the global list
+kehillah_inspired_writers (scripts/kehillah_writing_sparks.py keeps it). A kind one of them has in mind
+carries a grey quill, and its card lists them, the nearest to writing first.
+
 What a book asks is not decided here: kehillah_spark_measure_effect (scripts/
 kehillah_writing_sparks.py), which the Learning window's inspirations use, measures it.
 scripts/kehillah_generate_ledger_view.py writes these lines into its own effects, scripted GUI and
@@ -42,6 +46,9 @@ NAMES = {
     "siddur": "An order of prayer", "minhag": "Customs", "tradition_history": "A chain of the sages", "translation": "A glossed translation",
     "scriptural_law": "Scripture's commandments", "responsa": "Responsa",
 }
+# How near another scholar is to writing: writing it, then how many of the lines it asks are unmet.
+OTHER_STATES = ["Writing it now", "Ready to write it", "Needs one more thing", "Needs two more things", "Needs three more things"]
+OTHER_MOST = len(OTHER_STATES) - 1
 DOMAIN_TOPICS = {d: [t[0] for t in TOPICS if t[2] == d] for d in DOMAINS}
 
 
@@ -102,7 +109,7 @@ def effects():
     out += [f"\tif = {{ limit = {{ kehillah_spark_topic_ok_{t}_trigger = yes }} change_local_variable = {{ name = kehillah_future_topics add = 1 }} }}" for t in topics] + ["}"]
     out += ["# Player scope, as the ledger opens. For every kind of book: its flag, whether he has an",
             "# inspiration for it (_held) and whether he already has all it asks (_ready).",
-            "kehillah_future_open_effect = {", "\tkehillah_future_count_topics_effect = yes",
+            "kehillah_future_open_effect = {", "\tkehillah_future_writers_effect = yes", "\tkehillah_future_count_topics_effect = yes",
             "\t# A choice from before 2026-12-25 has no tenet beside it.",
             "\tif = { limit = { has_variable = kehillah_future_pick NOT = { has_variable = kehillah_future_tenet } } remove_variable = kehillah_future_pick }",
             f"\tif = {{ limit = {{ NOT = {{ has_variable = kehillah_future_pick }} }} set_variable = {{ name = kehillah_future_pick value = flag:{next(iter(N.NICHES))} }} set_variable = {{ name = kehillah_future_tenet value = flag:none }} }}"]
@@ -116,13 +123,13 @@ def effects():
         out += measure(n, "\t")
         out += [f"\tif = {{ limit = {{ local_var:kehillah_out_open = 1 local_var:kehillah_out_left = 0 local_var:kehillah_out_may = 1 }} set_variable = kehillah_fw_ready_{n} }}"]
         out += [f"\tif = {{ limit = {{ var:kehillah_future_pick = flag:{n} }} {keep(n)} }}"]
-    out += ["\tkehillah_future_thought_open_effect = yes", "}", *thought_effects(),
+    out += ["\tkehillah_future_thought_open_effect = yes", "\tkehillah_future_others_open_effect = yes", "}", *thought_effects(), *others_effects(),
             "# Player scope, a kind just measured: keeps what its card shows.", "kehillah_future_keep_effect = {"]
     out += [f"\tset_variable = {{ name = kehillah_future_{c}{r} value = local_var:kehillah_out_{c}{r} }}" for r in range(1, ROWS + 1) for c in "rl"]
     out += [f"\tset_variable = {{ name = kehillah_future_{k} value = local_var:kehillah_out_{k} }}" for k in ("open", "shut", "left", "may", "could") + W.PROGRESS]
     out += ["\tif = {", "\t\tlimit = { NOT = { local_var:kehillah_out_could ?= flag:none } }",
             "\t\tset_variable = { name = kehillah_future_portrait value = local_var:kehillah_out_could }", "\t}",
-            "\tkehillah_future_works_effect = yes", "}",
+            "\tkehillah_future_works_effect = yes", "\tkehillah_future_others_effect = yes", "}",
             "# Player scope, var:kehillah_future_pick = the kind chosen: the lasting works of that kind.",
             "kehillah_future_works_effect = {", "\tclear_variable_list = kehillah_future_works"]
     argued = lambda k: f"var:kehillah_future_tenet = flag:{W.HIST_TENET[k]} " if k in W.HIST_TENET else ""
@@ -177,6 +184,77 @@ def thought_effects():
     return out
 
 
+def others_effects():
+    """The other scholars who have an inspiration: the grid's grey quills, and the names on a card."""
+    writer = "is_alive = yes is_jewish_character_trigger = yes NOT = { this = scope:kehillah_fw_reader } kehillah_has_any_spark_trigger = yes"
+    listed = "is_target_in_global_variable_list = { name = kehillah_inspired_writers target = this }"
+    out = ["# Drops the dead from the list of scholars with an inspiration. A game from before 2026-12-29 has no",
+           "# list yet, so everyone alive is asked, once.",
+           "kehillah_future_writers_effect = {",
+           "\tif = {", "\t\tlimit = { NOT = { has_global_variable = kehillah_inspired_writers_found } }",
+           "\t\tset_global_variable = { name = kehillah_inspired_writers_found value = yes }",
+           "\t\tevery_living_character = {", f"\t\t\tlimit = {{ kehillah_has_any_spark_trigger = yes NOT = {{ {listed} }} }}",
+           "\t\t\tadd_to_global_variable_list = { name = kehillah_inspired_writers target = this }", "\t\t}", "\t}",
+           "\t# A list is not changed while it is being read.",
+           "\tsave_temporary_scope_as = kehillah_fw_reader", "\tclear_variable_list = kehillah_fw_gone",
+           "\tevery_in_global_list = {", "\t\tvariable = kehillah_inspired_writers", "\t\tlimit = { is_alive = no }",
+           "\t\tscope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_fw_gone target = prev } }", "\t}",
+           "\tevery_in_list = { variable = kehillah_fw_gone remove_list_global_variable = { name = kehillah_inspired_writers target = this } }",
+           "\tclear_variable_list = kehillah_fw_gone", "}",
+           "# Player scope, as the ledger opens: the kinds of book another scholar has an inspiration for. A work of",
+           "# thought is a tenet's flag in its form's list, and the tenet has a row; any other kind has a variable.",
+           "kehillah_future_others_open_effect = {", "\tsave_temporary_scope_as = kehillah_fw_reader", "\tclear_variable_list = kehillah_fw_others"]
+    out += [f"\tclear_variable_list = kehillah_fw_others_{f}" for f in THOUGHT]
+    out += ["\tevery_in_global_list = {", "\t\tvariable = kehillah_inspired_writers", f"\t\tlimit = {{ {writer} }}"]
+    out += [f"\t\tkehillah_future_other_idea_effect = {{ S = {s} }}" for s in W.SLOTS if s not in MINE]
+    out += [f"\t\tkehillah_future_other_thought_effect = {{ S = {s} }}" for s in MINE] + ["\t}"]
+    for n in N.NICHES:
+        if n not in THOUGHT:
+            out += [f"\tremove_variable = kehillah_fw_others_{n}",
+                    f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_fw_others target = flag:{n} }} }} set_variable = kehillah_fw_others_{n} }}"]
+    out += ["}", "# Scope: another scholar. What he has in place $S$.", "kehillah_future_other_idea_effect = {", "\tif = {",
+            "\t\tlimit = { has_variable = kehillah_spark_$S$_niche }",
+            "\t\tset_local_variable = { name = kehillah_fw_idea value = var:kehillah_spark_$S$_niche }", "\t\tscope:kehillah_fw_reader = {",
+            "\t\t\tif = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_fw_others target = local_var:kehillah_fw_idea } } } add_to_variable_list = { name = kehillah_fw_others target = local_var:kehillah_fw_idea } }",
+            "\t\t}", "\t}", "}", "kehillah_future_other_thought_effect = {", "\tif = {",
+            "\t\tlimit = { has_variable = kehillah_spark_$S$_niche has_variable = kehillah_spark_$S$_tenet_is }",
+            "\t\tset_local_variable = { name = kehillah_fw_idea value = var:kehillah_spark_$S$_niche }",
+            "\t\tset_local_variable = { name = kehillah_fw_idea_tenet value = var:kehillah_spark_$S$_tenet }", "\t\tscope:kehillah_fw_reader = {"]
+    out += [f"\t\t\tif = {{ limit = {{ local_var:kehillah_fw_idea = flag:{f} NOT = {{ is_target_in_variable_list = {{ name = kehillah_fw_others_{f} target = local_var:kehillah_fw_idea_tenet }} }} }} "
+            f"kehillah_future_row_effect = {{ TENET = local_var:kehillah_fw_idea_tenet }} add_to_variable_list = {{ name = kehillah_fw_others_{f} target = local_var:kehillah_fw_idea_tenet }} }}" for f in THOUGHT]
+    match = lambda s: (f"AND = {{ var:kehillah_spark_{s}_niche ?= local_var:kehillah_fw_pick "
+                       f"OR = {{ local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_{s}_tenet ?= local_var:kehillah_fw_pick_tenet }} }}")
+    out += ["\t\t}", "\t}", "}",
+            "# Player scope, a kind just chosen: the other scholars who have an inspiration for one, the nearest to",
+            "# writing first. It measures them, so nothing may read the kehillah_in_* and _out_* locals after it.",
+            "kehillah_future_others_effect = {", "\tsave_temporary_scope_as = kehillah_fw_reader",
+            "\tset_local_variable = { name = kehillah_fw_pick value = var:kehillah_future_pick }",
+            "\tset_local_variable = { name = kehillah_fw_pick_tenet value = var:kehillah_future_tenet }",
+            "\tclear_variable_list = kehillah_fw_found", "\tclear_variable_list = kehillah_future_others",
+            "\tevery_in_global_list = {", "\t\tvariable = kehillah_inspired_writers", "\t\tlimit = {", f"\t\t\t{writer}",
+            "\t\t\tOR = {", *(f"\t\t\t\t{match(s)}" for s in W.SLOTS), "\t\t\t}", "\t\t}",
+            f"\t\tset_local_variable = {{ name = kehillah_fw_nearest value = {OTHER_MOST} }}"]
+    out += [f"\t\tkehillah_future_other_state_effect = {{ S = {s} }}" for s in W.SLOTS]
+    out += ["\t\tset_variable = { name = kehillah_fw_other_state value = local_var:kehillah_fw_nearest }",
+            "\t\tscope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_fw_found target = prev } }", "\t}",
+            "\tordered_in_list = {", "\t\tvariable = kehillah_fw_found", "\t\torder_by = { value = 0 subtract = var:kehillah_fw_other_state }",
+            "\t\tmax = 1000", "\t\tcheck_range_bounds = no",
+            "\t\tscope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_future_others target = prev } }", "\t}",
+            "\tclear_variable_list = kehillah_fw_found", "}",
+            "# Scope: another scholar. How near place $S$ is, if it is the kind chosen: 0 he is writing it, 1 he has all it",
+            "# asks, 2 one thing is missing, and so on. A player's own places are left alone: measuring them can tell him so.",
+            "kehillah_future_other_state_effect = {", "\tif = {", f"\t\tlimit = {{ {match('$S$')} }}",
+            "\t\tif = { limit = { is_ai = yes } kehillah_spark_refresh_slot_effect = { S = $S$ } }",
+            f"\t\tset_local_variable = {{ name = kehillah_fw_state value = {{ value = var:kehillah_spark_$S$_left add = 1 max = {OTHER_MOST} }} }}",
+            "\t\tif = {", "\t\t\tlimit = {", "\t\t\t\tOR = {",
+            "\t\t\t\t\tAND = { var:kehillah_writing_slot ?= flag:$S$ kehillah_writing_busy_trigger = yes }",
+            "\t\t\t\t\tAND = { var:kehillah_inspired_sefer_slot ?= flag:$S$ inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration exists = inspiration_sponsor } }",
+            "\t\t\t\t}", "\t\t\t}", "\t\t\tset_local_variable = { name = kehillah_fw_state value = 0 }", "\t\t}",
+            "\t\tif = { limit = { local_var:kehillah_fw_state < local_var:kehillah_fw_nearest } set_local_variable = { name = kehillah_fw_nearest value = local_var:kehillah_fw_state } }",
+            "\t}", "}"]
+    return out
+
+
 def pick_thought(f, saved=False):
     """The card of kind f and the tenet in var:kehillah_future_tenet. saved: the window already gave scope:kehillah_fw_row."""
     return ("set_local_variable = { name = kehillah_tenet_flag value = var:kehillah_future_tenet } kehillah_tenet_of_flag_effect = yes "
@@ -191,7 +269,7 @@ def values():
            "kehillah_fw_own = { value = 0 if = { limit = { is_target_in_variable_list = { name = kehillah_fw_own_tenets target = scope:kehillah_fw_row } } value = 1 } }"]
     for f in THOUGHT:
         out += [f"kehillah_fw_n_{f} = {{ value = 0 if = {{ limit = {{ kehillah_map_has_trigger = {{ MAP = kehillah_fw_n_{f} KEY = scope:kehillah_fw_row }} }} value = \"variable_map(kehillah_fw_n_{f}|scope:kehillah_fw_row)\" }} }}"]
-        out += [f"kehillah_fw_{k}_{f} = {{ value = 0 if = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_fw_{k}_{f} target = scope:kehillah_fw_row }} }} value = 1 }} }}" for k in ("ready", "held")]
+        out += [f"kehillah_fw_{k}_{f} = {{ value = 0 if = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_fw_{k}_{f} target = scope:kehillah_fw_row }} }} value = 1 }} }}" for k in ("ready", "held", "others")]
     return out
 
 
@@ -214,6 +292,7 @@ def guis():
 def loc():
     pesak = "#V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on two topics"
     out = [" # Future Works (scripts/kehillah_generate_future_works.py)."]
+    out += [f' KEHILLAH_FUTURE_OTHER_{i}:0 "{text}"' for i, text in enumerate(OTHER_STATES)]
     names = {**NAMES, **{f"law_{d}": f"$kehillah_fw_law_{d}$" for d in DOMAINS}}
     out += [f' kehillah_fw_name_{n}:0 "{name}"' for n, name in names.items()]
     for n, (form, detail) in N.NICHES.items():

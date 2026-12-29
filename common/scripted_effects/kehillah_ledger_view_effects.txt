@@ -15847,6 +15847,7 @@ kehillah_future_count_topics_effect = {
 # Player scope, as the ledger opens. For every kind of book: its flag, whether he has an
 # inspiration for it (_held) and whether he already has all it asks (_ready).
 kehillah_future_open_effect = {
+	kehillah_future_writers_effect = yes
 	kehillah_future_count_topics_effect = yes
 	# A choice from before 2026-12-25 has no tenet beside it.
 	if = { limit = { has_variable = kehillah_future_pick NOT = { has_variable = kehillah_future_tenet } } remove_variable = kehillah_future_pick }
@@ -16287,6 +16288,7 @@ kehillah_future_open_effect = {
 	if = { limit = { local_var:kehillah_out_open = 1 local_var:kehillah_out_left = 0 local_var:kehillah_out_may = 1 } set_variable = kehillah_fw_ready_responsa }
 	if = { limit = { var:kehillah_future_pick = flag:responsa } set_variable = { name = kehillah_future_portrait value = flag:work_responsa_maharam } set_variable = { name = kehillah_future_n value = kehillah_niche_taken_responsa } set_variable = { name = kehillah_future_held value = 0 } if = { limit = { has_variable = kehillah_fw_held_responsa } set_variable = { name = kehillah_future_held value = 1 } } kehillah_future_keep_effect = yes }
 	kehillah_future_thought_open_effect = yes
+	kehillah_future_others_open_effect = yes
 }
 # Player scope. The table of works of thought.
 kehillah_future_thought_open_effect = {
@@ -16422,6 +16424,248 @@ kehillah_future_count_effect = {
 	if = { limit = { kehillah_map_has_trigger = { MAP = kehillah_fw_n_$FORM$ KEY = scope:kehillah_fw_row } } remove_from_variable_map = { name = kehillah_fw_n_$FORM$ key = scope:kehillah_fw_row } }
 	add_to_variable_map = { name = kehillah_fw_n_$FORM$ key = scope:kehillah_fw_row value = local_var:kehillah_fw_n }
 }
+# Drops the dead from the list of scholars with an inspiration. A game from before 2026-12-29 has no
+# list yet, so everyone alive is asked, once.
+kehillah_future_writers_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_inspired_writers_found } }
+		set_global_variable = { name = kehillah_inspired_writers_found value = yes }
+		every_living_character = {
+			limit = { kehillah_has_any_spark_trigger = yes NOT = { is_target_in_global_variable_list = { name = kehillah_inspired_writers target = this } } }
+			add_to_global_variable_list = { name = kehillah_inspired_writers target = this }
+		}
+	}
+	# A list is not changed while it is being read.
+	save_temporary_scope_as = kehillah_fw_reader
+	clear_variable_list = kehillah_fw_gone
+	every_in_global_list = {
+		variable = kehillah_inspired_writers
+		limit = { is_alive = no }
+		scope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_fw_gone target = prev } }
+	}
+	every_in_list = { variable = kehillah_fw_gone remove_list_global_variable = { name = kehillah_inspired_writers target = this } }
+	clear_variable_list = kehillah_fw_gone
+}
+# Player scope, as the ledger opens: the kinds of book another scholar has an inspiration for. A work of
+# thought is a tenet's flag in its form's list, and the tenet has a row; any other kind has a variable.
+kehillah_future_others_open_effect = {
+	save_temporary_scope_as = kehillah_fw_reader
+	clear_variable_list = kehillah_fw_others
+	clear_variable_list = kehillah_fw_others_systematic_dialogue
+	clear_variable_list = kehillah_fw_others_disputation
+	clear_variable_list = kehillah_fw_others_dialogue
+	clear_variable_list = kehillah_fw_others_mystical
+	clear_variable_list = kehillah_fw_others_ethics
+	clear_variable_list = kehillah_fw_others_devotion
+	every_in_global_list = {
+		variable = kehillah_inspired_writers
+		limit = { is_alive = yes is_jewish_character_trigger = yes NOT = { this = scope:kehillah_fw_reader } kehillah_has_any_spark_trigger = yes }
+		kehillah_future_other_idea_effect = { S = parshanut_1 }
+		kehillah_future_other_idea_effect = { S = parshanut_2 }
+		kehillah_future_other_idea_effect = { S = talmudics_1 }
+		kehillah_future_other_idea_effect = { S = talmudics_2 }
+		kehillah_future_other_thought_effect = { S = hashkafa_1 }
+		kehillah_future_other_thought_effect = { S = hashkafa_2 }
+	}
+	remove_variable = kehillah_fw_others_t_work_tanakh_torah_pshat
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_torah_pshat } } set_variable = kehillah_fw_others_t_work_tanakh_torah_pshat }
+	remove_variable = kehillah_fw_others_t_work_tanakh_torah_remez
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_torah_remez } } set_variable = kehillah_fw_others_t_work_tanakh_torah_remez }
+	remove_variable = kehillah_fw_others_t_work_tanakh_torah_midrash
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_torah_midrash } } set_variable = kehillah_fw_others_t_work_tanakh_torah_midrash }
+	remove_variable = kehillah_fw_others_t_work_tanakh_torah_esoteric
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_torah_esoteric } } set_variable = kehillah_fw_others_t_work_tanakh_torah_esoteric }
+	remove_variable = kehillah_fw_others_t_work_tanakh_neviim_pshat
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_neviim_pshat } } set_variable = kehillah_fw_others_t_work_tanakh_neviim_pshat }
+	remove_variable = kehillah_fw_others_t_work_tanakh_neviim_remez
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_neviim_remez } } set_variable = kehillah_fw_others_t_work_tanakh_neviim_remez }
+	remove_variable = kehillah_fw_others_t_work_tanakh_neviim_midrash
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_neviim_midrash } } set_variable = kehillah_fw_others_t_work_tanakh_neviim_midrash }
+	remove_variable = kehillah_fw_others_t_work_tanakh_neviim_esoteric
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_neviim_esoteric } } set_variable = kehillah_fw_others_t_work_tanakh_neviim_esoteric }
+	remove_variable = kehillah_fw_others_t_work_tanakh_ketuvim_pshat
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_ketuvim_pshat } } set_variable = kehillah_fw_others_t_work_tanakh_ketuvim_pshat }
+	remove_variable = kehillah_fw_others_t_work_tanakh_ketuvim_midrash
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_ketuvim_midrash } } set_variable = kehillah_fw_others_t_work_tanakh_ketuvim_midrash }
+	remove_variable = kehillah_fw_others_t_work_tanakh_ketuvim_devotion
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_ketuvim_devotion } } set_variable = kehillah_fw_others_t_work_tanakh_ketuvim_devotion }
+	remove_variable = kehillah_fw_others_t_work_tanakh_ketuvim_esoteric
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_tanakh_ketuvim_esoteric } } set_variable = kehillah_fw_others_t_work_tanakh_ketuvim_esoteric }
+	remove_variable = kehillah_fw_others_t_work_samaritan_pentateuch_pshat
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_samaritan_pentateuch_pshat } } set_variable = kehillah_fw_others_t_work_samaritan_pentateuch_pshat }
+	remove_variable = kehillah_fw_others_t_work_orit_pshat
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_orit_pshat } } set_variable = kehillah_fw_others_t_work_orit_pshat }
+	remove_variable = kehillah_fw_others_t_work_orit_devotion
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_orit_devotion } } set_variable = kehillah_fw_others_t_work_orit_devotion }
+	remove_variable = kehillah_fw_others_t_work_orit_tradition
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_orit_tradition } } set_variable = kehillah_fw_others_t_work_orit_tradition }
+	remove_variable = kehillah_fw_others_t_work_mishnah_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_mishnah_iyyun } } set_variable = kehillah_fw_others_t_work_mishnah_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_zeraim_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_zeraim_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_zeraim_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_zeraim_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_zeraim_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_zeraim_aggadah }
+	remove_variable = kehillah_fw_others_t_work_bavli_moed_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_moed_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_moed_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_moed_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_moed_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_moed_aggadah }
+	remove_variable = kehillah_fw_others_t_work_bavli_nashim_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_nashim_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_nashim_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_nashim_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_nashim_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_nashim_aggadah }
+	remove_variable = kehillah_fw_others_t_work_bavli_nezikin_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_nezikin_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_nezikin_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_nezikin_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_nezikin_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_nezikin_aggadah }
+	remove_variable = kehillah_fw_others_t_work_bavli_kodashim_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_kodashim_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_kodashim_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_kodashim_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_kodashim_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_kodashim_aggadah }
+	remove_variable = kehillah_fw_others_t_work_bavli_tahorot_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_tahorot_iyyun } } set_variable = kehillah_fw_others_t_work_bavli_tahorot_iyyun }
+	remove_variable = kehillah_fw_others_t_work_bavli_tahorot_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_bavli_tahorot_aggadah } } set_variable = kehillah_fw_others_t_work_bavli_tahorot_aggadah }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_zeraim_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_zeraim_iyyun } } set_variable = kehillah_fw_others_t_work_yerushalmi_zeraim_iyyun }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_zeraim_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_zeraim_aggadah } } set_variable = kehillah_fw_others_t_work_yerushalmi_zeraim_aggadah }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_moed_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_moed_iyyun } } set_variable = kehillah_fw_others_t_work_yerushalmi_moed_iyyun }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_moed_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_moed_aggadah } } set_variable = kehillah_fw_others_t_work_yerushalmi_moed_aggadah }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_nashim_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_nashim_iyyun } } set_variable = kehillah_fw_others_t_work_yerushalmi_nashim_iyyun }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_nashim_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_nashim_aggadah } } set_variable = kehillah_fw_others_t_work_yerushalmi_nashim_aggadah }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_nezikin_iyyun
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_nezikin_iyyun } } set_variable = kehillah_fw_others_t_work_yerushalmi_nezikin_iyyun }
+	remove_variable = kehillah_fw_others_t_work_yerushalmi_nezikin_aggadah
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:t_work_yerushalmi_nezikin_aggadah } } set_variable = kehillah_fw_others_t_work_yerushalmi_nezikin_aggadah }
+	remove_variable = kehillah_fw_others_law_calendar
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_calendar } } set_variable = kehillah_fw_others_law_calendar }
+	remove_variable = kehillah_fw_others_law_prayer
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_prayer } } set_variable = kehillah_fw_others_law_prayer }
+	remove_variable = kehillah_fw_others_law_food
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_food } } set_variable = kehillah_fw_others_law_food }
+	remove_variable = kehillah_fw_others_law_land
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_land } } set_variable = kehillah_fw_others_law_land }
+	remove_variable = kehillah_fw_others_law_purity
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_purity } } set_variable = kehillah_fw_others_law_purity }
+	remove_variable = kehillah_fw_others_law_family
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_family } } set_variable = kehillah_fw_others_law_family }
+	remove_variable = kehillah_fw_others_law_civil
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_civil } } set_variable = kehillah_fw_others_law_civil }
+	remove_variable = kehillah_fw_others_law_community
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_community } } set_variable = kehillah_fw_others_law_community }
+	remove_variable = kehillah_fw_others_law_code
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_code } } set_variable = kehillah_fw_others_law_code }
+	remove_variable = kehillah_fw_others_law_mitzvot
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:law_mitzvot } } set_variable = kehillah_fw_others_law_mitzvot }
+	remove_variable = kehillah_fw_others_talmud_whole
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:talmud_whole } } set_variable = kehillah_fw_others_talmud_whole }
+	remove_variable = kehillah_fw_others_poetry
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:poetry } } set_variable = kehillah_fw_others_poetry }
+	remove_variable = kehillah_fw_others_grammar
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:grammar } } set_variable = kehillah_fw_others_grammar }
+	remove_variable = kehillah_fw_others_chronicle
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:chronicle } } set_variable = kehillah_fw_others_chronicle }
+	remove_variable = kehillah_fw_others_siddur
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:siddur } } set_variable = kehillah_fw_others_siddur }
+	remove_variable = kehillah_fw_others_minhag
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:minhag } } set_variable = kehillah_fw_others_minhag }
+	remove_variable = kehillah_fw_others_tradition_history
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:tradition_history } } set_variable = kehillah_fw_others_tradition_history }
+	remove_variable = kehillah_fw_others_translation
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:translation } } set_variable = kehillah_fw_others_translation }
+	remove_variable = kehillah_fw_others_scriptural_law
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:scriptural_law } } set_variable = kehillah_fw_others_scriptural_law }
+	remove_variable = kehillah_fw_others_responsa
+	if = { limit = { is_target_in_variable_list = { name = kehillah_fw_others target = flag:responsa } } set_variable = kehillah_fw_others_responsa }
+}
+# Scope: another scholar. What he has in place $S$.
+kehillah_future_other_idea_effect = {
+	if = {
+		limit = { has_variable = kehillah_spark_$S$_niche }
+		set_local_variable = { name = kehillah_fw_idea value = var:kehillah_spark_$S$_niche }
+		scope:kehillah_fw_reader = {
+			if = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_fw_others target = local_var:kehillah_fw_idea } } } add_to_variable_list = { name = kehillah_fw_others target = local_var:kehillah_fw_idea } }
+		}
+	}
+}
+kehillah_future_other_thought_effect = {
+	if = {
+		limit = { has_variable = kehillah_spark_$S$_niche has_variable = kehillah_spark_$S$_tenet_is }
+		set_local_variable = { name = kehillah_fw_idea value = var:kehillah_spark_$S$_niche }
+		set_local_variable = { name = kehillah_fw_idea_tenet value = var:kehillah_spark_$S$_tenet }
+		scope:kehillah_fw_reader = {
+			if = { limit = { local_var:kehillah_fw_idea = flag:systematic_dialogue NOT = { is_target_in_variable_list = { name = kehillah_fw_others_systematic_dialogue target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_systematic_dialogue target = local_var:kehillah_fw_idea_tenet } }
+			if = { limit = { local_var:kehillah_fw_idea = flag:disputation NOT = { is_target_in_variable_list = { name = kehillah_fw_others_disputation target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_disputation target = local_var:kehillah_fw_idea_tenet } }
+			if = { limit = { local_var:kehillah_fw_idea = flag:dialogue NOT = { is_target_in_variable_list = { name = kehillah_fw_others_dialogue target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_dialogue target = local_var:kehillah_fw_idea_tenet } }
+			if = { limit = { local_var:kehillah_fw_idea = flag:mystical NOT = { is_target_in_variable_list = { name = kehillah_fw_others_mystical target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_mystical target = local_var:kehillah_fw_idea_tenet } }
+			if = { limit = { local_var:kehillah_fw_idea = flag:ethics NOT = { is_target_in_variable_list = { name = kehillah_fw_others_ethics target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_ethics target = local_var:kehillah_fw_idea_tenet } }
+			if = { limit = { local_var:kehillah_fw_idea = flag:devotion NOT = { is_target_in_variable_list = { name = kehillah_fw_others_devotion target = local_var:kehillah_fw_idea_tenet } } } kehillah_future_row_effect = { TENET = local_var:kehillah_fw_idea_tenet } add_to_variable_list = { name = kehillah_fw_others_devotion target = local_var:kehillah_fw_idea_tenet } }
+		}
+	}
+}
+# Player scope, a kind just chosen: the other scholars who have an inspiration for one, the nearest to
+# writing first. It measures them, so nothing may read the kehillah_in_* and _out_* locals after it.
+kehillah_future_others_effect = {
+	save_temporary_scope_as = kehillah_fw_reader
+	set_local_variable = { name = kehillah_fw_pick value = var:kehillah_future_pick }
+	set_local_variable = { name = kehillah_fw_pick_tenet value = var:kehillah_future_tenet }
+	clear_variable_list = kehillah_fw_found
+	clear_variable_list = kehillah_future_others
+	every_in_global_list = {
+		variable = kehillah_inspired_writers
+		limit = {
+			is_alive = yes is_jewish_character_trigger = yes NOT = { this = scope:kehillah_fw_reader } kehillah_has_any_spark_trigger = yes
+			OR = {
+				AND = { var:kehillah_spark_parshanut_1_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_parshanut_1_tenet ?= local_var:kehillah_fw_pick_tenet } }
+				AND = { var:kehillah_spark_parshanut_2_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_parshanut_2_tenet ?= local_var:kehillah_fw_pick_tenet } }
+				AND = { var:kehillah_spark_talmudics_1_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_talmudics_1_tenet ?= local_var:kehillah_fw_pick_tenet } }
+				AND = { var:kehillah_spark_talmudics_2_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_talmudics_2_tenet ?= local_var:kehillah_fw_pick_tenet } }
+				AND = { var:kehillah_spark_hashkafa_1_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_hashkafa_1_tenet ?= local_var:kehillah_fw_pick_tenet } }
+				AND = { var:kehillah_spark_hashkafa_2_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_hashkafa_2_tenet ?= local_var:kehillah_fw_pick_tenet } }
+			}
+		}
+		set_local_variable = { name = kehillah_fw_nearest value = 4 }
+		kehillah_future_other_state_effect = { S = parshanut_1 }
+		kehillah_future_other_state_effect = { S = parshanut_2 }
+		kehillah_future_other_state_effect = { S = talmudics_1 }
+		kehillah_future_other_state_effect = { S = talmudics_2 }
+		kehillah_future_other_state_effect = { S = hashkafa_1 }
+		kehillah_future_other_state_effect = { S = hashkafa_2 }
+		set_variable = { name = kehillah_fw_other_state value = local_var:kehillah_fw_nearest }
+		scope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_fw_found target = prev } }
+	}
+	ordered_in_list = {
+		variable = kehillah_fw_found
+		order_by = { value = 0 subtract = var:kehillah_fw_other_state }
+		max = 1000
+		check_range_bounds = no
+		scope:kehillah_fw_reader = { add_to_variable_list = { name = kehillah_future_others target = prev } }
+	}
+	clear_variable_list = kehillah_fw_found
+}
+# Scope: another scholar. How near place $S$ is, if it is the kind chosen: 0 he is writing it, 1 he has all it
+# asks, 2 one thing is missing, and so on. A player's own places are left alone: measuring them can tell him so.
+kehillah_future_other_state_effect = {
+	if = {
+		limit = { AND = { var:kehillah_spark_$S$_niche ?= local_var:kehillah_fw_pick OR = { local_var:kehillah_fw_pick_tenet = flag:none var:kehillah_spark_$S$_tenet ?= local_var:kehillah_fw_pick_tenet } } }
+		if = { limit = { is_ai = yes } kehillah_spark_refresh_slot_effect = { S = $S$ } }
+		set_local_variable = { name = kehillah_fw_state value = { value = var:kehillah_spark_$S$_left add = 1 max = 4 } }
+		if = {
+			limit = {
+				OR = {
+					AND = { var:kehillah_writing_slot ?= flag:$S$ kehillah_writing_busy_trigger = yes }
+					AND = { var:kehillah_inspired_sefer_slot ?= flag:$S$ inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration exists = inspiration_sponsor } }
+				}
+			}
+			set_local_variable = { name = kehillah_fw_state value = 0 }
+		}
+		if = { limit = { local_var:kehillah_fw_state < local_var:kehillah_fw_nearest } set_local_variable = { name = kehillah_fw_nearest value = local_var:kehillah_fw_state } }
+	}
+}
 # Player scope, a kind just measured: keeps what its card shows.
 kehillah_future_keep_effect = {
 	set_variable = { name = kehillah_future_r1 value = local_var:kehillah_out_r1 }
@@ -16446,6 +16690,7 @@ kehillah_future_keep_effect = {
 		set_variable = { name = kehillah_future_portrait value = local_var:kehillah_out_could }
 	}
 	kehillah_future_works_effect = yes
+	kehillah_future_others_effect = yes
 }
 # Player scope, var:kehillah_future_pick = the kind chosen: the lasting works of that kind.
 kehillah_future_works_effect = {
