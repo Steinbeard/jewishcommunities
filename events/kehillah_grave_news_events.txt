@@ -5,13 +5,14 @@
 #   (the change of heir is a toast, not an event)
 #   .0005 another community is expelled: the edict, its people on the road, or its end
 #   .0006 a persecution of another community: a decree, a forced conversion, an accusation
-# .0001, .0002, .0005 and .0006 come from kehillah_grave_news_effect.
+# .0001 comes from kehillah_attack_news_effect; .0002, .0005 and .0006 from kehillah_grave_news_effect.
 namespace = kehillah_grave_news
 
 kehillah_grave_news.0001 = {
 	type = character_event
 	title = kehillah_grave_news.0001.t
 	desc = {
+		# Who came, and why.
 		first_valid = {
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_mob_leader }
@@ -19,19 +20,127 @@ kehillah_grave_news.0001 = {
 			}
 			desc = kehillah_grave_news.0001.desc
 		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:crusade } desc = kehillah_attack_news.cause_crusade }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:accusation } desc = kehillah_attack_news.cause_accusation }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:debts } desc = kehillah_attack_news.cause_debts }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:holy_week } desc = kehillah_attack_news.cause_holy_week }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:vizier } desc = kehillah_attack_news.cause_vizier }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader exists = scope:kehillah_news_rebel scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:rising } desc = kehillah_attack_news.cause_rising_of }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:rising } desc = kehillah_attack_news.cause_rising }
+			triggered_desc = { trigger = { exists = scope:kehillah_mob_leader scope:kehillah_news_title.var:kehillah_crisis_opening ?= flag:preacher } desc = kehillah_attack_news.cause_preacher }
+			desc = kehillah_attack_news.cause_unknown
+		}
+		# What it did to the people.
+		desc = kehillah_attack_news.break
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_news_title = {
+						NOR = {
+							kehillah_attack_news_few_trigger = { LOSS = dead }
+							kehillah_attack_news_many_trigger = { LOSS = dead }
+							kehillah_attack_news_few_trigger = { LOSS = converts }
+							kehillah_attack_news_many_trigger = { LOSS = converts }
+							kehillah_attack_news_few_trigger = { LOSS = captives }
+							kehillah_attack_news_many_trigger = { LOSS = captives }
+						}
+					}
+				}
+				desc = kehillah_attack_news.no_one
+			}
+			desc = kehillah_attack_news.nothing
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = dead } } } desc = kehillah_attack_news.dead_few }
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = dead } } } desc = kehillah_attack_news.dead_many }
+			desc = kehillah_attack_news.nothing
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = converts } } } desc = kehillah_attack_news.converted_few }
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = converts } } } desc = kehillah_attack_news.converted_many }
+			desc = kehillah_attack_news.nothing
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = captives } } } desc = kehillah_attack_news.captive_few }
+			triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = captives } } } desc = kehillah_attack_news.captive_many }
+			desc = kehillah_attack_news.nothing
+		}
+		# And to the quarter.
 		triggered_desc = {
-			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_dead var:kehillah_pogrom_dead > 0 } }
-			desc = kehillah_grave_news.0001.desc_dead
+			trigger = { scope:kehillah_news_title = { has_variable = kehillah_pogrom_synagogue_burned } }
+			desc = kehillah_attack_news.synagogue
 		}
 		triggered_desc = {
-			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_baptized var:kehillah_pogrom_baptized > 0 } }
-			desc = kehillah_grave_news.0001.desc_converted
+			trigger = { scope:kehillah_news_title = { kehillah_crisis_lost_building_trigger = { B = kehillah_beit_midrash } } }
+			desc = kehillah_attack_news.study
 		}
 		triggered_desc = {
-			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_hostages var:kehillah_pogrom_hostages > 0 } }
-			desc = kehillah_grave_news.0001.desc_captive
+			trigger = { scope:kehillah_news_title = { has_variable = kehillah_cl_book_n } }
+			desc = kehillah_attack_news.books
 		}
-		desc = kehillah_grave_news.0001.desc_end
+		triggered_desc = {
+			trigger = { scope:kehillah_news_title = { kehillah_crisis_lost_building_trigger = { B = kehillah_countinghouse } } }
+			desc = kehillah_attack_news.countinghouse
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_news_title = {
+						NOT = { has_variable = kehillah_cl_bld_n }
+						NOT = { has_variable = kehillah_cl_book_n }
+					}
+				}
+				desc = kehillah_attack_news.stands
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_news_title = {
+						has_variable = kehillah_cl_bld_n
+						NOT = { has_variable = kehillah_pogrom_synagogue_burned }
+						NOT = { kehillah_crisis_lost_building_trigger = { B = kehillah_beit_midrash } }
+						NOT = { kehillah_crisis_lost_building_trigger = { B = kehillah_countinghouse } }
+					}
+				}
+				desc = kehillah_attack_news.others
+			}
+			desc = kehillah_attack_news.nothing
+		}
+		# How it stands now.
+		desc = kehillah_attack_news.break
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_news_title.var:kehillah_crisis_response ?= 4 }
+				desc = kehillah_attack_news.now_expelled
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_news_title.var:kehillah_var_stability < kehillah_band_strained_threshold }
+				desc = kehillah_attack_news.now_failing
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_news_title.var:kehillah_var_stability < kehillah_band_healthy_threshold }
+				desc = kehillah_attack_news.now_shaken
+			}
+			desc = kehillah_attack_news.now_holds
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kehillah_news_title = {
+					has_variable = kehillah_crisis_recovery_active
+					NOT = { var:kehillah_crisis_response ?= 4 }
+				}
+			}
+			desc = kehillah_attack_news.now_recovery
+		}
+		# What it needs.
+		triggered_desc = {
+			trigger = { scope:kehillah_news_leader = { kehillah_has_open_aid_need_trigger = yes } }
+			desc = kehillah_attack_news.need_money
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_news_captive exists = scope:kehillah_news_jailer }
+			desc = kehillah_attack_news.need_ransom
+		}
 	}
 	theme = dread
 	left_portrait = { character = scope:kehillah_news_leader animation = grief }
@@ -40,13 +149,83 @@ kehillah_grave_news.0001 = {
 		character = scope:kehillah_mob_leader
 		animation = personality_zealous
 	}
-	trigger = { is_ai = no exists = scope:kehillah_news_leader }
-	option = {
-		name = kehillah_grave_news.0001.a
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_news_captive }
+		character = scope:kehillah_news_captive
+	}
+	trigger = {
+		is_ai = no
+		government_has_flag = government_is_kehillah
+		exists = scope:kehillah_news_title.holder
+	}
+	immediate = {
+		# A week has passed: another may lead them now.
+		scope:kehillah_news_title.holder = { save_scope_as = kehillah_news_leader }
+		clear_saved_scope = kehillah_news_rebel
 		if = {
-			limit = { kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader } }
-			custom_tooltip = kehillah_grave_news_aid_tt
+			limit = { exists = scope:kehillah_mob_leader }
+			scope:kehillah_mob_leader.var:kehillah_mob_sent_by ?= { save_scope_as = kehillah_news_rebel }
 		}
+		clear_saved_scope = kehillah_news_captive
+		clear_saved_scope = kehillah_news_jailer
+		random_in_global_list = {
+			variable = kehillah_aid_needs
+			limit = {
+				is_alive = yes
+				is_imprisoned = yes
+				var:kehillah_aid_kind ?= flag:ransom
+				var:kehillah_aid_home_title ?= scope:kehillah_news_title
+			}
+			save_scope_as = kehillah_news_captive
+			imprisoner ?= { save_scope_as = kehillah_news_jailer }
+		}
+	}
+	option = {
+		name = {
+			trigger = {
+				scope:kehillah_news_title = {
+					OR = {
+						kehillah_attack_news_few_trigger = { LOSS = dead }
+						kehillah_attack_news_many_trigger = { LOSS = dead }
+					}
+				}
+			}
+			text = kehillah_grave_news.0001.a
+		}
+		name = {
+			trigger = {
+				scope:kehillah_news_title = {
+					NOR = {
+						kehillah_attack_news_few_trigger = { LOSS = dead }
+						kehillah_attack_news_many_trigger = { LOSS = dead }
+					}
+				}
+			}
+			text = kehillah_grave_news.0006.a
+		}
+	}
+	# Help, by the ways that exist: the community's own appeal, and a captive's ransom (mutual aid).
+	option = {
+		name = kehillah_grave_news.0001.b
+		trigger = {
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader }
+			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_leader }
+		}
+		show_as_unavailable = { kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader } }
+		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_leader }
+	}
+	option = {
+		name = kehillah_grave_news.0001.c
+		trigger = {
+			exists = scope:kehillah_news_captive
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
+			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_captive }
+		}
+		show_as_unavailable = {
+			exists = scope:kehillah_news_captive
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
+		}
+		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_captive }
 	}
 }
 

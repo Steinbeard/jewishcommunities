@@ -253,3 +253,24 @@ kehillah_learner_trigger = {
 	NOT = { has_character_flag = kehillah_learner_sits }
 	NOT = { opinion = { target = root value <= -30 } }
 }
+
+# Scope: a Kehillah leader who can answer the need on $NEED$ (2026-12-29). He may send money from the
+# chest at once: he is not already gathering for it, and the chest can spare a little. The same two
+# tests as kehillah_send_aid_interaction.
+kehillah_aid_can_send_now_trigger = {
+	$NEED$ = { save_temporary_scope_as = kehillah_aid_need }
+	NOT = {
+		any_character_task_contract = {
+			has_task_contract_type = kehillah_appeal_contract
+			has_variable = kehillah_ct_taken
+			var:kehillah_ct_need ?= scope:kehillah_aid_need
+		}
+	}
+	custom_tooltip = {
+		text = kehillah_aid_cannot_spare_tt
+		OR = {
+			kehillah_communal_funds_value >= kehillah_aid_usual_gift_value
+			kehillah_aid_partial_gift_value >= kehillah_aid_partial_min
+		}
+	}
+}

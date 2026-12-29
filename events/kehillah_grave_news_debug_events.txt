@@ -1,7 +1,8 @@
 ﻿# Console only: event kehillah_grave_news_debug.<n>. For a player who leads a community.
 namespace = kehillah_grave_news_debug
 
-# 1: an attack, as told of the first other community in range. Its leader's own counts are used.
+# 1: an attack, by the real road: the event comes in seven days; a second call in the same realm within
+# the year is a line in the feed. The community's own last losses are told (none, if it was never struck).
 kehillah_grave_news_debug.0001 = {
 	type = character_event
 	hidden = yes
@@ -11,17 +12,177 @@ kehillah_grave_news_debug.0001 = {
 		random_in_global_list = {
 			variable = kehillah_registered_communities
 			limit = { holder ?= { is_ai = yes in_diplomatic_range = scope:kgd_me } }
-			holder = {
-				set_variable = { name = kehillah_pogrom_dead value = 3 days = 5 }
-				set_variable = { name = kehillah_pogrom_hostages value = 1 days = 5 }
-				kehillah_grave_news_effect = {
-					EVENT = kehillah_grave_news.0001
-					TYPE = msg_kehillah_news_violence_bad
-					TITLE = kehillah_mob_news_result_t
-					DESC = kehillah_mob_news_result_d
-				}
-			}
+			holder = { kehillah_attack_news_effect = yes }
 		}
+	}
+}
+
+# 11 to 16: the event at once, for the first other community in range, with these losses. They write on
+# that community's record of its last attack and lower its Stability: use a test save.
+# Scope: the player. The town's lord stands in for the leader of the host.
+scripted_effect kehillah_grave_news_debug_attack_effect = {
+	save_scope_as = kgd_me
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { is_ai = yes in_diplomatic_range = scope:kgd_me } }
+		save_scope_as = kehillah_news_title
+		holder = {
+			save_scope_as = kehillah_news_leader
+			domicile.domicile_location.county.holder ?= { save_scope_as = kehillah_mob_leader }
+		}
+		kehillah_crisis_loss_clear_effect = yes
+		if = { limit = { has_variable = kehillah_pogrom_synagogue_burned } remove_variable = kehillah_pogrom_synagogue_burned }
+		set_variable = { name = kehillah_crisis_opening value = flag:$OPENING$ days = 30 }
+		set_variable = { name = kehillah_crisis_loss_dead value = $DEAD$ days = 30 }
+		set_variable = { name = kehillah_crisis_loss_converts value = $CONVERTS$ days = 30 }
+		set_variable = { name = kehillah_crisis_loss_captives value = $CAPTIVES$ days = 30 }
+	}
+}
+
+# 11: a preacher's host, few losses, workshops wrecked; the community asks for money
+kehillah_grave_news_debug.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = preacher DEAD = 1 CONVERTS = 0 CAPTIVES = 0 }
+		scope:kehillah_news_title ?= {
+			set_variable = { name = kehillah_cl_bld_1 value = flag:kehillah_workshops_02 days = 30 }
+			set_variable = { name = kehillah_cl_bld_n value = 1 days = 30 }
+			holder = { if = { limit = { NOT = { has_variable = kehillah_aid_kind } } kehillah_aid_open_need_effect = { KIND = rebuild SIZE = kehillah_aid_rebuild_size_value WIDE = no } } }
+			change_variable = { name = kehillah_var_stability add = -50 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 12: an accusation, many losses, the synagogue, the house of study, books and the counting-house; near failing
+kehillah_grave_news_debug.0012 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = accusation DEAD = 5 CONVERTS = 3 CAPTIVES = 1 }
+		scope:kehillah_news_title ?= {
+			set_variable = { name = kehillah_cl_bld_1 value = flag:kehillah_synagogue_03 days = 30 }
+			set_variable = { name = kehillah_cl_bld_2 value = flag:kehillah_beit_midrash_02 days = 30 }
+			set_variable = { name = kehillah_cl_bld_3 value = flag:kehillah_countinghouse_02 days = 30 }
+			set_variable = { name = kehillah_cl_bld_n value = 3 days = 30 }
+			set_variable = { name = kehillah_pogrom_synagogue_burned value = yes days = 30 }
+			set_variable = { name = kehillah_cl_book_n value = 2 days = 30 }
+			holder = { if = { limit = { NOT = { has_variable = kehillah_aid_kind } } kehillah_aid_open_need_effect = { KIND = rebuild SIZE = kehillah_aid_rebuild_size_value WIDE = no } } }
+			change_variable = { name = kehillah_var_stability add = -900 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 13: a crusade, no one hurt and nothing burned
+kehillah_grave_news_debug.0013 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = crusade DEAD = 0 CONVERTS = 0 CAPTIVES = 0 }
+		scope:kehillah_news_title ?= {
+			change_variable = { name = kehillah_var_stability add = 0 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 14: a popular rising
+kehillah_grave_news_debug.0014 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = rising DEAD = 2 CONVERTS = 4 CAPTIVES = 0 }
+		scope:kehillah_news_title ?= {
+			set_variable = { name = kehillah_cl_bld_1 value = flag:kehillah_synagogue_02 days = 30 }
+			set_variable = { name = kehillah_cl_bld_n value = 1 days = 30 }
+			set_variable = { name = kehillah_pogrom_synagogue_burned value = yes days = 30 }
+			change_variable = { name = kehillah_var_stability add = -200 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 15: debts, books only
+kehillah_grave_news_debug.0015 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = debts DEAD = 0 CONVERTS = 1 CAPTIVES = 0 }
+		scope:kehillah_news_title ?= {
+			set_variable = { name = kehillah_cl_book_n value = 2 days = 30 }
+			change_variable = { name = kehillah_var_stability add = 0 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 16: Holy Week
+kehillah_grave_news_debug.0016 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_grave_news_debug_attack_effect = { OPENING = holy_week DEAD = 3 CONVERTS = 0 CAPTIVES = 2 }
+		scope:kehillah_news_title ?= {
+			set_variable = { name = kehillah_cl_bld_1 value = flag:kehillah_beit_midrash_03 days = 30 }
+			set_variable = { name = kehillah_cl_bld_n value = 1 days = 30 }
+			change_variable = { name = kehillah_var_stability add = -100 }
+			clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_news_title }
+			trigger_event = kehillah_grave_news.0001
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no other community in range" }
+	}
+}
+
+# 20: is our own community in the rest between attacks? 21: mark our realm as struck today.
+kehillah_grave_news_debug.0020 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_attack_rest_trigger = yes }
+			debug_log = "KEHILLAH_GRAVE: the rest holds, no host may form here"
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: no rest here" }
+	}
+}
+kehillah_grave_news_debug.0021 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege.primary_title ?= {
+			set_variable = { name = kehillah_attack_rest value = yes years = kehillah_attack_rest_years }
+		}
+		debug_log = "KEHILLAH_GRAVE: our realm is marked as struck"
 	}
 }
 
