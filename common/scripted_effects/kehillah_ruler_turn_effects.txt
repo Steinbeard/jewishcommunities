@@ -19,7 +19,7 @@ kehillah_ruler_turn_yearly_effect = {
 			limit = { kehillah_owes_jewish_lender_trigger = yes }
 			random = {
 				chance = kehillah_turn_debtor_chance
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_debtor_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_debtor_shift }
 				kehillah_ruler_turned_effect = { CAUSE = debtor }
 			}
 		}
@@ -35,6 +35,7 @@ kehillah_ruler_turn_yearly_effect = {
 			random = {
 				chance = kehillah_turn_reform_chance_value
 				add_character_modifier = { modifier = kehillah_reformist_enforcement_modifier years = kehillah_turn_reform_years }
+				kehillah_turn_shift_effect = { AMOUNT = 0 }
 				kehillah_ruler_turned_effect = { CAUSE = reform }
 			}
 		}
@@ -46,7 +47,7 @@ kehillah_ruler_turn_yearly_effect = {
 			}
 			random = {
 				chance = kehillah_turn_plague_chance
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_plague_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_plague_shift }
 				kehillah_ruler_turned_effect = { CAUSE = plague }
 			}
 		}
@@ -58,7 +59,7 @@ kehillah_ruler_turn_yearly_effect = {
 			}
 			random = {
 				chance = kehillah_turn_war_chance
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_war_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_war_shift }
 				kehillah_ruler_turned_effect = { CAUSE = war }
 			}
 		}
@@ -67,7 +68,7 @@ kehillah_ruler_turn_yearly_effect = {
 			limit = { NOT = { has_variable = kehillah_turn_rest } }
 			random = {
 				chance = kehillah_turn_preacher_chance_value
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_preacher_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_preacher_shift }
 				kehillah_ruler_turned_effect = { CAUSE = preacher }
 			}
 		}
@@ -93,17 +94,35 @@ kehillah_ruler_heir_raised_cold_effect = {
 			chance = kehillah_turn_heir_chance
 			primary_heir = {
 				set_variable = { name = kehillah_raised_cold value = yes }
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_heir_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_heir_shift }
 			}
 			debug_log = "KEHILLAH_TURN: an heir is being raised cold to the Jews"
 		}
 	}
 }
 
+# Scope: a ruler (or an heir). A turn first wipes out whatever goodwill the communities
+# had earned with him, then counts against them: at 1080 of the first run the three
+# rulers who had turned stood at +3 to +8, because -15 or -20 only cancelled a friendly
+# history (tester, 2026-12-28). Deeper floor than kehillah_shift_outlook_effect's -30.
+kehillah_turn_shift_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_outlook_shift } }
+		set_variable = { name = kehillah_outlook_shift value = 0 }
+	}
+	if = {
+		limit = { var:kehillah_outlook_shift > 0 }
+		set_variable = { name = kehillah_outlook_shift value = 0 }
+	}
+	change_variable = { name = kehillah_outlook_shift add = $AMOUNT$ }
+	clamp_variable = { name = kehillah_outlook_shift min = kehillah_turn_shift_floor max = 30 }
+}
+
 # Scope: the ruler who has just turned. CAUSE: debtor, reform, preacher, plague, war, messiah.
 kehillah_ruler_turned_effect = {
 	set_variable = { name = kehillah_turn_rest value = yes years = kehillah_turn_rest_years }
 	debug_log = "KEHILLAH_TURN: a ruler turned against the Jews, cause $CAUSE$"
+	debug_log_scopes = yes
 	save_scope_as = kehillah_turn_host
 	save_scope_value_as = { name = kehillah_turn_cause value = flag:$CAUSE$ }
 	kehillah_outlook_marker_refresh_effect = yes
@@ -136,7 +155,7 @@ kehillah_ms_sours_ruler_effect = {
 					is_ai = yes
 					NOT = { is_jewish_character_trigger = yes }
 				}
-				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_messiah_shift }
+				kehillah_turn_shift_effect = { AMOUNT = kehillah_turn_messiah_shift }
 				kehillah_ruler_turned_effect = { CAUSE = messiah }
 			}
 		}
