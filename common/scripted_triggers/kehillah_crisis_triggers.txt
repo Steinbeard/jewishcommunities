@@ -321,3 +321,78 @@ kehillah_crisis_act_last_page_trigger = {
   var:kehillah_act_count <= var:kehillah_act_page_hi
  }
 }
+
+# --- The rest between attacks (2026-12-29) ---
+# Scope: a community title other than ours. A host is on the march against it, or its quarter was struck
+# within kehillah_attack_rest_years; and it lies in our realm or our neighbourhood. Needs
+# scope:kehillah_rest_title, scope:kehillah_rest_place and scope:kehillah_rest_realm (the top liege).
+kehillah_attack_rest_from_trigger = {
+ NOT = { this = scope:kehillah_rest_title }
+ OR = {
+  has_variable = kehillah_attack_rest
+  var:kehillah_crisis_stage ?= 2
+  var:kehillah_crisis_intro_pending ?= flag:host
+ }
+ exists = holder.domicile.domicile_location
+ holder.domicile.domicile_location = {
+  OR = {
+   county.holder.top_liege ?= scope:kehillah_rest_realm
+   squared_distance = { target = scope:kehillah_rest_place value <= squared_distance_medium }
+  }
+ }
+}
+# Scope: a community leader. No second host may form against his community now. The mark on the
+# realm's own title stands even when the struck community is gone.
+kehillah_attack_rest_trigger = {
+ exists = primary_title
+ exists = domicile.domicile_location
+ exists = domicile.domicile_location.county.holder.top_liege
+ primary_title = { save_temporary_scope_as = kehillah_rest_title }
+ domicile.domicile_location = { save_temporary_scope_as = kehillah_rest_place }
+ domicile.domicile_location.county.holder.top_liege = { save_temporary_scope_as = kehillah_rest_realm }
+ OR = {
+  scope:kehillah_rest_realm.primary_title ?= { has_variable = kehillah_attack_rest }
+  any_in_global_list = {
+   variable = kehillah_registered_communities
+   kehillah_attack_rest_from_trigger = yes
+  }
+ }
+}
+
+# Scope: a community title. The last attack lowered building chain $B$ (one of the four named losses).
+kehillah_crisis_lost_building_trigger = {
+ OR = {
+  var:kehillah_cl_bld_1 ?= flag:$B$_02
+  var:kehillah_cl_bld_1 ?= flag:$B$_03
+  var:kehillah_cl_bld_1 ?= flag:$B$_04
+  var:kehillah_cl_bld_1 ?= flag:$B$_05
+  var:kehillah_cl_bld_2 ?= flag:$B$_02
+  var:kehillah_cl_bld_2 ?= flag:$B$_03
+  var:kehillah_cl_bld_2 ?= flag:$B$_04
+  var:kehillah_cl_bld_2 ?= flag:$B$_05
+  var:kehillah_cl_bld_3 ?= flag:$B$_02
+  var:kehillah_cl_bld_3 ?= flag:$B$_03
+  var:kehillah_cl_bld_3 ?= flag:$B$_04
+  var:kehillah_cl_bld_3 ?= flag:$B$_05
+  var:kehillah_cl_bld_4 ?= flag:$B$_02
+  var:kehillah_cl_bld_4 ?= flag:$B$_03
+  var:kehillah_cl_bld_4 ?= flag:$B$_04
+  var:kehillah_cl_bld_4 ?= flag:$B$_05
+ }
+}
+# Scope: a community title. How many the last attack took: $LOSS$ is dead, converts or captives.
+kehillah_attack_news_few_trigger = {
+ trigger_if = {
+  limit = { has_variable = kehillah_crisis_loss_$LOSS$ }
+  var:kehillah_crisis_loss_$LOSS$ > 0
+  var:kehillah_crisis_loss_$LOSS$ < kehillah_attack_news_many
+ }
+ trigger_else = { always = no }
+}
+kehillah_attack_news_many_trigger = {
+ trigger_if = {
+  limit = { has_variable = kehillah_crisis_loss_$LOSS$ }
+  var:kehillah_crisis_loss_$LOSS$ >= kehillah_attack_news_many
+ }
+ trigger_else = { always = no }
+}

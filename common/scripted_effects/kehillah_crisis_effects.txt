@@ -169,9 +169,14 @@ kehillah_crisis_tick_effect = {
      remove_variable = kehillah_crisis_action_days
     }
    }
+   # 2026-12-29: the rest between attacks is looked for each week.
+   if = {
+    limit = { kehillah_crisis_title_race_running_trigger = yes }
+    var:kehillah_crisis_situation = { kehillah_crisis_rest_refresh_effect = yes }
+   }
    # Step 1b: one warning event every 21 days or more while the race runs, none repeated.
    if = {
-    limit = { var:kehillah_crisis_elapsed >= kehillah_crisis_event_spacing_days var:kehillah_crisis_developments < 10 kehillah_crisis_title_race_running_trigger = yes }
+    limit = { var:kehillah_crisis_elapsed >= kehillah_crisis_event_spacing_days var:kehillah_crisis_developments < 10 kehillah_crisis_title_race_running_trigger = yes var:kehillah_crisis_situation = { NOT = { has_variable = kehillah_crisis_resting } } }
     set_variable = { name = kehillah_crisis_elapsed value = 0 }
     change_variable = { name = kehillah_crisis_developments add = 1 }
     holder ?= { kehillah_crisis_development_effect = yes }
@@ -194,10 +199,30 @@ kehillah_crisis_development_effect = {
  primary_title.var:kehillah_mob_threat ?= { save_scope_as = kehillah_crisis_agitator_scope }
  if = {
   limit = { is_ai = yes }
-  kehillah_crisis_agitation_pressure_effect = yes
+  # 2026-12-29: it may answer well, as a player may in the warning events; only what it fails to
+  # answer feeds the crowd. The chance is higher for a prominent community.
+  set_variable = { name = kehillah_ai_try_chance value = kehillah_crisis_ai_answer_chance_value days = 1 }
+  debug_log = "KEHILLAH_AI_TRY: answers the unrest, chance [THIS.Char.MakeScope.Var('kehillah_ai_try_chance').GetValue|0]"
+  save_scope_value_as = { name = kehillah_crisis_ai_answered value = no }
   random = {
-   chance = kehillah_crisis_ai_follower_chance
-   primary_title = { change_variable = { name = kehillah_crisis_followers add = 1 } }
+   chance = kehillah_crisis_ai_answer_chance_value
+   save_scope_value_as = { name = kehillah_crisis_ai_answered value = yes }
+  }
+  if = {
+   limit = { scope:kehillah_crisis_ai_answered = yes }
+   debug_log = "KEHILLAH_AI_TRY: answers the unrest won"
+   primary_title = {
+    change_variable = { name = kehillah_crisis_agitation add = kehillah_crisis_ai_answer_calm }
+    clamp_variable = { name = kehillah_crisis_agitation min = 5 max = 95 }
+    kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_crisis_ai_answer_points }
+   }
+  }
+  else = {
+   kehillah_crisis_agitation_pressure_effect = yes
+   random = {
+    chance = kehillah_crisis_ai_follower_chance
+    primary_title = { change_variable = { name = kehillah_crisis_followers add = 1 } }
+   }
   }
  }
  else = {

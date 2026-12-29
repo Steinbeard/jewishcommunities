@@ -13,7 +13,7 @@
 # nothing here.
 #
 # Scope: the leader it befell.
-#   EVENT        kehillah_grave_news.0001 (attack), .0002 (rising), .0005 (expulsion), .0006
+#   EVENT        kehillah_grave_news.0002 (rising; an attack has kehillah_attack_news_effect), .0005 (expulsion), .0006
 #                (persecution)
 #   TYPE TITLE DESC   the line in the feed
 # For .0005 and .0006 also save, before the call: scope:kehillah_news_what (a flag, which picks the
@@ -202,5 +202,90 @@ kehillah_grave_news_heir_watch_effect = {
 		}
 		set_variable = { name = kehillah_heir_seen value = scope:kehillah_heir_new }
 		set_variable = { name = kehillah_heir_seen_seat value = scope:kehillah_heir_seat }
+	}
+}
+
+# 2026-12-29 (Daniel: "What kind of damage did they actually do? What was the attack about? What kind
+# of help do they need now?"). An attack on another quarter, told a week later, when the community has
+# counted its losses, its ruler has answered and its appeal is open. One event for a player in range;
+# another attack in the same realm within a year, or any within the sixty days all grave news shares,
+# is a line in the feed. Scope: the leader of the struck community, at the end of kehillah_pogrom_effect.
+kehillah_attack_news_effect = {
+	save_scope_as = kehillah_news_leader
+	primary_title ?= { save_scope_as = kehillah_news_title }
+	clear_saved_scope = kehillah_news_realm
+	domicile.domicile_location.county.holder.top_liege.primary_title ?= { save_scope_as = kehillah_news_realm }
+	every_player = {
+		limit = {
+			NOT = { this = scope:kehillah_news_leader }
+			NOT = { has_character_flag = kehillah_news_skip }
+			government_has_flag = government_is_kehillah
+		}
+		kehillah_attack_news_tell_effect = yes
+	}
+}
+# Scope: one player who leads a Kehillah; the scopes above saved.
+kehillah_attack_news_tell_effect = {
+	if = {
+		limit = {
+			in_diplomatic_range = scope:kehillah_news_leader
+			NOT = { has_character_flag = kehillah_grave_news_told }
+			trigger_if = {
+				limit = { exists = scope:kehillah_news_realm }
+				NOT = { is_target_in_variable_list = { name = kehillah_attack_news_realms target = scope:kehillah_news_realm } }
+			}
+		}
+		add_character_flag = { flag = kehillah_grave_news_told days = 60 }
+		if = {
+			limit = { exists = scope:kehillah_news_realm }
+			add_to_variable_list = { name = kehillah_attack_news_realms target = scope:kehillah_news_realm years = 1 }
+		}
+		trigger_event = { id = kehillah_grave_news.0001 days = 7 }
+	}
+	else = {
+		send_interface_message = {
+			type = msg_kehillah_news_violence_bad
+			title = kehillah_grave_news.0001.t
+			desc = {
+				desc = kehillah_attack_news.line
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = dead } } } desc = kehillah_attack_news.dead_few }
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = dead } } } desc = kehillah_attack_news.dead_many }
+					desc = kehillah_attack_news.nothing
+				}
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = converts } } } desc = kehillah_attack_news.converted_few }
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = converts } } } desc = kehillah_attack_news.converted_many }
+					desc = kehillah_attack_news.nothing
+				}
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_few_trigger = { LOSS = captives } } } desc = kehillah_attack_news.captive_few }
+					triggered_desc = { trigger = { scope:kehillah_news_title = { kehillah_attack_news_many_trigger = { LOSS = captives } } } desc = kehillah_attack_news.captive_many }
+					desc = kehillah_attack_news.nothing
+				}
+			}
+			left_icon = scope:kehillah_news_leader
+		}
+	}
+}
+
+# 2026-12-29: unrest against another community passed with no attack: a line in the feed, for a player in
+# range. Scope: that community's leader (kehillah_crisis_spared_start_effect).
+kehillah_spared_news_effect = {
+	save_scope_as = kehillah_news_leader
+	primary_title ?= { save_scope_as = kehillah_news_title }
+	every_player = {
+		limit = {
+			NOT = { this = scope:kehillah_news_leader }
+			NOT = { has_character_flag = kehillah_news_skip }
+			government_has_flag = government_is_kehillah
+			in_diplomatic_range = scope:kehillah_news_leader
+		}
+		send_interface_message = {
+			type = msg_kehillah_community_news_good
+			title = kehillah_spared_news_t
+			desc = kehillah_spared_news_d
+			left_icon = scope:kehillah_news_leader
+		}
 	}
 }

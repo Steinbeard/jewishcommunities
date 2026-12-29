@@ -82,6 +82,7 @@ kehillah_crisis_next_push_value = {
   limit = {
    situation_current_phase = kehillah_crisis_warning
    var:kehillah_crisis_title ?= { var:kehillah_crisis_stage ?= 1 }
+   NOT = { has_variable = kehillah_crisis_resting }
   }
   value = kehillah_crisis_preaching_points_value
  }
@@ -157,8 +158,33 @@ kehillah_crisis_following_points_value = {
  }
 }
 # Chance, in percent, that an AI community's agitator gains a follower when a player's would get
-# a warning event (AI communities do not get the events).
-kehillah_crisis_ai_follower_chance = 40
+# a warning event (AI communities do not get the events), when it finds no answer. 2026-12-29: 40 -> 20.
+kehillah_crisis_ai_follower_chance = 20
+# 2026-12-29: before, an AI community had no good answer at all, and none of 68 crises in thirty years
+# ended in Agitation. Now, each time a player would get a warning event, it finds an answer at this
+# chance; the answer adds points toward Spared and calms the crowd. By simulation about half of its
+# crises end without a host at 60, about two thirds at 75 and more than three quarters at 85.
+# Scope: the community's leader.
+kehillah_crisis_ai_answer_chance_value = {
+ value = 60
+ if = {
+  limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_legendary_threshold } }
+  add = 25
+ }
+ else_if = {
+  limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } }
+  add = 15
+ }
+}
+kehillah_crisis_ai_answer_points = 40
+kehillah_crisis_ai_answer_calm = -20
+
+# --- The rest between attacks (2026-12-29) ---
+# After a quarter is struck, no new host forms against another community of the same realm, or of the
+# neighbourhood (squared_distance_medium), for this many years. Nor while a host is on the march.
+kehillah_attack_rest_years = 3
+# Each month of the rest, unrest that has already begun moves this far toward Spared.
+kehillah_attack_rest_ease_points = 25
 # Gold for the warning events' paid answers.
 kehillah_crisis_wardens_cost = 15
 kehillah_crisis_search_cost = 25
@@ -311,26 +337,32 @@ kehillah_current_month_value = {
 
 # --- The race, grouped (2026-11-01, docs/spec/2026-11-01-crisis-catalyst-groups.md) ---
 # Root: the situation. A group's points are its last push, set as <catalyst>_pts just before it fires;
-# the default is only what the window shows before the first.
+# the default is only what the window shows before the first. 2026-12-29: during the rest between
+# attacks (kehillah_crisis_resting) nothing pushes toward the Armed host.
 kehillah_crisis_opening_catalyst_points_value = {
  value = kehillah_crisis_ev_medium
  if = { limit = { has_variable = kehillah_crisis_opening_catalyst_pts } value = var:kehillah_crisis_opening_catalyst_pts }
+ if = { limit = { has_variable = kehillah_crisis_resting } value = 0 }
 }
 kehillah_crisis_agitator_catalyst_points_value = {
  value = kehillah_crisis_ev_medium
  if = { limit = { has_variable = kehillah_crisis_agitator_catalyst_pts } value = var:kehillah_crisis_agitator_catalyst_pts }
+ if = { limit = { has_variable = kehillah_crisis_resting } value = 0 }
 }
 kehillah_crisis_ill_times_catalyst_points_value = {
  value = kehillah_crisis_ev_medium
  if = { limit = { has_variable = kehillah_crisis_ill_times_catalyst_pts } value = var:kehillah_crisis_ill_times_catalyst_pts }
+ if = { limit = { has_variable = kehillah_crisis_resting } value = 0 }
 }
 kehillah_crisis_mood_turns_catalyst_points_value = {
  value = kehillah_crisis_ev_medium
  if = { limit = { has_variable = kehillah_crisis_mood_turns_catalyst_pts } value = var:kehillah_crisis_mood_turns_catalyst_pts }
+ if = { limit = { has_variable = kehillah_crisis_resting } value = 0 }
 }
 kehillah_crisis_misstep_catalyst_points_value = {
  value = kehillah_crisis_ev_medium
  if = { limit = { has_variable = kehillah_crisis_misstep_catalyst_pts } value = var:kehillah_crisis_misstep_catalyst_pts }
+ if = { limit = { has_variable = kehillah_crisis_resting } value = 0 }
 }
 kehillah_crisis_shield_catalyst_points_value = {
  value = kehillah_crisis_ev_medium

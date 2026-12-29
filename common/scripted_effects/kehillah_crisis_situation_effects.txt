@@ -221,50 +221,59 @@ kehillah_crisis_race_monthly_effect = {
  }
  if = {
   limit = { kehillah_crisis_race_running_trigger = yes }
-  kehillah_crisis_store_push_effect = yes
-  # The month's push toward the host, told to the leader (kehillah_crisis_pressure_toast_effect).
-  set_variable = { name = kehillah_crisis_month_push value = kehillah_crisis_preaching_points_value }
+  kehillah_crisis_rest_refresh_effect = yes
+  # 2026-12-29: the rest between attacks. Nothing pushes toward the host, and the crowd goes home.
   if = {
-   limit = { kehillah_crisis_following_points_value > 0 }
-   change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_following_points_value }
+   limit = { has_variable = kehillah_crisis_resting }
+   set_variable = { name = kehillah_crisis_mood_eases_catalyst_pts value = kehillah_attack_rest_ease_points }
+   kehillah_crisis_mood_eases_catalyst_trigger_effect = { NOTICE = no }
   }
-  set_variable = { name = kehillah_crisis_agitator_catalyst_pts value = var:kehillah_crisis_month_push }
-  kehillah_crisis_agitator_catalyst_trigger_effect = { NOTICE = no }
-  set_variable = { name = kehillah_crisis_ill_times_catalyst_pts value = 0 }
-  if = {
-   limit = {
-    kehillah_crisis_holy_week_season_trigger = yes
-    OR = {
-     var:kehillah_crisis_sovereign.faith.religion ?= religion:christianity_religion
-     var:kehillah_crisis_title.holder.domicile.domicile_location.county.faith.religion ?= religion:christianity_religion
-    }
+  else = {
+   kehillah_crisis_store_push_effect = yes
+   # The month's push toward the host, told to the leader (kehillah_crisis_pressure_toast_effect).
+   set_variable = { name = kehillah_crisis_month_push value = kehillah_crisis_preaching_points_value }
+   if = {
+    limit = { kehillah_crisis_following_points_value > 0 }
+    change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_following_points_value }
    }
-   change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_holy_week_points }
-   change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_holy_week_points }
-   kehillah_crisis_driver_notice_effect = { KEY = holy_week }
-  }
-  if = {
-   limit = { var:kehillah_crisis_sovereign ?= { kehillah_outlook_band_value <= -1 } }
-   change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_cold_lord_points_value }
-   change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_cold_lord_points_value }
-   kehillah_crisis_driver_notice_effect = { KEY = cold_lord }
-  }
-  if = {
-   limit = {
-    var:kehillah_crisis_title.holder.domicile.domicile_location.county ?= {
+   set_variable = { name = kehillah_crisis_agitator_catalyst_pts value = var:kehillah_crisis_month_push }
+   kehillah_crisis_agitator_catalyst_trigger_effect = { NOTICE = no }
+   set_variable = { name = kehillah_crisis_ill_times_catalyst_pts value = 0 }
+   if = {
+    limit = {
+     kehillah_crisis_holy_week_season_trigger = yes
      OR = {
-      faith ?= { exists = great_holy_war }
-      holder.top_liege.faith ?= { exists = great_holy_war }
+      var:kehillah_crisis_sovereign.faith.religion ?= religion:christianity_religion
+      var:kehillah_crisis_title.holder.domicile.domicile_location.county.faith.religion ?= religion:christianity_religion
      }
     }
+    change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_holy_week_points }
+    change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_holy_week_points }
+    kehillah_crisis_driver_notice_effect = { KEY = holy_week }
    }
-   change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_holy_war_points_value }
-   change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_holy_war_points_value }
-   kehillah_crisis_driver_notice_effect = { KEY = holy_war }
-  }
-  if = {
-   limit = { var:kehillah_crisis_ill_times_catalyst_pts > 0 }
-   kehillah_crisis_ill_times_catalyst_trigger_effect = { NOTICE = yes }
+   if = {
+    limit = { var:kehillah_crisis_sovereign ?= { kehillah_outlook_band_value <= -1 } }
+    change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_cold_lord_points_value }
+    change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_cold_lord_points_value }
+    kehillah_crisis_driver_notice_effect = { KEY = cold_lord }
+   }
+   if = {
+    limit = {
+     var:kehillah_crisis_title.holder.domicile.domicile_location.county ?= {
+      OR = {
+       faith ?= { exists = great_holy_war }
+       holder.top_liege.faith ?= { exists = great_holy_war }
+      }
+     }
+    }
+    change_variable = { name = kehillah_crisis_month_push add = kehillah_crisis_holy_war_points_value }
+    change_variable = { name = kehillah_crisis_ill_times_catalyst_pts add = kehillah_crisis_holy_war_points_value }
+    kehillah_crisis_driver_notice_effect = { KEY = holy_war }
+   }
+   if = {
+    limit = { var:kehillah_crisis_ill_times_catalyst_pts > 0 }
+    kehillah_crisis_ill_times_catalyst_trigger_effect = { NOTICE = yes }
+   }
   }
   # Those who shield us: the month's protection and the lord's goodwill.
   set_variable = { name = kehillah_crisis_shield_catalyst_pts value = 0 }
@@ -289,7 +298,54 @@ kehillah_crisis_race_monthly_effect = {
   kehillah_crisis_race_mirror_effect = yes
   # A shield catalyst may settle the race this month. Do not announce fresh
   # progress toward Armed Host after the community has already reached Spared.
-  if = { limit = { kehillah_crisis_race_running_trigger = yes } kehillah_crisis_pressure_toast_effect = yes }
+  if = { limit = { kehillah_crisis_race_running_trigger = yes NOT = { has_variable = kehillah_crisis_resting } } kehillah_crisis_pressure_toast_effect = yes }
+ }
+}
+
+# Root: the situation, weekly and monthly while the race runs (2026-12-29). Marks or clears the rest
+# between attacks (kehillah_attack_rest_trigger), and tells a player leader when it begins.
+kehillah_crisis_rest_refresh_effect = {
+ if = {
+  limit = {
+   kehillah_crisis_race_running_trigger = yes
+   var:kehillah_crisis_title.holder ?= { kehillah_attack_rest_trigger = yes }
+  }
+  if = {
+   limit = { NOT = { has_variable = kehillah_crisis_resting } }
+   set_variable = { name = kehillah_crisis_resting value = yes }
+   debug_log = "kehillah_attack_rest: a host or an attack near by; this community's unrest rests"
+   var:kehillah_crisis_title.holder ?= { kehillah_crisis_rest_told_effect = yes }
+  }
+ }
+ else_if = {
+  limit = { has_variable = kehillah_crisis_resting }
+  remove_variable = kehillah_crisis_resting
+ }
+}
+# Scope: the community's leader.
+kehillah_crisis_rest_told_effect = {
+ if = {
+  limit = { is_ai = no }
+  clear_saved_scope = kehillah_rest_cause
+  primary_title = { save_scope_as = kehillah_rest_title }
+  domicile.domicile_location = { save_scope_as = kehillah_rest_place }
+  domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_rest_realm }
+  random_in_global_list = {
+   variable = kehillah_registered_communities
+   limit = { kehillah_attack_rest_from_trigger = yes }
+   save_scope_as = kehillah_rest_cause
+  }
+  send_interface_message = {
+   type = msg_kehillah_crisis_spared
+   title = kehillah_attack_rest_t
+   desc = {
+    first_valid = {
+     triggered_desc = { trigger = { exists = scope:kehillah_rest_cause } desc = kehillah_attack_rest_named_d }
+     desc = kehillah_attack_rest_d
+    }
+   }
+   left_icon = scope:kehillah_rest_title
+  }
  }
 }
 
@@ -441,6 +497,7 @@ kehillah_crisis_phase_toast_effect = {
 # the preacher's following becomes the host, exactly as the old end-of-warning roll did.
 kehillah_crisis_armed_start_effect = {
  debug_log = "kehillah_community_crisis: Armed host phase entered"
+ if = { limit = { has_variable = kehillah_crisis_resting } remove_variable = kehillah_crisis_resting }
  var:kehillah_crisis_title ?= {
   if = { limit = { has_variable = kehillah_crisis_spared_points } set_variable = { name = kehillah_crisis_prior_spared_progress value = var:kehillah_crisis_spared_points } }
  }
@@ -453,7 +510,27 @@ kehillah_crisis_armed_start_effect = {
   var:kehillah_crisis_title = { save_scope_as = kehillah_crisis_phase_title }
   if = {
    limit = { scope:kehillah_crisis_phase_title.var:kehillah_crisis_stage = 1 }
+   # 2026-12-29: the rest between attacks. Two crowds may reach this point in the same days; the
+   # second goes home. Granada's night belongs to its own chain, which sets its own day.
    if = {
+    limit = {
+     scope:kehillah_crisis_phase_title.var:kehillah_mob_threat ?= {
+      is_alive = yes
+      has_character_flag = kehillah_mob_preaching
+      NOT = { has_character_flag = kehillah_crisis_granada_agitator }
+     }
+     scope:kehillah_crisis_phase_title.holder ?= { kehillah_attack_rest_trigger = yes }
+    }
+    debug_log = "kehillah_attack_rest: a second host near by does not form; resolving as prevented"
+    scope:kehillah_crisis_phase_title = { set_variable = { name = kehillah_crisis_last_agitator value = scope:kehillah_crisis_phase_title.var:kehillah_mob_threat } }
+    scope:kehillah_crisis_phase_title.var:kehillah_mob_threat = {
+     remove_character_flag = kehillah_mob_preaching
+     # Resolves the community as prevented (outcome 1), clears the threat, and ends him.
+     kehillah_mob_end_effect = yes
+    }
+    scope:kehillah_crisis_phase_title.holder ?= { kehillah_crisis_resolve_effect = { OUTCOME = 1 } }
+   }
+   else_if = {
     limit = { scope:kehillah_crisis_phase_title.var:kehillah_mob_threat ?= { is_alive = yes has_character_flag = kehillah_mob_preaching } }
     # 2026-11-15 (Daniel): the host forming fired two scenes, the Armed opener
     # (kehillah_crisis_chronicle.0002, below) and kehillah_mob.0001's warning. The opener is the
@@ -530,6 +607,8 @@ kehillah_crisis_spared_start_effect = {
   }
   if = {
    limit = { scope:kehillah_crisis_phase_title.var:kehillah_crisis_stage = 1 }
+   # 2026-12-29: other communities hear of it, as they hear of an attack.
+   scope:kehillah_crisis_phase_title.holder ?= { kehillah_spared_news_effect = yes }
    if = {
     limit = { scope:kehillah_crisis_phase_title.var:kehillah_mob_threat ?= { is_alive = yes } }
     # 2026-11-01: the Chronicle and the later judgement name him.
