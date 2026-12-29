@@ -7,6 +7,18 @@ kehillah_post_cast_effect = {
 		limit = { kehillah_post_holder_trigger = yes }
 		save_scope_as = kh_post_holder
 	}
+	# Only from the console, which ignores the event's trigger: with the post
+	# empty, somebody stands in, so that the text can be read.
+	if = {
+		limit = { NOT = { exists = scope:kh_post_holder } }
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				kehillah_post_holder_trigger = yes
+			}
+			save_scope_as = kh_post_holder
+		}
+	}
 }
 
 # Scope: the leader. A householder who passes the trigger $WHO$ and does not
@@ -16,6 +28,15 @@ kehillah_post_cast_neighbor_effect = {
 		limit = {
 			$WHO$ = yes
 			NOT = { has_court_position = $TYPE$ }
+			NOT = { this = scope:kh_post_holder }
+		}
+		weight = {
+			base = 1
+			modifier = {
+				factor = 10
+				kehillah_days_householder_trigger = yes
+				kehillah_days_outsider_trigger = yes
+			}
 		}
 		save_scope_as = kh_post_neighbor
 	}

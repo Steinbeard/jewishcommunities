@@ -12,7 +12,7 @@ stakes are small. Daniel did not like the first samples, which were staff proble
 
 | Event | Post | Comes when |
 |---|---|---|
-| `.0001` Two Knocks | Shammash | any time |
+| `.0001` A Knock from Inside | Shammash | Rabbanites |
 | `.0002` Lentils Again | Gabbai of the Tamchui | January to March |
 | `.0003` A Fire on the Wall | Captain of the Watch | November to February; Rabbanites |
 | `.0004` The Judge, the Donkey and the Pot | Dragoman | any time |
@@ -40,10 +40,16 @@ The scene, then one of three lines for ability, then one line for character.
 - Three triggers moved from `events/kehillah_days_events.txt` to `common/scripted_triggers/kehillah_days_triggers.txt`,
   because an inline trigger works only in its own file.
 
+- **After Daniel's first look, 2026-12-29:** Two Knocks was replaced. Options are at most 58 characters, a name counted
+  as eight, because longer ones shrink or are cut. The neighbor may now be a council member or a newcomer; at Troyes
+  the old rule found nobody, so six of the eight could not have been drawn. A settled householder is still preferred.
+- **Knocking on the synagogue door** before opening it, to warn the dead who pray there, is reported by Trachtenberg,
+  *Jewish Magic and Superstition*. Read only as a search excerpt; its date and place are not checked.
+
 ## Checks in the game
 
 1. `event kehillah_post.0001` to `.0008`, with the post filled: portraits, names, he and she, and the length of the
-   text. The console ignores an event's trigger, so an empty post leaves blanks.
+   text. The console ignores an event's trigger; with the post empty, another courtier stands in.
 2. Boiling Day and The Judge, the Donkey and the Pot with a good and a poor holder: the choices differ.
 3. The merchant of `.0004` is of a people whose language you do not speak.
 4. `event kehillah_days_debug.4` can draw one of them.
