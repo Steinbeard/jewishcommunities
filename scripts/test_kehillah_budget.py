@@ -225,7 +225,18 @@ class Budget(unittest.TestCase):
         self.assertIn('kehillah_budget_short_trigger = yes', can)
         self.assertIn('kehillah_budget_$PILLAR$_at_$LEVEL$_value < kehillah_budget_$PILLAR$_rate_value', can)
         self.assertEqual(read('common/scripted_guis/kehillah_budget_gui.txt').count('kehillah_budget_can_set_trigger'),
-                         len(PILLARS) * len(KEYS))
+                         2 * len(PILLARS) * len(KEYS))
+
+    def test_the_chosen_level_stays_marked_through_the_wait(self):
+        gui = read('gui/kehillah_budget.gui')
+        guis = read('common/scripted_guis/kehillah_budget_gui.txt')
+        self.assertEqual(len(re.findall(r'enabled = "\[Or\([^"]*IsValid[^"]*IsShown', gui)), len(PILLARS) * len(KEYS))
+        # An enabled button can be clicked, so the effect itself keeps to the year.
+        for p in PILLARS:
+            for key in KEYS:
+                effect = body(guis, f'kehillah_budget_{p}_{key}').split('\n\teffect = {')[1]
+                self.assertLess(effect.index('kehillah_budget_can_set_trigger'), effect.index('kehillah_budget_set_effect'))
+                self.assertEqual(f'has_variable = kehillah_budget_{p}_level' in effect, key == 'usual')
 
     def test_every_level_used_exists(self):
         for path in ('common/scripted_effects/kehillah_budget_effects.txt', 'events/kehillah_treasury_budget_events.txt',
@@ -262,8 +273,11 @@ class Budget(unittest.TestCase):
         used |= set(re.findall(r'(?m)^(kehillah_budget_\w+) = \{', read('common/opinion_modifiers/kehillah_budget_opinions.txt')))
         self.assertEqual(sorted(used - set(keys)), [])
         self.assertGreater(len(used), 50)
-        shown = set(re.findall(r"ScriptValue\('(kehillah_budget_\w+)'\)", loc + read('events/kehillah_budget_debug_events.txt')
-                               + read('localization/english/kehillah_employment_l_english.yml')))
+        debug = read('events/kehillah_budget_debug_events.txt')
+        # debug_log prints a script value as a blank (seen in game 2026-12-27).
+        self.assertFalse(re.search(r'debug_log = "[^"]*\[', debug))
+        shown = set(re.findall(r"ScriptValue\('(kehillah_budget_\w+)'\)", loc + read('localization/english/kehillah_employment_l_english.yml')))
+        shown |= set(re.findall(r'value = (kehillah_budget_\w+)', debug))
         self.assertEqual(sorted(v for v in shown if not re.search(rf'(?m)^{v} = ', VALUES)), [])
         self.assertGreater(len(shown), 40)
 

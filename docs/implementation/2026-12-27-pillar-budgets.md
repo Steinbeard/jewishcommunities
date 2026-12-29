@@ -1,6 +1,6 @@
 # The pillar budgets
 
-**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **In the testing queue; not yet seen in game.** All numbers are first guesses.
+**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **Seen in game on 2026-12-27** (Worms, 1066): pay, opinions, the short chest, the Gabbai's event, the panel, a leader's death and an old save all work. Two faults from that test are fixed but not yet seen again. Steps 8 and 11 below are still open. All numbers are first guesses.
 
 Replaces [the community chest budget of 2026-12-10](2026-12-10-community-chest-budget.md), and the first version of the same day, which sold flat pillar bonuses (Lean, Customary, Generous) and paid nobody.
 
@@ -42,16 +42,16 @@ Tradespeople live from their trade and are not paid from any budget.
 - `scripts/test_kehillah_budget.py`.
 
 ## To test in game
-`event kehillah_budget_debug.N` from the leader; results are logged as `KE_BUDGET`.
+`event kehillah_budget_debug.N` from the leader; results are listed between `KE_BUDGET begins` and `KE_BUDGET ends`, as saved scopes named `kb_...`.
 
 1. `.1` at a new start: every rate 1, every cost equal to its usual cost.
-2. `.2`: a tenth for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and their opinion by 10 or 20. The chest falls by last pay + last relief + upkeep.
-3. `.4`: the same on a nearly empty chest. Funded is under 1, everyone is paid that share, opinions fall, and the message comes.
+2. `.2`: a tenth for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and a day later their opinion by 10 or 20. The chest falls by last pay + last relief + upkeep.
+3. `.4`: the same on a nearly empty chest. Funded is under 1, everyone is paid that share, and the message comes. Opinions follow what was really paid, so they fall only under 0.9 times the usual: 84% of 4 times is still handsome.
 4. `.3`: half pay. Opinion −10. The next `.1` shows less from work.
 5. `.7`, then `.1`: back to 1.
 6. `.5`: the Gabbai's event, with and without a Gabbai; are any options hidden?
-7. The panel: six buttons for each row, tooltips with sensible numbers, the year's wait, the salary in a post's tooltip.
+7. The panel: six buttons for each row, tooltips with sensible numbers, the year's wait, the salary in a post's tooltip. In a row that must wait, the chosen level still looks pressed and a click on it does nothing.
 8. A community with no yeshiva, and one with nobody in a Stability post: the money stays in the chest.
-9. A leader's death: the budgets stay.
+9. A leader's death: the budgets stay. The chest's income reads almost nothing until the new leader's jobs are counted, two days later (`kehillah_treasury.1`).
 10. An old save: no errors, and pay as before.
 11. Ten years: how often AI communities choose each budget, and what that does to their pillars.

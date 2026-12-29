@@ -11,20 +11,71 @@
 # .2-.4 and .6-.7 change the save. After settling, "purses" (the chest and everyone's gold together) must not change:
 # what the chest pays in wages and relief is what people receive. Only the
 # upkeep, and what the trades earn from outside, come on top.
+# debug_log cannot print a script value: it leaves a blank. So the numbers are saved
+# as scopes and listed by debug_log_scopes, which shows two decimals. Hence _x100.
 scripted_effect kehillah_budget_debug_log_effect = {
-	debug_log = "KE_BUDGET chest=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_funds_value')|3] income=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_native_income_value')|2] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_cost_value')|4] wages=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_wages_value')|4] relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_giving_value')|4] upkeep=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_upkeep_value')|4] funded=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_funded_value')|3] promised=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_promised_value')|3]"
-	debug_log = "KE_BUDGET affluence rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p20_value')|2]"
-	debug_log = "KE_BUDGET stability rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p20_value')|2]"
-	debug_log = "KE_BUDGET greatness rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p20_value')|2]"
-	debug_log = "KE_BUDGET does relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_in_prosperity_relief_value')|1] of hardship=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_hardship_value')|1] from work affluence=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_affluence_value')|1] stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_stability_value')|1] greatness=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_greatness_value')|1] students chance=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_learning_value')|1]"
-	debug_log = "KE_BUDGET people poor=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_poor_value')|0] students=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_students_value')|0] last pay=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_pay_value')|4] of [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_due_value')|4] last relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_giving_value')|4] of [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_giving_due_value')|4] purses=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_total_purses_value')|3]"
+	debug_log = "KE_BUDGET begins: first each salaried post, then the budgets"
 	every_courtier = {
 		limit = { kehillah_business_worker_trigger = yes kehillah_employment_salaried_job_trigger = yes }
-		save_scope_as = kb_seen
-		root = { debug_log = "KE_BUDGET post [kb_seen.GetFullName] gold=[kb_seen.GetGold] opinion=[kb_seen.GetOpinionOf(ROOT.Char)]" }
+		save_scope_as = kb_post
+		save_scope_value_as = { name = kb_post_gold value = gold }
+		save_scope_value_as = { name = kb_post_opinion value = "opinion(root)" }
+		debug_log_scopes = yes
 	}
+	save_scope_value_as = { name = kb_chest value = kehillah_communal_funds_value }
+	save_scope_value_as = { name = kb_income value = kehillah_communal_native_income_value }
+	save_scope_value_as = { name = kb_cost_x100 value = { value = kehillah_budget_cost_value multiply = 100 } }
+	save_scope_value_as = { name = kb_wages_x100 value = { value = kehillah_employment_wages_value multiply = 100 } }
+	save_scope_value_as = { name = kb_relief_x100 value = { value = kehillah_employment_giving_value multiply = 100 } }
+	save_scope_value_as = { name = kb_upkeep_x100 value = { value = kehillah_employment_upkeep_value multiply = 100 } }
+	save_scope_value_as = { name = kb_funded value = kehillah_budget_funded_value }
+	save_scope_value_as = { name = kb_promised value = kehillah_budget_promised_value }
+	save_scope_value_as = { name = kb_affluence_rate value = kehillah_budget_affluence_rate_value }
+	save_scope_value_as = { name = kb_affluence_paid value = kehillah_budget_affluence_paid_value }
+	save_scope_value_as = { name = kb_affluence_posts value = kehillah_budget_affluence_staff_value }
+	save_scope_value_as = { name = kb_affluence_people value = kehillah_budget_affluence_people_value }
+	save_scope_value_as = { name = kb_affluence_cost_x100 value = { value = kehillah_budget_affluence_cost_value multiply = 100 } }
+	save_scope_value_as = { name = kb_affluence_usual_x100 value = { value = kehillah_budget_affluence_usual_value multiply = 100 } }
+	save_scope_value_as = { name = kb_affluence_at2 value = kehillah_budget_affluence_at_p2_value }
+	save_scope_value_as = { name = kb_affluence_at5 value = kehillah_budget_affluence_at_p5_value }
+	save_scope_value_as = { name = kb_affluence_at10 value = kehillah_budget_affluence_at_p10_value }
+	save_scope_value_as = { name = kb_affluence_at20 value = kehillah_budget_affluence_at_p20_value }
+	save_scope_value_as = { name = kb_affluence_from_work value = kehillah_employment_affluence_value }
+	save_scope_value_as = { name = kb_stability_rate value = kehillah_budget_stability_rate_value }
+	save_scope_value_as = { name = kb_stability_paid value = kehillah_budget_stability_paid_value }
+	save_scope_value_as = { name = kb_stability_posts value = kehillah_budget_stability_staff_value }
+	save_scope_value_as = { name = kb_stability_people value = kehillah_budget_stability_people_value }
+	save_scope_value_as = { name = kb_stability_cost_x100 value = { value = kehillah_budget_stability_cost_value multiply = 100 } }
+	save_scope_value_as = { name = kb_stability_usual_x100 value = { value = kehillah_budget_stability_usual_value multiply = 100 } }
+	save_scope_value_as = { name = kb_stability_at2 value = kehillah_budget_stability_at_p2_value }
+	save_scope_value_as = { name = kb_stability_at5 value = kehillah_budget_stability_at_p5_value }
+	save_scope_value_as = { name = kb_stability_at10 value = kehillah_budget_stability_at_p10_value }
+	save_scope_value_as = { name = kb_stability_at20 value = kehillah_budget_stability_at_p20_value }
+	save_scope_value_as = { name = kb_stability_from_work value = kehillah_employment_stability_value }
+	save_scope_value_as = { name = kb_greatness_rate value = kehillah_budget_greatness_rate_value }
+	save_scope_value_as = { name = kb_greatness_paid value = kehillah_budget_greatness_paid_value }
+	save_scope_value_as = { name = kb_greatness_posts value = kehillah_budget_greatness_staff_value }
+	save_scope_value_as = { name = kb_greatness_people value = kehillah_budget_greatness_people_value }
+	save_scope_value_as = { name = kb_greatness_cost_x100 value = { value = kehillah_budget_greatness_cost_value multiply = 100 } }
+	save_scope_value_as = { name = kb_greatness_usual_x100 value = { value = kehillah_budget_greatness_usual_value multiply = 100 } }
+	save_scope_value_as = { name = kb_greatness_at2 value = kehillah_budget_greatness_at_p2_value }
+	save_scope_value_as = { name = kb_greatness_at5 value = kehillah_budget_greatness_at_p5_value }
+	save_scope_value_as = { name = kb_greatness_at10 value = kehillah_budget_greatness_at_p10_value }
+	save_scope_value_as = { name = kb_greatness_at20 value = kehillah_budget_greatness_at_p20_value }
+	save_scope_value_as = { name = kb_greatness_from_work value = kehillah_employment_greatness_value }
+	save_scope_value_as = { name = kb_hardship value = kehillah_employment_hardship_value }
+	save_scope_value_as = { name = kb_hardship_eased value = kehillah_in_prosperity_relief_value }
+	save_scope_value_as = { name = kb_students_chance value = kehillah_budget_learning_value }
+	save_scope_value_as = { name = kb_poor value = kehillah_budget_poor_value }
+	save_scope_value_as = { name = kb_students value = kehillah_budget_students_value }
+	save_scope_value_as = { name = kb_last_pay_x100 value = { value = kehillah_employment_last_pay_value multiply = 100 } }
+	save_scope_value_as = { name = kb_last_due_x100 value = { value = kehillah_employment_last_due_value multiply = 100 } }
+	save_scope_value_as = { name = kb_last_relief_x100 value = { value = kehillah_employment_last_giving_value multiply = 100 } }
+	save_scope_value_as = { name = kb_last_relief_due_x100 value = { value = kehillah_employment_last_giving_due_value multiply = 100 } }
+	save_scope_value_as = { name = kb_purses value = kehillah_employment_total_purses_value }
+	debug_log_scopes = yes
+	debug_log = "KE_BUDGET ends"
 }
-
 scripted_effect kehillah_budget_debug_unlock_effect = {
 	primary_title = {
 		if = { limit = { has_variable = kehillah_budget_affluence_lock } remove_variable = kehillah_budget_affluence_lock }
