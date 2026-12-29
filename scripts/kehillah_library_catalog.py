@@ -3729,7 +3729,7 @@ def write_study_custom_loc(order, works):
 # scripts/kehillah_din_topics.py.
 # ---------------------------------------------------------------------------
 
-from kehillah_din_topics import CASE_TOPICS, SEDARIM, TOPICS, TOPIC_ORDERS, court_line, is_broad, topic_loc, work_orders, work_topics
+from kehillah_din_topics import ANSWER_TOPICS, CASE_TOPICS, SEDARIM, TOPICS, TOPIC_ORDERS, court_line, is_broad, topic_loc, work_orders, work_topics
 
 # A gloss on a work covering several orders takes the first of these it covers.
 SEDER_PREFERENCE = ("nezikin", "nashim", "moed", "kodashim", "zeraim", "tahorot")
@@ -3740,7 +3740,7 @@ def citable(f, w):
 
 
 def covers_topic(f, w):
-    """Trigger: f covers either topic of the case (scope:kehillah_din_t1, _t2)."""
+    """Trigger: f covers a topic of the case, or of the answer argued (scope:kehillah_din_t1 to _t3)."""
     if authored(w):
         return f"kehillah_din_authored_covers_trigger = {{ WORK = {f} }}"
     return f"kehillah_din_{f}_covers_trigger = yes"
@@ -3752,17 +3752,18 @@ def covers_cond(f, w):
 
 
 def topic_trigger_lines(order, works):
-    """Which topics each order and each book covers. The case's topics are two saved scopes,
-    set by kehillah_din_case_<n>_topics_effect or, in a trigger, by the _covered_trigger."""
+    """Which topics each order and each book covers. The topics are three saved scopes, set by
+    kehillah_din_case_<n>_topics_effect, by kehillah_din_answer_on_<topic>_effect (2026-12-29: one topic,
+    that of the answer argued) or, in a trigger, by the _covered_trigger."""
     def any_of(ts):
-        return [f"\t\tscope:kehillah_din_t{i} ?= flag:{t}" for t in ts for i in (1, 2)]
+        return [f"\t\tscope:kehillah_din_t{i} ?= flag:{t}" for t in ts for i in (1, 2, 3)]
     out = ["", "# The case's topics live in this order of the Mishnah."]
     for seder in SEDARIM:
         ts = [k for k, orders in TOPIC_ORDERS.items() if seder in orders]
         out += [f"kehillah_din_topic_in_{seder}_trigger = {{", "\tOR = {"] + any_of(ts) + ["\t}", "}"]
     out += ["", "# A book written in play: by the order of the work it glosses, or by its own one or two topics.",
             "kehillah_din_authored_covers_trigger = {", "\tOR = {"]
-    out += [f"\t\tglobal_var:kehillah_wk_$WORK$_topic_{n} ?= scope:kehillah_din_t{i}" for n in (1, 2) for i in (1, 2)]
+    out += [f"\t\tglobal_var:kehillah_wk_$WORK$_topic_{n} ?= scope:kehillah_din_t{i}" for n in (1, 2) for i in (1, 2, 3)]
     out += [f"\t\tAND = {{ global_var:kehillah_wk_$WORK$_seder ?= flag:{s} kehillah_din_topic_in_{s}_trigger = yes }}" for s in SEDARIM]
     out += ["\t\tAND = { global_var:kehillah_wk_$WORK$_seder ?= flag:shas OR = { " + " ".join(f"kehillah_din_topic_in_{s}_trigger = yes" for s in SEDARIM) + " } }"]
     out += ["\t}", "}", "", "# What each book of the catalog covers."]
@@ -3779,11 +3780,10 @@ def topic_trigger_lines(order, works):
     out += ["", "# Scope: a judge. He has read a book that covers the case.", "kehillah_din_covers_trigger = {", "\tOR = {"]
     out += [f"\t\tAND = {{ {covers_cond(f, works[f])} }}" for f in order if citable(f, works[f])]
     out += ["\t}", "}", "", "# Scope: a judge. The same, for a case named by number."]
-    for n, (a, b) in CASE_TOPICS.items():
-        out += [f"kehillah_din_case_{n}_covered_trigger = {{",
-                f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_t1 value = flag:{a} }}",
-                f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_t2 value = flag:{b or 'none'} }}",
-                "\tkehillah_din_covers_trigger = yes", "}"]
+    for n, ts in CASE_TOPICS.items():
+        out += [f"kehillah_din_case_{n}_covered_trigger = {{"]
+        out += [f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_t{i} value = flag:{t} }}" for i, t in enumerate((*ts, "none", "none")[:3], 1)]
+        out += ["\tkehillah_din_covers_trigger = yes", "}"]
     return out
 
 
@@ -3791,21 +3791,31 @@ def case_effect_lines():
     """The per-case effects: its topics, the citations a judge could make, the bench's books."""
     out = ["", "# Scope: anyone in the Bet Din. The case's topics, as scopes for the coverage triggers",
            "# and as variables on the activity for text and for the ruling's measures."]
-    for n, (a, b) in CASE_TOPICS.items():
-        orders = TOPIC_ORDERS[a] or (TOPIC_ORDERS[b] if b else ())
-        marks = " ".join(f"kehillah_din_mark_order_effect = {{ ORDER = {o} }}" for o in orders)
-        out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b or 'none'} }} {marks} }}".replace("  ", " "),
-                f"kehillah_din_case_{n}_pick_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_pick_citations_effect = yes }}",
+    def marks(orders):
+        return " ".join(f"kehillah_din_mark_order_effect = {{ ORDER = {o} }}" for o in orders)
+    for n, ts in CASE_TOPICS.items():
+        a, b, c = (*ts, "none", "none")[:3]
+        orders = next((TOPIC_ORDERS[t] for t in ts if TOPIC_ORDERS[t]), ())
+        pick = f"kehillah_din_case_{n}_topics_effect = yes"
+        if n in ANSWER_TOPICS:
+            # 2026-12-29: the books are picked on the topic of the answer this judge gave.
+            pick = " ".join(f"{'if' if i == 1 else 'else_if'} = {{ limit = {{ involved_activity.var:kehillah_din_argument_position ?= {i} }} kehillah_din_answer_on_{t}_effect = yes }}"
+                            for i, t in enumerate(ANSWER_TOPICS[n], 1)) + f" else = {{ {pick} }}"
+        out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b} T3 = {c} }} {marks(orders)} }}".replace("  ", " "),
+                f"kehillah_din_case_{n}_pick_effect = {{ {pick} kehillah_din_pick_citations_effect = yes }}",
                 f"kehillah_din_case_{n}_bench_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_bench_topics_effect = yes }}"]
+    out += ["", "# Scope: a judge. The coverage triggers and the order marks turn to the one topic an answer rests on (2026-12-29)."]
+    out += [f"kehillah_din_answer_on_{t}_effect = {{ kehillah_din_set_answer_topic_effect = {{ TOPIC = {t} }} {marks(TOPIC_ORDERS[t])} }}".replace("  ", " ")
+            for t in TOPIC_ORDERS if any(t in ts for ts in ANSWER_TOPICS.values())]
     return out
 
 
 def topic_custom_loc():
     out = list(HEADER) + ["# The topics of the case before the court. Scope: a character in the Bet Din."]
-    for i in (1, 2):
+    for i in (1, 2, 3, "Answer"):  # Answer: the topic of the answer now being argued
         out += [f"KehillahDinTopic{i} = {{", "\ttype = character"]
         for k, *_ in TOPICS:
-            out += [f"\ttext = {{ trigger = {{ involved_activity ?= {{ var:kehillah_din_topic_{i} ?= flag:{k} }} }} localization_key = kehillah_din_topic_name_{k} }}"]
+            out += [f"\ttext = {{ trigger = {{ involved_activity ?= {{ var:kehillah_din_topic_{str(i).lower()} ?= flag:{k} }} }} localization_key = kehillah_din_topic_name_{k} }}"]
         out += ["\ttext = { fallback = yes localization_key = kehillah_din_topic_unknown }", "}"]
     return out
 
@@ -3820,7 +3830,7 @@ def coverage_report(order, works):
     for n, ts in CASE_TOPICS.items():
         books = [f for f in cat if set(work_topics(f, works[f])) & set(ts)]
         old = [f for f in books if works[f].get("form") == "oral_torah"]
-        print(f"  {n:3} {'/'.join(t for t in ts if t):25} {len(old):2} {len(books) - len(old):2}" + ("" if books else "  NOTHING COVERS IT"))
+        print(f"  {n:3} {'/'.join(ts):25} {len(old):2} {len(books) - len(old):2}" + ("" if books else "  NOTHING COVERS IT"))
 
 
 BENCH_SLOTS = 5

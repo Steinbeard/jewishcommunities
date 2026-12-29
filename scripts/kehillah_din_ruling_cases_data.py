@@ -14,6 +14,10 @@ Fields of a case:
     line     the option: the judge's words, in quotes in the doc
     flavor   the doc's sentence after it: what will happen
     skill    diplomacy, learning or stewardship
+    topic    what the answer rests on, one of the TOPICS of kehillah_din_topics.py (2026-12-29): a judge who
+             gives it cites books on this topic. The case's own topics are the union of its answers'. Choose it
+             by the substance of the answer, and by the tractate of its passage (kehillah_din_ruling_quotes.py):
+             a passage is shown only when the volume it stands in can be cited on the topic
     plus     traits that make an AI judge likelier to choose it
     minus    traits that make it less likely, and cost a judge with them stress
     outcome  the result screen's sentence when it wins
@@ -45,19 +49,19 @@ CASES = [
         answers=[
             dict(line="“Open the fund tonight.”",
                  flavor="The traveler eats. The donor’s family says that it will not give again.",
-                 skill="learning", plus=["compassionate", "impatient"], minus=["stubborn"],
+                 skill="learning", topic="charity", plus=["compassionate", "impatient"], minus=["stubborn"],
                  outcome="The fund is opened, and [kbd_litigant_a.GetFirstName] eats tonight. The donor’s family says that it will not give again.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_earnings_effect = { SIZE = minor }"]),
             dict(line="“The fund is for the town. The judges will feed the traveler.”",
                  flavor="Each judge pays from his own purse.",
-                 skill="stewardship", plus=["generous", "humble"], minus=["greedy"],
+                 skill="stewardship", topic="charity", plus=["generous", "humble"], minus=["greedy"],
                  outcome="The fund stays closed. The judges feed [kbd_litigant_a.GetFirstName] from their own purses, and the whole quarter speaks well of them.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_purse_effect = { SIZE = minor }"]),
             dict(line="“The donor’s word stands. Ask the households.”",
                  flavor="The beadle goes from door to door, and the traveler waits in the cold until one opens.",
-                 skill="diplomacy", plus=["gregarious", "just"], minus=["shy", "compassionate"],
+                 skill="diplomacy", topic="charity", plus=["gregarious", "just"], minus=["shy", "compassionate"],
                  outcome="The fund stays closed. The beadle knocks from door to door, and [kbd_litigant_a.GetFirstName] waits in the cold until one opens.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),

@@ -1,9 +1,14 @@
 """What a Bet Din case is about, and what a book covers (2026-12-21, stage 6).
 
-docs/spec/2026-12-14-bet-din-topics.md. TOPICS, DOMAINS and CASE_TOPICS are the only place these are
-kept; scripts/kehillah_library_catalog.py writes the coverage triggers, the picker and the text from
-them. A new case needs a line in CASE_TOPICS (scripts/test_kehillah_din_topics.py fails without it).
+docs/spec/2026-12-14-bet-din-topics.md. TOPICS and DOMAINS are the only place these are kept;
+scripts/kehillah_library_catalog.py writes the coverage triggers, the picker and the text from them.
+2026-12-29: in the forty rewritten cases each ANSWER rests on a topic, the `topic` field in
+scripts/kehillah_din_ruling_cases_data*.py, and the case's topics are the union of its answers'. The
+older cases keep a line in OLDER_CASE_TOPICS (scripts/test_kehillah_din_topics.py fails for a case with
+neither). docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md
 """
+import importlib
+from pathlib import Path
 
 SEDARIM = ("zeraim", "moed", "nashim", "nezikin", "kodashim", "tahorot")
 
@@ -98,55 +103,34 @@ TOPIC_COVERS = {
     "sorcery": "Sorcery, amulets, omens and idolatry.",
 }
 
-# case: (primary, secondary or None)
-CASE_TOPICS = {
+# The older cases, whose answers all rest on the case's own topics: (primary, secondary or None).
+OLDER_CASE_TOPICS = {
     1: ("marriage", "maintenance"),  # A Dowry Beyond Reach
-    2: ("divorce", "witnesses"),  # The Agunah's Plea
     3: ("marriage", "cherem"),  # The Second Wife
-    4: ("divorce", None),  # The Recalcitrant Husband
-    5: ("sorcery", "scribal"),  # A Cursed Amulet
     6: ("damages", "witnesses"),  # The Silversmiths' Quarrel
-    7: ("captives", "charity"),  # A Captive's Ransom
     8: ("charity", "offices"),  # The Charity Chest
     9: ("neighbours", None),  # A Shared Courtyard
     10: ("neighbours", "schools"),  # The Schoolroom Next Door
-    11: ("kashrut", "trade"),  # The Notched Knife
     12: ("shabbat", "neighbours"),  # The Shabbat Passage
-    13: ("property", "oaths"),  # The Marked Purse
-    14: ("kashrut", None),  # The Goose on the Driftwood
-    15: ("niddah", "charity"),  # The Failing Mikvah
-    16: ("inheritance", "maintenance"),  # The Brother and His Half-Sisters
     17: ("trade", "inheritance"),  # The Rented House of the Orphans
-    18: ("charity", None),  # The Aid Refused to a Stranger
     19: ("trade", "loans"),  # The Baker's Missing Capital
     20: ("taxes", None),  # The Taxpayer Between Two Communities
-    21: ("prayer", None),  # The Scholar Who Changed the Prayer Rite
     22: ("synagogue", "charity"),  # The Synagogue Roof and the Sacred Fund
-    23: ("maintenance", "divorce"),  # The Child's Maintenance After Divorce
     24: ("trade", "oaths"),  # The Caravan That Returned Empty
     25: ("marriage", "loans"),  # The Wife's Property and the Creditor
     26: ("inheritance", "maintenance"),  # The Uncle Who Controls the Estate
-    27: ("loans", "witnesses"),  # The Loan Written in Two Languages
-    28: ("taxes", "offices"),  # The Richest Man's Tax Exemption
-    29: ("offices", "charity"),  # The Election of the New Parnas
     30: ("wages", "schools"),  # The Scholar's Unpaid Salary
-    31: ("synagogue", "prayer"),  # Two Congregations, One Synagogue
-    32: ("charity", None),  # The Community That Refuses Its Refugees
-    33: ("neighbours", "damages"),  # The Tanner and the Courtyard
     34: ("kashrut", "damages"),  # The Rumor Against the Slaughterer
     35: ("inheritance", "witnesses"),  # The Estate's Hidden Vineyard
     36: ("inheritance", "maintenance"),  # The Poor Cousin's Maintenance
-    37: ("trade", "oaths"),  # The Pepper Cargo's Sea Loss
     38: ("trade", None),  # The Pearl Seller's Hidden Flaw
     39: ("trade", "kingdom"),  # The Salt Monopoly
     40: ("damages", "trade"),  # The Broken Olive Press
     41: ("neighbours", None),  # The Shared Well
     42: ("neighbours", None),  # The Smoke From the Bakery
     43: ("charity", "taxes"),  # The Poor Man's Wedding Contribution
-    44: ("prayer", "schools"),  # The Reader's Disputed Accent
     45: ("taxes", None),  # The Physician's Tax Relief
     46: ("charity", None),  # The Restricted Relief Fund
-    47: ("synagogue", "offices"),  # The Unauthorized Synagogue Sale
     48: ("taxes", "offices"),  # The Elders' Secret Assessment
     49: ("offices", "kingdom"),  # The Community's Traveling Envoy
     50: ("kingdom", "taxes"),  # The Ruler's Double Tax Demand
@@ -160,26 +144,15 @@ CASE_TOPICS = {
     58: ("procedure", None),  # The Outsider's Appeal
     59: ("loans", "taxes"),  # The Community That Divided
     60: ("taxes", "charity"),  # The Drought Assessment
-    61: ("scribal", "property"),  # The Missing Torah Scroll
     62: ("scribal", "trade"),  # The Ruined Mezuzot
     63: ("kashrut", None),  # The Ritual Slaughterer's Apprentice
     64: ("shabbat", None),  # The Community's Divided Eruv
     65: ("synagogue", "inheritance"),  # The Synagogue Seat Inherited
-    66: ("gentile_wine", "festivals"),  # The Holiday Wine Scandal
-    67: ("high_holy_days", None),  # The Shofar With a Crack
-    68: ("shabbat", "trade"),  # The Sabbath Market Stall
-    69: ("cherem", "prayer"),  # The Cantor's Prior Ban
     70: ("wages", "synagogue"),  # The Torah Reader's Wage
     71: ("kashrut", None),  # The Doubtful Fowl
-    72: ("pesach", None),  # The Paschal Oven
     73: ("property", "scribal"),  # The Ownerless Prayer Book
-    74: ("scribal", "wages"),  # The Scribe's Incorrect Divine Name
-    75: ("festivals", "neighbours"),  # The Festival Charity Meal
-    76: ("fasts", "prayer"),  # The Conflicting Fast-Day Customs
     77: ("cherem", "procedure"),  # The Rav Who Issued a Private Ban
     78: ("charity", "oaths"),  # The Widow's Public Charity Pledge
-    79: ("witnesses", None),  # The Witness Who Changed His Story
-    80: ("procedure", "witnesses"),  # The Judge's Brother-in-Law
     81: ("witnesses", "loans"),  # The Missing Witness Across the Border
     82: ("procedure", "witnesses"),  # The Confession Extracted in Fear
     83: ("oaths", "loans"),  # The False Oath Allegation
@@ -199,25 +172,40 @@ CASE_TOPICS = {
     97: ("procedure", None),  # The Judge Who Heard One Side
     98: ("procedure", None),  # The Disputed Court Fee
     99: ("captives", None),  # The Captives from a Border Raid
-    100: ("kingdom", "procedure"),  # The Merchant Before the Qadi
     101: ("kingdom", "loans"),  # The Christian Lord's Debt Claim
     102: ("converts", "marriage"),  # The Converted Husband's Property
     103: ("loans", None),  # The Refugee's Unfinished Loan
     104: ("captives", None),  # The Prisoner's Uncertain Release
-    105: ("sorcery", "witnesses"),  # The Accusation of Sorcery
-    106: ("maintenance", "captives"),  # The Child Returned from Captivity
     107: ("marriage", "witnesses"),  # The Refugees' Wedding Contracts
     108: ("trade", "kingdom"),  # The Sold Property After an Expulsion
-    109: ("converts", "witnesses"),  # The Woman Converted Under Duress
     110: ("captives", "charity"),  # The Unredeemed Captive
     111: ("taxes", "kingdom"),  # The Widow Against the Tax Farmer
     112: ("damages", None),  # The Wounded Traveler
     113: ("kingdom", "procedure"),  # The Christian Court's Property Judgment
-    114: ("converts", "marriage"),  # The Disputed Convert's Betrothal
-    115: ("tithes", "kashrut"),  # The Priest's Portion
-    116: ("impurity", "neighbours"),  # The Funeral Under the Priest's Window
-    117: ("lineage", "marriage"),  # The Priest's Bride
 }
+
+
+
+def _answer_topics():
+    """case: the topics of its three answers, for the cases in kehillah_din_ruling_cases_data*.py."""
+    out = {}
+    for p in sorted(Path(__file__).resolve().parent.glob("kehillah_din_ruling_cases_data*.py")):
+        for c in importlib.import_module(p.stem).CASES:
+            out[c["n"]] = tuple(a["topic"] for a in c["answers"])
+    return out
+
+
+ANSWER_TOPICS = _answer_topics()
+
+
+def _union(ts):
+    """One to three topics, the one most answers rest on first."""
+    return tuple(sorted(dict.fromkeys(ts), key=lambda t: -ts.count(t)))
+
+
+# case: its topics, one to three (the first is its main one).
+CASE_TOPICS = dict(sorted({**{n: tuple(t for t in ts if t) for n, ts in OLDER_CASE_TOPICS.items()},
+                           **{n: _union(ts) for n, ts in ANSWER_TOPICS.items()}}.items()))
 
 TOPIC_ORDERS = {t[0]: t[3] for t in TOPICS}
 TOPIC_NAMES = {t[0]: t[1] for t in TOPICS}

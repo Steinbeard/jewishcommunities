@@ -21,6 +21,7 @@ from pathlib import Path
 
 from kehillah_din_ruling_argue_lines import argue_line
 from kehillah_din_ruling_verdict_titles import VERDICTS
+from kehillah_din_topics import TOPIC_ORDERS
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -47,6 +48,7 @@ def load_cases():
         assert len(c["answers"]) == 3, c["n"]
         for a in c["answers"]:
             assert a["skill"] in LETTER, (c["n"], a["skill"])
+            assert a.get("topic") in TOPIC_ORDERS, (c["n"], a.get("topic"))
             for t in a.get("plus", []) + a.get("minus", []):
                 assert t in TRAITS, (c["n"], t)
     return cases
@@ -119,6 +121,8 @@ def answer_options(c, seat):
                  f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {L} }}"]
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
+        # 2026-12-29: the topic the answer rests on, and what the judge's own study adds for it.
+        lines.append(f"\t\tcustom_tooltip = kehillah_din_rests_{c['n']}_{pos}")
         lines.append(f"\t\tkehillah_din_argument_preview_{L}_effect = yes")
         ai = ["\t\tai_chance = {", "\t\t\tbase = 30"]
         for t in a.get("plus", []):
@@ -188,6 +192,9 @@ def recast_immediate(body, c, k):
         lines += [f"\t\tif = {{ limit = {{ exists = scope:kbd_{x} }} set_variable = {{ name = kehillah_din_cast_{x} value = scope:kbd_{x} }} }}" for x in c.get("extras", [])]
     else:
         lines += extra_saves(c)
+    # 2026-12-29: what his study would add to each answer, for the options' tooltips.
+    topics = " ".join(f"T{p} = {a['topic']}" for p, a in enumerate(c["answers"], 1))
+    lines.append(f"\t\tkehillah_din_study_preview_effect = {{ {topics} }}")
     if lines:
         block = CAST_BEGIN + "\n" + "\n".join(lines) + "\n" + CAST_END + "\n"
         k2 = imm.rstrip().rfind("}")
@@ -334,6 +341,7 @@ def loc_lines(c):
             L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]
         L[f"{b1}.{k}.argue"] = argue_line(n, p)
+        L[f"kehillah_din_rests_{n}_{p}"] = f"Rests on $kehillah_din_topic_name_{a['topic']}$. [GetPlayer.Custom('KehillahDinStudy{p}')]"
         L[f"{b4}.outcome_{p}"] = a["outcome"]
         L[f"{b4}.verdict_{p}"] = "Verdict: " + VERDICTS[n][p - 1]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"

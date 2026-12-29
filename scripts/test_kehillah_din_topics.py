@@ -4,7 +4,10 @@ import re
 import unittest
 from pathlib import Path
 
-from kehillah_din_topics import CASE_TOPICS, TOPIC_ORDERS, WITH_ORDER, work_topics
+from kehillah_din_ruling_quotes import QUOTES
+from kehillah_din_topics import ANSWER_TOPICS, CASE_TOPICS, OLDER_CASE_TOPICS, TOPIC_ORDERS, WITH_ORDER, work_topics
+from kehillah_generate_ruling_cases import load_cases
+from kehillah_generate_verdict_screen import volume_of
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKS = json.loads((ROOT / "scripts/kehillah_library_catalog.json").read_text(encoding="utf-8"))["works"]
@@ -20,9 +23,53 @@ class DinTopics(unittest.TestCase):
 
     def test_case_topics_exist_and_some_book_covers_each_case(self):
         for n, topics in CASE_TOPICS.items():
-            self.assertIn(topics[0], TOPIC_ORDERS, n)
-            self.assertTrue(topics[1] is None or topics[1] in TOPIC_ORDERS, n)
+            self.assertIn(len(topics), (1, 2, 3), n)
+            self.assertEqual(set(topics) - set(TOPIC_ORDERS), set(), n)
             self.assertTrue(any(set(work_topics(f, w)) & set(topics) for f, w in WORKS.items()), n)
+
+    # 2026-12-29: each answer of the forty rewritten cases rests on a topic.
+    def test_every_answer_of_the_forty_has_a_topic_some_book_covers(self):
+        cases = load_cases()
+        self.assertEqual(len(cases), 40)
+        self.assertEqual({c["n"] for c in cases}, set(ANSWER_TOPICS))
+        self.assertEqual(set(ANSWER_TOPICS) & set(OLDER_CASE_TOPICS), set())
+        for c in cases:
+            topics = [a.get("topic") for a in c["answers"]]
+            self.assertEqual(len(topics), 3, c["n"])
+            self.assertEqual(set(CASE_TOPICS[c["n"]]), set(topics), c["n"])
+            for t in topics:
+                self.assertIn(t, TOPIC_ORDERS, c["n"])
+                self.assertTrue(any(t in work_topics(f, w) for f, w in WORKS.items()), (c["n"], t))
+
+    def test_an_answers_passage_can_be_cited_on_its_topic(self):
+        # A passage is shown only when the judge cited its volume, and he cites on the answer's topic. These
+        # passages come from a volume that does not treat the matter: they are not shown.
+        known = {(14, 1, "innovative"), (14, 2, "traditional"), (15, 1, "traditional"), (16, 1, "traditional"),
+                 (44, 1, "innovative"), (44, 3, "traditional"), (61, 3, "innovative"), (76, 1, "innovative"),
+                 (100, 1, "traditional"), (114, 1, "innovative"),
+                 (116, 1, "innovative"), (116, 1, "traditional")}
+        lost = set()
+        for n, answers in QUOTES.items():
+            for pos, ways in answers.items():
+                for way, line in ways.items():
+                    volume = volume_of(re.search(r" \(([^()]*)\)$", line)[1])
+                    if ANSWER_TOPICS[n][pos - 1] not in work_topics(volume, WORKS[volume]):
+                        lost.add((n, pos, way))
+        self.assertEqual(lost, known)
+
+    def test_the_events_pick_books_on_the_answers_topic(self):
+        effects = (ROOT / "common/scripted_effects/kehillah_din_citation_generated_effects.txt").read_text(encoding="utf-8-sig")
+        for c in load_cases():
+            events = (ROOT / c["file"]).read_text(encoding="utf-8-sig")
+            topics = ANSWER_TOPICS[c["n"]]
+            preview = "kehillah_din_study_preview_effect = {{ T1 = {} T2 = {} T3 = {} }}".format(*topics)
+            for k in (1, 2, 3):
+                event = re.search(rf"^kehillah_bet_din\.{c['base']}{k} = \{{.*?^\}}", events, re.M | re.S)[0]
+                self.assertEqual(event.count(preview), 1, (c["n"], k))
+                for p in (1, 2, 3):
+                    self.assertEqual(event.count(f"custom_tooltip = kehillah_din_rests_{c['n']}_{p}\n"), 1, (c["n"], k, p))
+            pick = re.search(rf"^kehillah_din_case_{c['n']}_pick_effect = .*", effects, re.M)[0]
+            self.assertEqual(re.findall(r"position \?= (\d) \} kehillah_din_answer_on_(\w+)_effect", pick), [(str(i), t) for i, t in enumerate(topics, 1)])
 
     def test_every_book_of_law_carries_topics(self):
         for f, w in WORKS.items():
