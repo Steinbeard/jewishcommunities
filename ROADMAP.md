@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**No paying twice for a book being copied, 2026-12-29, Daniel's request. No xTiger reports on the touched files, not played.** A dealer's Buy option is locked while that book is being copied for the library or is on its way, and dealers no longer bring such a book. If another copy still gets there first, the event is called "A Second Copy" and says the new one is put away. The locked options for a visiting dealer, the search fee and a book's price now give their reason in words; the first had shown a raw variable check.
+
 **Bet Din choices that matter, 2026-12-29, approved by Daniel. No new xTiger reports, not played.** Each answer in a case rests on a topic, so what you have studied favors one answer over another, and its hover says by how much and what the ruling would do. A judge who persuades sways those who speak after him, and the verdict says who followed whom. A book's hover counts the rulings it carried. [Numbers, the forty cases' topics, and what to test](docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md).
 
 **Bet Din cases fit the community's tradition, 2026-12-29, Daniel's request. No new xTiger reports, not played.** Twelve cases that rest on Rabbinic law no longer come before Karaite, Samaritan or Beta Israel courts, and nine more are kept from one or two of those. A Karaite court has 28 cases, a Samaritan one 24, a Beta Israel one 21. [Note](docs/implementation/2026-12-29-whose-court-hears-a-case.md).
