@@ -109,6 +109,14 @@ kehillah_policy_news.0001 = {
 			triggered_desc = { trigger = { scope:kehillah_policy_now >= 2 } desc = kehillah_policy_news.0001.now_tolerated }
 			desc = kehillah_policy_news.0001.now_restricted
 		}
+		# A ban on the realm is lifted; an order against our town alone is not.
+		triggered_desc = {
+			trigger = {
+				scope:kehillah_policy_now <= 1
+				kehillah_expulsion_pending_trigger = yes
+			}
+			desc = kehillah_policy_news.0001.own_edict
+		}
 		# What became of our charter.
 		first_valid = {
 			triggered_desc = {
@@ -409,10 +417,13 @@ kehillah_policy_news.0020 = {
 		}
 		else = { custom_tooltip = kehillah_policy_news.0020.agree_restricted_tt }
 		if = {
+			# Shown here and taken in .0021, only if the law is really eased.
 			limit = { kehillah_policy_petition_piety_value > 0 }
-			add_piety = {
-				value = kehillah_policy_petition_piety_value
-				multiply = -1
+			show_as_tooltip = {
+				add_piety = {
+					value = kehillah_policy_petition_piety_value
+					multiply = -1
+				}
 			}
 		}
 		if = {
@@ -431,8 +442,13 @@ kehillah_policy_news.0020 = {
 	option = {
 		name = kehillah_policy_news.0020.refuse
 		custom_tooltip = kehillah_policy_news.0020.refuse_tt
-		scope:kehillah_policy_petitioner = {
-			add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_policy_petition_refused }
+		if = {
+			limit = { scope:kehillah_policy_petitioner ?= { is_alive = yes } }
+			show_as_tooltip = {
+				scope:kehillah_policy_petitioner = {
+					add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_policy_petition_refused }
+				}
+			}
 		}
 		hidden_effect = { trigger_event = kehillah_policy_news.0022 }
 		ai_chance = { base = 50 }
@@ -449,6 +465,13 @@ kehillah_policy_news.0021 = {
 		primary_title = { kehillah_policy_rung_value = scope:kehillah_policy_asked_rung }
 	}
 	immediate = {
+		if = {
+			limit = { kehillah_policy_petition_piety_value > 0 }
+			add_piety = {
+				value = kehillah_policy_petition_piety_value
+				multiply = -1
+			}
+		}
 		kehillah_policy_petition_granted_effect = yes
 		debug_log = "kehillah_policy_news.0021: the player ruler eased the law"
 	}
@@ -457,9 +480,15 @@ kehillah_policy_news.0021 = {
 kehillah_policy_news.0022 = {
 	type = character_event
 	hidden = yes
+	trigger = {
+		scope:kehillah_policy_petitioner ?= { is_alive = yes }
+		# He refused, and did not ease it himself while the window was open.
+		primary_title ?= { kehillah_policy_rung_value = scope:kehillah_policy_asked_rung }
+	}
 	immediate = {
 		save_scope_as = kehillah_policy_host
-		scope:kehillah_policy_petitioner ?= {
+		scope:kehillah_policy_petitioner = {
+			add_opinion = { target = scope:kehillah_policy_host modifier = disappointed_opinion opinion = kehillah_policy_petition_refused }
 			if = {
 				limit = { is_ai = no }
 				send_interface_message = {
