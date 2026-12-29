@@ -13,7 +13,7 @@ stakes are small. Daniel did not like the first samples, which were staff proble
 | Event | Post | Comes when |
 |---|---|---|
 | `.0001` A Knock from Inside | Shammash | Rabbanites |
-| `.0002` Lentils Again | Gabbai of the Tamchui | January to March |
+| `.0002` Lentils Again | Gabbai of the Tamchui | any time |
 | `.0003` A Fire on the Wall | Captain of the Watch | November to February; Rabbanites |
 | `.0004` The Judge, the Donkey and the Pot | Dragoman | any time |
 | `.0005` A Cubit Left Bare | Stonemason | Rabbanites |
