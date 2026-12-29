@@ -51,6 +51,12 @@ kehillah_job_old_work_effect = {
 					has_task_contract_type = kehillah_exotic_goods_contract
 					NOT = { has_variable = kehillah_ct_contact }
 				}
+				# 2026-12-29: he would have sent us into his own lands.
+				AND = {
+					has_task_contract_type = kehillah_exotic_goods_contract
+					task_contract_employer ?= { save_temporary_scope_as = kehillah_job_buyer }
+					var:kehillah_ct_place ?= { kehillah_job_in_own_lands_trigger = { LORD = scope:kehillah_job_buyer } }
+				}
 				AND = {
 					has_task_contract_type = kehillah_taxes_contract
 					NOT = { has_variable = kehillah_ct_place3 }
@@ -192,7 +198,7 @@ kehillah_job_choose_market_effect = {
 kehillah_job_find_market_effect = {
 	random_in_global_list = {
 		variable = kehillah_registered_communities
-		limit = { holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader FAR = $FAR$ } } }
+		limit = { holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader LORD = scope:kehillah_ct_lord FAR = $FAR$ } } }
 		holder = { save_scope_as = kehillah_ct_contact }
 	}
 }
@@ -539,6 +545,11 @@ kehillah_job_set_out_effect = {
 	kehillah_job_answered_effect = yes
 	scope:kehillah_ct = {
 		set_variable = { name = kehillah_ct_traveller value = root }
+		# Whoever was sent before no longer has the work.
+		if = {
+			limit = { has_variable = kehillah_job_sent }
+			remove_variable = kehillah_job_sent
+		}
 		var:kehillah_job_at = { save_scope_as = kehillah_job_at }
 		var:kehillah_job_at2 ?= { save_scope_as = kehillah_job_at2 }
 		var:kehillah_job_at3 ?= { save_scope_as = kehillah_job_at3 }

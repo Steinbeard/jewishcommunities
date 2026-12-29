@@ -203,13 +203,25 @@ kehillah_job_never_had_trigger = {
 	is_ai = no
 	primary_title = { NOT = { has_variable = kehillah_job_had_$WHAT$ } }
 }
-# Scope: the leader. A community near enough to buy in, and far enough to be a journey.
+# Scope: the lord who wants something. A community near enough for us to buy in, far
+# enough to be a journey, and outside his own lands (2026-12-29).
 kehillah_job_has_market_trigger = {
+	save_temporary_scope_as = kehillah_job_buyer
 	OR = {
-		is_ai = yes
+		scope:kehillah_ct_leader = { is_ai = yes }
 		any_in_global_list = {
 			variable = kehillah_registered_communities
-			holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader FAR = kehillah_job_market_far_3 } }
+			holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader LORD = scope:kehillah_job_buyer FAR = kehillah_job_market_far_3 } }
+		}
+	}
+}
+# Scope: a county. $LORD$ holds it, or one of his vassals does: he needs nobody to
+# buy there for him.
+kehillah_job_in_own_lands_trigger = {
+	holder ?= {
+		OR = {
+			this = $LORD$
+			target_is_liege_or_above = $LORD$
 		}
 	}
 }
@@ -225,6 +237,7 @@ kehillah_job_market_trigger = {
 	domicile.domicile_location = {
 		squared_distance = { target = $LEADER$.domicile.domicile_location value >= kehillah_job_market_near }
 		squared_distance = { target = $LEADER$.domicile.domicile_location value <= $FAR$ }
+		county = { NOT = { kehillah_job_in_own_lands_trigger = { LORD = $LORD$ } } }
 	}
 }
 # Scope: a county of the overlord's realm, for the tax round: not our own, and in reach.

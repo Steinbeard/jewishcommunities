@@ -189,6 +189,7 @@ kehillah_job.0013 = {
 # --- Who goes?
 kehillah_job.0010 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_job.0010.t
 	desc = {
 		first_valid = {
@@ -267,10 +268,19 @@ kehillah_job.0010 = {
 	theme = travel
 	override_background = { reference = study }
 	left_portrait = { character = root animation = thinking }
-	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
-	lower_left_portrait = {
+	# Whoever could go instead is in the room; the lord is not.
+	right_portrait = {
 		trigger = { scope:kehillah_ct_man ?= { is_alive = yes } }
 		character = scope:kehillah_ct_man
+		animation = interested
+	}
+	lower_left_portrait = scope:kehillah_ct_lord
+	lower_center_portrait = {
+		trigger = {
+			scope:kehillah_ct = { OR = { var:kehillah_job = flag:goods var:kehillah_job = flag:news } }
+			scope:kehillah_ct_contact ?= { is_alive = yes }
+		}
+		character = scope:kehillah_ct_contact
 	}
 	lower_right_portrait = {
 		trigger = {
@@ -294,6 +304,7 @@ kehillah_job.0010 = {
 			kehillah_job_pick_man_effect = yes
 			# After a broken journey the town would be the last one he stood in.
 			scope:kehillah_ct.var:kehillah_job_at.barony = { save_scope_as = kehillah_job_town }
+			scope:kehillah_ct_lord.capital_province ?= { barony = { save_scope_as = kehillah_job_lord_town } }
 		}
 	}
 
@@ -447,6 +458,7 @@ kehillah_job.0023 = {
 }
 kehillah_job.0024 = {
 	type = character_event
+	window = big_event_window
 	title = {
 		first_valid = {
 			triggered_desc = {
@@ -461,6 +473,30 @@ kehillah_job.0024 = {
 			triggered_desc = {
 				trigger = { scope:kehillah_ct_sent = { is_alive = no } }
 				desc = kehillah_job.0024.desc_dead
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth var:kehillah_job = flag:news } }
+				desc = kehillah_job.0024.desc_news_well
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth var:kehillah_job = flag:news } }
+				desc = kehillah_job.0024.desc_news_fairly
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:news } }
+				desc = kehillah_job.0024.desc_news_badly
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth var:kehillah_job = flag:goods } }
+				desc = kehillah_job.0024.desc_goods_well
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth var:kehillah_job = flag:goods } }
+				desc = kehillah_job.0024.desc_goods_fairly
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_ct = { var:kehillah_job = flag:goods } }
+				desc = kehillah_job.0024.desc_goods_badly
 			}
 			triggered_desc = {
 				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } }
@@ -505,6 +541,7 @@ kehillah_job.0024 = {
 	immediate = {
 		hidden_effect = {
 			kehillah_ct_return_effect = yes
+			scope:kehillah_ct.var:kehillah_job_town ?= { save_scope_as = kehillah_job_town }
 			if = {
 				limit = { scope:kehillah_ct_sent = { is_alive = no } }
 				scope:kehillah_ct = { set_variable = { name = kehillah_ct_worth value = -2 } }
@@ -577,7 +614,146 @@ kehillah_job.0900 = {
 	window = big_event_window
 	title = kehillah_job.0900.t
 	desc = {
+		triggered_desc = {
+			trigger = {
+				exists = scope:kehillah_job_by_other
+				# News is told first, and the messenger comes after it.
+				OR = {
+					scope:kehillah_ct = { NOT = { var:kehillah_job = flag:news } }
+					scope:kehillah_ct_sent = { is_alive = no }
+				}
+			}
+			desc = kehillah_job.0900.sent_intro
+		}
 		first_valid = {
+			# 2026-12-29: somebody else did it. The leader is at home, and hears by messenger.
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct_sent = { is_alive = no } scope:kehillah_ct = { NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_dead
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:news var:kehillah_ct_worth >= kehillah_ct_fair_worth } }
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { is_alive = no } }
+							desc = kehillah_job.0900.sent_fact_dead
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { has_any_disease_trigger = yes } }
+							desc = kehillah_job.0900.sent_fact_ill
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { is_adult = no } }
+							desc = kehillah_job.0900.sent_fact_child
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { is_at_war = yes } }
+							desc = kehillah_job.0900.sent_fact_war
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { gold < 50 } }
+							desc = kehillah_job.0900.sent_fact_poor
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { age >= 60 } }
+							desc = kehillah_job.0900.sent_fact_old
+						}
+						triggered_desc = {
+							trigger = { scope:kehillah_ct_person = { gold > 250 } }
+							desc = kehillah_job.0900.sent_fact_rich
+						}
+						desc = kehillah_job.0900.sent_fact_quiet
+					}
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+							desc = kehillah_job.0900.sent_news_good
+						}
+						desc = kehillah_job.0900.sent_news_fair
+					}
+				}
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:news } }
+				desc = kehillah_job.0900.sent_news_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:goods var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_goods_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:goods NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_goods_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:taxes var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_taxes_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:taxes NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_taxes_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:letter var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_letter_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:hebrew var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct_person = scope:kehillah_ct_lord }
+				desc = kehillah_job.0900.sent_hebrew_self_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:hebrew var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_hebrew_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:child var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_child_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:physic var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_physic_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:physic NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_physic_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:poem var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_poem_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_job = flag:poem NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_poem_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive var:kehillah_ct_worth >= kehillah_ct_fair_worth } scope:kehillah_ct_other ?= { is_alive = no } }
+				desc = kehillah_job.0900.sent_captive_late
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive has_variable = kehillah_ct_waits var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_captive_pledge
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_captive_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive NOT = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } } }
+				desc = kehillah_job.0900.sent_captive_poor
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_peace_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_gifts var:kehillah_ct_worth >= kehillah_ct_good_worth } }
+				desc = kehillah_job.0900.sent_gifts_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_gifts var:kehillah_ct_worth >= kehillah_ct_fair_worth } }
+				desc = kehillah_job.0900.sent_gifts_fair
+			}
 			triggered_desc = {
 				trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } scope:kehillah_ct = { var:kehillah_job = flag:news } }
 				desc = {
@@ -870,18 +1046,32 @@ kehillah_job.0900 = {
 		}
 		# He offers a book instead of the fee.
 		triggered_desc = {
-			trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_prize has_variable = kehillah_ct_prize_seized } }
+			trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { has_variable = kehillah_ct_prize has_variable = kehillah_ct_prize_seized } }
+			desc = kehillah_work.0900.sent_prize_seized
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kehillah_job_by_other } scope:kehillah_ct = { has_variable = kehillah_ct_prize has_variable = kehillah_ct_prize_seized } }
 			desc = kehillah_work.0900.prize_seized
 		}
 		triggered_desc = {
-			trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_prize NOT = { has_variable = kehillah_ct_prize_seized } } }
+			trigger = { exists = scope:kehillah_job_by_other scope:kehillah_ct = { has_variable = kehillah_ct_prize NOT = { has_variable = kehillah_ct_prize_seized } } }
+			desc = kehillah_work.0900.sent_prize
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kehillah_job_by_other } scope:kehillah_ct = { has_variable = kehillah_ct_prize NOT = { has_variable = kehillah_ct_prize_seized } } }
 			desc = kehillah_work.0900.prize
 		}
 	}
 	theme = diplomacy
+	override_background = {
+		trigger = { exists = scope:kehillah_job_by_other }
+		reference = study
+	}
 	left_portrait = { character = root animation = thinking }
+	# The lord, or whoever went in the leader's place.
 	right_portrait = {
-		character = scope:kehillah_ct_lord
+		trigger = { exists = scope:kehillah_job_facing }
+		character = scope:kehillah_job_facing
 		triggered_animation = {
 			trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } }
 			animation = happiness
@@ -891,6 +1081,10 @@ kehillah_job.0900 = {
 			animation = disapproval
 		}
 		animation = personality_rational
+	}
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_job_by_other }
+		character = scope:kehillah_ct_lord
 	}
 	lower_right_portrait = {
 		trigger = { exists = scope:kehillah_ct_shown }
@@ -916,6 +1110,28 @@ kehillah_job.0900 = {
 			if = {
 				limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job } } }
 				scope:kehillah_ct = { kehillah_job_name_kind_effect = yes }
+			}
+			# Who did the work, if it was not the leader.
+			if = {
+				limit = { scope:kehillah_ct = { has_variable = kehillah_job_sent } }
+				scope:kehillah_ct.var:kehillah_job_sent = { save_scope_as = kehillah_ct_sent }
+				save_scope_value_as = { name = kehillah_job_by_other value = yes }
+			}
+			else_if = {
+				limit = {
+					scope:kehillah_ct = { var:kehillah_job = flag:envoy }
+					scope:kehillah_ct_envoy ?= { NOT = { this = root } }
+				}
+				scope:kehillah_ct_envoy = { save_scope_as = kehillah_ct_sent }
+				save_scope_value_as = { name = kehillah_job_by_other value = yes }
+			}
+			if = {
+				limit = { NOT = { exists = scope:kehillah_job_by_other } }
+				scope:kehillah_ct_lord = { save_scope_as = kehillah_job_facing }
+			}
+			else_if = {
+				limit = { scope:kehillah_ct_sent = { is_alive = yes } }
+				scope:kehillah_ct_sent = { save_scope_as = kehillah_job_facing }
 			}
 			# An envoy who comes home with nothing done has done nothing.
 			if = {

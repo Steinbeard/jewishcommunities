@@ -1,4 +1,4 @@
-**Status:** built 2026-12-29 by reading only. No new xTiger reports, `scripts/test_kehillah_jobs.py` passes. **Not yet seen in the game.**
+**Status:** built 2026-12-29 by reading only. No new xTiger reports, `scripts/test_kehillah_jobs.py` passes. Daniel has played with the large windows; **the second round below has not been seen in the game.**
 
 **Changes** the opinion effects, windows and some lines of [The contracts, rebuilt](2026-12-27-contracts-rebuilt.md) and [Translations and lessons, redesigned](2026-12-27-scholarly-contracts-redesign.md). Everything else in them stands.
 
@@ -35,7 +35,7 @@ The same course now ends at about -25 at worst, or -35 with a proud lord. What a
 
 Vanilla uses both sizes. Its contracts nearest to ours, copying texts and teaching a child, use the large one in 11 of 13 events; `_events.info` names task contracts as a use of `big_event_window`.
 
-- **Large window** for all the scenes of a job, the lessons and translations, the payment, a lord's offer of service, asking for a loan, and the envoy scenes (`kehillah_work.0200`-`.0209`, `.0245`). Letters, reports, "Who goes?" and what happens years later stay small.
+- **Large window** for all the scenes of a job, the lessons and translations, the payment, a lord's offer of service, asking for a loan, and the envoy scenes (`kehillah_work.0200`-`.0209`, `.0245`). Letters and what happens years later stay small. ("Who goes?" and the report of somebody we sent were small too until the second round.)
 - **People who are in the room stand in it.** In 22 scenes a third person who was a small picture is now a full figure in the middle. In three scenes (`.1221`, `.2021`, `.2022`) the full figure was somebody who was not there; it is now the person we talk to.
 - **Poses** fit the scene; our leader no longer stands thinking in nearly every one.
 - **A row of steps** above the choices shows which part of the work this is (`event_window_widget_kehillah_work_steps`). It uses the game's own controller for chains of events.
@@ -70,3 +70,29 @@ Sabbath and Torah are linked to the glossary in four descriptions.
 3. `.24` (Does It Go Well?): does the name of the first choice fit how the pupil is doing? How large is the change of opinion in its tooltip?
 4. `event kehillah_work_debug.32` to `.35`: scenes of other jobs. Do any two figures overlap, or does a pose look silly?
 5. `error.log` after a few windows, for the row of steps above all.
+
+# Second round, the same day: after Daniel played it
+
+**Rare Goods made no sense.** Daniel was asked to fetch amber for Prince Robert from Auxerre, which Robert rules. The job took any Jewish community at the right distance and never asked whose land it was in.
+
+- The town is now outside the lord's own lands and those of his vassals (`kehillah_job_market_trigger`, `kehillah_job_in_own_lands_trigger`). With no such town he does not ask. The place is judged by who holds the county, so it can still be in the same kingdom.
+- An offer not yet taken up that breaks this rule is withdrawn at the next quarterly check. Jobs already in hand go on.
+- The offer says only what he wants, why he cannot get it at home, and why he asks us: we write to Jews in many other towns. It names no town, but says how far away the seller is.
+- The letter from the other community, with the town and the seller, comes in "Who Goes?". That text also names the town where the lord lives.
+
+**The payment did not know who had done the work.** It was one chain, not two, but "What Is Owed" always put our leader in the lord's hall telling the news. If somebody was sent, including an envoy, our leader is now at home, a messenger comes from the lord, and that person stands on the right with the lord as a small picture (`scope:kehillah_job_by_other`, texts `kehillah_job.0900.sent_*`). If they died and the work was not done, it says so. The report "(Name) Is Back" has its own texts for news and for goods.
+
+**One window size** from "Who Goes?" to the payment, and in the scenes of an empty post and an old debt.
+
+**Titles name the job**, as vanilla's do ("Transport Contract: ...", "Transcription: The Final Push"): "Amber: Who Goes?", "Hebrew Lessons: A Dangerous Question", "News of Duke Konan: Questions at the Gate". The names are `kehillah_job_name_*`. Titles that already say what the work is have no prefix.
+
+**Icons in one style.** Every kind of contract has its own painted object from the game. Before, one flat black camel stood for four kinds, some icons had a disc of their own, and two showed four strips of a picture sheet.
+
+**How many at once: not changed.** At most two of the lords' jobs in hand (`kehillah_ct_accepted_max`), and our leader can be on the road for only one. Calls for help from other communities and requests for library books are not counted.
+
+## What to look at
+
+1. A new offer of Rare Goods: is the seller's town outside the lord's lands, and is the reason clear?
+2. "Who Goes?": does the title fit, and do the person who could go and the small pictures stand well?
+3. Send somebody: the report, then the payment. Is our leader at home in both, and is the right person shown?
+4. With two jobs in hand, a third offer should refuse, with "You have fewer than two contracts in hand" marked as not met.
