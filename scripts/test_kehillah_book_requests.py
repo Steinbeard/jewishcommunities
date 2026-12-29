@@ -55,7 +55,10 @@ class BookRequests(unittest.TestCase):
         self.assertIn("OpenGameViewData( 'decision_detail', Decision.Self )", menu)
         self.assertNotIn("GetScriptedGui( 'kehillah_bm_request' ).Execute", gui)
         self.assertNotIn("GetScriptedGui( 'kehillah_bm_request' ).Execute", menu)
-        self.assertEqual(gui.count("GetScriptedGui( 'kehillah_lib_seek_copy_unlocked' ).IsShown"), 2)
+        # One on the shelf's card, one on the Ledger's (2026-12-29: the library's full work page is gone).
+        for page in (gui, read('gui/kehillah_sefarim_ledger.gui')):
+            self.assertEqual(page.count("text = \"KEHILLAH_SEFARIM_SEEK\""), 1)
+            self.assertIn("GetScriptedGui( 'kehillah_lib_seek_copy_unlocked' ).IsShown", page)
         request = body(read('common/scripted_triggers/kehillah_book_merchant_triggers.txt'), 'kehillah_bm_can_request_trigger')
         self.assertNotIn('has_perk', request)
         self.assertNotIn('employs_court_position', request)

@@ -90,3 +90,31 @@ Checks: xTiger 4,968 reports, none new; ledger forecast, workplace and resident 
 fails 1 of 15 (`test_authored_future_work_is_visible_before_historical_date`), as it did before this work. The
 employment test was not run, because it rewrites files the open game was reading. Not tried: the card of a
 censured work, a rite other than Ashkenaz, and Seek and Watch in play.
+
+## Addendum, 2026-12-29: the library's full work page moves here
+
+**Status:** Built at Daniel's suggestion. No new linter findings, related tests pass, not yet seen in game.
+
+Daniel, on the page behind All details in the library: "really chaotic. What if we move some of this info to the
+details page in the Sefarim ledger, and clicking more details opens the sefarim ledger?" Most of that page was
+already on the card here, so the page is gone.
+
+- **All details** on the shelf's small card opens the Ledger on that book. The library stays open underneath, so
+  closing the Ledger returns to the shelf.
+- **Two folding sections** after Your study: Recorded living masters, and Held in Other Libraries with Travel to
+  study. Each list is made when its section is open, by an empty widget that shows while the list belongs to
+  another book. Choosing a book on the shelf used to list its holders every time; it no longer does.
+- **A row over the foot**: Donate a copy (only when your own library holds the book), and a reviewer's Haskamah and
+  Cherem. The row hides when it is empty. These and Travel to study close the Ledger, which would cover the event
+  or planner they open.
+- **Open in the Beit Midrash**, and Review the book and its aids after a course is put off, open the shelf at the
+  book's genre with its small card showing. Study, Mend and Seek a copy are on that card.
+- The one-line "Argues for" is not copied: Why it stands here lists each argued tenet.
+- Removed as unreachable: the page for a whole Tanakh, Bavli or Yerushalmi, three list-row types, their text, and
+  the GUI variables `kehillah_lib_selected_work` and `kehillah_lib_parent_corpus`. What opens the library on its
+  shelves must now clear `kehillah_lib_picked_work`. The debug-only `kehillah_scholarship_hub.gui` still clears
+  the old name, harmlessly.
+
+To check in game: All details from the shelf; opening each new section, then choosing another book while it is open
+(the list should follow); Travel to study; Donate; Open in the Beit Midrash for a book of another genre and for one
+the library lacks.
