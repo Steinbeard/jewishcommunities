@@ -1,6 +1,7 @@
 # The ruler changes the Status of the Jews: an event to answer
 
 **Status:** built 2026-12-29 at Daniel's request. No new xTiger reports. Not yet seen in the game.
+Revised the same day: the charter window in place of rolls, and an event for player rulers.
 It replaces the banners "Status of the Jews Raised" and "Lowered" (v17, 2026-09-29).
 
 Daniel, on the banner: "What actually drives this? My Shtadlan? Any Shtadlan? I feel like a change in policy
@@ -15,10 +16,27 @@ community in the realm. A ban is still announced by its edict.
   he profits from, the leader he likes or dislikes, his chaplain, the crowd that struck a quarter.
 - **What changed.** The old and new status, what it means, and the terms of our own charter that moved.
 - **Eased:** a gift (his opinion, a deed); a reward for our Shtadlan, or thanks to the leader whose Shtadlan did it;
-  ask for one more charter term (a roll; he cools by a word if it fails); give thanks (a little piety).
-- **Tightened:** plead for one lost term (the same roll); pay twice the price of a gift for it; accept.
+  open our charter; give thanks (a little piety).
+- **Tightened:** open our charter, or accept.
 
-Under a player ruler nobody can ask or pay for a term: he sets his own charters.
+*Open our charter* opens the window of the Laws tab (*Petition to Revise*), greyed out in the five years after the last
+petition. A first version, never played, had the event roll for a term, or sell one. Daniel, the same day: too much on
+top of a better law, and the window already takes a favor.
+
+## The laws weigh on a petition
+
+Daniel: "maybe an AI ruler is more or less likely to change your contract based on the realm laws". In his reasons for
+answering a petition over the charter: Favored +15, Restricted -15, Banned -30, and -5 for each decree in force (the
+Mark, the Servants' Decree). Tolerated adds nothing. For comparison, his outlook gives between -20 and +20. Numbers:
+`common/script_values/kehillah_charter_revision_values.txt`.
+
+## A ruler somebody plays is asked
+
+Petition the Host used to change a player ruler's law without asking him. Now his roll brings
+`kehillah_policy_news.0020`: he agrees, at the piety price of the laws tab and with his chaplain's displeasure, or
+refuses (the leader who asked, -5). Either way no community asks again for five years
+(`kehillah_policy_petition_asked` on the realm title; the law's own review cooldown would have closed his laws tab).
+The Shtadlan's task says so when the host is a player. A player who asked and was refused gets a notice.
 
 ## Faults of the banner, mended
 
@@ -34,9 +52,6 @@ Under a player ruler nobody can ask or pay for a term: he sets his own charters.
   `on_after_pass` starts with no saved scopes, so variables are the only way through.
 - `kehillah_policy_news_open` on the community title keeps "A Charter Revised" quiet. The first charter read under it
   leaves `kehillah_policy_news_terms_read`; until the window closes, later reads keep the terms from before the change.
-- The term asked for is written by a hidden event (`.0010`, `.0011`), because an option's tooltip is worked out every
-  frame. `KehillahCharterNextTerm` and `KehillahCharterLostTerm` name it, and must keep the order of
-  `kehillah_charter_improve_one_term_effect` and `kehillah_policy_restore_term_effect`.
 - A lifted ban is told here to players, not in `kehillah_expulsion.0005`. A targeted edict and the Norman conquest
   still use that event.
 
@@ -45,13 +60,11 @@ Under a player ruler nobody can ask or pay for a term: he sets his own charters.
 Restart first. As a Kehillah leader, in the console (`events/kehillah_policy_news_debug_events.txt`), then let a day pass:
 
 1. `event kehillah_policy_news_debug.2`: another community's Shtadlan. Are both faces and the charter lines right?
-2. `event kehillah_policy_news_debug.3`: the chaplain. Plead, then look at the Laws tab a day later: did the term
-   named in the tooltip come back?
-3. `event kehillah_policy_news_debug.1`: our own Shtadlan. Ask for one more right.
-4. After each, let three months pass: "A Charter Revised" must not tell the same change again.
-5. `event kehillah_policy_news_debug.5` writes the marks to `debug.log`; none may be left once the window is closed.
-
-## Left alone
-
-Petition the Host can still raise the law of a **player** ruler without asking him. Daniel's rule of 2026-12-28 is
-that nothing is done in a player ruler's name without his choosing; this is older than the rule.
+2. In that window, open the charter. Does the window come up with our terms, and does his answer show "The law favors
+   the Jews"?
+3. `event kehillah_policy_news_debug.3`: the chaplain has the law tightened.
+4. `event kehillah_policy_news_debug.1`: our own Shtadlan, and the reward.
+5. After each, let three months pass: "A Charter Revised" must not tell the same change again.
+6. `event kehillah_policy_news_debug.5` writes the marks to `debug.log`; none may be left once the window is closed.
+7. As a Christian or Muslim ruler with a community in his realm, `event kehillah_policy_news_debug.6`: a Shtadlan asks.
+   Agree once and refuse once; does the law change only when he agrees?

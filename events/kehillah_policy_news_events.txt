@@ -4,8 +4,11 @@
 # info"). docs/implementation/2026-12-29-policy-change-event.md.
 #   .0001  the law is eased
 #   .0002  the law is tightened (a ban is announced by its edict instead)
-#   .0010  hidden: the lord grants one better charter term
-#   .0011  hidden: the lord gives back one term the change took
+#   .0020  a player ruler is asked to ease it, and answers (Daniel, 2026-12-29)
+#   .0021  hidden: he agreed, and the law changes
+#   .0022  hidden: he refused, and the community that asked is told
+# Asking for charter terms is the charter window's work: one option of .0001
+# and .0002 opens it (Daniel, 2026-12-29).
 #
 # Sent a day after the change to every community leader who is a player
 # (kehillah_notify_communities_of_policy_change_effect). Scopes saved there:
@@ -183,26 +186,23 @@ kehillah_policy_news.0001 = {
 		ai_chance = { base = 20 }
 	}
 
-	# Ask for more while he is willing.
+	# The charter window: its costs, its reasons and the favor are all there.
 	option = {
-		name = {
-			trigger = { NOT = { scope:kehillah_policy_envoy = root } }
-			text = kehillah_policy_news.0001.press
+		name = kehillah_policy_news.0001.charter
+		trigger = { kehillah_policy_may_revise_charter_trigger = yes }
+		show_as_unavailable = {
+			is_character_interaction_valid = {
+				recipient = scope:kehillah_policy_host
+				interaction = subject_modify_tributary_contract_interaction
+			}
 		}
-		name = {
-			trigger = { scope:kehillah_policy_envoy = root }
-			text = kehillah_policy_news.0001.press_self
+		custom_tooltip = kehillah_policy_news.charter_opens_tt
+		open_interaction_window = {
+			interaction = subject_modify_tributary_contract_interaction
+			actor = root
+			recipient = scope:kehillah_policy_host
 		}
-		trigger = {
-			scope:kehillah_policy_host = { is_ai = yes }
-			kehillah_charter_can_improve_trigger = yes
-		}
-		kehillah_policy_news_ask_effect = {
-			KEY = kehillah_policy_news.0001.press
-			GAIN = kehillah_policy_news.0001.press.gain
-			EVENT = kehillah_policy_news.0010
-		}
-		ai_chance = { base = 20 }
+		ai_chance = { base = 0 }
 	}
 
 	option = {
@@ -331,44 +331,23 @@ kehillah_policy_news.0002 = {
 
 	immediate = { kehillah_policy_news_open_effect = yes }
 
-	# Plead for one of the terms we lost.
+	# The charter window: its costs, its reasons and the favor are all there.
 	option = {
-		name = {
-			trigger = { NOT = { scope:kehillah_policy_envoy = root } }
-			text = kehillah_policy_news.0002.plead
-		}
-		name = {
-			trigger = { scope:kehillah_policy_envoy = root }
-			text = kehillah_policy_news.0002.plead_self
-		}
-		trigger = {
-			scope:kehillah_policy_host = { is_ai = yes }
-			kehillah_policy_can_restore_term_trigger = yes
-		}
-		kehillah_policy_news_ask_effect = {
-			KEY = kehillah_policy_news.0002.plead
-			GAIN = kehillah_policy_news.0002.gain
-			EVENT = kehillah_policy_news.0011
-		}
-		ai_chance = { base = 40 }
-	}
-
-	# Buy it back: certain, and dear.
-	option = {
-		name = kehillah_policy_news.0002.pay
-		trigger = {
-			scope:kehillah_policy_host = { is_ai = yes }
-			kehillah_policy_can_restore_term_trigger = yes
-			treasury_or_gold >= kehillah_policy_news_price_value
-		}
+		name = kehillah_policy_news.0002.charter
+		trigger = { kehillah_policy_may_revise_charter_trigger = yes }
 		show_as_unavailable = {
-			scope:kehillah_policy_host = { is_ai = yes }
-			kehillah_policy_can_restore_term_trigger = yes
+			is_character_interaction_valid = {
+				recipient = scope:kehillah_policy_host
+				interaction = subject_modify_tributary_contract_interaction
+			}
 		}
-		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_policy_host AMOUNT = kehillah_policy_news_price_value }
-		custom_tooltip = kehillah_policy_news.0002.gain
-		hidden_effect = { trigger_event = kehillah_policy_news.0011 }
-		ai_chance = { base = 20 }
+		custom_tooltip = kehillah_policy_news.charter_opens_tt
+		open_interaction_window = {
+			interaction = subject_modify_tributary_contract_interaction
+			actor = root
+			recipient = scope:kehillah_policy_host
+		}
+		ai_chance = { base = 0 }
 	}
 
 	option = {
@@ -379,24 +358,119 @@ kehillah_policy_news.0002 = {
 	after = { kehillah_policy_news_close_effect = yes }
 }
 
-# --- What the lord granted, written into the charter. Root: the leader.
-# Out of the options because an option's tooltip is worked out every frame.
-kehillah_policy_news.0010 = {
+# --- A player ruler is asked. Root: the ruler. From the Shtadlan's task
+# (task_kehillah_petition_host). A computer ruler has already agreed when his
+# roll comes up; a ruler somebody plays decides for himself.
+# scope:kehillah_policy_petitioner leads the community that asks, and
+# scope:kehillah_policy_petition_agent is its Shtadlan.
+kehillah_policy_news.0020 = {
 	type = character_event
-	hidden = yes
+	title = kehillah_policy_news.0020.t
+	desc = {
+		desc = kehillah_policy_news.0020.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_policy_asked_rung >= 2 } desc = kehillah_policy_news.0020.to_favored }
+			triggered_desc = { trigger = { scope:kehillah_policy_asked_rung >= 1 } desc = kehillah_policy_news.0020.to_tolerated }
+			desc = kehillah_policy_news.0020.to_restricted
+		}
+	}
+	theme = realm
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_policy_petition_agent animation = personality_honorable }
+	lower_right_portrait = {
+		trigger = { NOT = { scope:kehillah_policy_petitioner = scope:kehillah_policy_petition_agent } }
+		character = scope:kehillah_policy_petitioner
+	}
+	trigger = {
+		is_ai = no
+		scope:kehillah_policy_petitioner ?= { is_alive = yes }
+		scope:kehillah_policy_petition_agent ?= { is_alive = yes }
+		kehillah_policy_may_ease_trigger = yes
+	}
 	immediate = {
-		kehillah_charter_improve_one_term_effect = yes
-		kehillah_policy_news_quiet_reread_effect = yes
-		debug_log = "kehillah_policy_news.0010: one better term granted"
+		primary_title = {
+			save_scope_as = kehillah_policy_realm
+			save_scope_value_as = { name = kehillah_policy_asked_rung value = kehillah_policy_rung_value }
+		}
+	}
+
+	# Agree: at the price of passing it on the laws tab.
+	option = {
+		name = kehillah_policy_news.0020.agree
+		trigger = { piety >= kehillah_policy_petition_piety_value }
+		show_as_unavailable = { always = yes }
+		if = {
+			limit = { scope:kehillah_policy_asked_rung >= 2 }
+			custom_tooltip = kehillah_policy_news.0020.agree_favored_tt
+		}
+		else_if = {
+			limit = { scope:kehillah_policy_asked_rung >= 1 }
+			custom_tooltip = kehillah_policy_news.0020.agree_tolerated_tt
+		}
+		else = { custom_tooltip = kehillah_policy_news.0020.agree_restricted_tt }
+		if = {
+			limit = { kehillah_policy_petition_piety_value > 0 }
+			add_piety = {
+				value = kehillah_policy_petition_piety_value
+				multiply = -1
+			}
+		}
+		if = {
+			limit = { cp:councillor_court_chaplain ?= { NOT = { is_jewish_character_trigger = yes } } }
+			show_as_tooltip = {
+				cp:councillor_court_chaplain = {
+					add_opinion = { target = root modifier = kehillah_settlement_policy_raised_clergy_opinion }
+				}
+			}
+		}
+		custom_tooltip = kehillah_policy_news.0020.communities_tt
+		hidden_effect = { trigger_event = kehillah_policy_news.0021 }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = kehillah_policy_news.0020.refuse
+		custom_tooltip = kehillah_policy_news.0020.refuse_tt
+		scope:kehillah_policy_petitioner = {
+			add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_policy_petition_refused }
+		}
+		hidden_effect = { trigger_event = kehillah_policy_news.0022 }
+		ai_chance = { base = 50 }
 	}
 }
 
-kehillah_policy_news.0011 = {
+# Out of the option because an option's tooltip is worked out every frame.
+kehillah_policy_news.0021 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_policy_may_ease_trigger = yes
+		# He has not changed it on the laws tab while the window was open.
+		primary_title = { kehillah_policy_rung_value = scope:kehillah_policy_asked_rung }
+	}
+	immediate = {
+		kehillah_policy_petition_granted_effect = yes
+		debug_log = "kehillah_policy_news.0021: the player ruler eased the law"
+	}
+}
+
+kehillah_policy_news.0022 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		kehillah_policy_restore_term_effect = yes
-		kehillah_policy_news_quiet_reread_effect = yes
-		debug_log = "kehillah_policy_news.0011: one lost term given back"
+		save_scope_as = kehillah_policy_host
+		scope:kehillah_policy_petitioner ?= {
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_law_bad
+					title = kehillah_policy_news.0022.t
+					desc = kehillah_policy_news.0022.desc
+					left_icon = scope:kehillah_policy_host
+					right_icon = scope:kehillah_policy_petition_agent
+				}
+			}
+		}
+		debug_log = "kehillah_policy_news.0022: the player ruler refused"
 	}
 }

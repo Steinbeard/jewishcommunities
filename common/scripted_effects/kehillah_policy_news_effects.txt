@@ -98,121 +98,25 @@ kehillah_policy_news_close_effect = {
 	}
 }
 
-# Scope: a Kehillah leader. The envoy asks the lord for a charter term.
-# KEY: the .win and .lose lines. GAIN: names the term. EVENT: writes it.
-kehillah_policy_news_ask_effect = {
-	random_list = {
-		50 = {
-			desc = $KEY$.win
-			kehillah_policy_news_ask_odds_modifier = yes
-			min = 5
-			send_interface_toast = {
-				type = event_toast_effect_good
-				title = $KEY$.win
-				left_icon = scope:kehillah_policy_envoy
-				right_icon = scope:kehillah_policy_host
-				custom_tooltip = $GAIN$
-			}
-			hidden_effect = { trigger_event = $EVENT$ }
-		}
-		50 = {
-			desc = $KEY$.lose
-			send_interface_toast = {
-				type = event_toast_effect_bad
-				title = $KEY$.lose
-				left_icon = scope:kehillah_policy_envoy
-				right_icon = scope:kehillah_policy_host
-				kehillah_ct_cools_effect = { WHO = kehillah_policy_host SIZE = word }
-			}
-		}
-	}
-}
-
-# Scope: a Kehillah leader, after a term was written. The event has named the
-# term, so the charter is read again tomorrow without "A Charter Revised".
-kehillah_policy_news_quiet_reread_effect = {
+# Scope: a ruler. A Shtadlan's petition has moved him: the law rises one rung.
+# scope:kehillah_policy_petitioner and scope:kehillah_policy_petition_agent.
+kehillah_policy_petition_granted_effect = {
 	primary_title = {
-		remove_variable = kehillah_charter_forced_revision
-		remove_variable = kehillah_charter_change_good
-		set_variable = { name = kehillah_charter_petition_quiet value = yes days = 5 }
+		set_variable = { name = kehillah_policy_reason value = flag:petition }
+		set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_policy_petitioner days = 1 }
+		set_variable = { name = kehillah_policy_cause_agent value = scope:kehillah_policy_petition_agent days = 1 }
 	}
-	trigger_event = { id = kehillah_charter_revision.0001 days = 1 }
+	kehillah_raise_jewish_settlement_policy_effect = yes
+	# V34: the petition that moved him moves his outlook.
+	kehillah_shift_outlook_effect = { AMOUNT = 5 }
 }
 
-# Scope: a Kehillah leader. Puts back the first term the change made worse,
-# in the order KehillahCharterLostTerm names them: security, construction,
-# jurisdiction, then the text term (Christian) or the market (Muslim).
-kehillah_policy_restore_term_effect = {
-	primary_title = { save_scope_as = kehillah_restore_title }
-	if = {
-		limit = { has_subject_contract_group = kehillah_christian_host_charter_prototype }
-		if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_security_trigger = yes var:kehillah_charter_prev_security >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_community_security level = 2 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_security_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_community_security level = 1 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_construction_trigger = yes var:kehillah_charter_prev_construction <= 0 } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_quarter_building_rights level = 0 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_construction_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_quarter_building_rights level = 1 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_jurisdiction_trigger = yes var:kehillah_charter_prev_jurisdiction >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_jurisdiction level = 2 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_jurisdiction_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_jurisdiction level = 1 }
-		}
-		# The cache counts texts upward; the obligation's level 0 is unrestricted.
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_texts_trigger = yes var:kehillah_charter_prev_text_study >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_text_censorship level = 0 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_texts_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_christian_text_censorship level = 1 }
-		}
+# Scope: a ruler somebody plays. He is asked (kehillah_policy_news.0020), and
+# not again for some years. The mark is not the law's own review cooldown,
+# which would close his laws tab to him.
+kehillah_policy_petition_ask_player_effect = {
+	primary_title = {
+		set_variable = { name = kehillah_policy_petition_asked value = yes years = kehillah_policy_petition_rest_years }
 	}
-	else_if = {
-		limit = { has_subject_contract_group = kehillah_muslim_host_charter_prototype }
-		if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_security_trigger = yes var:kehillah_charter_prev_security >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_community_security level = 2 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_security_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_community_security level = 1 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_construction_trigger = yes var:kehillah_charter_prev_construction <= 0 } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_quarter_building_rights level = 0 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_construction_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_quarter_building_rights level = 1 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_jurisdiction_trigger = yes var:kehillah_charter_prev_jurisdiction >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_jurisdiction level = 2 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_jurisdiction_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_jurisdiction level = 1 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_market_trigger = yes var:kehillah_charter_prev_market_access >= 2 } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_market_access level = 2 }
-		}
-		else_if = {
-			limit = { scope:kehillah_restore_title = { kehillah_policy_lost_market_trigger = yes } }
-			tributary_contract_set_obligation_level = { type = kehillah_muslim_market_access level = 1 }
-		}
-	}
+	trigger_event = kehillah_policy_news.0020
 }

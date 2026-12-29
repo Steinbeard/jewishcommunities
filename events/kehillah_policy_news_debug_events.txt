@@ -5,6 +5,8 @@
 #   .3  the court chaplain has the law lowered one rung (never to a ban)
 #   .4  the crowd has it lowered after an attack on our quarter
 #   .5  what the community title holds now, to debug.log
+# Run as a ruler with a Jewish community in his realm:
+#   .6  its Shtadlan asks him to ease the law (kehillah_policy_news.0020)
 namespace = kehillah_policy_news_debug
 
 kehillah_policy_news_debug.1 = {
@@ -116,5 +118,37 @@ kehillah_policy_news_debug.5 = {
 			else = { debug_log = "kehillah_policy_news_debug.5: no mark left on the title" }
 		}
 		debug_log_scopes = yes
+	}
+}
+
+kehillah_policy_news_debug.6 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kehillah_dbg_host
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_dbg_host }
+					kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_dbg_host }
+					exists = cp:councillor_chancellor
+				}
+			}
+			holder = {
+				save_scope_as = kehillah_policy_petitioner
+				cp:councillor_chancellor = { save_scope_as = kehillah_policy_petition_agent }
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_policy_petitioner
+				kehillah_policy_may_ease_trigger = yes
+			}
+			kehillah_policy_petition_ask_player_effect = yes
+		}
+		else = { debug_log = "kehillah_policy_news_debug.6: no community with a Shtadlan here, or the law cannot be eased now" }
 	}
 }

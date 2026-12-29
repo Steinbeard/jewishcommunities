@@ -54,7 +54,13 @@ task_kehillah_petition_host = {
 	# charter -- all of them the host himself. The audience line says plainly
 	# when the host is beyond its reach instead of showing 0%.
 	effect_desc = {
-		desc = task_kehillah_petition_host_effect_desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:councillor_liege.domicile.domicile_location.county.holder.top_liege ?= { is_ai = no } }
+				desc = task_kehillah_petition_host_effect_player_desc
+			}
+			desc = task_kehillah_petition_host_effect_desc
+		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { kehillah_audience_yearly_chance_value > 0 }
@@ -86,25 +92,23 @@ task_kehillah_petition_host = {
 						is_landed = yes
 						exists = primary_title
 						NOT = { government_has_flag = government_is_kehillah }
-						primary_title = {
-							NOT = { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
-							NOT = { kehillah_policy_review_on_cooldown_trigger = yes }
-						}
+						kehillah_policy_may_ease_trigger = yes
+						primary_title = { NOT = { has_variable = kehillah_policy_petition_asked } }
 						opinion = { target = scope:councillor_liege value >= 0 }
 					}
 				}
 				random = {
 					chance = kehillah_shtadlan_petition_monthly_chance_value
+					# 2026-12-29: who did it, for the events (kehillah_policy_news). A ruler
+					# somebody plays is asked, and answers for himself.
+					scope:councillor_liege = { save_scope_as = kehillah_policy_petitioner }
+					scope:councillor = { save_scope_as = kehillah_policy_petition_agent }
 					scope:kehillah_petition_host = {
-						# 2026-12-29: and who did it, for the event (kehillah_policy_news.0001).
-						primary_title = {
-							set_variable = { name = kehillah_policy_reason value = flag:petition }
-							set_variable = { name = kehillah_policy_cause_leader value = scope:councillor_liege days = 1 }
-							set_variable = { name = kehillah_policy_cause_agent value = scope:councillor days = 1 }
+						if = {
+							limit = { is_ai = yes }
+							kehillah_policy_petition_granted_effect = yes
 						}
-						kehillah_raise_jewish_settlement_policy_effect = yes
-						# V34: the petition that moved him moves his outlook.
-						kehillah_shift_outlook_effect = { AMOUNT = 5 }
+						else = { kehillah_policy_petition_ask_player_effect = yes }
 					}
 				}
 			}
