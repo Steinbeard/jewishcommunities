@@ -259,3 +259,12 @@ Debug: `event kehillah_din_argument_debug.2` logs the chances (`KEHILLAH_DIN_P1`
 ## Addendum, 2026-12-28: the 77 older cases are out of the docket
 
 Daniel: "Those 77 cases were purposely excluded! They haven't been rewritten to higher standards." This settles the open question above. `kehillah_bet_din_draw_case_effect` now always sets the mark that holds the older cases back; when the forty are all heard, the community's memory is cleared and they start again. A case returns to the docket only by being rewritten in the Forty Bet Din cases doc. (For a few minutes on 2026-12-28 commit `4fcc1715` let the older cases be drawn after the forty; that part is undone here, the trigger fix in it stays.)
+
+## Addendum, 2026-12-28: a case's Source shows only to a judge who has read the book
+
+Daniel: "I don't like how in the source it says exactly which Talmud tractate it's in even when I haven't read that tractate! Maybe we can mention what tractate it's in if I read it. Otherwise we could list books I've read on the relevant topics, and the different types of arguments I could draw from them based on my mastery."
+
+- **The gate.** `scripts/kehillah_din_source_gate.py` turns each `kehillah_din_source_<n>` that cites the Mishnah, the Talmud or the Mekhilta (65 of them) into a customizable text. The passage shows if the player has mastered a work it stands in: the Mishnah, or the order of the Talmud its tractate belongs to (Bavli, and for a Mishnah passage also the Yerushalmi). Otherwise: "You have not read the book in which this law is written."
+- **What his own reading offers.** Below that line the tooltip names the book that states the law for him (a Traditional ruling), the book he could read another way (Innovative), and says whether a lesser book could serve (Conciliatory), or that he has read nothing on the matter. `kehillah_din_preview_sources_effect` works this out when the case is called, with the same pick the source step uses, so the two never disagree. The lesser book is not named because it is drawn by chance at the source step. Only for a player who presides; a guest sees the first line alone.
+- **Left as they were:** the sources that are records and not books (the Genizah cases, the responsa of 1346).
+- By reading only; not linted, not played. To check in the game: the tooltip draws its bracketed texts (a `#tooltip:` key with data functions), and the opening logs no errors.
