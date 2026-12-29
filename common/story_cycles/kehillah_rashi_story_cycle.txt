@@ -1,0 +1,132 @@
+﻿# Rashi's two commentaries (docs/spec/2026-12-29-rashis-story.md), 1066.
+# He writes them with the ordinary writing scheme. The story counts them, and
+# sends one scene about three weeks after each (events/kehillah_rashi_events.txt).
+#
+# var:kehillah_rashi_books  0 to 2: scenes shown, or books another man wrote first
+# On the owner: kehillah_rashi_told_torah / _talmud  that one is counted
+#               kehillah_rashi_scene_due (timed)     a scene is on its way
+#               kehillah_rashi_idea_recent (timed)   a lost idea came back lately
+story_kehillah_rashi = {
+	visible = yes
+	icon = { reference = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
+	visualization = {
+		decisions = { kehillah_write_book_decision }
+		basic_counter = {
+			variable_name = "kehillah_rashi_books"
+			min = 0
+			max = 2
+			label = KEHILLAH_RASHI_STORY_PROGRESS
+		}
+	}
+	on_setup = { set_variable = { name = kehillah_rashi_books value = 0 } }
+	on_owner_death = { end_story = yes }
+	on_end = { debug_log = "kehillah_rashi: story ended" }
+
+	effect_group = {
+		months = 1
+		first_valid = {
+			triggered_effect = {
+				trigger = { var:kehillah_rashi_books >= 2 }
+				effect = { end_story = yes }
+			}
+			triggered_effect = {
+				trigger = {
+					global_var:kehillah_wk_work_rashi_torah_author ?= story_owner
+					story_owner = {
+						is_imprisoned = no
+						NOR = {
+							has_variable = kehillah_rashi_told_torah
+							has_variable = kehillah_rashi_scene_due
+						}
+					}
+				}
+				effect = {
+					story_owner = {
+						set_variable = { name = kehillah_rashi_scene_due value = yes days = 45 }
+						trigger_event = { id = kehillah_rashi.0003 days = 20 }
+					}
+				}
+			}
+			triggered_effect = {
+				trigger = {
+					global_var:kehillah_wk_work_rashi_talmud_author ?= story_owner
+					story_owner = {
+						is_imprisoned = no
+						NOR = {
+							has_variable = kehillah_rashi_told_talmud
+							has_variable = kehillah_rashi_scene_due
+						}
+					}
+				}
+				effect = {
+					story_owner = {
+						set_variable = { name = kehillah_rashi_scene_due value = yes days = 45 }
+						trigger_event = { id = kehillah_rashi.0004 days = 20 }
+					}
+				}
+			}
+			# Somebody else wrote it first: counted, without a scene.
+			triggered_effect = {
+				trigger = {
+					has_global_variable = kehillah_wk_work_rashi_torah_written
+					NOT = { global_var:kehillah_wk_work_rashi_torah_author ?= story_owner }
+					story_owner = { NOT = { has_variable = kehillah_rashi_told_torah } }
+				}
+				effect = {
+					story_owner = { set_variable = { name = kehillah_rashi_told_torah value = yes } }
+					change_variable = { name = kehillah_rashi_books add = 1 }
+				}
+			}
+			triggered_effect = {
+				trigger = {
+					has_global_variable = kehillah_wk_work_rashi_talmud_written
+					NOT = { global_var:kehillah_wk_work_rashi_talmud_author ?= story_owner }
+					story_owner = { NOT = { has_variable = kehillah_rashi_told_talmud } }
+				}
+				effect = {
+					story_owner = { set_variable = { name = kehillah_rashi_told_talmud value = yes } }
+					change_variable = { name = kehillah_rashi_books add = 1 }
+				}
+			}
+			# An idea was lost, or spent on a lesser book: it comes back.
+			triggered_effect = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_wk_work_rashi_torah_written }
+					story_owner = {
+						kehillah_writing_busy_trigger = no
+						NOR = {
+							has_variable = kehillah_rashi_idea_recent
+							var:kehillah_spark_parshanut_1_hist ?= flag:work_rashi_torah
+							var:kehillah_spark_parshanut_2_hist ?= flag:work_rashi_torah
+						}
+					}
+				}
+				effect = {
+					story_owner = {
+						set_variable = { name = kehillah_rashi_idea_recent value = yes days = 180 }
+						kehillah_spark_receive_own_idea_effect = { WORK = work_rashi_torah }
+					}
+				}
+			}
+			triggered_effect = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_wk_work_rashi_talmud_written }
+					story_owner = {
+						kehillah_writing_busy_trigger = no
+						NOR = {
+							has_variable = kehillah_rashi_idea_recent
+							var:kehillah_spark_talmudics_1_hist ?= flag:work_rashi_talmud
+							var:kehillah_spark_talmudics_2_hist ?= flag:work_rashi_talmud
+						}
+					}
+				}
+				effect = {
+					story_owner = {
+						set_variable = { name = kehillah_rashi_idea_recent value = yes days = 180 }
+						kehillah_spark_receive_own_idea_effect = { WORK = work_rashi_talmud }
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,69 +1,54 @@
-**Status:** proposal, not implemented, 2026-12-29. Daniel asked for the spec; the build waits for his yes. Only the opening scene exists.
+**Status:** built 2026-12-29, not yet seen in game. Daniel cut the first draft down ("just have one scene for finishing each commentary and a cool bonus you get for finishing both") and found the writing too sweet, so the last scene with a grandchild is gone and the opening was rewritten too.
 
-**Depends on:** [how a story opens](../implementation/2026-12-27-how-stories-open.md) (the opening scene), [writing sparks](2026-11-24-writing-sparks-v2.md). **Pattern:** [the Rambam's story](2026-12-26-the-rambams-story.md).
+**Depends on:** [how a story opens](../implementation/2026-12-27-how-stories-open.md), [writing sparks](2026-11-24-writing-sparks-v2.md). **Pattern:** [the Rambam's story](2026-12-26-the-rambams-story.md).
 
 # Rashi's story
 
-## The problem
+A story in the journal counts his two commentaries, which may come in either order. Three to seven weeks after each is finished, one scene. Writing both earns a reward. The books are written in the ordinary way.
 
-His game opens with a promise: "I want to write both books." After that the game never mentions it again. In the campaign played for the wiki he finished the Torah commentary in 1077 and the Talmud commentary in 1090, and died in 1109. Each book got the same window as any other book, and the promise was never closed.
+## The scenes
 
-## The idea
+**The Torah: "I Do Not Know."** Meir, checking the first copy, wants a line taken out: on one verse I wrote "I do not know what this teaches us."
 
-A story in the journal that counts his two commentaries. About a month after each one is finished, one scene shows what it changed for somebody at home. When both are written, a last scene closes the story. The books are written in the ordinary way. No new system.
+- *Leave it in.* Piety.
+- *Take it out.* Prestige; stress if he is honest or humble, and he is humble.
+- *Then you find the reason.* Meir's Learning decides: much Prestige and a point of Learning for Meir, or a little Prestige lost.
 
-## How it plays
+**The Talmud: "Quoted Against Myself."** Yehuda interrupts a lesson with an old copy of my own notebooks, which says the opposite of the book. The text remembers whether I lent the notebooks out in the opening.
 
-The two books may come in either order.
+- *I was wrong then.* Piety.
+- *Both are right.* My Learning against his: much Prestige, or stress and a little Prestige lost.
+- *Buy up the old copies.* Gold, for Prestige and Talmudics experience.
 
-**1. What I Brought Home from Worms (built).** The story now starts here and appears in the journal, showing 0 of 2 commentaries. It remembers which choice he made.
+If Meir or Yehuda has gone, the most learned person at home takes the part.
 
-**2. The Torah commentary is finished: "Yocheved's Question".** As a child she asked why a book of commandments begins with the making of the world. Now she is grown. I hand her the first page, and her question is the first thing on it, with an answer.
+## The reward for both
 
-- *Read it aloud in the synagogue, a portion each week.* Piety, and a small gain in Stability.
-- *Send the first copy to my teacher in Worms.* The library of Worms gets the book, and its leader thinks better of me. Prestige.
+Given with whichever scene comes second, whatever he chooses.
 
-**3. The Talmud commentary is finished: "The Old Notebooks".** Yehuda ben Natan, who studies with me, has found a student learning from an old copy of my notes. In two places it says the opposite of the finished book. If I lent my notebooks out in the first scene, the text says that this is where the copy came from.
+- **His books travel.** Every community of his rite that lacks them gets both commentaries for its library.
+- **Parshandata**, for life: Learning +3, Prestige +1 a month, 20% more Learning experience. The students' joke: the name can be read "he who explains the Law", and belongs to a son of Haman.
+- **House of Rashi**, for good: everyone of his house has Learning +1 and 10% more Learning experience. In history his grandsons led the next generation of scholars.
 
-- *Call the old copies in and correct them.* It costs gold and some stress, and gives Talmudics experience.
-- *Leave them. A boy with a poor copy still has something to learn from.* Prestige, and Yehuda, who is stubborn, thinks less of me.
-
-**4. The last scene: "If I Had the Time".** Both books are written, and at least two years have passed since the second. A grandchild of ten or older has read the Torah commentary, and says that some of my answers are lovely stories but not what the verse says.
-
-- *You are right. If I had the time I would write it again.* The grandchild gains Parshanut experience and a good opinion of me. I gain Piety.
-- *Those stories are why people read it.* Prestige.
-
-The story then ends. If no grandchild is old enough five years after the second book, Yehuda says it instead; if he is gone too, Rashi thinks it alone.
+The amounts are not Daniel's.
 
 ## Rules
 
-- Only the great commentary of each kind counts, the one under his own name. If he writes a lesser one first and loses the idea, the idea comes back to him, as it does for the Rambam.
-- If somebody else writes one of the two before him, it counts as closed, without a scene. If he wrote neither, the story ends without the last scene.
-- If his teacher no longer leads Worms, the first copy goes to whoever does. If Worms has no community or already has the book, that choice is not offered.
-- A scene waits while he is in prison. If its second person is dead or has left, the text does without them.
-- The played campaign married his daughters to other men than history did, so no scene calls anyone a son-in-law.
-- The story ends at his death.
+- Only the great commentary of each kind counts. If he spends the idea on a lesser book or loses it, it comes back within about half a year.
+- If somebody else writes one of the two first, it is counted without a scene, and there is no reward.
+- A scene waits while he is in prison. The story ends when both are counted, or at his death.
 - New games only.
 
-## Smallest playable version
+## What history says
 
-All of the above: three new scenes, one story, one debug file. Amounts use the game's own sizes (minor, medium).
+- **Documented:** the line "I do not know what this teaches us" on Genesis 28:5. Many early manuscripts lack it, so it may not be his. Also a letter to the rabbis of Auxerre in which he owns to a mistake in his commentary on Ezekiel.
+- **Traditional:** the name Parshandata for Rashi. When it was first used was not checked.
+- **Invented:** that Meir objected, and the old copy.
 
-Left out at first: his wine business; the letters from Worms in 1096; weddings for his daughters; his commentaries on the Prophets and the Writings.
+## To look at in game
 
-## What history says, and what is invented
+`event kehillah_rashi_debug.3` shows the Torah scene and `.4` the Talmud scene, in any game as Rashi; the second of the two carries the reward. They mark the books as written without making them, so use a save you can throw away. `.5` logs which communities of his rite have both.
 
-- **Documented:** his comment on the first verse asks why the Torah begins with creation. His grandson Shmuel (the Rashbam) writes that they argued about the plain meaning, and that Rashi admitted he would write new commentaries if he had the time. Yehuda ben Natan was his student and son-in-law, and finished his commentary on tractate Makkot after his death.
-- **Debated:** whether he issued corrected versions of his Talmud commentary.
-- **Invented:** that Yocheved asked the question, the student with the old copy, and sending the first copy to Worms. In play the grandchild can be a girl or a boy, and is rarely named Shmuel.
-
-## The choice for Daniel
-
-**What happens if he dies before both are written?** In history he did: the page in Makkot where he stopped still says so, and Yehuda ben Natan goes on from there. That could be a second ending, shown to the player's next leader: "Our teacher explained no more."
-
-Recommended: leave it out of the first version, so the story simply ends. It is a scene for a different character, and needs its own test. The other way costs one more scene, and gives an early death a proper close.
-
-## Files it would touch
-
-- **New:** `kehillah_rashi_story_cycle.txt`, `kehillah_rashi_story_events.txt`, its debug events, localization.
-- **Changed:** `kehillah_rashi_events.txt` (the opening starts the story and remembers the choice).
+1. A new 1066 game: the story in the journal at 0 of 2, and the opening on the second day.
+2. Both scenes: portraits, the text fits, every tooltip.
+3. After the second: both modifiers, and the books in another community's library.

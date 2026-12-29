@@ -1,5 +1,61 @@
 ﻿namespace = kehillah_rashi
 
+# Scope: Rashi. Both great commentaries are his, and he has not been rewarded.
+scripted_trigger kehillah_rashi_both_written_trigger = {
+	global_var:kehillah_wk_work_rashi_torah_author ?= this
+	global_var:kehillah_wk_work_rashi_talmud_author ?= this
+	NOT = { has_character_modifier = kehillah_rashi_parshandata_modifier }
+}
+
+# Scope: Rashi, in an option of whichever scene comes second.
+scripted_effect kehillah_rashi_both_effect = {
+	if = {
+		limit = { kehillah_rashi_both_written_trigger = yes }
+		add_character_modifier = { modifier = kehillah_rashi_parshandata_modifier }
+		house ?= { add_house_modifier = { modifier = kehillah_rashi_house_modifier } }
+		custom_tooltip = kehillah_rashi_copies_tt
+		hidden_effect = { trigger_event = kehillah_rashi.0005 }
+	}
+}
+
+# Scope: Rashi. The scene of $BOOK$ (torah, talmud) has been shown.
+scripted_effect kehillah_rashi_told_effect = {
+	set_variable = { name = kehillah_rashi_told_$BOOK$ value = yes }
+	random_owned_story = {
+		type = story_kehillah_rashi
+		change_variable = { name = kehillah_rashi_books add = 1 }
+	}
+}
+
+# Scope: Rashi. Saves scope:kehillah_rashi_reader: $PERSON$ if he is still
+# here, or the most learned of the others at home.
+scripted_effect kehillah_rashi_find_reader_effect = {
+	$PERSON$ ?= {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				is_imprisoned = no
+				is_courtier_of = root
+			}
+			save_scope_as = kehillah_rashi_reader
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_rashi_reader } }
+		ordered_courtier = {
+			limit = {
+				is_adult = yes
+				is_imprisoned = no
+				faith = root.faith
+				learning >= medium_skill_rating
+			}
+			order_by = learning
+			save_scope_as = kehillah_rashi_reader
+		}
+	}
+}
+
 # =====================================================================
 # Rashi, 1066 (2026-12-27; Daniel: "an event where he gets inspirations for
 # a whole-Talmud and Torah commentaries, like what we're doing with
@@ -11,12 +67,22 @@
 # scenes, and the choice lasts.
 #   .0001  what he brought home from Worms
 #   .0002  hidden: the two ideas
+# 2026-12-29, second round (Daniel: "just one scene for finishing each
+# commentary and a cool bonus you get for finishing both", and less
+# saccharine). Sent by common/story_cycles/kehillah_rashi_story_cycle.txt.
+#   .0003  the commentary on the Torah: a line that says "I do not know"
+#   .0004  the commentary on the Talmud: his own old notes, quoted at him
+#   .0005  hidden: both books go to every community of his rite
 # DOCUMENTED: some ten years of study at Mainz and Worms, short of bread
 # and clothing (he says so in a responsum); the notebooks (kuntresim) his
 # Talmud commentary grew from; his comment on the first verse asks why the
 # Torah begins with creation. INVENTED: that his daughter asked it, that
 # his wife died in those years, and that his mother raised the girls
 # (history/characters/kehillah_historical_families_1066.txt).
+# DOCUMENTED for the later scenes: his comment on Genesis 28:5, "I do not
+# know what this teaches us"; a letter in which he owns to a mistake in one
+# of his commentaries; the traditional by-name Parshandata, after a son of
+# Haman (Esther 9:7). INVENTED: who objected, and the old copy.
 # =====================================================================
 kehillah_rashi.0001 = {
 	type = character_event
@@ -79,6 +145,8 @@ kehillah_rashi.0001 = {
 		name = kehillah_rashi.0001.talmud
 		add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = 5 }
 		add_character_modifier = { modifier = kehillah_rashi_notebooks_modifier years = 10 }
+		# Read again in .0004.
+		hidden_effect = { set_variable = { name = kehillah_rashi_lent value = yes } }
 		custom_tooltip = kehillah_rashi_ideas_tt
 		hidden_effect = { trigger_event = kehillah_rashi.0002 }
 	}
@@ -138,5 +206,230 @@ kehillah_rashi.0002 = {
 			debug_log = "kehillah_rashi: no room for one of the two ideas yet"
 		}
 		else = { debug_log = "kehillah_rashi: he has both ideas" }
+	}
+}
+
+# The commentary on the Torah is finished.
+kehillah_rashi.0003 = {
+	type = character_event
+	title = kehillah_rashi.0003.t
+	desc = {
+		triggered_desc = {
+			trigger = { kehillah_rashi_both_written_trigger = yes }
+			desc = kehillah_rashi.both
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_rashi_reader }
+				desc = kehillah_rashi.0003.desc
+			}
+			desc = kehillah_rashi.0003.desc_alone
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rashi_reader }
+		character = scope:kehillah_rashi_reader
+		animation = disapproval
+	}
+	trigger = {
+		is_alive = yes
+		is_ai = no
+		is_imprisoned = no
+		NOT = { has_variable = kehillah_rashi_told_torah }
+		global_var:kehillah_wk_work_rashi_torah_author ?= this
+	}
+	immediate = {
+		kehillah_rashi_find_reader_effect = { PERSON = character:9002009 }
+		kehillah_rashi_told_effect = { BOOK = torah }
+	}
+	# It stays, as it did.
+	option = {
+		name = kehillah_rashi.0003.a
+		add_piety = medium_piety_gain
+		stress_impact = {
+			honest = minor_stress_impact_loss
+			humble = minor_stress_impact_loss
+			arrogant = minor_stress_impact_gain
+		}
+		kehillah_rashi_both_effect = yes
+	}
+	# Nobody will know that he had nothing to say.
+	option = {
+		name = kehillah_rashi.0003.b
+		add_prestige = medium_prestige_gain
+		stress_impact = {
+			honest = minor_stress_impact_gain
+			humble = minor_stress_impact_gain
+		}
+		kehillah_rashi_both_effect = yes
+	}
+	# Let the one who objects do better.
+	option = {
+		name = kehillah_rashi.0003.c
+		trigger = { exists = scope:kehillah_rashi_reader }
+		scope:kehillah_rashi_reader = {
+			duel = {
+				skill = learning
+				value = high_skill_rating
+				50 = {
+					desc = kehillah_rashi.0003.c.success
+					compare_modifier = { value = scope:duel_value multiplier = 3.5 }
+					min = 5
+					root = {
+						send_interface_toast = {
+							type = event_toast_text_and_effect_good
+							title = kehillah_toast_success
+							desc = kehillah_rashi.0003.c.success_desc
+							left_icon = scope:kehillah_rashi_reader
+							add_prestige = major_prestige_gain
+							scope:kehillah_rashi_reader = { add_learning_skill = 1 }
+						}
+					}
+				}
+				50 = {
+					desc = kehillah_rashi.0003.c.failure
+					compare_modifier = { value = scope:duel_value multiplier = -3.5 }
+					min = 5
+					root = {
+						send_interface_toast = {
+							type = event_toast_text_and_effect_bad
+							title = kehillah_toast_failure
+							desc = kehillah_rashi.0003.c.failure_desc
+							left_icon = scope:kehillah_rashi_reader
+							add_prestige = minor_prestige_loss
+						}
+					}
+				}
+			}
+		}
+		kehillah_rashi_both_effect = yes
+	}
+}
+
+# The commentary on the Talmud is finished.
+kehillah_rashi.0004 = {
+	type = character_event
+	title = kehillah_rashi.0004.t
+	desc = {
+		triggered_desc = {
+			trigger = { kehillah_rashi_both_written_trigger = yes }
+			desc = kehillah_rashi.both
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_rashi_reader }
+				desc = kehillah_rashi.0004.desc
+			}
+			desc = kehillah_rashi.0004.desc_alone
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = kehillah_rashi_lent }
+				desc = kehillah_rashi.0004.lent
+			}
+			desc = kehillah_rashi.0004.not_lent
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = worry }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rashi_reader }
+		character = scope:kehillah_rashi_reader
+		animation = debating
+	}
+	trigger = {
+		is_alive = yes
+		is_ai = no
+		is_imprisoned = no
+		NOT = { has_variable = kehillah_rashi_told_talmud }
+		global_var:kehillah_wk_work_rashi_talmud_author ?= this
+	}
+	immediate = {
+		kehillah_rashi_find_reader_effect = { PERSON = character:9002010 }
+		kehillah_rashi_told_effect = { BOOK = talmud }
+	}
+	# He owns to it in writing.
+	option = {
+		name = kehillah_rashi.0004.a
+		add_piety = medium_piety_gain
+		stress_impact = {
+			honest = minor_stress_impact_loss
+			humble = minor_stress_impact_loss
+			arrogant = minor_stress_impact_gain
+		}
+		kehillah_rashi_both_effect = yes
+	}
+	# He argues it out.
+	option = {
+		name = kehillah_rashi.0004.b
+		trigger = { exists = scope:kehillah_rashi_reader }
+		duel = {
+			skill = learning
+			target = scope:kehillah_rashi_reader
+			30 = {
+				desc = kehillah_rashi.0004.b.success
+				compare_modifier = { value = scope:duel_value multiplier = 2 }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_toast_success
+					desc = kehillah_rashi.0004.b.success_desc
+					left_icon = scope:kehillah_rashi_reader
+					add_prestige = major_prestige_gain
+				}
+			}
+			70 = {
+				desc = kehillah_rashi.0004.b.failure
+				compare_modifier = { value = scope:duel_value multiplier = -2 }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_toast_failure
+					desc = kehillah_rashi.0004.b.failure_desc
+					left_icon = scope:kehillah_rashi_reader
+					add_prestige = minor_prestige_loss
+					add_stress = minor_stress_gain
+				}
+			}
+		}
+		kehillah_rashi_both_effect = yes
+	}
+	# He pays for his youth.
+	option = {
+		name = kehillah_rashi.0004.c
+		remove_short_term_gold = minor_gold_value
+		add_prestige = medium_prestige_gain
+		if = {
+			limit = { has_trait = kehillah_rabbi_trait }
+			add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = 5 }
+		}
+		kehillah_rashi_both_effect = yes
+	}
+}
+
+# Both books in every library of his rite. Not in the option: its effects are
+# read again every frame while its tooltip is open.
+kehillah_rashi.0005 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					is_alive = yes
+					government_has_flag = government_is_kehillah
+					rite ?= root.rite
+				}
+			}
+			kehillah_days_give_copy_effect = { WORK = flag:work_rashi_torah }
+			kehillah_days_give_copy_effect = { WORK = flag:work_rashi_talmud }
+		}
+		debug_log = "kehillah_rashi: both commentaries sent to every community of his rite"
 	}
 }

@@ -51,6 +51,6 @@ Daniel found David's first event awkward and its picture wrong. Both openings ha
 - **The Torah first:** 5 Parshanut experience, and *Questions at Supper* for ten years (20% more stress loss).
 - Both still give him the ideas for his two commentaries, and what he must study first has not changed.
 
-The amounts and the ten years are not Daniel's. There is no story in the journal, as Eldad and the Rambam have, and no later scenes.
+The amounts and the ten years are not Daniel's. Later the same day the text was made drier, and the scene now begins [a story in the journal](../spec/2026-12-29-rashis-story.md), with one scene for each commentary and a reward for both.
 
 To look at in game: a new 1066 game as Rashi, the event on the second day; three portraits; the text fits the window; both options' tooltips; then both ideas in the Learning window. `event kehillah_rashi_debug.1` shows the scene in any game as Rashi, `.2` logs the ideas.

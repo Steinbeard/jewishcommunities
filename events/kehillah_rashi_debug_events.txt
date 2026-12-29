@@ -2,6 +2,9 @@
 
 # Console only, playing Rashi on a disposable save. .1 shows the scene. .2
 # logs which of the two ideas he holds, and whether each is ready to write.
+# .3 / .4 make him the author of the Torah / Talmud commentary (the record
+# only, no book) and show its scene; use both, in either order, for the
+# reward. .5 logs how many communities of his rite hold each book.
 kehillah_rashi_debug.1 = {
 	type = character_event
 	hidden = yes
@@ -21,5 +24,51 @@ kehillah_rashi_debug.2 = {
 		else = { debug_log = "RASHI torah_idea=none" }
 		if = { limit = { kehillah_spark_nc_work_rashi_torah_left_value = 0 } debug_log = "RASHI torah_ready=yes" }
 		else = { debug_log = "RASHI torah_ready=no" }
+	}
+}
+kehillah_rashi_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { owns_story_of_type = story_kehillah_rashi } }
+			create_story = story_kehillah_rashi
+		}
+		set_global_variable = { name = kehillah_wk_work_rashi_torah_written value = yes }
+		set_global_variable = { name = kehillah_wk_work_rashi_torah_author value = root }
+		remove_variable = kehillah_rashi_told_torah
+		trigger_event = kehillah_rashi.0003
+	}
+}
+kehillah_rashi_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { owns_story_of_type = story_kehillah_rashi } }
+			create_story = story_kehillah_rashi
+		}
+		set_global_variable = { name = kehillah_wk_work_rashi_talmud_written value = yes }
+		set_global_variable = { name = kehillah_wk_work_rashi_talmud_author value = root }
+		remove_variable = kehillah_rashi_told_talmud
+		trigger_event = kehillah_rashi.0004
+	}
+}
+kehillah_rashi_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { exists = holder holder = { rite ?= root.rite } }
+			if = {
+				limit = {
+					is_target_in_variable_list = { name = kehillah_library_works target = flag:work_rashi_torah }
+					is_target_in_variable_list = { name = kehillah_library_works target = flag:work_rashi_talmud }
+				}
+				debug_log = "RASHI community has both books"
+			}
+			else = { debug_log = "RASHI community lacks one" }
+		}
 	}
 }
