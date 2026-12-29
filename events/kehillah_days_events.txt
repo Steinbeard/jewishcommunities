@@ -501,6 +501,8 @@ kehillah_days.0004 = {
 			is_ai = yes
 			is_adult = yes
 			is_imprisoned = no
+			# 2026-12-29 (Daniel): not a lord who is well-disposed or protective.
+			kehillah_outlook_on_jews_value < 15
 		}
 	}
 
@@ -691,10 +693,10 @@ kehillah_days.0005 = {
 		add_piety = medium_piety_gain
 		scope:kh_days_sofer = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 	}
-	# Mend the one letter.
+	# Mend the one letter: a scroll in poor repair does us no honor.
 	option = {
 		name = kehillah_days.0005.c
-		custom_tooltip = kehillah_days.0005.c.tt
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
 	}
 }
 
@@ -773,18 +775,31 @@ kehillah_days.0006 = {
 		scope:kh_days_son = {
 			add_character_flag = kehillah_days_kept_at_books
 			add_learning_skill = 1
+			if = {
+				limit = { NOT = { has_focus = education_learning } }
+				set_focus = education_learning
+			}
 		}
 		scope:kh_days_father = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
 	}
 	# He learns in my house.
 	option = {
 		name = kehillah_days.0006.b
-		trigger = { gold >= kehillah_days_table_cost }
+		# He becomes my ward (2026-12-29); nobody raises more than two.
+		trigger = {
+			gold >= kehillah_days_table_cost
+			num_of_relation_ward < 2
+		}
 		remove_short_term_gold = kehillah_days_table_cost
 		add_stress = minor_stress_gain
+		kehillah_din_e_guardian_effect = { CHILD = scope:kh_days_son GUARDIAN = root }
 		scope:kh_days_son = {
 			add_character_flag = kehillah_days_kept_at_books
 			add_learning_skill = 2
+			if = {
+				limit = { NOT = { has_focus = education_learning } }
+				set_focus = education_learning
+			}
 			add_opinion = { target = root modifier = grateful_opinion opinion = 20 }
 		}
 		scope:kh_days_father = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
@@ -795,6 +810,10 @@ kehillah_days.0006 = {
 		kehillah_earnings_gain_effect = { SIZE = minor }
 		scope:kh_days_son = {
 			add_stewardship_skill = 1
+			if = {
+				limit = { NOT = { has_focus = education_stewardship } }
+				set_focus = education_stewardship
+			}
 			add_opinion = { target = root modifier = disappointed_opinion opinion = -15 }
 		}
 	}
@@ -1357,7 +1376,28 @@ kehillah_days.0014 = {
 	option = {
 		name = kehillah_days.0014.a
 		remove_treasury_or_gold = kehillah_days_due_cost
-		kehillah_earnings_gain_effect = { SIZE = minor }
+		# 2026-12-29 (Daniel): settled at once, true or forged.
+		random_list = {
+			75 = {
+				desc = kehillah_days.0014.a.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0014.a.success
+					left_icon = scope:kh_days_merchant
+					add_treasury_or_gold = kehillah_days_letter_repaid
+					kehillah_earnings_gain_effect = { SIZE = minor }
+				}
+			}
+			25 = {
+				desc = kehillah_days.0014.a.failure
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0014.a.failure
+					left_icon = scope:kh_days_merchant
+					custom_tooltip = kehillah_days.0014.a.lost.tt
+				}
+			}
+		}
 	}
 	# The Gabbai reads it through first.
 	option = {
@@ -1376,7 +1416,8 @@ kehillah_days.0014 = {
 							left_icon = scope:kh_days_gabbai
 							right_icon = scope:kh_days_merchant
 							remove_treasury_or_gold = kehillah_days_due_cost
-							kehillah_earnings_gain_effect = { SIZE = moderate }
+							add_treasury_or_gold = kehillah_days_letter_repaid
+							kehillah_earnings_gain_effect = { SIZE = minor }
 						}
 					}
 				}
@@ -2274,20 +2315,11 @@ kehillah_days.0024 = {
 		}
 	}
 
-	# The Dayyan teaches him; after a year he is one of us.
+	# The Dayyan teaches him in secret.
 	option = {
 		name = kehillah_days.0024.a
 		trigger = { NOT = { kehillah_host_bans_jewish_settlement_trigger = yes } }
 		add_piety = medium_piety_gain
-		custom_tooltip = kehillah_days.0024.a.tt
-		hidden_effect = {
-			scope:kh_days_seeker = { set_character_faith = root.faith }
-			add_courtier = scope:kh_days_seeker
-			scope:kh_days_seeker = {
-				add_character_flag = { flag = kehillah_recent_arrival years = 1 }
-				add_character_flag = kehillah_days_convert
-			}
-		}
 		random_list = {
 			65 = {
 				desc = kehillah_days.0024.a.quiet
@@ -2295,6 +2327,16 @@ kehillah_days.0024 = {
 					type = event_toast_effect_good
 					title = kehillah_days.0024.a.quiet
 					left_icon = scope:kh_days_seeker
+					# 2026-12-29 (Daniel): he converts if the secret is kept.
+					custom_tooltip = kehillah_days.0024.a.tt
+					hidden_effect = {
+						scope:kh_days_seeker = { set_character_faith = root.faith }
+						add_courtier = scope:kh_days_seeker
+						scope:kh_days_seeker = {
+							add_character_flag = { flag = kehillah_recent_arrival years = 1 }
+							add_character_flag = kehillah_days_convert
+						}
+					}
 					add_piety = minor_piety_gain
 				}
 			}
@@ -2305,10 +2347,10 @@ kehillah_days.0024 = {
 					title = kehillah_days.0024.a.heard
 					left_icon = scope:kh_days_lord
 					right_icon = scope:kh_days_seeker
+					custom_tooltip = kehillah_days.0024.a.heard.tt
 					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_loss }
-					# He converts before he joins the court, so the conversion on_action
-					# finds no liege and records nothing. Once word is out, the overlord
-					# has his crime here, with grounds for arrest.
+					# Once word is out, the overlord has his crime here, with grounds
+					# for arrest: we tried to make a Jew of one of his own.
 					if = {
 						limit = { exists = scope:kehillah_crime_host }
 						scope:kehillah_crime_host = { add_opinion = { target = root modifier = kehillah_crime_proselytism_opinion } }
@@ -2951,7 +2993,15 @@ kehillah_days.0029 = {
 kehillah_days.0030 = {
 	type = character_event
 	title = kehillah_days.0030.t
-	desc = kehillah_days.0030.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kh_days_from_hospice }
+				desc = kehillah_days.0030.desc_hospice
+			}
+			desc = kehillah_days.0030.desc
+		}
+	}
 	theme = medicine
 	left_portrait = { character = scope:kh_days_rofe animation = thinking }
 	right_portrait = { character = scope:kh_days_lord animation = worry }
@@ -2959,11 +3009,20 @@ kehillah_days.0030 = {
 	trigger = {
 		kehillah_days_leader_trigger = yes
 		kehillah_days_due_trigger = { ID = 0030 }
-		any_court_position_holder = {
-			type = kehillah_office_rofe_position
-			is_imprisoned = no
-			NOT = { has_trait = incapable }
-			NOT = { this = root }
+		# 2026-12-29 (Daniel): the Rofe, or the keeper of the hospice.
+		OR = {
+			any_court_position_holder = {
+				type = kehillah_office_rofe_position
+				is_imprisoned = no
+				NOT = { has_trait = incapable }
+				NOT = { this = root }
+			}
+			any_court_position_holder = {
+				type = kehillah_office_hospice_keeper_position
+				is_imprisoned = no
+				NOT = { has_trait = incapable }
+				NOT = { this = root }
+			}
 		}
 		exists = domicile.domicile_location.county.holder
 		domicile.domicile_location.county.holder = {
@@ -2990,6 +3049,19 @@ kehillah_days.0030 = {
 				NOT = { this = root }
 			}
 			save_scope_as = kh_days_rofe
+		}
+		if = {
+			limit = { NOT = { exists = scope:kh_days_rofe } }
+			random_court_position_holder = {
+				type = kehillah_office_hospice_keeper_position
+				limit = {
+					is_imprisoned = no
+					NOT = { has_trait = incapable }
+					NOT = { this = root }
+				}
+				save_scope_as = kh_days_rofe
+			}
+			save_scope_value_as = { name = kh_days_from_hospice value = yes }
 		}
 	}
 

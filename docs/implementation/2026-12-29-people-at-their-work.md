@@ -70,3 +70,21 @@ The scene, then one of three lines for ability, then one line for character.
   the law `kehillah_jewish_servants_on`, and the community must have it enforced on it (`kehillah_servants_decree`), with
   no exemption (`kehillah_decree_suspended_servants`). Before this it was blocked while the decree stood and could come
   anywhere else. Its text now names the decree. xTiger-clean, not played.
+
+## The older everyday events, rewritten (Daniel approved all 36, 2026-12-29)
+
+Clear to a reader who knows no Jewish or medieval customs, as above. New hover notes: `KEHILLAH_GLOSS_*` at the end of
+`kehillah_days_l_english.yml`. From his comments on the review page:
+
+- **A Toll at Our Gate (.0004):** not under a lord whose outlook is Well-disposed or better (15 and up).
+- **A Damaged Letter (.0005):** mending only the one letter costs a little Greatness.
+- **A Boy at His Books (.0006):** taken into my house, the boy becomes my ward (not offered with two wards already). Studying
+  on sets his education to Learning, his father's work to Stewardship.
+- **A Letter for Silver (.0014):** settled at once. Paid unread, it is real three times in four and repaid with something
+  added (`kehillah_days_letter_repaid`), else forged and lost. Read well by the Gabbai, it is real and repaid.
+- **A Stranger Asks to Join Us (.0024):** he converts and joins us only if the secret is kept.
+- **The Physician Is Sent For (.0030):** the keeper of the hospice is sent for when there is no Rofe.
+- `.0004`, `.0017` and `.0030` are still out of the pool (contracts, 2026-12-24).
+- Hover notes no longer say "in this game" or "in this mod"; the mikvah's says that a pool filled with buckets does not count.
+
+xTiger-clean, not played.
