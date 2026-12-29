@@ -62,7 +62,7 @@
 #   .0017  The Count of the Households (the lord, the Shtadlan; six
 #          households or six years; not under a Protector)
 #   .0018  The Watch at the Mill       (the Dayyan; before Passover)
-#   .0019  A Share of the Wall         (the Gabbai, a householder; a wall)
+#   .0019  Who Pays for the Wall       (the Gabbai, a householder; new work on the wall)
 #   .0020  The Stairs to My Room       (a councillor of sixty or more)
 #   .0021  A Full Chest                (the Gabbai; a chest of 150 or more)
 #   .0022  The End of the Sabbath      (someone who settled within the
@@ -1775,13 +1775,25 @@ kehillah_days.0018 = {
 }
 
 # ---------------------------------------------------------------------
-# .0019 -- A Share of the Wall. Root: the leader. A community that has
-# built its wall: a householder disputes how the cost is divided.
+# .0019 -- Who Pays for the Wall. Root: the leader. A community that has
+# just built its wall, or built more of it: a householder disputes how the
+# cost is divided. 2026-12-29: once for each piece of building work, while
+# the cost is still being collected (kehillah_days_wall_new, set by
+# kehillah_days_note_wall_effect). It used to come back for as long as the
+# wall stood, and for gates alone, which are not a wall.
 # ---------------------------------------------------------------------
 kehillah_days.0019 = {
 	type = character_event
 	title = kehillah_days.0019.t
-	desc = kehillah_days.0019.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_days_0019_again } }
+				desc = kehillah_days.0019.desc_again
+			}
+			desc = kehillah_days.0019.desc
+		}
+	}
 	theme = stewardship
 	left_portrait = { character = scope:kh_days_householder animation = disapproval }
 	right_portrait = { character = scope:kh_days_gabbai animation = steward }
@@ -1789,7 +1801,8 @@ kehillah_days.0019 = {
 	trigger = {
 		kehillah_days_leader_trigger = yes
 		kehillah_days_due_trigger = { ID = 0019 }
-		domicile = { has_domicile_building_or_higher = kehillah_wall_01 }
+		primary_title ?= { has_variable = kehillah_days_wall_new }
+		domicile = { has_domicile_building_or_higher = kehillah_wall_02 }
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
 		any_courtier = {
@@ -1799,12 +1812,19 @@ kehillah_days.0019 = {
 	}
 
 	weight_multiplier = {
-		base = 1
+		# Likelier than the rest: it can only come in the few years after the work.
+		base = 4
 		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0019_seen } }
 	}
 
 	immediate = {
 		kehillah_days_mark_effect = { ID = 0019 }
+		primary_title ?= {
+			if = {
+				limit = { has_variable = kehillah_days_wall_new }
+				remove_variable = kehillah_days_wall_new
+			}
+		}
 		cp:councillor_steward = { save_scope_as = kh_days_gabbai }
 		random_courtier = {
 			limit = {

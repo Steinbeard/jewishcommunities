@@ -125,6 +125,7 @@ kehillah_crisis_begin_effect = {
    remove_variable = kehillah_crisis_aftermath_done
    remove_variable = kehillah_crisis_return_months
    remove_variable = kehillah_crisis_announced
+   remove_variable = kehillah_crisis_network_told
    # The pressure toasts' first-time notices (kehillah_crisis_race_monthly_effect).
    remove_variable = kehillah_crisis_told_cold_lord
    remove_variable = kehillah_crisis_told_holy_war
@@ -145,7 +146,13 @@ kehillah_crisis_begin_effect = {
  primary_title = { kehillah_crisis_situation_sync_effect = yes }
 	# The first report reaches only the geographically local mutual-aid
 	# network. It is deliberately sent after all new-crisis state exists.
-	kehillah_crisis_neighbourhood_alert_effect = yes
+	# 2026-12-29: once for each crisis. This effect also runs when the host forms
+	# in a crisis already begun, and the neighbours got the same letter again.
+	if = {
+		limit = { primary_title = { NOT = { has_variable = kehillah_crisis_network_told } } }
+		primary_title = { set_variable = { name = kehillah_crisis_network_told value = yes } }
+		kehillah_crisis_neighbourhood_alert_effect = yes
+	}
 }
 # Scope: community leader. $DAYS$ is supplied by the owning story's tick.
 kehillah_crisis_tick_effect = {

@@ -52,6 +52,9 @@ kehillah_anusim_yearly_effect = {
 			NOT = { scope:kehillah_anusim_overlord = this }
 			scope:kehillah_anusim_title = {
 				NOT = { has_variable = kehillah_anusim_asked }
+				# 2026-12-29: a player leader is asked every second year, not every year
+				# (set by kehillah_anusim.0001).
+				NOT = { has_variable = kehillah_anusim_brought_rest }
 				any_in_list = {
 					variable = kehillah_anusim
 					is_alive = yes
@@ -69,8 +72,20 @@ kehillah_anusim_yearly_effect = {
 		# An AI community petitions the overlord.
 		else_if = {
 			limit = { scope:kehillah_anusim_overlord = { is_ai = no } }
-			save_scope_as = kehillah_anusim_petitioner
-			scope:kehillah_anusim_overlord = { trigger_event = kehillah_anusim.0010 }
+			# 2026-12-29: not a ruler who has answered lately, whichever community asked him
+			# (kehillah_anusim.0010 sets the rest), and not under an order to leave the realm.
+			# A new ruler has answered nobody and may be asked at once.
+			if = {
+				limit = {
+					NOT = { kehillah_expulsion_pending_trigger = yes }
+					scope:kehillah_anusim_overlord = {
+						NOT = { has_variable = kehillah_anusim_petition_rest }
+						primary_title = { NOT = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+					}
+				}
+				save_scope_as = kehillah_anusim_petitioner
+				scope:kehillah_anusim_overlord = { trigger_event = kehillah_anusim.0010 }
+			}
 		}
 		else = {
 			random = {
@@ -80,6 +95,14 @@ kehillah_anusim_yearly_effect = {
 			}
 		}
 	}
+}
+
+# Scope: a community's title. They are back: if others are converted by force one day, they come
+# for the first time (2026-12-29).
+kehillah_anusim_forget_asking_effect = {
+	if = { limit = { has_variable = kehillah_anusim_brought } remove_variable = kehillah_anusim_brought }
+	if = { limit = { has_variable = kehillah_anusim_brought_again } remove_variable = kehillah_anusim_brought_again }
+	if = { limit = { has_variable = kehillah_anusim_brought_rest } remove_variable = kehillah_anusim_brought_rest }
 }
 
 # The return, received without reproach: all who can come, come. Scope:
@@ -99,6 +122,7 @@ kehillah_anusim_return_effect = {
 			kehillah_anusim_take_back_effect = yes
 		}
 		clear_variable_list = kehillah_anusim
+		kehillah_anusim_forget_asking_effect = yes
 		change_variable = { name = kehillah_var_stability add = kehillah_anusim_return_stability }
 		clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
 	}
@@ -123,6 +147,7 @@ kehillah_anusim_return_penance_effect = {
 			}
 		}
 		clear_variable_list = kehillah_anusim
+		kehillah_anusim_forget_asking_effect = yes
 		change_variable = { name = kehillah_var_stability add = kehillah_anusim_return_stability }
 		holder ?= { add_piety = medium_piety_gain }
 		clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }

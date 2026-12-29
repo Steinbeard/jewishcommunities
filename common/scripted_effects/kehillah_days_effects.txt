@@ -73,6 +73,16 @@ kehillah_days_bookkeeping_effect = {
 			set_variable = { name = kehillah_days_since_year value = current_year }
 		}
 	}
+	# Whether the wall is new (.0019).
+	if = {
+		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_wall_03 } }
+		kehillah_days_note_wall_effect = { LEVEL = 3 }
+	}
+	else_if = {
+		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_wall_02 } }
+		kehillah_days_note_wall_effect = { LEVEL = 2 }
+	}
+	else = { kehillah_days_note_wall_effect = { LEVEL = 0 } }
 	# A lent book whose return event was lost with the leader who lent it.
 	if = {
 		limit = {
@@ -91,6 +101,25 @@ kehillah_days_bookkeeping_effect = {
 		limit = { NOT = { has_variable = kehillah_days_shochet_seen } }
 		set_variable = { name = kehillah_days_shochet_seen value = yes }
 		set_variable = { name = kehillah_days_shochet_new value = yes years = kehillah_days_post_settled_years }
+	}
+}
+
+# Scope: the leader (2026-12-29). His Quarter's wall stands at $LEVEL$: 0 none, 2 a wall, 3 fortified.
+# The title remembers the last level seen (kehillah_days_wall_level), and that it has risen since
+# (kehillah_days_wall_new, for some years). A wall that stood before the first pulse is not new.
+kehillah_days_note_wall_effect = {
+	primary_title ?= {
+		if = {
+			limit = {
+				trigger_if = {
+					limit = { has_variable = kehillah_days_wall_level }
+					var:kehillah_days_wall_level < $LEVEL$
+				}
+				trigger_else = { always = no }
+			}
+			set_variable = { name = kehillah_days_wall_new value = yes years = kehillah_days_wall_new_years }
+		}
+		set_variable = { name = kehillah_days_wall_level value = $LEVEL$ }
 	}
 }
 
@@ -198,6 +227,11 @@ kehillah_days_debug_reset_effect = {
 	kehillah_days_debug_forget_effect = { ID = 0017 }
 	kehillah_days_debug_forget_effect = { ID = 0018 }
 	kehillah_days_debug_forget_effect = { ID = 0019 }
+	# As if the wall had just been built.
+	if = {
+		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_wall_02 } }
+		primary_title ?= { set_variable = { name = kehillah_days_wall_new value = yes years = kehillah_days_wall_new_years } }
+	}
 	kehillah_days_debug_forget_effect = { ID = 0020 }
 	kehillah_days_debug_forget_effect = { ID = 0021 }
 	kehillah_days_debug_forget_effect = { ID = 0022 }

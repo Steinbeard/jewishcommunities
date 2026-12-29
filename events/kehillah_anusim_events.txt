@@ -18,6 +18,18 @@ kehillah_anusim.0001 = {
 	}
 	desc = {
 		first_valid = {
+			# 2026-12-29: they have asked this community before, and are still waiting.
+			triggered_desc = {
+				trigger = {
+					primary_title ?= { has_variable = kehillah_anusim_brought_again }
+					scope:kehillah_anusim_one ?= { faith.religion = religion:islam_religion }
+				}
+				desc = kehillah_anusim.0001.desc_again_islam
+			}
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_anusim_brought_again } }
+				desc = kehillah_anusim.0001.desc_again
+			}
 			# 2026-12-26: the convert is the leader's own wife, and the ruler is a Muslim.
 			triggered_desc = {
 				trigger = {
@@ -52,6 +64,14 @@ kehillah_anusim.0001 = {
 				limit = { is_alive = yes }
 				save_scope_as = kehillah_anusim_one
 			}
+			# 2026-12-29: on the title, so that it outlives the leader (read by the yearly pulse
+			# and by the texts above; cleared when they return).
+			if = {
+				limit = { has_variable = kehillah_anusim_brought }
+				set_variable = { name = kehillah_anusim_brought_again value = yes years = 10 }
+			}
+			set_variable = { name = kehillah_anusim_brought value = yes years = 10 }
+			set_variable = { name = kehillah_anusim_brought_rest value = yes days = 700 }
 		}
 	}
 
@@ -143,8 +163,13 @@ kehillah_anusim.0010 = {
 			desc = kehillah_anusim.0010.t
 		}
 	}
+	# 2026-12-29: what he answered the last time (flags set by the options below).
 	desc = {
 		first_valid = {
+			triggered_desc = { trigger = { has_character_flag = kehillah_anusim_said_no faith.religion = religion:islam_religion } desc = kehillah_anusim.0010.desc_refused_islam }
+			triggered_desc = { trigger = { has_character_flag = kehillah_anusim_said_no } desc = kehillah_anusim.0010.desc_refused }
+			triggered_desc = { trigger = { has_character_flag = kehillah_anusim_said_yes faith.religion = religion:islam_religion } desc = kehillah_anusim.0010.desc_allowed_islam }
+			triggered_desc = { trigger = { has_character_flag = kehillah_anusim_said_yes } desc = kehillah_anusim.0010.desc_allowed }
 			triggered_desc = { trigger = { faith.religion = religion:islam_religion } desc = kehillah_anusim.0010.desc_islam }
 			desc = kehillah_anusim.0010.desc
 		}
@@ -160,6 +185,9 @@ kehillah_anusim.0010 = {
 	}
 	immediate = {
 		save_scope_as = kehillah_anusim_overlord
+		# 2026-12-29: no community asks him again for five years; one year if he allows it, since
+		# the baptized of another community may then hope for the same.
+		set_variable = { name = kehillah_anusim_petition_rest value = yes years = 5 }
 	}
 	option = {
 		name = { trigger = { faith.religion = religion:islam_religion } text = kehillah_anusim.0010.a_islam }
@@ -167,6 +195,11 @@ kehillah_anusim.0010 = {
 		if = { limit = { faith.religion = religion:islam_religion } custom_tooltip = kehillah_anusim_allow_tt_islam }
 		else = { custom_tooltip = kehillah_anusim_allow_tt }
 		add_piety = minor_piety_loss
+		hidden_effect = {
+			set_variable = { name = kehillah_anusim_petition_rest value = yes years = 1 }
+			add_character_flag = kehillah_anusim_said_yes
+			remove_character_flag = kehillah_anusim_said_no
+		}
 		kehillah_anusim_overlord_allows_effect = yes
 		scope:kehillah_anusim_petitioner ?= {
 			add_opinion = { target = root modifier = grateful_opinion opinion = 30 }
@@ -181,6 +214,10 @@ kehillah_anusim.0010 = {
 	}
 	option = {
 		name = kehillah_anusim.0010.b
+		hidden_effect = {
+			add_character_flag = kehillah_anusim_said_no
+			remove_character_flag = kehillah_anusim_said_yes
+		}
 		scope:kehillah_anusim_petitioner ?= {
 			if = {
 				limit = { is_ai = no }

@@ -141,13 +141,34 @@ kehillah_sefer.0020 = {
 kehillah_sefer.0101 = {
 	type = character_event
 	title = kehillah_sefer.0101.t
-	desc = kehillah_sefer.0101.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = kehillah_machloket_heard_before }
+				desc = kehillah_sefer.0101.desc_again
+			}
+			desc = kehillah_sefer.0101.desc
+		}
+	}
 	theme = learning
 	left_portrait = {
 		character = root
 		animation = worry
 	}
 	immediate = {
+		# 2026-12-29: the quarrels he has lived through, so that a second one over the same book says so.
+		if = {
+			limit = { has_variable = kehillah_machloket_heard_before }
+			remove_variable = kehillah_machloket_heard_before
+		}
+		if = {
+			limit = { has_variable = kehillah_sefer_named_work }
+			if = {
+				limit = { is_target_in_variable_list = { name = kehillah_machloket_heard target = var:kehillah_sefer_named_work } }
+				set_variable = { name = kehillah_machloket_heard_before value = yes }
+			}
+			else = { add_to_variable_list = { name = kehillah_machloket_heard target = var:kehillah_sefer_named_work } }
+		}
 		remove_variable = kehillah_machloket_event_has_critic
 		if = {
 			limit = { scope:kehillah_mk_rite ?= { exists = var:kehillah_mk_critic } }
@@ -256,6 +277,12 @@ kehillah_sefer.0103 = {
 	left_portrait = {
 		character = root
 		animation = thinking
+	}
+	# 2026-12-29: the book the rite has just stopped quarreling over (kehillah_machloket_rest_years).
+	immediate = {
+		scope:kehillah_mk_rite ?= {
+			set_variable = { name = kehillah_mk_last value = root.var:kehillah_sefer_named_work years = kehillah_machloket_rest_years }
+		}
 	}
 	option = {
 		name = kehillah_sefer.0103.a

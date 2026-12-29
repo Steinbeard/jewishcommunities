@@ -6,7 +6,20 @@
 kehillah_crisis_network.0001 = {
 	type = character_event
 	title = kehillah_crisis_network.0001.t
-	desc = kehillah_crisis_network.0001.desc
+	desc = {
+		first_valid = {
+			# 2026-12-29: the host is already marching: help no longer moves the crowd.
+			triggered_desc = {
+				trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_stage ?= 2 }
+				desc = kehillah_crisis_network.0001.desc_host
+			}
+			triggered_desc = {
+				trigger = { has_variable = kehillah_network_again }
+				desc = kehillah_crisis_network.0001.desc_again
+			}
+			desc = kehillah_crisis_network.0001.desc
+		}
+	}
 	theme = faith
 	left_portrait = { character = root animation = worry }
 	right_portrait = { character = scope:kehillah_network_crisis_leader animation = worry }
@@ -64,7 +77,11 @@ kehillah_crisis_network.0001 = {
 	option = {
 		name = kehillah_crisis_network.0001.c
 		# 2026-12-27: it was offered with the post empty.
-		trigger = { kehillah_has_shtadlan_trigger = yes }
+		# 2026-12-29: nor once the host is marching, when it did nothing.
+		trigger = {
+			kehillah_has_shtadlan_trigger = yes
+			scope:kehillah_network_crisis_title.var:kehillah_crisis_stage ?= 1
+		}
 		add_prestige = minor_prestige_loss
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 3 } }
@@ -73,7 +90,11 @@ kehillah_crisis_network.0001 = {
 	# The lord there owes us a favor. It is spent on somebody else's quarter.
 	option = {
 		name = kehillah_crisis_network.0001.e
-		trigger = { exists = scope:kehillah_network_lord }
+		# 2026-12-29: not once the host is marching, when the favor was spent for nothing.
+		trigger = {
+			exists = scope:kehillah_network_lord
+			scope:kehillah_network_crisis_title.var:kehillah_crisis_stage ?= 1
+		}
 		use_hook = scope:kehillah_network_lord
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = grateful_opinion opinion = 50 } }
 		custom_tooltip = kehillah_crisis_network.0001.e.tt

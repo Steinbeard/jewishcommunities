@@ -1580,3 +1580,24 @@ kehillah_yeshiva_track_mastery_news_effect = {
 		remove_character_flag = kehillah_tmp_below_$TRACK$
 	}
 }
+
+# 2026-12-29. Scope: a traveler who stops at a yeshiva (kehillah_yeshiva.0101 and .0102).
+# On him:
+#   kehillah_yeshiva_visit_rest   (flag, three years) no other visit opens an event
+#   kehillah_yeshivot_seen        (list) the communities whose yeshiva he has visited
+#   kehillah_yeshiva_seen_before  this one is among them: the event uses its second text
+kehillah_yeshiva_visit_mark_effect = {
+	add_character_flag = { flag = kehillah_yeshiva_visit_rest years = 3 }
+	if = {
+		limit = { has_variable = kehillah_yeshiva_seen_before }
+		remove_variable = kehillah_yeshiva_seen_before
+	}
+	if = {
+		limit = { exists = scope:kehillah_poi_title }
+		if = {
+			limit = { is_target_in_variable_list = { name = kehillah_yeshivot_seen target = scope:kehillah_poi_title } }
+			set_variable = { name = kehillah_yeshiva_seen_before value = yes }
+		}
+		else = { add_to_variable_list = { name = kehillah_yeshivot_seen target = scope:kehillah_poi_title } }
+	}
+}
