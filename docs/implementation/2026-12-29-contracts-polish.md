@@ -88,11 +88,25 @@ Sabbath and Torah are linked to the glossary in four descriptions.
 
 **Icons in one style.** Every kind of contract has its own painted object from the game. Before, one flat black camel stood for four kinds, some icons had a disc of their own, and two showed four strips of a picture sheet.
 
-**How many at once: not changed.** At most two of the lords' jobs in hand (`kehillah_ct_accepted_max`), and our leader can be on the road for only one. Calls for help from other communities and requests for library books are not counted.
+**How many at once: not changed** (it was in the third round, below). At most two of the lords' jobs in hand (`kehillah_ct_accepted_max`), and our leader can be on the road for only one. Calls for help from other communities and requests for library books are not counted.
 
 ## What to look at
 
 1. A new offer of Rare Goods: is the seller's town outside the lord's lands, and is the reason clear?
 2. "Who Goes?": does the title fit, and do the person who could go and the small pictures stand well?
 3. Send somebody: the report, then the payment. Is our leader at home in both, and is the right person shown?
-4. With two jobs in hand, a third offer should refuse, with "You have fewer than two contracts in hand" marked as not met.
+
+# Third round, the same day: one contract at a time, and one sign for all of them
+
+Daniel: "I feel like you should only be able to have 1 contract at a time", and "is there a way to be able to tell that every event is part of a contract?"
+
+**One at a time** (`kehillah_ct_accepted_max = 1`). In vanilla a governor may hold one; adventurers have no such rule, and most of their contracts are schemes. Sending somebody counts as holding it. Calls for help from other communities and requests for library books are not counted: work for a lord should not keep us from ransoming a captive. A save with two in hand finishes both.
+
+**One sign.** Vanilla has none for all its contracts: it puts the contract in the title, and the header follows the subject. Ours have both:
+
+- An orange header, which no other event of the mod uses, and a sealed scroll (`type_kehillah_contract.dds`, the game's diplomacy sign with its leaves recoloured). Two lines under `theme`: `override_icon` and `override_header_background`. **Every new scene of a contract needs them.**
+- A title that begins with the contract: "Amber Contract: Who Goes?", "Hebrew Contract: A Dangerous Question", "Call for Help: A Captive to Redeem". The names are `kehillah_job_name_*`; this replaces the shorter names of the second round, and the titles that had no prefix now have one.
+
+Letters that come after the contract is over have neither.
+
+**To look at:** the header and the scroll in any contract scene; a long title, such as `kehillah_learned.0120`; and a second offer while one is in hand, which should be refused.
