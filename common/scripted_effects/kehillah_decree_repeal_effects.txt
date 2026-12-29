@@ -11,8 +11,11 @@
 #   kehillah_dr_wait        a petition was refused; not again yet
 # On the realm title: kehillah_dr_stands, so that a new holder is noticed.
 #
-# A badge and a servants' decree on one community are one matter here: kept, lifted and petitioned
-# together.
+#   kehillah_dr_fines       which decree sets fines: flag:mark, flag:servants, flag:both
+#
+# A badge and a servants' decree on one community are one matter to a petition, a new lord and a lord's
+# goodwill: kept or lifted together. Only a ruler at his laws tab strikes out one and leaves the other
+# (scope:kehillah_dr_what: flag:mark or flag:servants; absent, both).
 #
 # Since the decree is one law for a realm (docs/implementation/2026-12-28-realm-wide-crises.md), so is
 # its end: a repeal, a review by a new lord and a refused petition each count once, and reach every
@@ -116,9 +119,48 @@ kehillah_dr_lift_effect = {
 		remove_variable = kehillah_dr_bearer
 		remove_variable = kehillah_dr_ghiyar
 		remove_variable = kehillah_dr_good_years
+		remove_variable = kehillah_dr_fines
 		kehillah_tl_shield_forget_effect = yes
 	}
 	debug_log = "kehillah_dr_lift_effect: lifted"
+}
+
+# Scope: a community leader. The mark ends, and the servants' decree goes on.
+kehillah_dr_lift_mark_effect = {
+	kehillah_dr_release_bearer_effect = yes
+	kehillah_badge_lift_effect = yes
+	primary_title = {
+		remove_variable = kehillah_dr_ghiyar
+		remove_variable = kehillah_tl_lost_badge
+	}
+	kehillah_dr_lift_fines_effect = { THIS = mark OTHER = servants }
+	debug_log = "kehillah_dr_lift_mark_effect: the mark is lifted, the servants' decree stands"
+}
+# Scope: a community leader. The servants' decree ends, and the mark goes on.
+kehillah_dr_lift_servants_effect = {
+	kehillah_dr_release_bearer_effect = yes
+	primary_title = { remove_variable = kehillah_servants_decree }
+	kehillah_dr_lift_fines_effect = { THIS = servants OTHER = mark }
+	debug_log = "kehillah_dr_lift_servants_effect: the servants' decree is lifted, the mark stands"
+}
+# Scope: a community leader. The fines go with the decree that set them. In an older save nothing says
+# which one did: they then last as long as either stands.
+kehillah_dr_lift_fines_effect = {
+	if = {
+		limit = { primary_title.var:kehillah_dr_fines ?= flag:$THIS$ }
+		if = {
+			limit = { has_character_modifier = kehillah_decree_fines_modifier }
+			remove_character_modifier = kehillah_decree_fines_modifier
+		}
+		primary_title = {
+			remove_variable = kehillah_dr_fines
+			remove_variable = kehillah_tl_lost_fines
+		}
+	}
+	else_if = {
+		limit = { primary_title.var:kehillah_dr_fines ?= flag:both }
+		primary_title = { set_variable = { name = kehillah_dr_fines value = flag:$OTHER$ } }
+	}
 }
 
 # Scope: a community leader. What stands, saved for the texts, before anything is lifted.
@@ -277,7 +319,7 @@ kehillah_dr_repeal_effect = {
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
-			kehillah_dr_title_standing_trigger = yes
+			kehillah_dr_title_concerned_trigger = yes
 			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
 		}
 		holder = { kehillah_dr_repeal_one_effect = yes }
@@ -288,17 +330,40 @@ kehillah_dr_repeal_effect = {
 # Scope: the leader of each community it is lifted from.
 kehillah_dr_repeal_one_effect = {
 	kehillah_dr_describe_effect = yes
+	# What the texts name, and what is lifted, is what he struck out.
+	if = {
+		limit = { scope:kehillah_dr_what ?= flag:mark }
+		clear_saved_scope = kehillah_dr_servants
+	}
+	else_if = {
+		limit = { scope:kehillah_dr_what ?= flag:servants }
+		clear_saved_scope = kehillah_dr_mark
+	}
 	scope:kehillah_dr_title = {
 		if = {
-			limit = { has_variable = kehillah_badge }
+			limit = { exists = scope:kehillah_dr_mark }
 			set_variable = { name = kehillah_decree_suspended_badge value = yes years = kehillah_dr_rest_years }
 		}
 		if = {
-			limit = { has_variable = kehillah_servants_decree }
+			limit = { exists = scope:kehillah_dr_servants }
 			set_variable = { name = kehillah_decree_suspended_servants value = yes years = kehillah_dr_rest_years }
 		}
 	}
-	kehillah_dr_lift_effect = yes
+	if = {
+		limit = {
+			scope:kehillah_dr_what ?= flag:mark
+			scope:kehillah_dr_title = { has_variable = kehillah_servants_decree }
+		}
+		kehillah_dr_lift_mark_effect = yes
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_dr_what ?= flag:servants
+			scope:kehillah_dr_title = { has_variable = kehillah_badge }
+		}
+		kehillah_dr_lift_servants_effect = yes
+	}
+	else = { kehillah_dr_lift_effect = yes }
 	# A player's Stability rises in the event that tells him, where he can see it.
 	if = {
 		limit = { is_ai = yes }

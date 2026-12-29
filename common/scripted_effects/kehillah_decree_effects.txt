@@ -834,6 +834,36 @@ kehillah_decree_verdict_enforced_effect = {
 	if = {
 		limit = { kehillah_decree_detail_trigger = { VAR = fines VALUE = yes } }
 		add_character_modifier = { modifier = kehillah_decree_fines_modifier years = kehillah_decree_years_value }
+		# Which of the two decrees sets fines, so that striking out the other leaves them.
+		hidden_effect = {
+			if = {
+				limit = { kehillah_decree_kind_trigger = { KIND = servants } }
+				primary_title = {
+					if = {
+						limit = {
+							has_variable = kehillah_badge
+							has_variable = kehillah_dr_fines
+							NOT = { var:kehillah_dr_fines = flag:servants }
+						}
+						set_variable = { name = kehillah_dr_fines value = flag:both }
+					}
+					else = { set_variable = { name = kehillah_dr_fines value = flag:servants } }
+				}
+			}
+			else = {
+				primary_title = {
+					if = {
+						limit = {
+							has_variable = kehillah_servants_decree
+							has_variable = kehillah_dr_fines
+							NOT = { var:kehillah_dr_fines = flag:mark }
+						}
+						set_variable = { name = kehillah_dr_fines value = flag:both }
+					}
+					else = { set_variable = { name = kehillah_dr_fines value = flag:mark } }
+				}
+			}
+		}
 	}
 	# 2026-12-28: whose decree it is, so that it can end before its years are out
 	# (kehillah_decree_repeal_effects.txt).
@@ -1015,8 +1045,8 @@ kehillah_decree_end_effect = {
 	end_situation = yes
 }
 
-# Scope: a ruler. The law on his laws tab (common/laws/kehillah_jewish_decree_laws.txt) says what is
-# enforced on the communities of his realm. Silent: it changes only the law.
+# Scope: a ruler. The two laws on his laws tab (common/laws/kehillah_jewish_decree_laws.txt) say what is
+# enforced on the communities of his realm. Silent: it changes only the laws.
 kehillah_decree_law_sync_effect = {
 	save_scope_as = kehillah_decree_law_ruler
 	clear_saved_scope = kehillah_decree_law_mark
@@ -1026,6 +1056,8 @@ kehillah_decree_law_sync_effect = {
 			kehillah_can_hold_settlement_law_trigger = yes
 			# Not while the communities are still answering: what he has proclaimed is not enforced yet.
 			NOT = { var:kehillah_decree_issuing ?= { NOT = { has_variable = kehillah_decree_decided } } }
+			# Nor in the day between passing a law and its proclaiming.
+			NOT = { has_variable = kehillah_decree_law_adds }
 		}
 		every_in_global_list = {
 			variable = kehillah_registered_communities
@@ -1043,23 +1075,20 @@ kehillah_decree_law_sync_effect = {
 			}
 		}
 		if = {
-			limit = { exists = scope:kehillah_decree_law_mark exists = scope:kehillah_decree_law_servants }
-			kehillah_decree_law_set_effect = { LAW = both }
-		}
-		else_if = {
 			limit = { exists = scope:kehillah_decree_law_mark }
-			kehillah_decree_law_set_effect = { LAW = mark }
+			kehillah_decree_law_set_effect = { LAW = mark_on }
 		}
-		else_if = {
+		else = { kehillah_decree_law_set_effect = { LAW = mark_off } }
+		if = {
 			limit = { exists = scope:kehillah_decree_law_servants }
-			kehillah_decree_law_set_effect = { LAW = servants }
+			kehillah_decree_law_set_effect = { LAW = servants_on }
 		}
-		else = { kehillah_decree_law_set_effect = { LAW = none } }
+		else = { kehillah_decree_law_set_effect = { LAW = servants_off } }
 	}
 }
 kehillah_decree_law_set_effect = {
 	if = {
-		limit = { NOT = { has_realm_law = kehillah_jewish_decree_$LAW$ } }
-		add_realm_law_skip_effects = kehillah_jewish_decree_$LAW$
+		limit = { NOT = { has_realm_law = kehillah_jewish_$LAW$ } }
+		add_realm_law_skip_effects = kehillah_jewish_$LAW$
 	}
 }

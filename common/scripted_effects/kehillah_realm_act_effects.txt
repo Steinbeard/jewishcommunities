@@ -19,6 +19,8 @@ kehillah_realm_act_try_effect = {
 
 # Root: a computer ruler (kehillah_realm_act.0001).
 kehillah_realm_act_roll_effect = {
+	# The laws first show what is enforced (a ruler of an older save has them both off).
+	kehillah_decree_law_sync_effect = yes
 	if = {
 		limit = {
 			kehillah_realm_decree_can_begin_trigger = yes
@@ -52,18 +54,12 @@ kehillah_realm_act_choose_effect = {
 
 # --- A player's law (common/laws/kehillah_jewish_decree_laws.txt) ---
 
-# Scope: the ruler, before the law changes (on_pass). Which of the two he adds.
-kehillah_decree_law_record_effect = {
+# Scope: the ruler, before the law changes (on_pass). What he adds.
+kehillah_decree_law_record_servants_effect = {
+	set_variable = { name = kehillah_decree_law_adds value = flag:servants days = 5 }
+}
+kehillah_decree_law_record_mark_effect = {
 	if = {
-		limit = {
-			OR = {
-				always = $SERVANTS$
-				AND = { always = $BOTH$ has_realm_law = kehillah_jewish_decree_mark }
-			}
-		}
-		set_variable = { name = kehillah_decree_law_adds value = flag:servants days = 5 }
-	}
-	else_if = {
 		limit = { religion = religion:islam_religion }
 		set_variable = { name = kehillah_decree_law_adds value = flag:ghiyar days = 5 }
 	}
@@ -93,14 +89,17 @@ kehillah_decree_law_proclaim_effect = {
 }
 
 # Root: the ruler (kehillah_realm_act.0003), a day after he struck the law out. One community carries
-# the repeal, and it reaches them all (kehillah_dr_repeal_effect).
+# the repeal, and it reaches them all (kehillah_dr_repeal_effect). scope:kehillah_dr_what is the law
+# he struck out: the other one, if it stands, goes on.
 kehillah_decree_law_repeal_effect = {
+	save_scope_value_as = { name = kehillah_dr_what value = var:kehillah_decree_law_strikes }
+	remove_variable = kehillah_decree_law_strikes
 	save_scope_as = kehillah_dr_now
 	save_scope_value_as = { name = kehillah_dr_how value = flag:ruler }
 	random_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
-			kehillah_dr_title_standing_trigger = yes
+			kehillah_dr_title_concerned_trigger = yes
 			kehillah_decree_joins_trigger = { LORD = scope:kehillah_dr_now }
 		}
 		holder = { trigger_event = kehillah_decree_repeal.0003 }

@@ -13,6 +13,8 @@
 #       sovereign (.12 the same without asking, to test the judgement after a crisis)
 #   .13 root a community leader under a realm's edict: the common plea counts as refused
 #   .14 root a community leader: the causes against it, and its leave to stay, in debug.log
+#   .30 the ruler strikes out the mark only, .31 the servants' decree only (as on the laws tab)
+#   .32 both laws are set off, as in an older save, and nothing else: the yearly pass must set them right
 namespace = kehillah_realm_crisis_debug
 
 scripted_effect kehillah_rcd_ruler_effect = {
@@ -113,10 +115,10 @@ kehillah_realm_crisis_debug.8 = {
 	immediate = {
 		kehillah_rcd_ruler_effect = yes
 		scope:kehillah_rcd_ruler ?= {
-			if = { limit = { has_realm_law = kehillah_jewish_decree_none } debug_log = "kehillah_realm_crisis_debug.8: law: none" }
-			if = { limit = { has_realm_law = kehillah_jewish_decree_servants } debug_log = "kehillah_realm_crisis_debug.8: law: servants" }
-			if = { limit = { has_realm_law = kehillah_jewish_decree_mark } debug_log = "kehillah_realm_crisis_debug.8: law: the mark" }
-			if = { limit = { has_realm_law = kehillah_jewish_decree_both } debug_log = "kehillah_realm_crisis_debug.8: law: both" }
+			if = { limit = { has_realm_law = kehillah_jewish_mark_on } debug_log = "kehillah_realm_crisis_debug.8: law: the mark: on" }
+			if = { limit = { has_realm_law = kehillah_jewish_mark_off } debug_log = "kehillah_realm_crisis_debug.8: law: the mark: off" }
+			if = { limit = { has_realm_law = kehillah_jewish_servants_on } debug_log = "kehillah_realm_crisis_debug.8: law: servants: on" }
+			if = { limit = { has_realm_law = kehillah_jewish_servants_off } debug_log = "kehillah_realm_crisis_debug.8: law: servants: off" }
 			if = { limit = { primary_title ?= { has_variable = kehillah_decree_rest } } debug_log = "kehillah_realm_crisis_debug.8: the realm rests from decrees" }
 			if = { limit = { kehillah_realm_decree_can_begin_trigger = yes } debug_log = "kehillah_realm_crisis_debug.8: a decree could begin" }
 		}
@@ -295,5 +297,33 @@ kehillah_realm_crisis_debug.28 = {
 			kehillah_dr_check_effect = yes
 		}
 		else = { debug_log = "kehillah_realm_crisis_debug.28: no lord looks away here" }
+	}
+}
+
+scripted_effect kehillah_rcd_strike_effect = {
+	kehillah_rcd_ruler_effect = yes
+	scope:kehillah_rcd_ruler ?= {
+		if = {
+			limit = { NOT = { exists = var:kehillah_decree_issuing } has_realm_law = kehillah_jewish_$LAW$_on }
+			add_realm_law_skip_effects = kehillah_jewish_$LAW$_off
+			set_variable = { name = kehillah_decree_law_strikes value = flag:$LAW$ days = 5 }
+			trigger_event = { id = kehillah_realm_act.0003 days = 1 }
+			debug_log = "kehillah_realm_crisis_debug: struck out, $LAW$"
+		}
+		else = { debug_log = "kehillah_realm_crisis_debug: $LAW$ is not on, or a decree is still being answered" }
+	}
+}
+kehillah_realm_crisis_debug.30 = { type = character_event hidden = yes immediate = { kehillah_rcd_strike_effect = { LAW = mark } } }
+kehillah_realm_crisis_debug.31 = { type = character_event hidden = yes immediate = { kehillah_rcd_strike_effect = { LAW = servants } } }
+kehillah_realm_crisis_debug.32 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_rcd_ruler_effect = yes
+		scope:kehillah_rcd_ruler ?= {
+			kehillah_decree_law_set_effect = { LAW = mark_off }
+			kehillah_decree_law_set_effect = { LAW = servants_off }
+		}
+		debug_log = "kehillah_realm_crisis_debug.32: both laws off, the communities as they were"
 	}
 }

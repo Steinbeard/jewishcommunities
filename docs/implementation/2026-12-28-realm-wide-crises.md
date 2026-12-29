@@ -67,7 +67,7 @@ The total now stands beside the yearly chance. Each card's tooltip lists its own
 - **A community in a crisis of its own** when the decree is read is bound by the verdict but cannot answer. Its player gets a line in the feed, and the verdict event.
 - **A community founded or moved in later** is not under a standing decree.
 - **The year of quiet after a crisis** goes only to communities led by a player. Otherwise one decree would still every other crisis in the realm for a year.
-- **The two decrees have one law group** with four laws: none, servants, the mark, both. For a computer ruler the law only shows what is enforced; script keeps it in step (`kehillah_decree_law_sync_effect`).
+- *(Changed the same day: see "two laws, each on or off" at the end.)* **The two decrees have one law group** with four laws: none, servants, the mark, both. For a computer ruler the law only shows what is enforced; script keeps it in step (`kehillah_decree_law_sync_effect`).
 - **"No Decree" must stay the first law** (index 0): in an older save, a ruler gets the first law of a new group.
 - **A promise of silver is not checked again until it is collected.** A chest that has emptied by then pays nothing, and the decree is laid aside all the same.
 - **Goodwill can still lift a decree through any one leader**, so a realm with many communities has more chances.
@@ -210,3 +210,30 @@ He stands where the lord's refuge stands (`kehillah_mob_refuge`), with `kehillah
 - No new lines in error.log while the options are open.
 
 **Limits.** There is one plea for refuge in a crisis, so a community turned away by its lord cannot then try the priest. Where the county's holder is himself a prince of the Church, the castle plea is to him. The old help hub (`kehillah_mob.0101`), which the crisis window replaced, has no priest option. If a player leaves the rising's event open and the leader dies, the blow does not fall.
+
+## 2026-12-28, later: two laws, each on or off
+
+Daniel: the ladder of none, servants, mark and both is odd, since the measures have nothing to do with each other. **Built by reading. Not linted, not played.**
+
+**The laws tab** now has two groups of two laws in place of one group of four: *No Distinguishing Mark* / *The Distinguishing Mark*, and *No Servants' Decree* / *The Servants' Decree* (`kehillah_jewish_mark_off`, `_on`, `kehillah_jewish_servants_off`, `_on`). They are in the same files as before.
+
+- **Turning one on** while the other stands starts one crisis, about the new decree only. The verdict sets each law from what is enforced: if the ruler gives way, the new law goes off and the older stays on.
+- **The rest is the realm's, for both.** After any verdict or repeal, neither law can be turned on for ten years. So a ruler who wants both waits ten years between them.
+- **Turning one off** lifts that decree alone from every community and leaves the other. This is new: before, a repeal always lifted both. Fines go with the decree that set them (`kehillah_dr_fines`). The player leaders are told which was lifted, and that the other stands.
+- **A petition, a new ruler and a ruler's lasting goodwill** still keep or lift both together, as before.
+- **The two laws are changed a day apart**, since a change is carried out a day later. The tooltip says so.
+- **The badge from 1215**, the piety (a little gained for turning on, a little lost for turning off) and the computer's yearly roll are as they were.
+- The local lord's cover and the Safety cards read what is enforced on the community, not the law, and needed no change, except that a lifted decree is no longer remembered under his cover.
+
+**Older saves.** The four old laws are gone. The game should drop a law it does not know when it loads (it may note it in `error.log`), and give each ruler the first law of the two new groups, which is "off". What is enforced was never kept in the law but on the communities, so nothing is lost: the yearly pass finds the realm's decree standing and turns on the law or laws that belong (`kehillah_decree_law_sync_effect`), and a computer ruler's roll does so first. Until then, for up to a year, a player ruler's tab can show a standing decree as off. No old key is kept. The loading itself has not been tried. One gap: an older save does not say which decree set the fines, so if one of two is struck out there, the fines last until the other ends.
+
+**To test** (`kehillah_realm_crisis_debug`, on a ruler): `.30` strikes out the mark only, `.31` the servants' decree only, `.32` turns both laws off and leaves the communities as they were, as after loading an older save; `.8` logs both laws; `.10` ends the rest.
+1. The tab has two rows of two, both off, each with its name, tooltip and picture.
+2. Before 1215 a Christian can turn on only the servants' decree.
+3. Turn on one; the other cannot be changed until the crisis is over, and says why.
+4. Enforce it (`.4`), close (`.7`), end the rest (`.10`), turn on the other: one crisis, about that one. Withdraw it (`.6`): the first law is still on, the second off.
+5. The same, but enforce the second: both are on, and each community has both.
+6. Turn off one: only that one is lifted. The mark, the dress and the modifier go with the mark; the fines go only if that decree set them. The event names one decree and says the other stands.
+7. Turn off the last: everything goes.
+8. `.32`, then a year: the laws are right again.
+9. Load a save made before this change with a decree standing.
