@@ -28,3 +28,15 @@ now gains a favour hook on the community it helped. Ordinary gifts and shares st
 [mutual aid section 10.4](2026-11-20-mutual-aid.md).
 
 Tzedakah creates a durable grateful-opinion modifier (+20, decaying over ten years), while prayer creates a smaller +8 modifier. It does **not** create a weak hook: routine communal charity should create reciprocal trust and memory, not a legally enforceable personal claim. A later covenant, loan, or negotiated resettlement can use hooks where an explicit obligation is part of the fiction.
+
+## 2026-12-29 addendum: the community in danger is told
+
+**Status:** built, xTiger reports nothing on the changed files. **Not played.**
+
+Daniel asked whether the community that receives this help sees anything. It did not: the gold, the points toward Spared and the opinion arrived without a word.
+
+- **One event, a week after the call.** *Our Neighbors Answer* (kehillah_crisis_network.0003) goes to a player whose community sent for help. It names one leader for each kind of help (a favor called in, money, a Shtadlan, a fast), with portraits, and says when others did the same. Its tooltip gives the gold received and the size of the push toward Spared. One event for everybody, because several neighbours can answer on the same day. If nobody helped, there is no event.
+- **The answer** is one option, a letter of thanks: each helper's opinion of the leader rises by 5. The size and the option are the agent's choice, not Daniel's.
+- **Where it is kept:** the lists kehillah_crisis_helpers_favor, _gave, _spoke and _prayed, and the variables kehillah_crisis_helpers_gold, _points and _lord, on the community's title. They are emptied at the next crisis.
+- **Not covered:** help sent after the crisis (*Word from [Kehillah]*). Gifts that go through a mutual-aid appeal already send a message; a direct gift, shelter and a fast still do not. A leader who dies within the week takes the report with him.
+- **How to check:** on the player's community, `event kehillah_crisis_debug.1` opens a warning, then `event kehillah_crisis_debug.30` shows the event with invented helpers.

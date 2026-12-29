@@ -51,6 +51,78 @@ kehillah_crisis_neighbourhood_alert_effect = {
 			}
 		}
 	}
+	# 2026-12-29 (Daniel): a player in danger is told who answered, once, in one
+	# event a week later (kehillah_crisis_network.0003).
+	if = {
+		limit = { is_ai = no }
+		primary_title = {
+			clear_variable_list = kehillah_crisis_helpers_favor
+			clear_variable_list = kehillah_crisis_helpers_gave
+			clear_variable_list = kehillah_crisis_helpers_spoke
+			clear_variable_list = kehillah_crisis_helpers_prayed
+			if = { limit = { has_variable = kehillah_crisis_helpers_lord } remove_variable = kehillah_crisis_helpers_lord }
+			set_variable = { name = kehillah_crisis_helpers_gold value = 0 }
+			set_variable = { name = kehillah_crisis_helpers_points value = 0 }
+		}
+		trigger_event = { id = kehillah_crisis_network.0003 days = 7 }
+	}
+}
+
+# Scope: the leader of a community that helps scope:kehillah_network_crisis_title.
+# Notes the help for a player's report. KIND: favor, gave, spoke or prayed. Runs
+# BEFORE kehillah_crisis_race_add_effect: those points can end the race, and
+# help counts here only while the race runs, as it does there.
+kehillah_crisis_neighbour_helped_effect = {
+	hidden_effect = {
+		save_scope_as = kehillah_net_helper
+		if = {
+			limit = { scope:kehillah_network_crisis_leader = { is_ai = no } }
+			save_scope_value_as = { name = kehillah_net_gift value = $GOLD$ }
+			scope:kehillah_network_crisis_title = {
+				add_to_variable_list = { name = kehillah_crisis_helpers_$KIND$ target = scope:kehillah_net_helper.primary_title }
+				if = {
+					limit = { has_variable = kehillah_crisis_helpers_gold }
+					change_variable = { name = kehillah_crisis_helpers_gold add = scope:kehillah_net_gift }
+				}
+				if = {
+					limit = {
+						has_variable = kehillah_crisis_helpers_points
+						kehillah_crisis_title_race_running_trigger = yes
+					}
+					change_variable = { name = kehillah_crisis_helpers_points add = $POINTS$ }
+				}
+			}
+		}
+	}
+}
+
+# Scope: the title of the community that was helped. Saves one helper of this
+# KIND (his character and his seat) for the report's text and portraits.
+kehillah_crisis_pick_helper_effect = {
+	if = {
+		limit = { has_variable_list = kehillah_crisis_helpers_$KIND$ }
+		random_in_list = {
+			variable = kehillah_crisis_helpers_$KIND$
+			limit = { exists = holder }
+			save_scope_as = kehillah_net_$KIND$_seat
+			holder = { save_scope_as = kehillah_net_$KIND$ }
+		}
+	}
+}
+
+# Scope: the leader who was helped. Every helper of this KIND thinks better of him.
+kehillah_crisis_thank_helpers_effect = {
+	if = {
+		limit = { primary_title = { has_variable_list = kehillah_crisis_helpers_$KIND$ } }
+		save_scope_as = kehillah_net_thanks_from
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_crisis_helpers_$KIND$
+				limit = { exists = holder }
+				holder = { add_opinion = { target = scope:kehillah_net_thanks_from modifier = grateful_opinion opinion = 5 } }
+			}
+		}
+	}
 }
 
 # Scope: the leader of the community whose crisis has received its political

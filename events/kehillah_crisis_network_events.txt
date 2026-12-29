@@ -64,6 +64,7 @@ kehillah_crisis_network.0001 = {
 		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_network_crisis_leader AMOUNT = minor_gold_value }
 		add_piety = medium_piety_gain
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+		kehillah_crisis_neighbour_helped_effect = { KIND = gave GOLD = minor_gold_value POINTS = 5 }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 5 } }
 		ai_chance = { base = 40 modifier = { add = 40 has_trait = compassionate } modifier = { add = 25 has_trait = generous } modifier = { add = -30 has_trait = greedy } }
 	}
@@ -71,6 +72,7 @@ kehillah_crisis_network.0001 = {
 		name = kehillah_crisis_network.0001.b
 		add_piety = minor_piety_gain
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_prayer_opinion } }
+		kehillah_crisis_neighbour_helped_effect = { KIND = prayed GOLD = 0 POINTS = 2 }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 2 } }
 		ai_chance = { base = 35 modifier = { add = 35 has_trait = zealous } modifier = { add = 25 has_trait = compassionate } }
 	}
@@ -84,6 +86,7 @@ kehillah_crisis_network.0001 = {
 		}
 		add_prestige = minor_prestige_loss
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+		kehillah_crisis_neighbour_helped_effect = { KIND = spoke GOLD = 0 POINTS = 3 }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 3 } }
 		ai_chance = { base = 15 modifier = { add = 30 diplomacy >= 12 } }
 	}
@@ -98,6 +101,8 @@ kehillah_crisis_network.0001 = {
 		use_hook = scope:kehillah_network_lord
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = grateful_opinion opinion = 50 } }
 		custom_tooltip = kehillah_crisis_network.0001.e.tt
+		kehillah_crisis_neighbour_helped_effect = { KIND = favor GOLD = 0 POINTS = kehillah_crisis_favor_points }
+		hidden_effect = { scope:kehillah_network_crisis_title = { set_variable = { name = kehillah_crisis_helpers_lord value = scope:kehillah_network_lord } } }
 		hidden_effect = { scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_crisis_favor_points } } }
 		ai_chance = { base = 200 }
 	}
@@ -257,5 +262,122 @@ kehillah_crisis_network.0002 = {
 			kehillah_aid_refuse_effect = { NEED = scope:kehillah_aid_need }
 		}
 		ai_chance = { base = 15 modifier = { add = 35 has_trait = greedy } }
+	}
+}
+
+# 2026-12-29 (Daniel): the other side of .0001. A week after a player's community
+# called for help, he learns who answered and how. One event for all of them:
+# several neighbours can answer on the same day. Nobody answered: no event.
+kehillah_crisis_network.0003 = {
+	type = character_event
+	title = kehillah_crisis_network.0003.t
+	desc = {
+		desc = kehillah_crisis_network.0003.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_net_favor exists = scope:kehillah_net_lord }
+				desc = kehillah_crisis_network.0003.favor
+			}
+			desc = kehillah_crisis_network.0003.none
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_net_us = { variable_list_size = { name = kehillah_crisis_helpers_gave value > 1 } } }
+				desc = kehillah_crisis_network.0003.gave_many
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_net_gave }
+				desc = kehillah_crisis_network.0003.gave
+			}
+			desc = kehillah_crisis_network.0003.none
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_net_us = { variable_list_size = { name = kehillah_crisis_helpers_spoke value > 1 } } }
+				desc = kehillah_crisis_network.0003.spoke_many
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_net_spoke }
+				desc = kehillah_crisis_network.0003.spoke
+			}
+			desc = kehillah_crisis_network.0003.none
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_net_us = { variable_list_size = { name = kehillah_crisis_helpers_prayed value > 1 } } }
+				desc = kehillah_crisis_network.0003.prayed_many
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_net_prayed }
+				desc = kehillah_crisis_network.0003.prayed
+			}
+			desc = kehillah_crisis_network.0003.none
+		}
+	}
+	theme = faith
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_net_first animation = personality_compassionate }
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_net_gave NOT = { scope:kehillah_net_gave = scope:kehillah_net_first } }
+		character = scope:kehillah_net_gave
+	}
+	lower_center_portrait = {
+		trigger = { exists = scope:kehillah_net_spoke NOT = { scope:kehillah_net_spoke = scope:kehillah_net_first } }
+		character = scope:kehillah_net_spoke
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_net_prayed NOT = { scope:kehillah_net_prayed = scope:kehillah_net_first } }
+		character = scope:kehillah_net_prayed
+	}
+	trigger = {
+		government_has_flag = government_is_kehillah
+		primary_title = {
+			OR = {
+				any_in_list = { variable = kehillah_crisis_helpers_favor exists = holder }
+				any_in_list = { variable = kehillah_crisis_helpers_gave exists = holder }
+				any_in_list = { variable = kehillah_crisis_helpers_spoke exists = holder }
+				any_in_list = { variable = kehillah_crisis_helpers_prayed exists = holder }
+			}
+		}
+	}
+	immediate = {
+		hidden_effect = {
+			primary_title = {
+				save_scope_as = kehillah_net_us
+				kehillah_crisis_pick_helper_effect = { KIND = favor }
+				kehillah_crisis_pick_helper_effect = { KIND = gave }
+				kehillah_crisis_pick_helper_effect = { KIND = spoke }
+				kehillah_crisis_pick_helper_effect = { KIND = prayed }
+				var:kehillah_crisis_helpers_lord ?= { save_scope_as = kehillah_net_lord }
+			}
+			if = { limit = { exists = scope:kehillah_net_favor } scope:kehillah_net_favor = { save_scope_as = kehillah_net_first } }
+			else_if = { limit = { exists = scope:kehillah_net_gave } scope:kehillah_net_gave = { save_scope_as = kehillah_net_first } }
+			else_if = { limit = { exists = scope:kehillah_net_spoke } scope:kehillah_net_spoke = { save_scope_as = kehillah_net_first } }
+			else = { scope:kehillah_net_prayed ?= { save_scope_as = kehillah_net_first } }
+		}
+		# What it came to. Both are already counted; these lines only say so.
+		if = {
+			limit = { scope:kehillah_net_us.var:kehillah_crisis_helpers_gold ?= { this > 0 } }
+			custom_tooltip = kehillah_crisis_network.0003.gold_tt
+		}
+		if = {
+			limit = { scope:kehillah_net_us.var:kehillah_crisis_helpers_points ?= { this >= kehillah_crisis_ev_large } }
+			custom_tooltip = kehillah_crisis_network.0003.large_tt
+		}
+		else_if = {
+			limit = { scope:kehillah_net_us.var:kehillah_crisis_helpers_points ?= { this >= kehillah_crisis_ev_medium } }
+			custom_tooltip = kehillah_crisis_network.0003.moderate_tt
+		}
+		else_if = {
+			limit = { scope:kehillah_net_us.var:kehillah_crisis_helpers_points ?= { this > 0 } }
+			custom_tooltip = kehillah_crisis_network.0003.small_tt
+		}
+	}
+	option = {
+		name = kehillah_crisis_network.0003.a
+		kehillah_crisis_thank_helpers_effect = { KIND = favor }
+		kehillah_crisis_thank_helpers_effect = { KIND = gave }
+		kehillah_crisis_thank_helpers_effect = { KIND = spoke }
+		kehillah_crisis_thank_helpers_effect = { KIND = prayed }
 	}
 }
