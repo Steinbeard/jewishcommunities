@@ -43,6 +43,11 @@ The scene, then one of three lines for ability, then one line for character.
 - **After Daniel's first look, 2026-12-29:** Two Knocks was replaced. Options are at most 58 characters, a name counted
   as eight, because longer ones shrink or are cut. The neighbor may now be a council member or a newcomer; at Troyes
   the old rule found nobody, so six of the eight could not have been drawn. A settled householder is still preferred.
+- **Rewritten for clarity the same day (Daniel):** authentic, but clear to someone who knows no Jewish or medieval
+  customs. The text says what each person's job is, spells out cause and effect (which way the wind blows, and at
+  whose house), and customs have a hover note: a concept where one exists, else `KEHILLAH_GLOSS_*` in
+  `kehillah_post_l_english.yml`. The debtor in The Cloak is always a man, because a widow's garment may not be
+  taken as security (Deuteronomy 24:17).
 - **The Judge, the Donkey and the Pot was replaced** the same day: Jews have Hebrew in common, so a Jewish merchant needs no
   Dragoman. The new merchant takes his people and faith from an independent court within diplomatic range.
 - **Knocking on the synagogue door** before opening it, to warn the dead who pray there, is reported by Trachtenberg,
