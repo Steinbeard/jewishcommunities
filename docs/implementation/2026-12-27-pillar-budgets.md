@@ -18,21 +18,27 @@ Daniel, from play: 10% and 20% of the income showed the same cost and effect in 
 - The Affluence row pays mostly carers, who bring 3 Affluence each. Its raise now does little through them; it does more through a banker or a factor (about 30 each) and by easing the hardship of families without work.
 - Opinion of the well paid: +2 at double and +4 at triple (was +10 and +20). The bad opinions stay at -10 and -25.
 
+**Same day, third round:** "I feel like all rewards for each pillar should be boosted by that pillars budget." This replaces the rule just above, which lifted only the row's own posts: 11 of the 96 jobs that bring Affluence.
+
+- A raised budget now lifts its pillar from **every** job, whoever pays the worker, tradespeople too: +50% at double, +100% at triple. Gold and care are never lifted.
+- It must have someone to pay. One that paid nobody last quarter costs nothing, so it lifts nothing.
+- What it costs has not changed: only its own people are paid more. So it is cheap for what it gives, above all Affluence in a town with many trades. To watch in play.
+
 ## How vanilla does it
 A ruler with a treasury gives shares of its income to budgets. Passing a budget fixes a rate for each person it pays, so more people later cost more. The money goes to vassals and ministers, and their opinion follows it. A community has no vassals or ministers, so vanilla's laws paid nobody here. These budgets work the same way, but pay the people a community does have.
 
 ## What there is now
 | Budget | Whom it pays | Paid above the usual |
 |---|---|---|
-| Affluence | posts of care, banking and trade, craft and husbandry; families without work | the posts bring more Affluence; families feel up to half less of their hardship |
-| Stability | the court and Kahal, inspectors, envoys, the watch | the posts bring more Stability |
-| Greatness | teachers, preachers, poets, scribes, the library; a stipend for yeshiva students | the posts bring more Greatness; up to +10 on the chance of a travelling student each quarter |
+| Affluence | posts of care, banking and trade, craft and husbandry; families without work | every job brings more Affluence; families feel up to half less of their hardship |
+| Stability | the court and Kahal, inspectors, envoys, the watch | every job brings more Stability |
+| Greatness | teachers, preachers, poets, scribes, the library; a stipend for yeshiva students | every job brings more Greatness; up to +10 on the chance of a travelling student each quarter |
 
 Tradespeople live from their trade and are not paid from any budget.
 
 - **Setting one.** Half, the usual, double or triple pay. What a budget does not use stays in the chest.
 - **The usual pay** is what everyone got before: 0.015 gold a month for each post, and the relief that ma'aser does not cover. A community that sets nothing pays exactly that.
-- **The work.** Posts paid less work worse (down to half). Posts paid more bring up to twice the budget's own pillar, and no more of anything else. It follows what was really paid last quarter, not what was promised.
+- **The work.** Posts paid less work worse (down to half). A raised budget lifts its own pillar from every job, up to twice. It follows what was really paid last quarter, not what was promised.
 - **Opinion of the leader,** renewed each quarter: +4 from 3 times the usual, +2 from 1.5 times, −10 under 0.9, −25 under half. Families and students only have the good ones.
 - **Relief reaches people.** It used to leave the chest and vanish. It is now shared between the families without work. With none, it stays in the chest.
 - **Once a year.** After a quarter the chest could not pay in full, a budget may be cut at any time.

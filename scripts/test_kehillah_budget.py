@@ -149,8 +149,8 @@ class Budget(unittest.TestCase):
             for p in PILLARS:
                 tip = re.search(rf'kehillah_budget_{p}_{key}_tt:0 (.*)', loc)[1]
                 more = round(100 * (s.number(f'kehillah_budget_{p}_zeal_value') - 1))
-                self.assertIn(f'{p.title()} from their posts: +{more}%#!', tip)
-                self.assertIn(f'opinion of you: +{budget.OPINION[key]}#!', tip)
+                self.assertIn(f'{p.title()} from every job: +{more}%#!', tip)
+                self.assertIn(f'from those it pays: +{budget.OPINION[key]}#!', tip)
             relief = s.number('kehillah_in_prosperity_relief_value') / 40
             self.assertIn(f'less, by {round(100 * relief)}%', re.search(rf'kehillah_budget_affluence_{key}_tt:0 (.*)', loc)[1])
 
@@ -203,12 +203,24 @@ class Budget(unittest.TestCase):
                 continue
             p = budget.budget_of(role)
             self.assertIn(f'kehillah_budget_{p}_work_value', aptitude)
-            # Better pay raises this budget's own pillar and no other.
+
+    def test_a_raised_budget_lifts_its_pillar_from_every_job_and_nothing_else(self):
+        import kehillah_employment as jobs
+        lifted = dict.fromkeys(PILLARS, 0)
+        for role in jobs.ROLES:
             for term in ('gold', 'affluence', 'greatness', 'stability', 'care'):
-                text = body(JOBS, f'kehillah_employment_{k}_{term}_value')
-                self.assertEqual('_zeal_value' in text, term == p, (k, term))
-                if term == p:
-                    self.assertIn(f'kehillah_budget_{p}_zeal_value', text)
+                text = body(JOBS, f"kehillah_employment_{role['id']}_{term}_value")
+                brings = term in PILLARS and bool(role[term] or (term == 'affluence' and jobs.earns(role)))
+                self.assertEqual(re.findall(r'kehillah_budget_(\w+)_zeal_value', text), [term] * brings, (role['id'], term))
+                if brings:
+                    lifted[term] += 1
+        self.assertGreater(lifted['affluence'], 90)
+        self.assertGreater(min(lifted.values()), 20)
+
+    def test_a_raised_budget_that_pays_nobody_lifts_nothing(self):
+        posts = body(EFFECTS, 'kehillah_budget_pay_posts_effect')
+        self.assertIn('kehillah_budget_$PILLAR$_people_value < 1', posts)
+        self.assertLess(posts.index('set_variable = { name = ke_em_rate value = 1 }'), posts.index('_paid value ='))
 
     def test_what_leaves_the_chest_arrives_in_a_purse(self):
         posts = body(EFFECTS, 'kehillah_budget_pay_posts_effect')

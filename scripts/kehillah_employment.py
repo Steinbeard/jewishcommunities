@@ -641,9 +641,6 @@ effect = {
             body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
                     f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
                     f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
-            if base and not earns(role) and term == budget_of(role):
-                # Paid above the usual, a post brings more of its own budget's pillar only (Daniel, 2026-12-29).
-                body = body[:-1] + f'multiply = {{ value = kehillah_budget_{budget_of(role)}_zeal_value desc = kehillah_wp_bd_good_pay }}\n}}'
             if term == 'gold' and earns(role):
                 # 2026-12-24 (pillars step 2): good and bad business, and a trade that found
                 # new buyers (kehillah_earnings_values.txt). One look at the leader's title.
@@ -657,6 +654,11 @@ effect = {
                 # experience and its supplies all count (gold already carries quality).
                 base = 1
                 body = (f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }}')
+            if term in BUDGET_PILLARS and base:
+                # A raised budget lifts its own pillar from every job, whoever pays the worker
+                # (Daniel, 2026-12-29).
+                body += (f'\nif = {{ limit = {{ kehillah_budget_{term}_paid_value > 1 }} '
+                         f'multiply = {{ value = kehillah_budget_{term}_zeal_value desc = kehillah_wp_bd_good_pay }} }}')
             name = f'kehillah_employment_{k}_{term}_value'
             values += block(name, body)
             if scalar or base:

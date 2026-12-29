@@ -727,7 +727,7 @@ def build(roles):
         'kehillah_wp_bd_diligent': '$trait_diligent$',
         'kehillah_wp_bd_supplies': 'Supplies',
         'kehillah_wp_bd_productivity': 'Wages paid last quarter',
-        'kehillah_wp_bd_good_pay': 'Paid above the usual',
+        'kehillah_wp_bd_good_pay': 'Raised budget',
         'kehillah_wp_bd_local_custom': 'Local customers',
         'kehillah_wp_bd_effectiveness': 'Work effectiveness',
         'kehillah_wp_bd_times': 'Good or bad business',

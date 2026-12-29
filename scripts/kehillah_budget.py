@@ -144,8 +144,8 @@ kehillah_budget_{p}_rate_value = {{
 kehillah_budget_{p}_paid_value = {{
 {title_var(f'kehillah_budget_{p}_paid', 1)}}}
 # What the pay does to the work. Below the usual it lowers the aptitude, by
-# half at most, as unpaid wages always have; above it, what the post brings
-# of this pillar, and of no other, grows, up to double.
+# half at most, as unpaid wages always have; above it, what every
+# job in the community brings of this pillar grows, up to double.
 kehillah_budget_{p}_work_value = {{
 	value = kehillah_budget_{p}_paid_value
 	multiply = 0.5
@@ -416,8 +416,8 @@ def localization():
             f"{sv(f'kehillah_budget_{p}_people_value', '0')} paid, {sv(f'kehillah_budget_{p}_rate_value', '1')}× usual")
         # What more and less pay do; the Gabbai's event shows them too.
         for name, sign, work, opinion, extra in (
-                ('more', 'P', f'The {p.title()} their posts bring grows', 'They think better of you', ABOVE[p]),
-                ('less', 'N', 'They work worse, and their posts bring less of everything', 'They think worse of you', BELOW[p])):
+                ('more', 'P', f'Every job brings more {p.title()}', 'Those it pays think better of you', ABOVE[p]),
+                ('less', 'N', 'Those it pays work worse, and their posts bring less of everything', 'They think worse of you', BELOW[p])):
             loc[f'kehillah_budget_{p}_{name}_effects'] = '\\n'.join(
                 f'$EFFECT_LIST_BULLET$ #{sign} {line}#!' for line in (work, opinion, extra) if line)
         loc[f'kehillah_budget_{p}_row_tt'] = (
@@ -425,13 +425,13 @@ def localization():
             f"One post: {sv(f'kehillah_budget_{p}_wage_value', '3')} [gold_i] a month\\n"
             f"Paid last quarter: {sv(f'kehillah_budget_{p}_paid_value', '2')} times the usual\\n\\n"
             f'More than the usual pay:\\n$kehillah_budget_{p}_more_effects$\\nLess:\\n$kehillah_budget_{p}_less_effects$'
-            f'\\n\\n#weak Better pay raises only {p.title()}. Whatever else these posts bring stays the same.#!')
+            f'\\n\\n#weak Better pay raises {p.title()} only, and only while this budget has someone to pay.#!')
         for key, _, rate in LEVELS:
             head = {'half': 'half pay', 'usual': 'the usual pay'}.get(key, f'{key} pay')
             does = {'half': f'$kehillah_budget_{p}_less_effects$\\n', 'usual': ''}.get(key)
             if does is None:
                 more = 100 * (rate - 1) // (MAX_RATE - 1)
-                lines = [f'{p.title()} from their posts: +{more}%', f'Their opinion of you: +{OPINION[key]}']
+                lines = [f'{p.title()} from every job: +{more}%', f'Opinion of you, from those it pays: +{OPINION[key]}']
                 if ABOVE[p]:
                     lines.append(ABOVE[p].replace('by up to half', f'by {more // 2}%'))
                 does = ''.join(f'$EFFECT_LIST_BULLET$ #P {line}#!\\n' for line in lines)
