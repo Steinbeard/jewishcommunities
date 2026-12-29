@@ -523,6 +523,21 @@ properly." The rule for the build: citations, sermons and study read a book only
 generic fields (form, size, text, way, topics, standing, readers). Nothing may test whether a book
 is historical or custom, or name an authored slot directly.
 
+## 14. One Talmud track per tenet (Daniel, 2026-12-29)
+
+**Status:** Built 2026-12-29. Replaces the Scholarly Study line in section 3.
+
+Daniel: "Take Aggadah off. One Talmud track per tenet; Scholarly Study keeps Iyyun and Midrash."
+
+- Scholarly Study: Iyyun (and Midrash on Scripture).
+- Religious Law: Pesak.
+- Covenant Community: Aggadah.
+
+Minhag Ashkenaz and Minhag Bavli hold both Scholarly Study and Covenant Community, so their members
+keep Aggadah. It closes for someone who holds Scholarly Study without Covenant Community, by rite or
+personally, and has not learned it from a book or a teacher. Depth already reached is kept. A book or
+teacher that teaches Aggadah now offers Covenant Community only.
+
 ## Verification
 
 Read from source on 2026-12-20: `scripts/kehillah_reading_traditions.py` (families, base readings,

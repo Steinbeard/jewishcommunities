@@ -81,7 +81,8 @@ OPPOSES = {"toric": ("midrash", "aggadah"), "samaritan": ("midrash", "aggadah")}
 FAVOURED_BY = {
     "midrash": ("tenet_kehillah_scholarly_study",), "iyyun": ("tenet_kehillah_scholarly_study",),
     # 2026-12-21 (addendum 12): Covenant Community favours Aggadah, now that Homiletics is gone.
-    "aggadah": ("tenet_kehillah_scholarly_study", "tenet_kehillah_covenant_community"),
+    # 2026-12-29 (Daniel): it alone does; one Talmud track per tenet (addendum 14).
+    "aggadah": ("tenet_kehillah_covenant_community",),
     "pshat": ("tenet_literalism",),
     "pesak": ("tenet_religious_legal_pronouncements",), "tradition": ("tenet_religious_legal_pronouncements",),
     "remez": ("tenet_kehillah_hokhmah",), "philosophy": ("tenet_kehillah_hokhmah",),
