@@ -1,6 +1,6 @@
 # A ruler and his Jews: the tallage and the pressures
 
-**Status:** approved in outline by Daniel, 2026-12-28 ("your proposed 1-4"). Items 1 and 2 are built (the price of expulsion shown first, `fd95167e`; decree fines paid to the ruler, `1e040fe0`). This is the short spec for items 3 and 4, to be built in its smallest playable form. It builds on [realm-wide crises](2026-12-28-realm-wide-crises.md) and the inventory in the build agent's report of the same day.
+**Status:** items 1 and 2 are built (the price of expulsion shown first, `fd95167e`; decree fines paid to the ruler, `1e040fe0`). **The tallage (section 3) is dropped** (Daniel, 2026-12-28: "I don't think we need to build that new tallage system now. The ruler already gets tribute through his charters"). The pressure events (section 4) are a proposal, not built. Builds on [realm-wide crises](2026-12-28-realm-wide-crises.md).
 
 ## The aim
 
@@ -44,7 +44,7 @@ Events to a player ruler who hosts Jewish communities, each from a real characte
 
 ## Smallest playable version
 
-The tallage as an interaction with its community event, and the first two pressure events (the chaplain, the indebted vassal). The other two follow once these have been played.
+The first two pressure events (the chaplain, the indebted vassal), if Daniel wants them. No tallage.
 
 ## Not in this spec
 
