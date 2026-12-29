@@ -92,6 +92,19 @@ built; for how the sefarim study system should work, the Claude doc above wins.
   committing to `master` directly — that's deliberate, not a mistake to "fix" back to direct
   commits.
 
+## Temporary files: keep them off C: (Daniel, 2026-12-29)
+
+A full copy of this mod is 1.1 GB, and agents had left more than 40 GB of them in `%TEMP%`.
+
+- Test copies, exports, save backups, screenshots and other bulky temporary files go to
+  `E:\agent-scratch\<task-name>\`, not to the session scratchpad, `%TEMP%` or `/tmp`, which are on
+  C:. New worktrees go to `E:\agent-scratch\worktrees\<name>`, never next to this folder in `mod\`.
+- Copy the mod without its pictures and art sources (about 410 MB):
+  `git archive HEAD -- . ':(exclude)docs/testing' ':(exclude)docs/images' ':(exclude,glob)scripts/*_sources/**' | tar -xf - -C /e/agent-scratch/<task-name>`
+  Leave out `gfx` as well if the check doesn't need it. Reuse one copy instead of making another.
+- Delete your own copies when the check is done, before your final answer. Never delete another
+  session's folder without asking Daniel.
+
 ## Implementation approach
 
 1. Check ROADMAP.md for current phase and status before starting anything.
