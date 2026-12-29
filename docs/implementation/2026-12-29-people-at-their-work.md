@@ -84,7 +84,7 @@ Clear to a reader who knows no Jewish or medieval customs, as above. New hover n
   added (`kehillah_days_letter_repaid`), else forged and lost. Read well by the Gabbai, it is real and repaid.
 - **A Stranger Asks to Join Us (.0024):** he converts and joins us only if the secret is kept.
 - **The Physician Is Sent For (.0030):** the keeper of the hospice is sent for when there is no Rofe.
-- `.0004`, `.0017` and `.0030` are still out of the pool (contracts, 2026-12-24).
+- `.0004`, `.0017` and `.0030` are back in the pool (Daniel, 2026-12-29), beside the contracts that replaced them on 2026-12-24.
 - Hover notes no longer say "in this game" or "in this mod"; the mikvah's says that a pool filled with buckets does not count.
 
 xTiger-clean, not played.

@@ -796,7 +796,7 @@ Restoring the Sanhedrin took the assent of seven rabbis. **Since 2026-12-27** it
   the last goal can come with the first ruling.
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
-- A Due at the Gate and The Count of the Households gave way to the contract board (2026-12-24).
+- A Due at the Gate and The Count of the Households gave way to the contract board (2026-12-24). Back in the pool, rewritten, 2026-12-29 (Daniel), with The Physician Is Sent For.
 
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
