@@ -435,7 +435,9 @@ Add three tables to `scripts/kehillah_library_catalog.py`, beside `SEDARIM`. The
 
 - **`TOPICS`:** an ordered list of `(id, domain, orders)`, following section 2.
 - **`DOMAINS`:** the 8 domain ids, for loc and the coverage report.
-- **`CASE_TOPICS`:** `{case_number: (primary, secondary_or_None)}`, following section 3.
+- **`CASE_TOPICS`:** `{case_number: (primary, secondary_or_None)}`, following section 3. Since 2026-12-29 each
+  answer of the forty rewritten cases has a topic of its own and the case's topics, one to three, are made from
+  them: [answer topics](../implementation/2026-12-29-bet-din-answer-topics-and-sway.md).
 
 Future `kehillah_wire_docket_batch*.py` scripts add a line to `CASE_TOPICS`, not a pick line.
 

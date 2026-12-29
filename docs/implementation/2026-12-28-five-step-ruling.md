@@ -1,5 +1,7 @@
 **Status: BUILT BY READING ONLY, 2026-12-28. Not linted, not played.** Daniel's decision ("change the bet din point impact to that more gradual scale"): a Bet Din ruling has five strengths, not three. Changes phases 3 and 6 of [the ruling rework](2026-12-22-bet-din-ruling-rework-plan.md) (the docket's points and the scaling of gains and costs) and the relief amounts of [the court's pressure](../spec/2026-11-29-court-pressure-and-population.md).
 
+2026-12-29: a judge who persuades now sways the later ones, so strong and excellent rulings come a little oftener ([numbers](2026-12-29-bet-din-answer-topics-and-sway.md#the-sway)).
+
 # A ruling in five steps
 
 ## What a player sees
