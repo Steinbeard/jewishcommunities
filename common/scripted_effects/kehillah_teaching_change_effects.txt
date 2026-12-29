@@ -71,11 +71,8 @@ kehillah_rite_teaching_changed_effect = {
 			government_has_flag = government_is_kehillah
 			domicile.domicile_location.county.holder.top_liege.rite ?= scope:kehillah_teaching_rite
 		}
-		send_interface_message = {
-			type = msg_kehillah_news_faith
-			title = kehillah_news_teaching_t
-			desc = kehillah_news_teaching_d
-		}
+		# 2026-12-28 (Daniel): an event, not a line in the feed.
+		trigger_event = kehillah_teaching_news.0001
 	}
 }
 
@@ -114,6 +111,29 @@ kehillah_rite_teaching_yearly_effect = {
 			kehillah_rite_teaching_stricter_effect = yes
 			kehillah_rite_teaching_changed_effect = yes
 			debug_log = "KEHILLAH_TEACHING: a hostile head hardened his rite's teaching"
+		}
+	}
+	# The other way, and likelier (Daniel: a hostile outlook is the harder to undo): a
+	# head who is well-disposed or protective may soften a strict or exclusionary teaching.
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_teaching_change_cooldown }
+			exists = head_of_rite
+			NOT = { faith.religion = religion:judaism_religion }
+			head_of_rite = {
+				is_ai = yes
+				kehillah_outlook_band_value >= 1
+				OR = {
+					kehillah_teaching_strict_trigger = yes
+					kehillah_teaching_exclusionary_trigger = yes
+				}
+			}
+		}
+		random = {
+			chance = head_of_rite.kehillah_teaching_head_softens_chance_value
+			kehillah_rite_teaching_gentler_effect = yes
+			kehillah_rite_teaching_changed_effect = yes
+			debug_log = "KEHILLAH_TEACHING: a well-disposed head softened his rite's teaching"
 		}
 	}
 }

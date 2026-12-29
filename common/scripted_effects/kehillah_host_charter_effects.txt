@@ -976,40 +976,24 @@ kehillah_refresh_charter_state_cache_effect = {
 		# for a better charter, bad for a worse one, neutral for a mixed one.
 		if = {
 			limit = { is_ai = no }
-			if = {
-				limit = { primary_title = { var:kehillah_charter_change_direction > 0 } }
-				send_interface_message = {
-					type = msg_kehillah_news_law_good
-					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_revised_d
-					left_icon = domicile.domicile_location.county.holder.top_liege
-				}
-			}
-			else_if = {
-				limit = { primary_title = { var:kehillah_charter_change_direction < 0 } }
-				send_interface_message = {
-					type = msg_kehillah_news_law_bad
-					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_revised_d
-					left_icon = domicile.domicile_location.county.holder.top_liege
-				}
-			}
-			else = {
-				send_interface_message = {
-					type = msg_kehillah_news_law
-					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_revised_d
-					left_icon = domicile.domicile_location.county.holder.top_liege
-				}
-			}
+			# 2026-12-28 (Daniel): an event, not a line in the feed. Its text reads the
+			# direction and the reason, so the event clears them when it closes.
+			primary_title = { set_variable = { name = kehillah_charter_news_open value = yes days = 30 } }
+			trigger_event = kehillah_charter_news.0001
 		}
-		primary_title = { remove_variable = kehillah_charter_change_direction }
+		if = {
+			limit = { NOT = { primary_title = { has_variable = kehillah_charter_news_open } } }
+			primary_title = { remove_variable = kehillah_charter_change_direction }
+		}
 	}
 	# 2026-11-23: a reason belongs to the one revision it explains. The
 	# contract changes at once, so this read is the one that reported it.
-	primary_title = {
-		remove_variable = kehillah_charter_change_reason
-		remove_variable = kehillah_charter_change_good
+	if = {
+		limit = { NOT = { primary_title = { has_variable = kehillah_charter_news_open } } }
+		primary_title = {
+			remove_variable = kehillah_charter_change_reason
+			remove_variable = kehillah_charter_change_good
+		}
 	}
 	# 2026-11-09: in Iberia, a better or worse charter moves the struggle.
 	kehillah_iberia_charter_change_effect = yes

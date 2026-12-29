@@ -1,0 +1,66 @@
+﻿# =====================================================================
+# The host's charter and his rite's teaching, told to the community's own
+# player as events (Daniel, 2026-12-28: "it should be an event telling them
+# that their host's faith policy changed", "and maybe events whenever their
+# host's charters change as well"). Both were lines in the feed before.
+# =====================================================================
+
+namespace = kehillah_charter_news
+
+# Scope: the Kehillah leader, from the charter read that found a change
+# (kehillah_host_charter_effects.txt). The text reads the title's direction and
+# reason variables, so they are cleared here, when the window closes.
+kehillah_charter_news.0001 = {
+	type = character_event
+	title = kehillah_news_charter_t
+	desc = kehillah_news_charter_revised_d
+	theme = realm
+	left_portrait = {
+		character = scope:kehillah_news_host
+		triggered_animation = {
+			trigger = { primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction > 0 } }
+			animation = personality_honorable
+		}
+		triggered_animation = {
+			trigger = { primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction < 0 } }
+			animation = disapproval
+		}
+		animation = personality_rational
+	}
+
+	immediate = {
+		save_scope_as = kehillah_news_leader
+		primary_title = { save_scope_as = kehillah_news_title }
+		if = {
+			limit = { NOT = { exists = scope:kehillah_news_host } }
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_news_host }
+		}
+	}
+
+	option = {
+		name = kehillah_charter_news.0001.better
+		trigger = { primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction > 0 } }
+	}
+	option = {
+		name = kehillah_charter_news.0001.worse
+		trigger = { primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction < 0 } }
+	}
+	option = {
+		name = kehillah_charter_news.0001.mixed
+		trigger = {
+			NOR = {
+				primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction > 0 }
+				primary_title ?= { has_variable = kehillah_charter_change_direction var:kehillah_charter_change_direction < 0 }
+			}
+		}
+	}
+
+	after = {
+		primary_title ?= {
+			remove_variable = kehillah_charter_news_open
+			remove_variable = kehillah_charter_change_direction
+			remove_variable = kehillah_charter_change_reason
+			remove_variable = kehillah_charter_change_good
+		}
+	}
+}
