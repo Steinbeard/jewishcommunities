@@ -65,3 +65,11 @@ The faith's incident pressure already fades by 35% a year (`kehillah_faith_press
 - [ ] `event kehillah_outlook_debug.3` while a host is coming: the log says the rising does nothing, and no news comes.
 - [ ] A struck community whose Recovery fails: Stability loses no more than 250 in all.
 - [ ] Soak: count `KEHILLAH_AI_TRY`, `Spared phase entered`, `Armed host phase entered`, `kehillah_attack_rest`, and communities dissolved, by decade.
+
+## Addendum, 2026-12-29: first thirty-year run on this build
+
+Run on `fe86b235`, 1066 to May 1096 (one run; run of 28 Dec in brackets): crises begun 31 (68), hosts formed 13 (68), broke in 9 (48), communities lost 4 (22), founded 4 (10). 17 crises calmed before a host formed. Computer communities answered the unrest 32 times of 48; refuge with the lord 7 of 11.
+
+One gap found and closed: a host that was beaten off left no rest, so Tudela and Saragossa each saw a host ten weeks apart under one ruler. `kehillah_mob_dispersed_effect` now sets the same mark as a break-in.
+
+Still open: growth is flat (4 founded, 4 lost; invitations dry up after the first decade), and two of the four lost were prominent (Fustat and Jerusalem, both by expulsion after an attack). The new news of an attack and the debug events have not been seen on screen.
