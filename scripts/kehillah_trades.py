@@ -46,6 +46,32 @@ def annex_keys(t):
     return [f"kehillah_trade_{t['key']}_0{i + 1}" for i in range(len(t["income"]))]
 
 
+def card_lines(t, i):
+    """What the building's card says under its posts: the goods it buys and sells,
+    or what a builder does for the Quarter. Texts, written by hand:
+    localization/english/kehillah_domicile_parameters_l_english.yml."""
+    lines = [f"kehillah_needs_{good.split('_', 2)[2]}" for good, _ in t.get("inputs", [])]
+    if "output" in t:
+        lines.append(f"kehillah_produces_{t['output']}")
+    if "domicile_build_speed" in t.get("employer", {}):
+        lines.append("kehillah_speeds_quarter_building")
+    if "domicile_build_gold_cost" in t.get("employer", {}):
+        lines.append("kehillah_cheapens_quarter_building")
+    return lines
+
+
+def own_good_modifier(t, i):
+    """2026-11-25 (Daniel): our own good fetches more on our Profit Routes."""
+    if "output" not in t:
+        return ""
+    return f"\tcharacter_modifier = {{\n\t\ttrade_good_{t['output']}_sell_price_mult = {0.02 * (i + 1):g}\n\t}}\n\n"
+
+
+def annex_icon(t):
+    """The dark glyph the Quarter's window tints (scripts/kehillah_quarter_icons.py)."""
+    return f"gfx/interface/icons/domicile_building/kehillah_trade_{t['key']}.dds"
+
+
 def icon(t):
     return f"gfx/interface/icons/kehillah_professions/kehillah_profession_{t['key']}.dds"
 
@@ -71,6 +97,7 @@ def annex(t, i):
         construct = (f"custom_tooltip = {{\n\t\t\ttext = kehillah_requires_{tier2[9:-3]}_02_tt\n"
                      f"\t\t\tdomicile ?= {{ has_domicile_building_or_higher = {tier2} }}\n\t\t}}")
     potential = f"\tcan_construct_potential = {{\n\t\t{gate(t)}\n\t}}\n" if gate(t) else ""
+    lines = "".join(f"\t\t{line} = yes\n" for line in card_lines(t, i))
     return f"""{keys[i]} = {{
 	slot_type = internal
 	construction_time = {120 if i == 0 else 180}
@@ -82,20 +109,20 @@ def annex(t, i):
 	}}
 
 	cost = {{
-		treasury_or_gold = kehillah_internal_cost_{i + 1}
+		treasury_or_gold = kehillah_specialisation_cost_{i + 1}
 	}}
 
 	parameters = {{
 		kehillah_roles__{t['key']} = yes
-	}}
+{lines}	}}
 
-	ai_value = {{
+{own_good_modifier(t, i)}	ai_value = {{
 		value = 5
 		add = kehillah_ai_new_posts_bonus_value
 	}}
 
 	asset = {{
-		icon = "{icon(t)}"
+		icon = "{annex_icon(t)}"
 		texture = "gfx/interface/window_domiciles/merchant_company_production_district_western.dds"
 		intersectionmask_texture = "gfx/interface/window_domiciles/merchant_company_production_district_western_mask.png"
 	}}
@@ -175,28 +202,39 @@ def triggers():
     out += "# docs/spec/2026-12-01-community-economy-goods.md section 9.\n"
     for name, regions in REGIONS.items():
         params = " ".join(f"R{i + 1} = {r}" for i, r in enumerate(regions))
-        out += f"kehillah_trade_{name}_trigger = {{\n\tkehillah_quarter_in_regions_trigger = {{ {params} }}\n}}\n"
+        test = f"kehillah_quarter_in_regions_trigger = {{ {params} }}"
+        if name != "iberia_maghreb":  # that one only chooses a specialist, so a rebuild does not need it
+            test = f"OR = {{\n\t\t# A rebuild: what stood here stands again (2026-12-27).\n\t\thas_global_variable = kehillah_quarter_seeding\n\t\t{test}\n\t}}"
+        out += f"kehillah_trade_{name}_trigger = {{\n\t{test}\n}}\n"
     out += """# Producers make only what the county itself can produce (vanilla's
 # county_potential_trade_goods); a local surplus never blocks them.
 kehillah_trade_county_can_produce_trigger = {
-	domicile ?= { domicile_location ?= { county ?= { has_potential_for_trade_good = trade_good_type:$GOOD$ } } }
+	OR = {
+		# A rebuild: what stood here stands again (2026-12-27).
+		has_global_variable = kehillah_quarter_seeding
+		domicile ?= { domicile_location ?= { county ?= { has_potential_for_trade_good = trade_good_type:$GOOD$ } } }
+	}
 }
 # Building trades closed to Jews by Latin guilds: open under an Islamic host
 # who at least tolerates Jews, or a Christian host who favours them.
 kehillah_trade_islamic_or_favored_trigger = {
-	domicile ?= {
-		domicile_location ?= {
-			county ?= {
-				holder ?= {
-					top_liege ?= {
-						OR = {
-							AND = {
-								religion = religion:islam_religion
-								primary_title ?= { kehillah_jewish_settlement_policy_allowed_trigger = yes }
-							}
-							AND = {
-								religion = religion:christianity_religion
-								primary_title ?= { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
+	OR = {
+		# A rebuild: what stood here stands again (2026-12-27).
+		has_global_variable = kehillah_quarter_seeding
+		domicile ?= {
+			domicile_location ?= {
+				county ?= {
+					holder ?= {
+						top_liege ?= {
+							OR = {
+								AND = {
+									religion = religion:islam_religion
+									primary_title ?= { kehillah_jewish_settlement_policy_allowed_trigger = yes }
+								}
+								AND = {
+									religion = religion:christianity_religion
+									primary_title ?= { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
+								}
 							}
 						}
 					}

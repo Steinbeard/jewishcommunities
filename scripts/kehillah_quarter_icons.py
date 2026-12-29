@@ -302,6 +302,177 @@ def trade_apothecaries():
     return im
 
 
+# The annexes of scripts/kehillah_trades_catalog.json (2026-12-29). The window
+# tints a dark glyph; the posts' own gold ones showed white beside the others.
+
+def trade_orchard():
+    im, d = canvas()
+    d.ellipse(R(18, 40, 70, 112), fill=INK)                        # an apple, two lobes
+    d.ellipse(R(54, 40, 106, 112), fill=INK)
+    d.polygon(P((58, 46), (64, 16), (72, 18), (67, 46)), fill=INK)  # stalk
+    d.polygon(P((70, 32), (84, 14), (108, 12), (98, 30), (82, 36)), fill=INK)  # leaf
+    d.arc(R(28, 52, 64, 100), 150, 230, fill=CUT, width=round(4 * S))
+    return im
+
+
+def trade_olive_press():
+    im, d = canvas()
+    d.rectangle(R(10, 92, 114, 112), fill=INK)                     # basin
+    d.rectangle(R(4, 84, 120, 91), fill=INK)
+    d.ellipse(R(34, 16, 98, 80), fill=INK)                         # millstone on edge
+    ring(d, 66, 48, 21, 3, CUT)
+    d.ellipse(R(59, 41, 73, 55), fill=CUT)
+    d.rectangle(R(6, 44, 70, 52), fill=INK)                        # its bar
+    return im
+
+
+def trade_beekeepers():
+    im, d = canvas()
+    for x0, y0, x1, y1 in ((44, 10, 80, 28), (31, 31, 93, 49), (21, 52, 103, 70), (15, 73, 109, 91), (15, 94, 109, 112)):
+        d.rounded_rectangle(R(x0, y0, x1, y1), radius=8 * S, fill=INK)  # coils of a straw skep
+    d.pieslice(R(48, 90, 76, 134), 180, 360, fill=CUT)              # its door
+    return im
+
+
+def trade_fishers():
+    im, d = canvas()
+    d.chord(R(4, 14, 96, 106), 25, 155, fill=INK)                   # two arcs make the body
+    d.chord(R(4, 36, 96, 128), 205, 335, fill=INK)
+    d.rectangle(R(24, 58, 80, 84), fill=INK)
+    d.polygon(P((78, 70), (118, 40), (108, 71), (118, 102)), fill=INK)  # tail
+    d.ellipse(R(20, 62, 28, 70), fill=CUT)
+    d.arc(R(14, 48, 44, 94), 290, 70, fill=CUT, width=round(3 * S))  # gill
+    return im
+
+
+def trade_dairy():
+    im, d = canvas()
+    d.polygon(P((8, 60), (92, 24), (116, 44), (116, 56)), fill=INK)  # a wedge of cheese
+    d.rectangle(R(8, 62, 116, 104), fill=INK)
+    for x, y, s in ((36, 82, 9), (68, 74, 6), (92, 88, 8)):
+        d.ellipse(R(x - s, y - s, x + s, y + s), fill=CUT)
+    return im
+
+
+def trade_spice_sellers():
+    im, d = canvas()
+    d.polygon(P((24, 58), (62, 16), (100, 58)), fill=INK)           # a heap of spice
+    d.rounded_rectangle(R(12, 60, 112, 72), radius=5 * S, fill=INK)  # the sack's rolled mouth
+    d.polygon(P((20, 75), (104, 75), (112, 100), (100, 114), (24, 114), (12, 100)), fill=INK)
+    for x, y in ((62, 32), (50, 46), (74, 46)):
+        d.ellipse(R(x - 3, y - 3, x + 3, y + 3), fill=CUT)
+    return im
+
+
+def trade_curtain_makers():
+    im, d = canvas()
+    d.rectangle(R(6, 14, 118, 21), fill=INK)                       # the rod
+    d.ellipse(R(0, 10, 14, 25), fill=INK)
+    d.ellipse(R(110, 10, 124, 25), fill=INK)
+    d.polygon(P((14, 25), (60, 25), (54, 58), (30, 78), (34, 112), (14, 112)), fill=INK)  # drawn aside
+    d.polygon(P((110, 25), (64, 25), (70, 58), (94, 78), (90, 112), (110, 112)), fill=INK)
+    d.line(R(14, 82, 34, 76), fill=CUT, width=4 * S)                # ties
+    d.line(R(110, 82, 90, 76), fill=CUT, width=4 * S)
+    for x in (30, 44, 80, 94):
+        d.line(R(x, 27, x, 52), fill=CUT, width=2 * S)              # folds
+    return im
+
+
+def trade_tailors():
+    im, d = canvas()
+    d.polygon(P((38, 12), (52, 12), (62, 22), (72, 12), (86, 12), (120, 44), (102, 62), (92, 52),
+                (92, 112), (32, 112), (32, 52), (22, 62), (4, 44)), fill=INK)  # a tunic
+    d.line(R(62, 24, 62, 58), fill=CUT, width=3 * S)
+    for y in (32, 42, 52):
+        d.line(R(56, y, 68, y), fill=CUT, width=2 * S)              # its lacing
+    d.line(R(34, 78, 90, 78), fill=CUT, width=4 * S)                # belt
+    return im
+
+
+def trade_shoemakers():
+    im, d = canvas()
+    d.polygon(P((26, 14), (66, 14), (66, 62), (98, 72), (114, 86), (114, 98), (22, 98)), fill=INK)  # a boot
+    d.rectangle(R(20, 102, 116, 110), fill=INK)                    # sole
+    d.rectangle(R(20, 102, 46, 116), fill=INK)                     # heel
+    d.line(R(26, 28, 66, 28), fill=CUT, width=3 * S)                # cuff
+    for y in (42, 52):
+        d.line(R(52, y, 66, y), fill=CUT, width=3 * S)
+    return im
+
+
+def trade_chandlers():
+    im, d = canvas()
+    d.rectangle(R(8, 12, 116, 20), fill=INK)                       # candles dipped on a rod
+    for x in (24, 49, 75, 100):
+        d.line(R(x, 18, x, 40), fill=INK, width=3 * S)
+        d.polygon(P((x - 5, 38), (x + 5, 38), (x + 9, 104), (x, 114), (x - 9, 104)), fill=INK)
+    return im
+
+
+def trade_parchment_makers():
+    im, d = canvas()
+    ring(d, 62, 62, 56, 8)                                         # a skin laced in a hoop
+    d.polygon(P((62, 26), (76, 32), (92, 32), (90, 52), (98, 64), (88, 78), (88, 94), (72, 92),
+                (62, 100), (52, 92), (36, 94), (36, 78), (26, 64), (34, 52), (32, 32), (48, 32)), fill=INK)
+    for a in range(0, 360, 45):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        d.line(R(62 + 30 * c, 62 + 30 * s, 62 + 52 * c, 62 + 52 * s), fill=INK, width=2 * S)
+    return im
+
+
+def trade_bookbinders():
+    im, d = canvas()
+    d.rounded_rectangle(R(22, 10, 102, 114), radius=6 * S, fill=INK)  # a bound book
+    d.line(R(38, 10, 38, 114), fill=CUT, width=3 * S)
+    for y in (30, 62, 94):
+        d.rectangle(R(16, y - 4, 36, y + 4), fill=INK)              # cords on the spine
+    d.polygon(P((70, 40), (86, 62), (70, 84), (54, 62)), fill=CUT)   # stamped cover
+    d.polygon(P((70, 50), (79, 62), (70, 74), (61, 62)), fill=INK)
+    for y in (32, 82):
+        d.rectangle(R(100, y, 112, y + 10), fill=INK)               # clasps
+    return im
+
+
+def trade_soap_makers():
+    im, d = canvas()
+    for x0, y0 in ((8, 84), (64, 84), (36, 54)):                     # stacked cakes
+        d.rounded_rectangle(R(x0, y0, x0 + 52, y0 + 27), radius=5 * S, fill=INK)
+        d.rounded_rectangle(R(x0 + 12, y0 + 9, x0 + 40, y0 + 18), radius=3 * S, outline=CUT, width=2 * S)
+    ring(d, 50, 32, 12, 4)                                         # bubbles
+    ring(d, 78, 24, 16, 4)
+    ring(d, 98, 46, 7, 3)
+    return im
+
+
+def trade_metalsmiths():
+    im, d = canvas()
+    d.polygon(P((4, 46), (38, 46), (38, 40), (116, 40), (116, 52), (88, 68), (78, 88), (90, 100), (90, 112),
+                (34, 112), (34, 100), (46, 88), (44, 70), (24, 64)), fill=INK)  # an anvil
+    d.polygon(P((48, 30), (96, 12), (99, 19), (51, 37)), fill=INK)   # hammer over it
+    d.polygon(P((38, 18), (54, 12), (64, 36), (48, 40)), fill=INK)
+    return im
+
+
+def trade_carpenters():
+    im, d = canvas()
+    d.polygon(P((6, 62), (14, 50), (112, 20), (120, 46), (22, 96)), fill=INK)  # a saw
+    for i in range(9):
+        x, y = 24 + i * 10.6, 95 - i * 5.4
+        d.polygon(P((x, y - 2), (x + 10.6, y - 7.4), (x + 8, y + 6)), fill=INK)  # teeth
+    d.polygon(P((16, 68), (22, 60), (36, 56), (36, 74), (24, 82)), fill=CUT)  # grip
+    return im
+
+
+def trade_stonemasons():
+    im, d = canvas()
+    for x0, y0, x1, y1 in ((8, 90, 58, 112), (62, 90, 116, 112), (8, 64, 34, 86), (38, 64, 88, 86), (92, 64, 116, 86)):
+        d.rectangle(R(x0, y0, x1, y1), fill=INK)                    # courses of dressed stone
+    d.polygon(P((50, 60), (22, 34), (54, 22)), fill=INK)             # trowel
+    d.line(R(42, 32, 70, 22), fill=INK, width=5 * S)
+    d.polygon(P((68, 16), (108, 8), (110, 18), (71, 28)), fill=INK)
+    return im
+
+
 GLYPHS = {
     "synagogue": synagogue, "beit_midrash": beit_midrash, "kahal_house": kahal_house,
     "hekdesh": hekdesh, "kosher_market": kosher_market, "craft_row": craft_row,
@@ -311,6 +482,14 @@ GLYPHS = {
     "trade_goldsmiths": trade_goldsmiths, "trade_tanners": trade_tanners,
     "trade_glassmakers": trade_glassmakers, "trade_clothiers": trade_clothiers,
     "trade_apothecaries": trade_apothecaries,
+    "trade_orchard": trade_orchard, "trade_olive_press": trade_olive_press,
+    "trade_beekeepers": trade_beekeepers, "trade_fishers": trade_fishers,
+    "trade_dairy": trade_dairy, "trade_spice_sellers": trade_spice_sellers,
+    "trade_curtain_makers": trade_curtain_makers, "trade_tailors": trade_tailors,
+    "trade_shoemakers": trade_shoemakers, "trade_chandlers": trade_chandlers,
+    "trade_parchment_makers": trade_parchment_makers, "trade_bookbinders": trade_bookbinders,
+    "trade_soap_makers": trade_soap_makers, "trade_metalsmiths": trade_metalsmiths,
+    "trade_carpenters": trade_carpenters, "trade_stonemasons": trade_stonemasons,
 }
 
 
