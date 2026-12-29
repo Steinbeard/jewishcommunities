@@ -19,7 +19,12 @@ kehillah_decree_detail_trigger = {
 	primary_title ?= {
 		OR = {
 			var:kehillah_decree_situation ?= { var:kehillah_decree_$VAR$ ?= flag:$VALUE$ }
-			AND = { has_variable = kehillah_decree_bound var:kehillah_decree_bound = { var:kehillah_decree_$VAR$ ?= flag:$VALUE$ } }	# guarded 2026-12-28: ?= on an unset variable floods error.log
+			# trigger_if: in a tooltip an AND does not stop at has_variable (tester, 2026-12-28).
+			trigger_if = {
+				limit = { has_variable = kehillah_decree_bound }
+				var:kehillah_decree_bound = { var:kehillah_decree_$VAR$ ?= flag:$VALUE$ }
+			}
+			trigger_else = { always = no }
 		}
 	}
 }
@@ -37,7 +42,12 @@ kehillah_decree_has_sister_trigger = {
 	primary_title ?= {
 		OR = {
 			var:kehillah_decree_situation ?= { has_variable = kehillah_decree_count var:kehillah_decree_count >= 2 }
-			AND = { has_variable = kehillah_decree_bound var:kehillah_decree_bound = { has_variable = kehillah_decree_count var:kehillah_decree_count >= 2 } }
+			# trigger_if: in a tooltip an AND does not stop at has_variable (tester, 2026-12-28).
+			trigger_if = {
+				limit = { has_variable = kehillah_decree_bound }
+				var:kehillah_decree_bound = { has_variable = kehillah_decree_count var:kehillah_decree_count >= 2 }
+			}
+			trigger_else = { always = no }
 		}
 	}
 }
