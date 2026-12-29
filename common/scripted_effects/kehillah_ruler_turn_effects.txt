@@ -38,6 +38,30 @@ kehillah_ruler_turn_yearly_effect = {
 				kehillah_ruler_turned_effect = { CAUSE = reform }
 			}
 		}
+		# Plague in his own capital, and the Jews are blamed for it at court.
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_turn_rest }
+				capital_county ?= { any_county_province_epidemic = { always = yes } }
+			}
+			random = {
+				chance = kehillah_turn_plague_chance
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_plague_shift }
+				kehillah_ruler_turned_effect = { CAUSE = plague }
+			}
+		}
+		# A war going badly, and someone to blame for it.
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_turn_rest }
+				kehillah_ruler_losing_war_trigger = yes
+			}
+			random = {
+				chance = kehillah_turn_war_chance
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_war_shift }
+				kehillah_ruler_turned_effect = { CAUSE = war }
+			}
+		}
 		# A preacher at his court tells him stories about the Jews.
 		if = {
 			limit = { NOT = { has_variable = kehillah_turn_rest } }
@@ -50,7 +74,33 @@ kehillah_ruler_turn_yearly_effect = {
 	}
 }
 
-# Scope: the ruler who has just turned. CAUSE: debtor, reform, preacher, messiah.
+# Scope: the same ruler, yearly. His heir is a child with a zealous guardian: the boy
+# may grow up cold to the Jews, and bring it to the throne. Once for each heir.
+kehillah_ruler_heir_raised_cold_effect = {
+	if = {
+		limit = {
+			is_ai = yes
+			kehillah_ruler_hosts_community_trigger = yes
+			exists = primary_heir
+			primary_heir = {
+				is_adult = no
+				NOT = { has_variable = kehillah_raised_cold }
+				NOT = { is_jewish_character_trigger = yes }
+				any_relation = { type = guardian has_trait = zealous NOT = { is_jewish_character_trigger = yes } }
+			}
+		}
+		random = {
+			chance = kehillah_turn_heir_chance
+			primary_heir = {
+				set_variable = { name = kehillah_raised_cold value = yes }
+				kehillah_shift_outlook_effect = { AMOUNT = kehillah_turn_heir_shift }
+			}
+			debug_log = "KEHILLAH_TURN: an heir is being raised cold to the Jews"
+		}
+	}
+}
+
+# Scope: the ruler who has just turned. CAUSE: debtor, reform, preacher, plague, war, messiah.
 kehillah_ruler_turned_effect = {
 	set_variable = { name = kehillah_turn_rest value = yes years = kehillah_turn_rest_years }
 	debug_log = "KEHILLAH_TURN: a ruler turned against the Jews ($CAUSE$)"
