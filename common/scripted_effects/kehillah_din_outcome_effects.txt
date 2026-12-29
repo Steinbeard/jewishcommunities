@@ -7,6 +7,8 @@
 #
 # The strength of the ruling scales them (the doc's "How a ruling succeeds"): a strong ruling gives the
 # gain in full and half the cost; a sound one both in full; a weak one the cost in full and half the gain.
+# 2026-12-28, the two steps between and above: a narrow one the cost in full and three quarters of the gain; an
+# excellent one the gain in full and a quarter of the cost. The steps: kehillah_din_set_ruling_step_effect.
 # Opinions are not scaled.
 #
 # SIZE is minor, medium or major (vanilla's minor_piety_value and the like; for a pillar,
@@ -14,17 +16,27 @@
 
 kehillah_din_ruling_close_effect = {
 	if = {
-		limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_great }
-		kehillah_bet_din_record_case_result_effect = { SCORE = 2 CASE = $CASE$ TIER = great TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
-		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = 3 }
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 5 }
+		kehillah_bet_din_record_case_result_effect = { SCORE = kehillah_bet_din_case_score_excellent CASE = $CASE$ TIER = great TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = kehillah_bet_din_case_rabbi_xp_excellent }
 	}
 	else_if = {
-		limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_good }
-		kehillah_bet_din_record_case_result_effect = { SCORE = 1 CASE = $CASE$ TIER = good TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
-		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = 1 }
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 4 }
+		kehillah_bet_din_record_case_result_effect = { SCORE = kehillah_bet_din_case_score_great CASE = $CASE$ TIER = great TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = kehillah_bet_din_case_rabbi_xp_great }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 3 }
+		kehillah_bet_din_record_case_result_effect = { SCORE = kehillah_bet_din_case_score_good CASE = $CASE$ TIER = good TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = kehillah_bet_din_case_rabbi_xp_good }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 2 }
+		kehillah_bet_din_record_case_result_effect = { SCORE = kehillah_bet_din_case_score_narrow CASE = $CASE$ TIER = good TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = kehillah_bet_din_case_rabbi_xp_narrow }
 	}
 	else = {
-		kehillah_bet_din_record_case_result_effect = { SCORE = -1 CASE = $CASE$ TIER = poor TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_record_case_result_effect = { SCORE = kehillah_bet_din_case_score_poor CASE = $CASE$ TIER = poor TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
 		# A weak ruling: the parties think worse of the court.
 		scope:kbd_litigant_a ?= { add_opinion = { target = root modifier = kehillah_din_weak_ruling_opinion } }
 		scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_weak_ruling_opinion } }
@@ -34,12 +46,20 @@ kehillah_din_ruling_close_effect = {
 # One line on the closing option saying how strong the ruling was and what that does.
 kehillah_din_ruling_strength_tt_effect = {
 	if = {
-		limit = { exists = involved_activity.var:kehillah_din_panel_winning_persuaded involved_activity.var:kehillah_din_panel_winning_persuaded >= 2 }
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 5 }
+		custom_tooltip = kehillah_din_strength_excellent_tt
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 4 }
 		custom_tooltip = kehillah_din_strength_strong_tt
 	}
 	else_if = {
-		limit = { involved_activity.var:kehillah_din_panel_winning_persuaded ?= 1 }
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 3 }
 		custom_tooltip = kehillah_din_strength_sound_tt
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 2 }
+		custom_tooltip = kehillah_din_strength_narrow_tt
 	}
 	else = {
 		custom_tooltip = kehillah_din_strength_weak_tt

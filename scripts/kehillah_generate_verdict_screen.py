@@ -87,15 +87,24 @@ def generate():
         "\\n\\n[ROOT.Char.Custom('KehillahDinVerdictJudges')][ROOT.Char.Custom('KehillahDinVerdictBenches')]")
 
     # How the judges divided. The tooltip: how strong the ruling is and why, and what it adds to the docket.
-    strength = {"strong": ("A Strong Ruling", "#P +2#!"), "sound": ("A Sound Ruling", "#P +1#!"), "weak": ("A Weak Ruling", "#N -1#!")}
-    held = {"strong": "var:kehillah_din_panel_winning_persuaded >= 2", "sound": "var:kehillah_din_panel_winning_persuaded = 1"}
+    # Five steps since 2026-12-28 (kehillah_din_ruling_step, kehillah_din_set_ruling_step_effect).
+    strength = {"excellent": ("An Excellent Ruling", "#P +3#!"), "strong": ("A Strong Ruling", "#P +2#!"),
+                "sound": ("A Sound Ruling", "#P +1#!"), "narrow": ("A Narrow Ruling", "#V 0#!"), "weak": ("A Weak Ruling", "#N -1#!")}
+    held = {level: f"var:kehillah_din_ruling_step ?= {n}" for n, level in ((2, "narrow"), (3, "sound"), (4, "strong"), (5, "excellent"))}
+    # A key's own conditions, its step and its reason. The last of each has no step, so that it takes what is left.
     who = {
-        "all": ("All three judges agreed.", {"strong": "At least two of them made a persuasive case.",
-                                             "sound": "Only one of them made a persuasive case.",
-                                             "weak": "None of them made a persuasive case."}),
-        "two": ("Two of the three judges agreed.", {"strong": "Both of them made a persuasive case.",
-                                                    "sound": "Only one of them made a persuasive case.",
-                                                    "weak": "Neither of them made a persuasive case."}),
+        "all": ("All three judges agreed.", [
+            ("excellent", "excellent", ["var:kehillah_din_panel_winning_persuaded >= 3"], "All three of them made a persuasive case."),
+            ("exceptional", "excellent", [], "Two of them made a persuasive case, and at least one was exceptional."),
+            ("strong", "strong", [], "Two of them made a persuasive case."),
+            ("sound", "sound", [], "Only one of them made a persuasive case."),
+            ("weak", "weak", [], "None of them made a persuasive case.")]),
+        "two": ("Two of the three judges agreed.", [
+            ("excellent", "excellent", [], "Both of them made a persuasive case, and at least one was exceptional."),
+            ("strong", "strong", [], "Both of them made a persuasive case."),
+            ("sound", "sound", [], "Only one of them made a persuasive case, but it came from a book."),
+            ("narrow", "narrow", [], "Only one of them made a persuasive case, and it came from no book."),
+            ("weak", "weak", [], "Neither of them made a persuasive case.")]),
     }
     entries = []
 
@@ -109,14 +118,16 @@ def generate():
                          "exists = var:kehillah_din_panel_winner"] + conds, k))
 
     for key, votes in (("all", 3), ("two", 2)):
-        text, whys = who[key]
-        for level in ("strong", "sound", "weak"):
-            tally(f"{key}_{level}", text, level, whys[level],
-                  [f"var:kehillah_din_panel_winning_votes = {votes}"] + ([held[level]] if level in held else []))
+        text, rows = who[key]
+        for name, level, conds, why in rows:
+            tally(f"{key}_{name}", text, level, why,
+                  [f"var:kehillah_din_panel_winning_votes = {votes}"] + conds + ([held[level]] if level in held else []))
     for seat, whose in ((1, "my argument"), (2, JUDGE[2] + "’s argument"), (3, JUDGE[3] + "’s argument")):
-        tally(f"split_{seat}", f"No two judges agreed, and the court followed {whose}.", "sound",
-              "Each judge gave a different answer, and the court chose a persuasive case.",
-              [held["sound"], f"var:kehillah_din_vote_{seat}_position ?= var:kehillah_din_panel_winner"])
+        for name, level, why in (("", "sound", "the court chose a persuasive case that came from a book."),
+                                 ("_narrow", "narrow", "the court chose a persuasive case that came from no book.")):
+            tally(f"split_{seat}{name}", f"No two judges agreed, and the court followed {whose}.", level,
+                  f"Each judge gave a different answer, and {why}",
+                  [held[level], f"var:kehillah_din_vote_{seat}_position ?= var:kehillah_din_panel_winner"])
     tally("split_none", "No two judges agreed, and I decided the case.", "weak",
           "Each judge gave a different answer, and none made a persuasive case.", [])
     cl += custom("KehillahDinVerdictTally", entries, note="How the judges divided, after what the court decided.")
