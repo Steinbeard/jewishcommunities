@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**The study scheme no longer halves the frame rate, 2026-12-29, reported by Daniel. Played.** While you read a book the game worked out your chance several times a frame, about 5 ms each; it is now kept and worked out again when something changes. His save went from about 30 to 60 frames a second or more. [Cause, numbers and what is untested](docs/implementation/2026-12-29-study-scheme-frame-cost.md).
+
 **One details page for a sefer, 2026-12-29, Daniel's suggestion. Played the same day; three faults found and fixed.** All details in the library opens the book in the Sefarim ledger, whose card now also has its living masters, the other libraries that hold it, donating a copy, and a reviewer's haskamah or cherem. The library's own crowded page is gone. [Note](docs/implementation/2026-12-23-sefarim-ledger-usability.md).
 
 **Faith and position icons, 2026-12-29, Daniel's picks, not yet seen in game.** Nine new faith and rite icons carved like vanilla's (Bavel and Yerushalmi corrected to match), and a painted object for each of the 99 court positions in place of repeated art and line drawings. Notes: [faith icons](docs/implementation/2026-11-12-jewish-rite-icons-and-names.md), [position icons and checklist](docs/implementation/2026-12-29-position-icons.md).
