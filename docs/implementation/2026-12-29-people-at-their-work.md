@@ -88,3 +88,14 @@ Clear to a reader who knows no Jewish or medieval customs, as above. New hover n
 - Hover notes no longer say "in this game" or "in this mod"; the mikvah's says that a pool filled with buckets does not count.
 
 xTiger-clean, not played.
+
+## Once a year, and fewer trading events (Daniel, 2026-12-29)
+
+- **One everyday event a year,** to avoid too many. This replaces the six months above: `kehillah_days_paced` now lasts
+  320 days, so three pulses in four are skipped. Gaps run from about eight to sixteen months.
+- **The base game's trade-goods events come half as often to a Kehillah.** They reach it because the government has the rule
+  `profit_trade_routes`: all 101 in `gdp_trade_good_flavor` ask only for that rule and a trade route of one's own. (The
+  comment in `kehillah_government.txt` that no merchant event fires for a Kehillah is wrong about these.)
+  `kehillah_trade_goods_events_override.txt` lets them through every second year (`kehillah_trade_events_year_value`).
+
+xTiger: two reports on the override, both 1.21 words of the base game's own text. Not played.

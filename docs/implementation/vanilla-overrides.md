@@ -40,12 +40,12 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/hud_notification_templates.gui` | 23 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/window_character.gui` | 217 | - |
-| `gui/window_county_view.gui` | 894 | - |
+| `gui/window_county_view.gui` | 887 | - |
 | `gui/window_decisions.gui` | 32 | - |
 | `gui/window_domicile.gui` | 468 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
 | `gui/window_faith.gui` | 62 | - |
 | `gui/window_military.gui` | 39 | - |
-| `gui/window_my_realm.gui` | 614 | - |
+| `gui/window_my_realm.gui` | 616 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
