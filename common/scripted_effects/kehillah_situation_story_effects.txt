@@ -160,7 +160,22 @@ kehillah_story_why_effect = {
 	}
 	if = {
 		limit = { scope:khs_leader.primary_title = { has_variable = kehillah_crisis_targeted_expulsion } }
-		save_scope_value_as = { name = khs_why value = flag:crisis }
+		# 2026-12-28: one town may also go because it was taken in a holy war.
+		if = {
+			limit = {
+				scope:khs_leader.primary_title = {
+					OR = {
+						has_variable = kehillah_town_edict_conquest
+						AND = {
+							has_variable = kehillah_town_cause_conquest
+							NOT = { has_variable = kehillah_town_cause_crisis }
+						}
+					}
+				}
+			}
+			save_scope_value_as = { name = khs_why value = flag:conquest }
+		}
+		else = { save_scope_value_as = { name = khs_why value = flag:crisis } }
 	}
 	else_if = {
 		limit = {

@@ -3,6 +3,11 @@
 #   kehillah_town_edict.0001  the sovereign: a town's lord asks him to send its Jews away
 #   kehillah_town_edict.0002  hidden: he grants it
 #   kehillah_town_edict.0003  hidden: he refuses, and the community hears who asked
+#   kehillah_town_edict.0004  a player who took the town in a holy war: may its Jews stay?
+#   kehillah_town_edict.0005  hidden: they may not
+#   kehillah_town_edict.0006  hidden: they may, and the community hears of it
+#   kehillah_town_edict.0010  hidden, root = the leader: the peace is made, and the town is marked
+#   kehillah_town_edict.0011  hidden, root = the leader: some weeks later, its new ruler decides
 #   kehillah_stay.0001       hidden: a community asks for leave to stay
 #   kehillah_stay.0002       a player ruler's answer
 #   kehillah_stay.0003/.0004 hidden: he sells it, or not
@@ -15,6 +20,10 @@ kehillah_town_edict.0001 = {
 	desc = {
 		desc = kehillah_town_edict.0001.desc
 		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_town_title = { has_variable = kehillah_town_cause_conquest } }
+				desc = kehillah_town_edict.0001.conquest
+			}
 			triggered_desc = {
 				trigger = { scope:kehillah_town_title = { has_variable = kehillah_town_cause_accusation } }
 				desc = kehillah_town_edict.0001.accusation
@@ -105,6 +114,117 @@ kehillah_town_edict.0003 = {
 			}
 		}
 	}
+}
+
+# --- A town taken in a holy war (kehillah_town_conquest_ask_effect) ---
+kehillah_town_edict.0004 = {
+	type = character_event
+	title = kehillah_town_edict.0004.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_town_lord }
+				desc = kehillah_town_edict.0004.lord
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_town_captain }
+				desc = kehillah_town_edict.0004.captain
+			}
+			desc = kehillah_town_edict.0004.officers
+		}
+		desc = kehillah_town_edict.0004.found
+		triggered_desc = {
+			trigger = { scope:kehillah_town_title = { kehillah_town_cause_debt_trigger = yes } exists = scope:kehillah_town_lord }
+			desc = kehillah_town_edict.0001.debt
+		}
+	}
+	theme = realm
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_town_asker }
+		character = scope:kehillah_town_asker
+		animation = personality_rational
+	}
+	lower_right_portrait = { character = scope:kehillah_town_leader }
+	trigger = {
+		scope:kehillah_town_leader = { is_alive = yes }
+		trigger_if = {
+			limit = { exists = scope:kehillah_town_asker }
+			scope:kehillah_town_asker = { is_alive = yes }
+		}
+		scope:kehillah_town_title = {
+			holder ?= scope:kehillah_town_leader
+			kehillah_town_conquest_stands_trigger = { RULER = root }
+		}
+	}
+	option = {
+		name = kehillah_town_edict.0001.a
+		custom_tooltip = kehillah_town_edict.0001.a.tt
+		custom_tooltip = kehillah_expel_town_price_tt
+		hidden_effect = { trigger_event = kehillah_town_edict.0005 }
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_town_edict.0004.b
+		custom_tooltip = kehillah_town_edict.0004.b.tt
+		hidden_effect = { trigger_event = kehillah_town_edict.0006 }
+		ai_chance = { base = 60 }
+	}
+}
+
+kehillah_town_edict.0005 = {
+	type = character_event
+	hidden = yes
+	# The question can lie open for a while.
+	trigger = {
+		exists = scope:kehillah_town_title.holder
+		scope:kehillah_town_title = { kehillah_town_conquest_stands_trigger = { RULER = root } }
+	}
+	immediate = { kehillah_town_conquest_expel_effect = yes }
+}
+
+kehillah_town_edict.0006 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:kehillah_town_title.holder
+		scope:kehillah_town_title = { kehillah_decree_joins_trigger = { LORD = root } }
+	}
+	immediate = {
+		save_scope_as = kehillah_town_sovereign
+		scope:kehillah_town_title.holder = {
+			kehillah_ruler_deed_effect = { DEED = pledged LORD = scope:kehillah_town_sovereign }
+			send_interface_message = {
+				type = msg_kehillah_news_law
+				title = kehillah_town_conquest_stay_t
+				desc = kehillah_town_conquest_stay_d
+				left_icon = scope:kehillah_town_sovereign
+			}
+		}
+	}
+}
+
+kehillah_town_edict.0010 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_town_conquest_new_rule_trigger = yes }
+	immediate = {
+		kehillah_town_conquest_mark_effect = yes
+		trigger_event = {
+			id = kehillah_town_edict.0011
+			days = { kehillah_town_conquest_wait_min kehillah_town_conquest_wait_max }
+		}
+	}
+}
+
+kehillah_town_edict.0011 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+	}
+	immediate = { kehillah_town_conquest_judge_effect = yes }
 }
 
 kehillah_stay.0001 = {

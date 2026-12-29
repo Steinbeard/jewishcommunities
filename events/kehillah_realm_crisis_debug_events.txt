@@ -13,6 +13,8 @@
 #       sovereign (.12 the same without asking, to test the judgement after a crisis)
 #   .13 root a community leader under a realm's edict: the common plea counts as refused
 #   .14 root a community leader: the causes against it, and its leave to stay, in debug.log
+#   .15 root a community leader: its town counts as taken in a holy war, and the ruler over it decides
+#       at once (.16 the same after a great holy war, .17 he sends them away without a roll)
 #   .30 the ruler strikes out the mark only, .31 the servants' decree only (as on the laws tab)
 #   .32 both laws are set off, as in an older save, and nothing else: the yearly pass must set them right
 namespace = kehillah_realm_crisis_debug
@@ -227,6 +229,56 @@ kehillah_realm_crisis_debug.14 = {
 		if = { limit = { kehillah_leave_may_ask_trigger = yes } debug_log = "kehillah_realm_crisis_debug.14: it may ask for leave" }
 		debug_log = "kehillah_realm_crisis_debug.14: end"
 		debug_log_scopes = yes
+	}
+}
+
+# --- A town taken in a holy war ---
+scripted_effect kehillah_rcd_conquest_effect = {
+	save_scope_value_as = { name = kehillah_tc_great value = $GREAT$ }
+	kehillah_town_conquest_mark_effect = yes
+	kehillah_town_conquest_judge_effect = yes
+	kehillah_rcd_conquest_log_effect = yes
+}
+scripted_effect kehillah_rcd_conquest_log_effect = {
+	if = {
+		limit = { kehillah_expulsion_pending_trigger = yes }
+		debug_log = "kehillah_realm_crisis_debug: RESULT an edict runs against this community"
+	}
+	else_if = {
+		limit = { primary_title = { has_variable = kehillah_town_conquest_open } }
+		debug_log = "kehillah_realm_crisis_debug: RESULT put off, a crisis runs here"
+	}
+	else_if = {
+		limit = { domicile.domicile_location.county.holder.top_liege ?= { is_ai = no } }
+		debug_log = "kehillah_realm_crisis_debug: RESULT the ruler is a player; he has the event, or nothing was left to decide"
+	}
+	else = { debug_log = "kehillah_realm_crisis_debug: RESULT they stay" }
+}
+kehillah_realm_crisis_debug.15 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = { kehillah_rcd_conquest_effect = { GREAT = 0 } }
+}
+kehillah_realm_crisis_debug.16 = {
+	type = character_event
+	hidden = yes
+	trigger = { government_has_flag = government_is_kehillah }
+	immediate = { kehillah_rcd_conquest_effect = { GREAT = 1 } }
+}
+kehillah_realm_crisis_debug.17 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = domicile.domicile_location.county.holder.top_liege
+	}
+	immediate = {
+		save_scope_value_as = { name = kehillah_tc_great value = 0 }
+		kehillah_town_conquest_mark_effect = yes
+		primary_title = { save_scope_as = kehillah_town_title }
+		domicile.domicile_location.county.holder.top_liege = { kehillah_town_conquest_expel_effect = yes }
+		kehillah_rcd_conquest_log_effect = yes
 	}
 }
 

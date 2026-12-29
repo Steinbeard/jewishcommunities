@@ -1,8 +1,12 @@
 ﻿# One town sent away, and leave to stay bought from a banning ruler
 # (docs/implementation/2026-12-28-realm-wide-crises.md, stage B), 2026-12-28. Every number.
 
-# Years a cause is remembered, and years before the same town's lord asks again.
-kehillah_town_cause_years = 10
+# Years each cause is remembered (kehillah_town_cause_effect), and years before the same town's lord
+# asks again.
+kehillah_town_cause_crisis_years = 10
+kehillah_town_cause_messiah_years = 10
+kehillah_town_cause_accusation_years = 10
+kehillah_town_cause_conquest_years = 5
 kehillah_town_edict_ask_years = 10
 # The chance, each year, that a town's lord with a story takes it to the sovereign.
 kehillah_town_edict_ask_chance = 15
@@ -13,8 +17,66 @@ kehillah_town_causes_value = {
 	if = { limit = { has_variable = kehillah_town_cause_crisis } add = 1 }
 	if = { limit = { has_variable = kehillah_town_cause_messiah } add = 1 }
 	if = { limit = { has_variable = kehillah_town_cause_accusation } add = 1 }
+	# A town taken in a holy war is a story by itself.
+	if = { limit = { has_variable = kehillah_town_cause_conquest } add = 2 }
 	if = { limit = { kehillah_town_cause_debt_trigger = yes } add = 1 }
 	if = { limit = { kehillah_town_cause_tax_trigger = yes } add = 1 }
+}
+
+# --- A town taken in a holy war ---
+# Days until the peace has settled who rules the town, and the days after that until its new ruler
+# decides about its Jews.
+kehillah_town_conquest_settle_days = 3
+kehillah_town_conquest_wait_min = 30
+kehillah_town_conquest_wait_max = 60
+# Years after his answer in which the lord of the town does not ask him again.
+kehillah_town_conquest_rest_years = 2
+
+# Scope: the sovereign, a computer; scope:kehillah_town_title. The chance that he sends them away.
+kehillah_town_conquest_protective = 2
+kehillah_town_conquest_well_disposed = 10
+kehillah_town_conquest_indifferent = 25
+kehillah_town_conquest_cold = 45
+kehillah_town_conquest_hostile = 70
+kehillah_town_conquest_great = 20
+kehillah_town_conquest_zealous = 10
+# Times this where his faith teaches protection and he is well-disposed himself.
+kehillah_town_conquest_teaching_mult = 0.3
+kehillah_town_conquest_expel_chance = {
+	value = kehillah_town_conquest_indifferent
+	if = {
+		limit = { kehillah_outlook_band_value >= 2 }
+		value = kehillah_town_conquest_protective
+	}
+	else_if = {
+		limit = { kehillah_outlook_band_value = 1 }
+		value = kehillah_town_conquest_well_disposed
+	}
+	else_if = {
+		limit = { kehillah_outlook_band_value = -1 }
+		value = kehillah_town_conquest_cold
+	}
+	else_if = {
+		limit = { kehillah_outlook_band_value <= -2 }
+		value = kehillah_town_conquest_hostile
+	}
+	if = {
+		limit = { scope:kehillah_town_title ?= { has_variable = kehillah_town_conquest_great_war } }
+		add = kehillah_town_conquest_great
+	}
+	if = {
+		limit = { has_trait = zealous }
+		add = kehillah_town_conquest_zealous
+	}
+	if = {
+		limit = {
+			kehillah_outlook_band_value >= 1
+			kehillah_teaching_protective_trigger = yes
+		}
+		multiply = kehillah_town_conquest_teaching_mult
+	}
+	min = 0
+	max = 95
 }
 
 # --- Leave to stay ---

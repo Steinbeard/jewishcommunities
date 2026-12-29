@@ -237,3 +237,41 @@ Daniel: the ladder of none, servants, mark and both is odd, since the measures h
 7. Turn off the last: everything goes.
 8. `.32`, then a year: the laws are right again.
 9. Load a save made before this change with a decree standing.
+
+## 2026-12-28, later: a town taken in a holy war
+
+Daniel: the crusader states should be able to expel communities, as they did historically in the Land of Israel. **Built by reading. Not linted, not played.** The rule is general: any faith, any town. Files: `kehillah_town_edict_*`, one hook in `kehillah_realm_act_on_actions.txt`.
+
+**What happens.** When a holy war brings a community's town under a ruler of another religion, who is no Jew, the community's title carries a new cause, `kehillah_town_cause_conquest`. That cause is a full story by itself. One to two months later the new ruler decides, once, whether or not anybody asked him and also where he holds the town himself:
+- **A computer ruler** rolls. If he sends them away, the usual edict on one town follows: the hearing, the year, the plea, the ransom, the news. (*Buy Leave to Stay* stays closed for an edict on one town, as before.)
+- **A player ruler** gets `kehillah_town_edict.0004`. The lord of the town asks him; where he holds it himself, his marshal asks, or else a knight, or else his officers without a portrait.
+- **If a crisis is running in the town** the decision waits, and the leader's yearly pass brings it back while the cause lasts.
+
+After that, for as long as the cause lasts, the lord of the town, if he is cold, may still ask in the ordinary way (after two years' rest), and the judgement after a crisis may revoke residence. The community's edict says that the town was taken in a war for the ruler's faith.
+
+**How a holy war is recognised.** `on_title_gain` gives `scope:transfer_type`. In 1.21 the value `flag:conquest_holy_war` is set by exactly five casus belli, all in `00_religious_war.txt` (the holy wars for a county, a duchy and a kingdom, and the directed and undirected great holy wars) and by one Almohad story event. This is certain from the vanilla files, and vanilla's own `on_title_gain` reads the same flag for great holy wars. The new ruler's religion is read three days later, when lieges and grants have settled, and compared with the religion of the old holder's top liege on the day of the loss.
+
+**A great holy war** is recognised when the taker's faith is fighting one and the county lies in its target. This rests on the great holy war still existing while the titles change hands. The order of vanilla's victory effect says so; it has not been seen. If it is wrong, only the extra chance is lost.
+
+**Not counted:** a town whose lord keeps it and only changes his liege (holy wars leave some lords in place); plain conquests, invasions and claim wars, even across religions; a holy war within one religion.
+
+| Number (`kehillah_town_edict_values.txt`) | Value |
+|---|---|
+| The cause lasts; it counts as | 5 years; two causes |
+| The ruler decides after | 3 days, then 30 to 60 |
+| Chance a computer ruler expels | protective 2, well-disposed 10, indifferent 25, cold 45, hostile 70 |
+| A great holy war; a zealous ruler | +20; +10 |
+| Well-disposed or better, and his faith teaches protection | x0.3 |
+| Afterward the lord of the town does not ask for | 2 years |
+
+`kehillah_town_cause_years` is now one value for each cause (`kehillah_town_cause_crisis_years` and so on); the three old ones are still 10.
+
+**To test** (root a community leader; `kehillah_realm_crisis_debug`): `.15` marks the town and has the ruler decide at once, `.16` the same after a great holy war, `.17` expels without a roll. Each logs a line with `RESULT`; the computer's chance is in the scopes logged just before it (`kehillah_town_conquest_chance`). `.14` shows the causes.
+1. `.15` and `.16` under a computer ruler: the chance fits his outlook, and `.16` is higher by 20 (by 6 under a friendly ruler whose faith teaches protection).
+2. `.17` where the ruler holds the town himself: the community has the edict, which names no lord and gives the war as the reason. His other communities have none.
+3. Play the ruler and run `.15` on the leader: once where the town has its own lord, once where you hold it. The right person is in the portrait, both tooltips are filled, no new lines in error.log.
+4. "They may stay": the community has the message, and no edict.
+5. A real holy war: win one over a county with a community. `debug.log` says "taken in a holy war" within three days. Then a crusade: it also says "a great holy war".
+6. Retake the town by a holy war: the community is marked again under the new ruler.
+
+**Limits.** If the community's leader dies in the weeks before the decision, the decision is lost; the cause remains. The roll has no other brake on how many communities fall in one great war.

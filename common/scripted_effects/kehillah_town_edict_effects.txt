@@ -2,14 +2,19 @@
 # B), 2026-12-28. The edict itself, its hearing and its end are the ones that already existed
 # (kehillah_crisis_targeted_expulsion_effect).
 
-# Scope: a community title. CAUSE: crisis, messiah, accusation.
+# Scope: a community title. CAUSE: crisis, messiah, accusation, conquest.
 kehillah_town_cause_effect = {
-	set_variable = { name = kehillah_town_cause_$CAUSE$ value = yes years = kehillah_town_cause_years }
+	set_variable = { name = kehillah_town_cause_$CAUSE$ value = yes years = kehillah_town_cause_$CAUSE$_years }
 }
 
 # Scope: a Kehillah leader, on his yearly pass. The lord of his town may take the matter to the
 # sovereign.
 kehillah_town_edict_try_effect = {
+	# A conqueror's decision that had to wait for a crisis to end.
+	if = {
+		limit = { primary_title = { has_variable = kehillah_town_conquest_open } }
+		kehillah_town_conquest_judge_effect = yes
+	}
 	domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_town_sovereign }
 	primary_title = {
 		if = {
@@ -34,6 +39,133 @@ kehillah_town_edict_ask_effect = {
 	scope:kehillah_town_sovereign = { trigger_event = kehillah_town_edict.0001 }
 	debug_log = "kehillah_town_edict: a town's lord asks the sovereign to send its Jews away"
 	debug_log_scopes = yes
+}
+
+# --- A town taken in a holy war ---
+
+# Scope: the new holder, on_title_gain (kehillah_town_conquest_gain_trigger). The peace is still being
+# carried out, so who rules the town is read some days later (kehillah_town_edict.0010).
+kehillah_town_conquest_note_effect = {
+	scope:title = { save_scope_as = kehillah_tc_county }
+	# The realm he lost it from; he may have no liege left.
+	if = {
+		limit = { exists = scope:previous_holder.top_liege }
+		scope:previous_holder.top_liege.religion = { save_scope_as = kehillah_tc_old_religion }
+	}
+	else = { scope:previous_holder.religion = { save_scope_as = kehillah_tc_old_religion } }
+	save_scope_value_as = { name = kehillah_tc_great value = 0 }
+	if = {
+		limit = { kehillah_town_conquest_great_trigger = yes }
+		save_scope_value_as = { name = kehillah_tc_great value = 1 }
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = {
+				government_has_flag = government_is_kehillah
+				exists = domicile.domicile_location
+				domicile.domicile_location.county = scope:kehillah_tc_county
+			}
+		}
+		holder = { trigger_event = { id = kehillah_town_edict.0010 days = kehillah_town_conquest_settle_days } }
+	}
+}
+
+# Scope: a community leader; scope:kehillah_tc_great, 1 after a great holy war.
+kehillah_town_conquest_mark_effect = {
+	primary_title = {
+		kehillah_town_cause_effect = { CAUSE = conquest }
+		remove_variable = kehillah_town_conquest_open
+		remove_variable = kehillah_town_conquest_great_war
+		if = {
+			limit = { scope:kehillah_tc_great ?= 1 }
+			set_variable = { name = kehillah_town_conquest_great_war value = yes years = kehillah_town_cause_conquest_years }
+			debug_log = "kehillah_town_conquest: it was a great holy war"
+		}
+	}
+	debug_log = "kehillah_town_conquest: this community's town was taken in a holy war"
+	debug_log_scopes = yes
+}
+
+# Scope: a community leader. The ruler over the taken town decides, once. While a crisis runs there he
+# waits, and the yearly pass comes back to it.
+kehillah_town_conquest_judge_effect = {
+	clear_saved_scope = kehillah_town_sovereign
+	domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_town_sovereign }
+	primary_title = {
+		remove_variable = kehillah_town_conquest_open
+		if = {
+			limit = {
+				exists = scope:kehillah_town_sovereign
+				kehillah_town_conquest_stands_trigger = { RULER = scope:kehillah_town_sovereign }
+			}
+			if = {
+				limit = { kehillah_decree_busy_trigger = yes }
+				set_variable = { name = kehillah_town_conquest_open value = yes years = kehillah_town_cause_conquest_years }
+				debug_log = "kehillah_town_conquest: a crisis runs here; the ruler decides later"
+			}
+			else = { kehillah_town_conquest_ask_effect = yes }
+		}
+		else = { debug_log = "kehillah_town_conquest: nothing left to decide" }
+	}
+}
+
+# Scope: a community title; scope:kehillah_town_sovereign. A computer rolls; a player is asked, by the
+# lord of the town, or by his marshal or a knight where he holds it himself.
+kehillah_town_conquest_ask_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_town_edict_asked } }
+		set_variable = { name = kehillah_town_edict_asked value = yes years = kehillah_town_conquest_rest_years }
+	}
+	save_scope_as = kehillah_town_title
+	holder = { save_scope_as = kehillah_town_leader }
+	clear_saved_scope = kehillah_town_lord
+	clear_saved_scope = kehillah_town_captain
+	clear_saved_scope = kehillah_town_asker
+	if = {
+		limit = { NOT = { holder.domicile.domicile_location.county.holder = scope:kehillah_town_sovereign } }
+		holder.domicile.domicile_location.county.holder = { save_scope_as = kehillah_town_lord }
+	}
+	scope:kehillah_town_sovereign = {
+		if = {
+			limit = { is_ai = yes }
+			save_scope_value_as = { name = kehillah_town_conquest_chance value = kehillah_town_conquest_expel_chance }
+			debug_log = "kehillah_town_conquest: a computer ruler rolls (scope kehillah_town_conquest_chance)"
+			debug_log_scopes = yes
+			random = {
+				chance = kehillah_town_conquest_expel_chance
+				kehillah_town_conquest_expel_effect = yes
+			}
+		}
+		else = {
+			if = {
+				limit = { NOT = { exists = scope:kehillah_town_lord } }
+				if = {
+					limit = { exists = cp:councillor_marshal }
+					cp:councillor_marshal = { save_scope_as = kehillah_town_captain }
+				}
+				else = { random_knight = { save_scope_as = kehillah_town_captain } }
+			}
+			# For the portrait: whichever of the two it is.
+			scope:kehillah_town_lord ?= { save_scope_as = kehillah_town_asker }
+			scope:kehillah_town_captain ?= { save_scope_as = kehillah_town_asker }
+			trigger_event = kehillah_town_edict.0004
+			debug_log = "kehillah_town_conquest: a player ruler is asked"
+		}
+	}
+}
+
+# Scope: the sovereign; scope:kehillah_town_title. Nobody went to court for it, so no lord is named.
+kehillah_town_conquest_expel_effect = {
+	save_scope_as = kehillah_crisis_ruler
+	scope:kehillah_town_title = {
+		remove_variable = kehillah_town_edict_lord
+		# Read by the edict's text; cleared with the edict.
+		set_variable = { name = kehillah_town_edict_conquest value = yes }
+		holder = { kehillah_crisis_targeted_expulsion_effect = yes }
+	}
+	debug_log = "kehillah_town_conquest: the ruler sends the Jews of the taken town away"
 }
 
 # Scope: a Kehillah leader, hidden (kehillah_stay.0001). He asks the ruler for leave to stay. A

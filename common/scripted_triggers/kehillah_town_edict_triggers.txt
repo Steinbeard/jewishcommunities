@@ -5,6 +5,9 @@
 #   kehillah_town_cause_crisis      a crisis ended at the gates or worse (kehillah_crisis_resolve_effect)
 #   kehillah_town_cause_messiah     it followed a Messiah (kehillah_ms_answer_effect)
 #   kehillah_town_cause_accusation  an accusation nobody disproved (kehillah_accusation_roll_effect)
+#   kehillah_town_cause_conquest    the town was taken in a holy war (kehillah_town_conquest_mark_effect):
+#                                   a story by itself, for five years. The conqueror also decides once,
+#                                   whether or not anybody asks him (kehillah_town_conquest_judge_effect)
 # and, as they stand today, the town lord's debt to the community and a grievance against its tax
 # collector (kehillah_farm_grievance_set_effect).
 
@@ -64,6 +67,59 @@ kehillah_town_edict_may_ask_trigger = {
 		NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
 	}
 	kehillah_town_edict_allowed_trigger = { RULER = $RULER$ }
+}
+
+# --- A town taken in a holy war ---
+
+# Scope: a character who gains scope:title. A holy war of any kind took it: vanilla gives this one
+# transfer type to its three holy wars, its two great holy wars and one Almohad event.
+kehillah_town_conquest_gain_trigger = {
+	scope:transfer_type ?= flag:conquest_holy_war
+	scope:title.tier = tier_county
+	exists = scope:previous_holder
+	NOT = { scope:previous_holder = this }
+	NOT = { is_jewish_character_trigger = yes }
+}
+
+# Scope: the same. The war was the great holy war his faith is fighting for the land this county lies in.
+kehillah_town_conquest_great_trigger = {
+	exists = faith.great_holy_war.ghw_war
+	exists = faith.great_holy_war.ghw_target_title
+	faith.great_holy_war.ghw_target_title = { save_temporary_scope_as = kehillah_tc_target }
+	scope:title = {
+		any_this_title_or_de_jure_above = { this = scope:kehillah_tc_target }
+	}
+}
+
+# Scope: a community leader; scope:kehillah_tc_old_religion. The town now lies under a ruler of another
+# religion than before, and he is no Jew.
+kehillah_town_conquest_new_rule_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = domicile.domicile_location.county.holder.top_liege
+	exists = scope:kehillah_tc_old_religion
+	domicile.domicile_location.county.holder.top_liege = {
+		NOT = { is_jewish_character_trigger = yes }
+		NOT = { religion = scope:kehillah_tc_old_religion }
+	}
+}
+
+# Scope: a community title. RULER, who rules over the taken town, may still send its Jews away for it.
+kehillah_town_conquest_stands_trigger = {
+	has_variable = kehillah_town_cause_conquest
+	kehillah_decree_joins_trigger = { LORD = $RULER$ }
+	$RULER$ = { NOT = { is_jewish_character_trigger = yes } }
+	# Protection promised by the ruler before him does not bind him.
+	NOT = {
+		AND = {
+			has_variable = kehillah_crisis_royal_protection
+			var:kehillah_crisis_ruler ?= $RULER$
+		}
+	}
+	holder = {
+		NOT = { kehillah_expulsion_pending_trigger = yes }
+		NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
+	}
 }
 
 # --- Leave to stay ---
