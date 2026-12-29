@@ -1,0 +1,63 @@
+﻿# How long a course of study takes: docs/implementation/2026-12-29-study-pace.md.
+# The numbers and the modifiers are generated (scripts/kehillah_study_pace.py).
+
+# Scope: a kehillah_study_torah scheme. Fits its length to the reader's Learning, the depth he reads
+# at and the shortest course allowed. Run when the course starts and whenever its chance is worked out
+# again (kehillah_study_keep_chance_effect): daily for a player, monthly for anyone else.
+kehillah_study_set_pace_effect = {
+	hidden_effect = {
+		scheme_owner = { set_variable = { name = kehillah_study_pace_days value = kehillah_study_learning_days } }
+		save_temporary_scope_value_as = { name = kehillah_pace_step value = scheme_owner.kehillah_study_pace_learning_step }
+		kehillah_study_pace_move_effect = { KIND = learning }
+		save_temporary_scope_value_as = { name = kehillah_pace_step value = scheme_owner.kehillah_study_pace_depth_step }
+		kehillah_study_pace_move_effect = { KIND = depth }
+		# Last: it makes up what everything else takes off below three weeks.
+		save_temporary_scope_value_as = { name = kehillah_pace_step value = kehillah_study_pace_floor_step }
+		kehillah_study_pace_move_effect = { KIND = floor }
+	}
+}
+
+# Scope: the scheme; scope:kehillah_pace_step, the step it should be on.
+kehillah_study_pace_move_effect = {
+	if = {
+		limit = { NOT = { var:kehillah_pace_$KIND$ ?= scope:kehillah_pace_step } }
+		if = {
+			limit = { has_variable = kehillah_pace_$KIND$ }
+			kehillah_study_pace_$KIND$_off_effect = yes
+		}
+		set_variable = { name = kehillah_pace_$KIND$ value = scope:kehillah_pace_step }
+		kehillah_study_pace_$KIND$_on_effect = yes
+	}
+}
+
+# Scope: the scheme. Something carries the course forward. DAYS is out of a course of
+# kehillah_study_typical_course_days, so it is the same share of a short course as of a long one.
+# var:kehillah_study_credit adds up the days given to this course, so that it still takes three weeks.
+kehillah_study_advance_effect = {
+	if = {
+		limit = { kehillah_study_room_days >= 1 }
+		save_temporary_scope_value_as = {
+			name = kehillah_study_step_days
+			value = {
+				value = scheme_phase_duration
+				multiply = $DAYS$
+				divide = kehillah_study_typical_course_days
+				round = yes
+				min = 1
+				max = kehillah_study_room_days
+			}
+		}
+		# Before the progress, which may end the course and clear it.
+		hidden_effect = { kehillah_study_add_credit_effect = { DAYS = scope:kehillah_study_step_days } }
+		add_scheme_progress = scope:kehillah_study_step_days
+	}
+	else = { custom_tooltip = kehillah_study_no_faster_tt }
+}
+
+kehillah_study_add_credit_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_study_credit } }
+		set_variable = { name = kehillah_study_credit value = 0 }
+	}
+	change_variable = { name = kehillah_study_credit add = $DAYS$ }
+}

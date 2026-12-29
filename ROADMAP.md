@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Books are read faster, along a curve, 2026-12-29, Daniel's request. xTiger flags only a trigger it does not know, not played; needs a restart.** A course takes about 180 days at 5 Learning, 90 at 10, 32 at 20 and 21 at 30, a few more at greater depth, and never under 21. Bonuses from perks, visits and teachers are smaller to match. [The curve and what to look at](docs/implementation/2026-12-29-study-pace.md).
+
 **No paying twice for a book being copied, 2026-12-29, Daniel's request. No xTiger reports on the touched files, not played.** A dealer's Buy option is locked while that book is being copied for the library or is on its way, and dealers no longer bring such a book. If another copy still gets there first, the event is called "A Second Copy" and says the new one is put away. The locked options for a visiting dealer, the search fee and a book's price now give their reason in words; the first had shown a raw variable check.
 
 **Bet Din choices that matter, 2026-12-29, approved by Daniel. No new xTiger reports, not played.** Each answer in a case rests on a topic, so what you have studied favors one answer over another, and its hover says by how much and what the ruling would do. A judge who persuades sways those who speak after him, and the verdict says who followed whom. A book's hover counts the rulings it carried. [Numbers, the forty cases' topics, and what to test](docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md).

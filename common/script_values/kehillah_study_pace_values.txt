@@ -1,0 +1,73 @@
+﻿# How long a course of study takes: docs/implementation/2026-12-29-study-pace.md.
+# No course is shorter than this (Daniel); SHORTEST in scripts/kehillah_study_pace.py is the same.
+kehillah_study_shortest_course_days = 21
+# What the days given by events, letters and teachers are measured against.
+kehillah_study_typical_course_days = 160
+
+# Scope: the reader.
+kehillah_study_pace_learning_step = {
+	value = learning
+	min = 0
+	max = 30	# TOP_LEARNING in the script
+}
+# Depths past the first; a plain Read is none.
+kehillah_study_pace_depth_step = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = kehillah_study_current_work
+			kehillah_current_tracks_open_trigger = yes
+		}
+		add = kehillah_study_course_target
+		subtract = 1
+	}
+	min = 0
+	max = 4
+}
+# What his perks, focus, buildings and place of study take off (a negative number).
+kehillah_study_bonus_days = {
+	value = "modifier_value(kehillah_study_torah_scheme_phase_duration_add)"
+	add = "modifier_value(learning_scheme_phase_duration)"
+	add = "modifier_value(political_scheme_phase_duration_add)"
+}
+
+# Scope: the scheme. What the teacher takes off, whichever sign the game gives it.
+kehillah_study_teacher_days = {
+	value = 0
+	every_scheme_agent_slot = {
+		limit = {
+			is_agent_slot_type = kehillah_agent_teacher
+			is_filled = yes
+		}
+		if = {
+			limit = { agent_slot_contribution > 0 }
+			subtract = agent_slot_contribution
+		}
+		else = { add = agent_slot_contribution }
+	}
+}
+# Days to give back so that the course is no shorter than the shortest.
+kehillah_study_pace_floor_step = {
+	value = kehillah_study_shortest_course_days
+	subtract = scheme_owner.var:kehillah_study_pace_days
+	subtract = {
+		value = var:kehillah_pace_depth
+		multiply = 3	# DEPTH_DAYS in the script
+	}
+	subtract = scheme_owner.kehillah_study_bonus_days
+	subtract = kehillah_study_teacher_days
+	ceiling = yes
+	min = 0
+	max = 120
+}
+# Days that can still be given to this course before it would take less than the shortest.
+kehillah_study_room_days = {
+	value = scheme_phase_duration
+	subtract = kehillah_study_shortest_course_days
+	if = {
+		limit = { has_variable = kehillah_study_credit }
+		subtract = var:kehillah_study_credit
+	}
+	floor = yes
+	min = 0
+}
