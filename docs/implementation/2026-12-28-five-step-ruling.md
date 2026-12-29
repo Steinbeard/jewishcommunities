@@ -74,3 +74,7 @@ On a disposable save, with a leader who hosts a sitting:
 7. The docket bar: no rulings yet, then failing below -1, and its hover with the five lines. Look at the percentages: the format is new in our texts.
 8. Without debug: an excellent ruling by two persuasive judges, one of them exceptional; a sound one by a lone judge with a book.
 9. `error.log` stays clean while hovering over the closing option.
+
+## Addendum, 2026-12-28 (evening)
+
+Daniel: a lone exceptional argument (one judge persuaded, his argument exceptional) is a **strong** ruling, 2 points, as it was worth before the five steps. `kehillah_din_set_ruling_step_effect` has the branch.
