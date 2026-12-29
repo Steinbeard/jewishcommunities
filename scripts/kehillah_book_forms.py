@@ -249,6 +249,12 @@ READING_ABOUT = {
     "mysticism": "Creation, the divine chariot and the Names, read for what lies behind them.",
     "remez": "The hint in the verse: an allegory pointing past its plain sense.",
 }
+# 2026-12-29: which kind of answer a reading carries in the Bet Din (common/game_concepts/kehillah_din_concepts.txt).
+READING_AT_COURT = {
+    "iyyun": "At court it carries [Concept('kehillah_din_another_reading','another reading')|E].",
+    "pesak": "At court it carries [Concept('kehillah_din_settled_law','settled law')|E].",
+    "aggadah": "At court it carries [Concept('kehillah_din_another_reading','another reading')|E].",
+}
 SIZE_WORD = {S: "Small", M: "Medium", L: "Large"}
 
 
@@ -426,7 +432,7 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name, c
         concepts += [f"kehillah_reading_{m} = {{", "\tparent = kehillah_reading",
                      '\ttexture = "gfx/interface/icons/icon_skill_learning.dds"', "}"]
         loc += [f' game_concept_kehillah_reading_{m}:0 "{short_name[m]}"',
-                f' game_concept_kehillah_reading_{m}_desc:0 "{READING_ABOUT[m]}\\n\\n'
+                f' game_concept_kehillah_reading_{m}_desc:0 "{READING_ABOUT[m]}{" " + READING_AT_COURT[m] if m in READING_AT_COURT else ""}\\n\\n'
                 f'#weak A [kehillah_reading|E], of the way called #!{FAMILY_LINK[family_of[m]]}#weak , {way_place(m)}.#!"']
     # The six ways of reading (2026-12-21): one concept each, with its cells.
     kinds = ("On Scripture", "On the Talmud", "On books of thought")
