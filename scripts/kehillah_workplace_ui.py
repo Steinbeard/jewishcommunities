@@ -50,6 +50,9 @@ def group_roles(roles):
             match = re.search(r'\bprevious_building\s*=\s*(\w+)', text[start:end])
             parents[key] = match[1] if match else None
     anchors = {b: key for key, (_, b) in GROUPS.items()}
+    # The gates' annexes hang from the open entrance: the game only accepts a
+    # base building there (2026-12-29).
+    anchors['kehillah_wall_site_00'] = 'wall'
     result = {key: [] for key in GROUPS}
     for role in roles:
         if role['id'] in YESHIVA_ROLES:
