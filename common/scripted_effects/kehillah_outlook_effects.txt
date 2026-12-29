@@ -13,8 +13,19 @@ kehillah_shift_outlook_effect = {
 		limit = { NOT = { has_variable = kehillah_outlook_shift } }
 		set_variable = { name = kehillah_outlook_shift value = 0 }
 	}
-	change_variable = { name = kehillah_outlook_shift add = $AMOUNT$ }
-	clamp_variable = { name = kehillah_outlook_shift min = -30 max = 30 }
+	# 2026-12-28 (Daniel: "maybe goodwill should be harder to earn", as the dial in place of
+	# wiping it when a ruler turns). Goodwill counts for kehillah_outlook_goodwill_gain_scale
+	# of its size; ill will counts in full. Nothing is stored above what the outlook counts
+	# (kehillah_outlook_history_max), so a later blow is felt whole. The floor is the turns'
+	# (kehillah_turn_shift_floor): the old -30 here would lift a turned ruler back up.
+	set_variable = { name = kehillah_outlook_shift_in value = $AMOUNT$ }
+	if = {
+		limit = { var:kehillah_outlook_shift_in > 0 }
+		change_variable = { name = kehillah_outlook_shift_in multiply = kehillah_outlook_goodwill_gain_scale }
+	}
+	change_variable = { name = kehillah_outlook_shift add = var:kehillah_outlook_shift_in }
+	remove_variable = kehillah_outlook_shift_in
+	clamp_variable = { name = kehillah_outlook_shift min = kehillah_turn_shift_floor max = kehillah_outlook_history_max }
 }
 
 # The chaplain's sermons (V34 section 7c, 2026-10-13). Scope: an
