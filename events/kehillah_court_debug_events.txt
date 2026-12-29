@@ -7,8 +7,8 @@
 #   event kehillah_court_debug.3  -- set authority to 20 (Ignored) and mark
 #                                    the court untested, then report
 #   event kehillah_court_debug.4  -- run one quarter of the court, then report
-#   event kehillah_court_debug.5  -- record one great, one good and one poor
-#                                    ruling as if in a sitting (needs a
+#   event kehillah_court_debug.5  -- record one excellent, great, good, narrow
+#                                    and poor ruling as if in a sitting (needs a
 #                                    sitting in progress), then report
 #   event kehillah_court_debug.6  -- a random courtier appeals a ruling to the
 #                                    host: opens kehillah_court.0001 at once
@@ -18,6 +18,10 @@
 #                                    (what an AI court does), then report
 #   event kehillah_court_debug.9  -- Stability becomes Steadfast and you die:
 #                                    the heir should be a Trusted Leader
+#   event kehillah_court_debug.11 -- every ruling from now on is weak;
+#                         .12 narrow, .13 sound, .14 strong, .15 excellent.
+#                                    Fire it before the last judge answers
+#   event kehillah_court_debug.10 -- end that; rulings are the judges' own
 namespace = kehillah_court_debug
 
 kehillah_court_debug.1 = {
@@ -90,10 +94,14 @@ kehillah_court_debug.5 = {
 	immediate = {
 		if = {
 			limit = { exists = involved_activity.var:kehillah_bet_din_convening_title }
+			kehillah_court_record_ruling_effect = { TIER = excellent }
+			debug_log = "kehillah_court_debug.5: after excellent: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
 			kehillah_court_record_ruling_effect = { TIER = great }
 			debug_log = "kehillah_court_debug.5: after great: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
 			kehillah_court_record_ruling_effect = { TIER = good }
 			debug_log = "kehillah_court_debug.5: after good: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
+			kehillah_court_record_ruling_effect = { TIER = narrow }
+			debug_log = "kehillah_court_debug.5: after narrow: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
 			kehillah_court_record_ruling_effect = { TIER = poor }
 			debug_log = "kehillah_court_debug.5: after poor: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1] session relief as Stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_session_relief_stability_value')|0]"
 		}
@@ -172,5 +180,55 @@ kehillah_court_debug.9 = {
 	immediate = {
 		primary_title = { set_variable = { name = kehillah_var_stability value = 980 } }
 		death = { death_reason = death_natural_causes }
+	}
+}
+
+# 2026-12-28: the five steps of a ruling (kehillah_din_debug_force_ruling_effect).
+kehillah_court_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_global_variable = kehillah_din_debug_ruling
+		debug_log = "kehillah_court_debug.10: rulings are the judges' own again"
+	}
+}
+kehillah_court_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_debug_ruling value = 1 }
+		debug_log = "kehillah_court_debug.11: every ruling from now on is weak"
+	}
+}
+kehillah_court_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_debug_ruling value = 2 }
+		debug_log = "kehillah_court_debug.12: every ruling from now on is narrow"
+	}
+}
+kehillah_court_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_debug_ruling value = 3 }
+		debug_log = "kehillah_court_debug.13: every ruling from now on is sound"
+	}
+}
+kehillah_court_debug.14 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_debug_ruling value = 4 }
+		debug_log = "kehillah_court_debug.14: every ruling from now on is strong"
+	}
+}
+kehillah_court_debug.15 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_debug_ruling value = 5 }
+		debug_log = "kehillah_court_debug.15: every ruling from now on is excellent"
 	}
 }

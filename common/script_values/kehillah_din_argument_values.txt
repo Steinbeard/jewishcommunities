@@ -213,19 +213,33 @@ kehillah_din_tally_sound = 45
 kehillah_din_tally_strong = 150
 
 # 2026-12-22 (the ruling rework, phase 6; kehillah_din_outcome_effects.txt). Scope: the presiding judge.
-# A strong ruling (two or three persuaded on the winning side) halves the cost; a weak one (none) halves the gain.
+# 2026-12-28: by the ruling's step (kehillah_din_set_ruling_step_effect). A weak ruling (1) halves the gain and a
+# narrow one (2) gives three quarters of it; a strong one (4) halves the cost and an excellent one (5) leaves a
+# quarter of it.
+kehillah_din_out_gain_share_weak = 0.5
+kehillah_din_out_gain_share_narrow = 0.75
+kehillah_din_out_cost_share_strong = 0.5
+kehillah_din_out_cost_share_excellent = 0.25
 kehillah_din_out_gain_factor = {
 	value = 1
 	if = {
-		limit = { involved_activity ?= { var:kehillah_din_panel_winning_persuaded ?= 0 } }
-		value = 0.5
+		limit = { involved_activity ?= { var:kehillah_din_ruling_step ?= 1 } }
+		value = kehillah_din_out_gain_share_weak
+	}
+	else_if = {
+		limit = { involved_activity ?= { var:kehillah_din_ruling_step ?= 2 } }
+		value = kehillah_din_out_gain_share_narrow
 	}
 }
 kehillah_din_out_cost_factor = {
 	value = 1
 	if = {
-		limit = { involved_activity ?= { exists = var:kehillah_din_panel_winning_persuaded var:kehillah_din_panel_winning_persuaded >= 2 } }
-		value = 0.5
+		limit = { involved_activity ?= { var:kehillah_din_ruling_step ?= 4 } }
+		value = kehillah_din_out_cost_share_strong
+	}
+	else_if = {
+		limit = { involved_activity ?= { var:kehillah_din_ruling_step ?= 5 } }
+		value = kehillah_din_out_cost_share_excellent
 	}
 }
 # A pillar change of each size, inside the bands of the same names (10, 30, 60).

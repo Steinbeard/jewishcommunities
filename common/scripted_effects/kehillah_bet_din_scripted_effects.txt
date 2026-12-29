@@ -3898,6 +3898,11 @@ kehillah_bet_din_draw_fresh_case_effect = {
 # Scope: the convening leader (character), from a case's resolution
 # event, inside whichever verdict-tier branch was taken. SCORE is that
 # tier's contribution (kehillah_bet_din_case_score_great/good/poor).
+# 2026-12-28: the ruling's five steps (kehillah_din_ruling_step, set when the
+# panel is counted) now decide the score, the cases settled and the standing,
+# for every case. TIER picks the log entry, which has three texts a case
+# (narrow is logged as sound, excellent as strong); SCORE and TIER decide the
+# rest only for an event fired without a panel.
 #
 # Both variables are set to 0 by kehillah_bet_din_open_docket_effect, so
 # in normal play change_variable always has something to change. They
@@ -3917,17 +3922,6 @@ kehillah_bet_din_record_case_result_effect = {
 		involved_activity = { set_variable = { name = kehillah_bet_din_cases_heard_count value = 0 } }
 	}
 
-	# 2026-12-22 (the ruling rework, phase 3): a weak ruling no longer costs the docket a point, so a docket
-	# fails only when none of its rulings was sound or strong. Each exceptional argument on the winning side
-	# counts one more, towards a strong or landmark docket.
-	involved_activity = { change_variable = { name = kehillah_bet_din_session_score add = { value = $SCORE$ min = 0 } } }
-	if = {
-		limit = { involved_activity ?= { has_variable = kehillah_din_panel_winning_exc } }
-		involved_activity = {
-			change_variable = { name = kehillah_bet_din_session_score add = var:kehillah_din_panel_winning_exc }
-			remove_variable = kehillah_din_panel_winning_exc
-		}
-	}
 	involved_activity = { change_variable = { name = kehillah_bet_din_cases_heard_count add = 1 } }
 
 	# ACTIVITY LOG ENTRY, 2026-09-09. add_activity_log_entry was never
@@ -3998,8 +3992,35 @@ kehillah_bet_din_record_case_result_effect = {
 		}
 	}
 
-	# 2026-11-29: the verdict relieves the community's waiting matters and
-	# moves its court's standing (kehillah_court_effects.txt).
+	if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 5 }
+		kehillah_bet_din_score_ruling_effect = { SCORE = kehillah_bet_din_case_score_excellent TIER = excellent }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 4 }
+		kehillah_bet_din_score_ruling_effect = { SCORE = kehillah_bet_din_case_score_great TIER = great }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 3 }
+		kehillah_bet_din_score_ruling_effect = { SCORE = kehillah_bet_din_case_score_good TIER = good }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 2 }
+		kehillah_bet_din_score_ruling_effect = { SCORE = kehillah_bet_din_case_score_narrow TIER = narrow }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_ruling_step ?= 1 }
+		kehillah_bet_din_score_ruling_effect = { SCORE = kehillah_bet_din_case_score_poor TIER = poor }
+	}
+	else = { kehillah_bet_din_score_ruling_effect = { SCORE = $SCORE$ TIER = $TIER$ } }
+}
+
+# Scope: the convening leader, in a sitting. TIER = excellent / great / good /
+# narrow / poor. The docket's score; and (2026-11-29) the verdict relieves the
+# community's waiting matters and moves its court's standing
+# (kehillah_court_effects.txt).
+kehillah_bet_din_score_ruling_effect = {
+	involved_activity = { change_variable = { name = kehillah_bet_din_session_score add = $SCORE$ } }
 	kehillah_court_record_ruling_effect = { TIER = $TIER$ }
 }
 

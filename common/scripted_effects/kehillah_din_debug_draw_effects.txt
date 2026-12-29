@@ -128,3 +128,50 @@ kehillah_din_debug_restrict_draw_effect = {
 		}
 	}
 }
+
+# Debug only (2026-12-28): the next rulings come out at a chosen step (1 weak, 2 narrow, 3 sound, 4 strong, 5
+# excellent). Console: event kehillah_court_debug.11 to .15; .10 ends it. The three judges' results are rewritten
+# just before they are counted, so the rule itself (kehillah_din_set_ruling_step_effect) is what is tested. The
+# answer is the presiding judge's. Scope: the sitting.
+kehillah_din_debug_force_ruling_effect = {
+	if = {
+		limit = {
+			has_global_variable = kehillah_din_debug_ruling
+			has_variable = kehillah_din_vote_1_position
+		}
+		# All three agree and none persuades: weak.
+		kehillah_din_debug_seat_effect = { SEAT = 1 }
+		kehillah_din_debug_seat_effect = { SEAT = 2 }
+		kehillah_din_debug_seat_effect = { SEAT = 3 }
+		# The presiding judge persuades, without a book: sound, for the bench agrees.
+		if = {
+			limit = { global_var:kehillah_din_debug_ruling >= 2 }
+			set_variable = { name = kehillah_din_vote_1_success value = 1 }
+		}
+		# The third judge dissents: narrow.
+		if = {
+			limit = { global_var:kehillah_din_debug_ruling = 2 }
+			if = {
+				limit = { var:kehillah_din_vote_1_position = 1 }
+				set_variable = { name = kehillah_din_vote_3_position value = 2 }
+			}
+			else = { set_variable = { name = kehillah_din_vote_3_position value = 1 } }
+		}
+		# The second persuades too: strong. And the third: excellent.
+		if = {
+			limit = { global_var:kehillah_din_debug_ruling >= 4 }
+			set_variable = { name = kehillah_din_vote_2_success value = 1 }
+		}
+		if = {
+			limit = { global_var:kehillah_din_debug_ruling >= 5 }
+			set_variable = { name = kehillah_din_vote_3_success value = 1 }
+		}
+	}
+}
+kehillah_din_debug_seat_effect = {
+	set_variable = { name = kehillah_din_vote_$SEAT$_position value = var:kehillah_din_vote_1_position }
+	set_variable = { name = kehillah_din_vote_$SEAT$_success value = 0 }
+	set_variable = { name = kehillah_din_vote_$SEAT$_exceptional value = 0 }
+	remove_variable = kehillah_din_vote_$SEAT$_cited
+	remove_variable = kehillah_din_vote_$SEAT$_style
+}
