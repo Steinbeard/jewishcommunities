@@ -157,3 +157,27 @@ This replaces the Bavel and Yerushalmi rows of the table above.
 Daniel chose each from three candidates painted with Codex's image tool. The full-size paintings are in
 `scripts/icon_sources/` on his machine and are not in Git. Both were compared at 50 and 30 pixels; neither has been
 seen in the game.
+
+## The whole faith set, carved like vanilla's (2026-12-29)
+
+This replaces every row of the first table that is in use. Daniel approved each icon.
+
+| Faith or rite | Icon | File |
+| --- | --- | --- |
+| Minhag Ashkenaz | Open Torah scroll, clean parchment, wine-red bands | `kehillah_ashkenaz_v6` |
+| Minhag Sepharad | Blue enamel hamsa with a brass star | `kehillah_sepharad_v2` |
+| Yordei Merkavah | Tree of life with the ten spheres | `kehillah_yordei_merkavah_v4` |
+| Samaritan | Gerizim with its altar, and Ebal behind it | `kehillah_samaritan` |
+| Israelite | The tablets on Sinai (was vanilla's burning bush) | `kehillah_israelite` |
+| Karaite | Open book in lapis blue | `kehillah_karaism` |
+| Haymanot | The Ark on two steps | `kehillah_haymanot` |
+| Kabarism | Bridled horse's head | `kehillah_kabarism` |
+| Malabarism | Ship with a menorah sail | `kehillah_malabarism` |
+| Bavel, Yerushalmi | As before, light and colour corrected to match | `kehillah_bavel_v5`, `kehillah_yerushalmi` |
+
+- **The rule for a new one:** look like vanilla's 155 faith icons, not like an app. One main material, at most one
+  quiet accent, worn and carved, no cartoon outline, no cream or bright red. Vanilla's middle range is a mean
+  lightness of 68 to 115 and a mean saturation of 0.14 to 0.46.
+- **The Torah scroll is the exception:** its parchment is clean and smooth, never stained or pitted.
+- Files kept their old names, so only the Israelite faith and rite changed in script.
+- Not yet seen in the game. Full-size paintings are in `scripts/icon_sources/` on Daniel's machine.

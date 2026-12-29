@@ -55,25 +55,14 @@ def scaling(b):
     return f" scaling_employer_modifiers = {{\n{body} }}\n"
 
 
-def sync_court_position_icons():
-    """GetIcon resolves the position key's DDS; copy each canonical source byte for byte."""
-    icons = {position(b): b["icon_source"] for b in BUSINESSES}
-    icons.update(CATALOG.get("other_position_icons", {}))
-    for key, source_path in icons.items():
-        source = ROOT / source_path
-        target = ROOT / "gfx/interface/icons/court_position_types" / (key + ".dds")
-        data = source.read_bytes()
-        assert data[:4] == b"DDS ", source
-        if not target.exists() or target.read_bytes() != data:
-            target.write_bytes(data)
-
-
 def main():
+    from kehillah_position_icons import require_painted
     from kehillah_profession_icons import build_icons
     from kehillah_posts_extensions import build_posts_extensions, planning_gui
     from kehillah_resident_work import worker_cache, build_resident_work, people_gui
     build_icons()
-    sync_court_position_icons()
+    # The position icons are paintings, not copies (2026-12-29).
+    require_painted(position(b) for b in BUSINESSES)
     triggers = HEADER + """# Character scope. Anyone at court may run a post (2026-11-29, Daniel): an
 # adult Jewish courtier, free and able to work. See
 # docs/spec/2026-11-29-posts-open-to-all-courtiers.md.

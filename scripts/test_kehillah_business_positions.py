@@ -142,15 +142,13 @@ class BusinessPositionsTest(unittest.TestCase):
             self.assertNotIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
         self.assertIn("kehillah_businesses_summary", domicile)
 
-    def test_every_native_role_resolves_existing_profession_art(self):
+    def test_every_trade_has_its_painted_icon(self):
         gui = read(GENERATED[6])
         for business in BUSINESSES:
-            source = ROOT / business["icon_source"]
             relative = "gfx/interface/icons/court_position_types/kehillah_business_" + business["key"] + "_position.dds"
             target = ROOT / relative
             self.assertTrue(target.is_file(), relative)
             self.assertEqual(target.read_bytes()[:4], b"DDS ")
-            self.assertEqual(source.read_bytes(), target.read_bytes())
             self.assertIn(relative, gui)
 
     def test_all_custom_court_positions_have_role_textures(self):
@@ -161,9 +159,11 @@ class BusinessPositionsTest(unittest.TestCase):
             texture = ROOT / "gfx/interface/icons/court_position_types" / (key + ".dds")
             self.assertTrue(texture.is_file(), key)
             self.assertEqual(texture.read_bytes()[:4], b"DDS ")
-        for key, source in CAT["other_position_icons"].items():
-            target = ROOT / "gfx/interface/icons/court_position_types" / (key + ".dds")
-            self.assertEqual(target.read_bytes(), (ROOT / source).read_bytes())
+        # Each position has a painting of its own: no copies of another role's art.
+        art = {key: (ROOT / "gfx/interface/icons/court_position_types" / (key + ".dds")).read_bytes() for key in roles}
+        self.assertEqual(len(set(art.values())), len(roles))
+        from kehillah_position_icons import LAYOUT
+        self.assertEqual({key for names in LAYOUT.values() for key in names}, roles)
 
     def test_profession_icons_have_bright_foregrounds_and_editable_vectors(self):
         from PIL import Image
@@ -208,7 +208,7 @@ class BusinessPositionsTest(unittest.TestCase):
             "common/scripted_effects/kehillah_resident_work_effects.txt",
             "common/customizable_localization/kehillah_resident_work_custom_loc.txt",
         ] + ["gfx/interface/icons/court_position_types/kehillah_business_" + b["key"] + "_position.dds" for b in BUSINESSES]
-        generated += ["gfx/interface/icons/court_position_types/" + key + ".dds" for key in CAT["other_position_icons"]]
+        generated += [str(p.relative_to(ROOT)) for p in (ROOT / "gfx/interface/icons/court_position_types").glob("*.dds")]
         before = {p: hashlib.sha256((ROOT / p).read_bytes()).digest() for p in generated}
         subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/kehillah_business_positions.py")], check=True)
         self.assertEqual(before, {p: hashlib.sha256((ROOT / p).read_bytes()).digest() for p in generated})

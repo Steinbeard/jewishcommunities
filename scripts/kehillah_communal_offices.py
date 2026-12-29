@@ -124,8 +124,6 @@ def main():
         assert o["kind"] in KINDS, o
         assert o["pillar"] in ("stability", "greatness", "none"), o
         assert o["size"] in ("small", "large"), o
-        src = ROOT / "gfx/interface/icons/court_position_types" / (o["icon"] + ".dds")
-        assert src.exists(), src
 
     write("common/court_positions/types/kehillah_communal_offices.txt",
           HEADER + "# Design: docs/spec/2026-11-29-communal-offices.md\n\n" + "".join(position_block(o) for o in OFFICES))
@@ -173,14 +171,9 @@ kehillah_office_pillar_large = 6
     # Building tooltip lines come from kehillah_building_roles.py.
     write("localization/english/kehillah_communal_offices_l_english.yml", "\n".join(loc) + "\n")
 
-    # GetIcon resolves gfx/interface/icons/court_position_types/<key>.dds.
-    # Placeholder art: a byte copy of the nearest existing role icon.
-    for o in OFFICES:
-        src = ROOT / "gfx/interface/icons/court_position_types" / (o["icon"] + ".dds")
-        dst = ROOT / "gfx/interface/icons/court_position_types" / (pos(o) + ".dds")
-        data = src.read_bytes()
-        if not dst.exists() or dst.read_bytes() != data:
-            dst.write_bytes(data)
+    # The position icons are paintings, not copies (2026-12-29).
+    from kehillah_position_icons import require_painted
+    require_painted(pos(o) for o in OFFICES)
     print(f"{len(OFFICES)} offices generated")
 
 
