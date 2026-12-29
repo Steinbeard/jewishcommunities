@@ -49,19 +49,22 @@ CASES = [
         answers=[
             dict(line="“Open the fund tonight.”",
                  flavor="The traveler eats. The donor’s family says that it will not give again.",
-                 skill="learning", topic="charity", plus=["compassionate", "impatient"], minus=["stubborn"],
+                 # way: departs from the words of the donor
+                 skill="learning", way="reading", topic="charity", plus=["compassionate", "impatient"], minus=["stubborn"],
                  outcome="The fund is opened, and [kbd_litigant_a.GetFirstName] eats tonight. The donor’s family says that it will not give again.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_earnings_effect = { SIZE = minor }"]),
             dict(line="“The fund is for the town. The judges will feed the traveler.”",
                  flavor="Each judge pays from his own purse.",
-                 skill="stewardship", topic="charity", plus=["generous", "humble"], minus=["greedy"],
+                 # way: the judges pay from their own purses
+                 skill="stewardship", way="arrangement", topic="charity", plus=["generous", "humble"], minus=["greedy"],
                  outcome="The fund stays closed. The judges feed [kbd_litigant_a.GetFirstName] from their own purses, and the whole quarter speaks well of them.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_purse_effect = { SIZE = minor }"]),
             dict(line="“The donor’s word stands. Ask the households.”",
                  flavor="The beadle goes from door to door, and the traveler waits in the cold until one opens.",
-                 skill="diplomacy", topic="charity", plus=["gregarious", "just"], minus=["shy", "compassionate"],
+                 # way: the plain rule: the fund is for the poor of the town
+                 skill="learning", way="law", topic="charity", plus=["gregarious", "just"], minus=["shy", "compassionate"],
                  outcome="The fund stays closed. The beadle knocks from door to door, and [kbd_litigant_a.GetFirstName] waits in the cold until one opens.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),

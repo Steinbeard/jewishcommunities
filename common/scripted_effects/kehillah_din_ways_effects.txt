@@ -1,0 +1,393 @@
+﻿# =====================================================================
+# How an answer is argued (2026-12-29, Daniel: "rewards different ways of studying").
+# docs/implementation/2026-12-29-bet-din-ways-of-arguing.md
+#
+# Each answer of the forty cases is argued in one way (the `way` field in
+# scripts/kehillah_din_ruling_cases_data*.py), kept on the activity as
+# kehillah_din_argument_way from the answer until the next one:
+#   law          the law is settled. Learning, and his study for the ruling
+#                (Pesak, or a code): the source slot `grounded`.
+#   reading      the text can be read another way. Learning, and his
+#                analytic study (Iyyun or Aggadah): the slot `innovative`.
+#   arrangement  a compromise or a payment that rests on no text.
+#                Stewardship or Diplomacy, counted several times; no book.
+# The 77 older cases have no way: kehillah_din_choose_argument_effect
+# clears it, and everything here that asks for one does nothing for them.
+# =====================================================================
+
+# Scope: a judge, in his answer's option, after kehillah_din_choose_argument_effect.
+kehillah_din_argue_way_effect = {
+	involved_activity = { set_variable = { name = kehillah_din_argument_way value = flag:$WAY$ } }
+}
+
+# Scope: the citing judge, in a hidden block, once the three sources are measured. A book cited in the way his
+# answer is not argued adds only that he has read it: no depth, no commentary, no exceptional share.
+kehillah_din_other_way_effect = {
+	remove_variable = kehillah_din_show_grounded_off
+	remove_variable = kehillah_din_show_innovative_off
+	if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:law }
+		kehillah_din_other_way_slot_effect = { SLOT = innovative }
+	}
+	else_if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:reading }
+		kehillah_din_other_way_slot_effect = { SLOT = grounded }
+	}
+}
+kehillah_din_other_way_slot_effect = {
+	if = {
+		limit = { exists = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
+		set_variable = kehillah_din_show_$SLOT$_off
+		set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = 0 }
+		set_variable = { name = kehillah_din_show_$SLOT$_com value = 0 }
+		set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = 0 }
+		set_variable = { name = kehillah_din_show_$SLOT$_exc value = 0 }
+		scope:kehillah_din_cite_activity = {
+			set_variable = { name = kehillah_din_cite_$SLOT$_reliability value = kehillah_din_cite_reliability_book_read }
+			set_variable = { name = kehillah_din_cite_$SLOT$_exceptional value = 0 }
+		}
+	}
+}
+
+# =====================================================================
+# WHAT HIS STUDY ADDS TO EACH ANSWER, measured when the answer screen opens.
+# Called by the generated immediate blocks inside hidden_effect: open, then
+# once for each answer that rests on a text, then close.
+# =====================================================================
+
+# Scope: a judge.
+kehillah_din_study_open_effect = {
+	if = {
+		limit = { exists = involved_activity }
+		involved_activity = { save_scope_as = kehillah_din_cite_activity }
+		save_scope_as = kehillah_din_measuring_judge
+	}
+}
+kehillah_din_study_close_effect = {
+	if = {
+		limit = { exists = scope:kehillah_din_cite_activity }
+		scope:kehillah_din_cite_activity = {
+			remove_variable = kehillah_din_topic_answer
+			remove_variable = kehillah_din_cite_grounded
+			remove_variable = kehillah_din_cite_innovative
+		}
+	}
+	remove_variable = kehillah_din_cite_grounded_standing
+	remove_variable = kehillah_din_cite_innovative_standing
+}
+
+# Scope: a judge. $SLOT$ is the source that carries the answer's way. Leaves on him, for answer $ANSWER$:
+#   kehillah_din_ans_<answer>_studied   he can cite a book in that way, with some depth in it. An AI judge leans to
+#                                       such an answer (kehillah_din_ai_study_weight)
+# and for a player everything the answer's hover shows (kehillah_din_study_lines_effect).
+kehillah_din_study_answer_effect = {
+	if = {
+		limit = { exists = scope:kehillah_din_cite_activity }
+		kehillah_din_study_clear_effect = { ANSWER = $ANSWER$ }
+		kehillah_din_answer_on_$TOPIC$_effect = yes
+		kehillah_din_measure_depth_$SLOT$_effect = yes
+		kehillah_din_pick_citations_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$
+				has_variable = kehillah_din_show_$SLOT$_depth
+				var:kehillah_din_show_$SLOT$_depth >= 1
+			}
+			set_variable = { name = kehillah_din_ans_$ANSWER$_studied value = yes days = 60 }
+		}
+		if = {
+			limit = { is_ai = no }
+			kehillah_din_study_lines_effect = { ANSWER = $ANSWER$ SLOT = $SLOT$ }
+		}
+	}
+}
+kehillah_din_study_clear_effect = {
+	remove_variable = kehillah_din_ans_$ANSWER$_studied
+	remove_variable = kehillah_din_ans_$ANSWER$_chance
+	remove_variable = kehillah_din_ans_$ANSWER$_exc
+	remove_variable = kehillah_din_ans_$ANSWER$_over
+	remove_variable = kehillah_din_ans_$ANSWER$_work
+	remove_variable = kehillah_din_ans_$ANSWER$_book
+	remove_variable = kehillah_din_ans_$ANSWER$_depth
+	remove_variable = kehillah_din_ans_$ANSWER$_depth_points
+	remove_variable = kehillah_din_ans_$ANSWER$_by
+	remove_variable = kehillah_din_ans_$ANSWER$_broad
+	remove_variable = kehillah_din_ans_$ANSWER$_study
+	remove_variable = kehillah_din_ans_$ANSWER$_com
+	remove_variable = kehillah_din_ans_$ANSWER$_com_work
+}
+# The chance he will have on the source screen if he cites the source this answer is argued from, and each thing that
+# feeds it. The same steps as kehillah_din_prepare_argument_citations_effect: his argument within its limits, then
+# the source, then the limits again.
+kehillah_din_study_lines_effect = {
+	set_variable = { name = kehillah_din_ans_$ANSWER$_chance value = kehillah_din_argument_b_chance_value days = 60 }
+	set_variable = { name = kehillah_din_ans_$ANSWER$_exc value = 0 days = 60 }
+	set_variable = { name = kehillah_din_ans_$ANSWER$_depth value = var:kehillah_din_show_$SLOT$_depth days = 60 }
+	if = {
+		limit = { exists = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
+		kehillah_din_cite_measure_judge_effect = { SLOT = $SLOT$ }
+		change_variable = { name = kehillah_din_ans_$ANSWER$_chance add = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_reliability }
+		if = {
+			limit = { var:kehillah_din_ans_$ANSWER$_chance > kehillah_din_argument_chance_ceiling }
+			set_variable = { name = kehillah_din_ans_$ANSWER$_over value = yes days = 60 }
+		}
+		clamp_variable = { name = kehillah_din_ans_$ANSWER$_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_exc value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_exceptional days = 60 }
+		clamp_variable = { name = kehillah_din_ans_$ANSWER$_exc min = 0 max = var:kehillah_din_ans_$ANSWER$_chance }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_work value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ days = 60 }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_book value = var:kehillah_din_show_$SLOT$_book days = 60 }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_depth_points value = var:kehillah_din_show_$SLOT$_depth_points days = 60 }
+		if = {
+			limit = { var:kehillah_din_show_$SLOT$_com > 0 }
+			set_variable = { name = kehillah_din_ans_$ANSWER$_com value = var:kehillah_din_show_$SLOT$_com days = 60 }
+			set_variable = { name = kehillah_din_ans_$ANSWER$_com_work value = var:kehillah_din_show_$SLOT$_com_work days = 60 }
+		}
+		if = {
+			limit = { var:kehillah_din_ans_$ANSWER$_depth >= 1 }
+			kehillah_din_study_by_$SLOT$_effect = { ANSWER = $ANSWER$ }
+		}
+	}
+}
+# Which of his readings gave the depth, and in what book.
+kehillah_din_study_by_grounded_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_show_by_code }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_by value = flag:code days = 60 }
+		if = { limit = { has_variable = kehillah_din_show_grounded_broad } set_variable = { name = kehillah_din_ans_$ANSWER$_broad value = yes days = 60 } }
+		if = { limit = { has_variable = kehillah_din_show_code_work } set_variable = { name = kehillah_din_ans_$ANSWER$_study value = var:kehillah_din_show_code_work days = 60 } }
+	}
+	else = {
+		set_variable = { name = kehillah_din_ans_$ANSWER$_by value = flag:pesak days = 60 }
+		kehillah_din_study_volume_effect = { ANSWER = $ANSWER$ SLOT = grounded READING = pesak }
+	}
+}
+kehillah_din_study_by_innovative_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_show_by_aggadah }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_by value = flag:aggadah days = 60 }
+		kehillah_din_study_volume_effect = { ANSWER = $ANSWER$ SLOT = innovative READING = aggadah }
+	}
+	else = {
+		set_variable = { name = kehillah_din_ans_$ANSWER$_by value = flag:iyyun days = 60 }
+		kehillah_din_study_volume_effect = { ANSWER = $ANSWER$ SLOT = innovative READING = iyyun }
+	}
+}
+# The volume he knows the matter best in: the order of KehillahDinVolumePesak, Iyyun and Aggadah
+# (kehillah_din_citation_custom_loc.txt), which can name only one answer's volume at a time.
+kehillah_din_study_volume_effect = {
+	set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_mishnah days = 60 }
+	if = {
+		limit = { has_variable = kehillah_din_show_$SLOT$_broad }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:mishnah_broad days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = zeraim } kehillah_reading_work_bavli_zeraim_$READING$_depth >= 1 kehillah_reading_work_bavli_zeraim_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_zeraim days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = zeraim } kehillah_reading_work_yerushalmi_zeraim_$READING$_depth >= 1 kehillah_reading_work_yerushalmi_zeraim_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_yerushalmi_zeraim days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = moed } kehillah_reading_work_bavli_moed_$READING$_depth >= 1 kehillah_reading_work_bavli_moed_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_moed days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = moed } kehillah_reading_work_yerushalmi_moed_$READING$_depth >= 1 kehillah_reading_work_yerushalmi_moed_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_yerushalmi_moed days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = nashim } kehillah_reading_work_bavli_nashim_$READING$_depth >= 1 kehillah_reading_work_bavli_nashim_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_nashim days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = nashim } kehillah_reading_work_yerushalmi_nashim_$READING$_depth >= 1 kehillah_reading_work_yerushalmi_nashim_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_yerushalmi_nashim days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = nezikin } kehillah_reading_work_bavli_nezikin_$READING$_depth >= 1 kehillah_reading_work_bavli_nezikin_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_nezikin days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = nezikin } kehillah_reading_work_yerushalmi_nezikin_$READING$_depth >= 1 kehillah_reading_work_yerushalmi_nezikin_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_yerushalmi_nezikin days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = kodashim } kehillah_reading_work_bavli_kodashim_$READING$_depth >= 1 kehillah_reading_work_bavli_kodashim_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_kodashim days = 60 }
+	}
+	else_if = {
+		limit = { kehillah_din_in_order_trigger = { ORDER = tahorot } kehillah_reading_work_bavli_tahorot_$READING$_depth >= 1 kehillah_reading_work_bavli_tahorot_$READING$_depth = var:kehillah_din_show_$SLOT$_depth }
+		set_variable = { name = kehillah_din_ans_$ANSWER$_study value = flag:work_bavli_tahorot days = 60 }
+	}
+}
+
+# =====================================================================
+# THE HOVER ON AN ANSWER. Display only. The outcomes, the factor lines and
+# their order are the source screen's (kehillah_din_citation_preview_effect).
+# The points under an outcome sum to its chance.
+# =====================================================================
+
+# Scope: a judge, in the option of an answer argued from settled law or from another reading.
+kehillah_din_answer_preview_effect = {
+	show_as_tooltip = {
+		if = {
+			limit = { has_variable = kehillah_din_ans_$ANSWER$_chance has_variable = kehillah_din_ans_$ANSWER$_exc var:kehillah_din_ans_$ANSWER$_exc > 0 }
+			random_list = {
+				desc = kehillah_din_odds_header
+				0 = {
+					desc = kehillah_din_outcome_exceptional
+					modifier = { add = var:kehillah_din_ans_$ANSWER$_exc }
+					custom_tooltip = kehillah_din_ans_$ANSWER$_exc_tt
+					custom_tooltip = kehillah_din_outcome_exceptional_tt
+				}
+				0 = {
+					desc = kehillah_din_outcome_held
+					modifier = { add = { value = var:kehillah_din_ans_$ANSWER$_chance subtract = var:kehillah_din_ans_$ANSWER$_exc min = 0 } }
+					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ }
+				}
+				0 = {
+					desc = kehillah_din_outcome_failed
+					modifier = { add = { value = 100 subtract = var:kehillah_din_ans_$ANSWER$_chance } }
+					kehillah_din_answer_failure_effect = { CASE = $CASE$ ANSWER = $ANSWER$ }
+				}
+			}
+		}
+		# No depth, so nothing exceptional.
+		else_if = {
+			limit = { has_variable = kehillah_din_ans_$ANSWER$_chance }
+			random_list = {
+				desc = kehillah_din_odds_header
+				0 = {
+					desc = kehillah_din_outcome_held
+					modifier = { add = var:kehillah_din_ans_$ANSWER$_chance }
+					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ }
+				}
+				0 = {
+					desc = kehillah_din_outcome_failed
+					modifier = { add = { value = 100 subtract = var:kehillah_din_ans_$ANSWER$_chance } }
+					kehillah_din_answer_failure_effect = { CASE = $CASE$ ANSWER = $ANSWER$ }
+				}
+			}
+		}
+	}
+}
+kehillah_din_answer_factors_effect = {
+	# A judge whose own argument is held at the least chance starts from that, not from his Learning.
+	if = {
+		limit = { kehillah_din_argument_b_uncapped_value < kehillah_din_argument_chance_floor }
+		custom_tooltip = kehillah_din_f_start_floor_tt
+	}
+	else = {
+		if = { limit = { kehillah_din_argument_learning_points_value > 0 } custom_tooltip = kehillah_din_f_learning_tt }
+		if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
+	}
+	if = {
+		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:code }
+		if = {
+			limit = { has_variable = kehillah_din_ans_$ANSWER$_broad }
+			custom_tooltip = kehillah_din_ans_$ANSWER$_by_code_broad_tt
+		}
+		else = { custom_tooltip = kehillah_din_ans_$ANSWER$_by_code_tt }
+	}
+	else_if = {
+		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:pesak }
+		custom_tooltip = kehillah_din_ans_$ANSWER$_by_pesak_tt
+	}
+	else_if = {
+		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:aggadah }
+		custom_tooltip = kehillah_din_ans_$ANSWER$_by_aggadah_tt
+	}
+	else_if = {
+		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:iyyun }
+		custom_tooltip = kehillah_din_ans_$ANSWER$_by_iyyun_tt
+	}
+	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_work } custom_tooltip = kehillah_din_ans_$ANSWER$_book_tt }
+	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_com } custom_tooltip = kehillah_din_ans_$ANSWER$_com_tt }
+	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_over } custom_tooltip = kehillah_din_f_ceiling_tt }
+}
+kehillah_din_answer_failure_effect = {
+	if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
+	# What he lacks, and so what would help. Studied, but in no book his rite would hear: another line.
+	if = {
+		limit = { trigger_if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_depth } var:kehillah_din_ans_$ANSWER$_depth < 1 } }
+		custom_tooltip = kehillah_din_unstudied_$CASE$_$ANSWER$
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_din_ans_$ANSWER$_work } }
+		custom_tooltip = kehillah_din_study_unheeded
+	}
+	custom_tooltip = kehillah_din_outcome_failed_tt
+}
+
+# Scope: a judge, in the option of an arrangement: a Diplomacy, c Stewardship.
+kehillah_din_arrangement_preview_a_effect = {
+	show_as_tooltip = {
+		random_list = {
+			desc = kehillah_din_odds_header
+			0 = {
+				desc = kehillah_din_outcome_held
+				modifier = { add = kehillah_din_argument_arr_a_chance_value }
+				if = { limit = { kehillah_din_argument_arr_a_points_value > 0 } custom_tooltip = kehillah_din_f_arr_diplomacy_tt }
+				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
+				if = { limit = { kehillah_din_argument_arr_a_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
+			}
+			0 = {
+				desc = kehillah_din_outcome_failed
+				modifier = { add = { value = 100 subtract = kehillah_din_argument_arr_a_chance_value } }
+				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
+				if = { limit = { kehillah_din_argument_arr_a_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
+				custom_tooltip = kehillah_din_outcome_failed_tt
+			}
+		}
+	}
+}
+kehillah_din_arrangement_preview_c_effect = {
+	show_as_tooltip = {
+		random_list = {
+			desc = kehillah_din_odds_header
+			0 = {
+				desc = kehillah_din_outcome_held
+				modifier = { add = kehillah_din_argument_arr_c_chance_value }
+				if = { limit = { kehillah_din_argument_arr_c_points_value > 0 } custom_tooltip = kehillah_din_f_arr_stewardship_tt }
+				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
+				if = { limit = { kehillah_din_argument_arr_c_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
+			}
+			0 = {
+				desc = kehillah_din_outcome_failed
+				modifier = { add = { value = 100 subtract = kehillah_din_argument_arr_c_chance_value } }
+				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
+				if = { limit = { kehillah_din_argument_arr_c_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
+				custom_tooltip = kehillah_din_outcome_failed_tt
+			}
+		}
+	}
+}
+
+# Scope: the judge, in a source's option in one of the forty cases. The odds as kehillah_din_citation_preview_effect
+# shows them, without the exceptional outcome when the source cannot give one.
+kehillah_din_source_preview_effect = {
+	if = {
+		limit = { involved_activity ?= { exists = var:$VAR$_exc var:$VAR$_exc > 0 } }
+		kehillah_din_citation_preview_effect = { VAR = $VAR$ SUCCESS = $SUCCESS$ FAILURE = $FAILURE$ }
+	}
+	else = {
+		show_as_tooltip = {
+			random_list = {
+				desc = kehillah_din_odds_header
+				0 = {
+					desc = kehillah_din_outcome_held
+					modifier = { add = involved_activity.var:$VAR$ }
+					custom_tooltip = kehillah_din_f_argument_tt
+					$SUCCESS$ = yes
+				}
+				0 = {
+					desc = kehillah_din_outcome_failed
+					modifier = { add = { value = 100 subtract = involved_activity.var:$VAR$ } }
+					$FAILURE$ = yes
+					custom_tooltip = kehillah_din_outcome_failed_tt
+				}
+			}
+		}
+	}
+}

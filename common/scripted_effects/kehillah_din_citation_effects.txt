@@ -67,7 +67,7 @@ kehillah_din_cite_measure_effect = {
 # The judge's side of the measure: his depth, and the best commentary he has read. Scope: the citing judge,
 # saved as scope:kehillah_din_measuring_judge, once a work is picked for $SLOT$. 2026-12-29: apart from the
 # rest, so that the answer screen can show what his study adds without counting the book's masters
-# (kehillah_din_study_preview_effect).
+# (kehillah_din_study_lines_effect).
 kehillah_din_cite_measure_judge_effect = {
 	kehillah_din_measure_depth_$SLOT$_effect = yes
 	kehillah_commentary_measure_effect = { BASE = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
@@ -119,59 +119,6 @@ kehillah_din_set_answer_topic_effect = {
 	involved_activity ?= {
 		set_variable = { name = kehillah_din_topic_answer value = flag:$TOPIC$ }
 		kehillah_din_clear_orders_effect = yes
-	}
-}
-
-# Scope: a judge, in the immediate block of his answer event. For a player, measures what his study would add
-# to each of the three answers ($T1$ to $T3$ their topics) and leaves it on him as kehillah_din_study_<answer>:
-# absent when he has read nothing on the topic, 0 when his rite heeds nothing he has read on it.
-# KehillahDinStudy1 to 3 read it in the options' tooltips.
-kehillah_din_study_preview_effect = {
-	# Hidden: the tooltip of an immediate block is built before the block runs.
-	hidden_effect = {
-		if = {
-			limit = { is_ai = no exists = involved_activity }
-			involved_activity = { save_scope_as = kehillah_din_cite_activity }
-			save_scope_as = kehillah_din_measuring_judge
-			kehillah_din_study_answer_effect = { ANSWER = 1 TOPIC = $T1$ }
-			kehillah_din_study_answer_effect = { ANSWER = 2 TOPIC = $T2$ }
-			kehillah_din_study_answer_effect = { ANSWER = 3 TOPIC = $T3$ }
-			scope:kehillah_din_cite_activity = {
-				remove_variable = kehillah_din_topic_answer
-				remove_variable = kehillah_din_cite_grounded
-				remove_variable = kehillah_din_cite_innovative
-			}
-			remove_variable = kehillah_din_cite_grounded_standing
-			remove_variable = kehillah_din_cite_innovative_standing
-		}
-	}
-}
-# The best of what he could cite, as the source screen will count it: a book and his depth, another reading, or
-# a lesser book for the reading alone.
-kehillah_din_study_answer_effect = {
-	remove_variable = kehillah_din_study_$ANSWER$
-	kehillah_din_answer_on_$TOPIC$_effect = yes
-	if = {
-		limit = { kehillah_din_covers_trigger = yes }
-		set_variable = { name = kehillah_din_study_$ANSWER$ value = 0 days = 60 }
-		if = {
-			limit = { kehillah_din_lesser_any_trigger = yes }
-			set_variable = { name = kehillah_din_study_$ANSWER$ value = kehillah_din_cite_reliability_book_read days = 60 }
-		}
-		kehillah_din_pick_citations_effect = yes
-		kehillah_din_study_slot_effect = { ANSWER = $ANSWER$ SLOT = grounded }
-		kehillah_din_study_slot_effect = { ANSWER = $ANSWER$ SLOT = innovative }
-	}
-}
-kehillah_din_study_slot_effect = {
-	if = {
-		limit = { exists = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
-		kehillah_din_cite_measure_judge_effect = { SLOT = $SLOT$ }
-		set_variable = {
-			name = kehillah_din_study_$ANSWER$
-			value = { value = var:kehillah_din_study_$ANSWER$ min = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_reliability }
-			days = 60
-		}
 	}
 }
 

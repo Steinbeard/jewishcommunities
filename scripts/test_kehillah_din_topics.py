@@ -6,7 +6,7 @@ from pathlib import Path
 
 from kehillah_din_ruling_quotes import QUOTES
 from kehillah_din_topics import ANSWER_TOPICS, CASE_TOPICS, OLDER_CASE_TOPICS, TOPIC_ORDERS, WITH_ORDER, work_topics
-from kehillah_generate_ruling_cases import load_cases
+from kehillah_generate_ruling_cases import WAYS, load_cases
 from kehillah_generate_verdict_screen import volume_of
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,10 +62,11 @@ class DinTopics(unittest.TestCase):
         for c in load_cases():
             events = (ROOT / c["file"]).read_text(encoding="utf-8-sig")
             topics = ANSWER_TOPICS[c["n"]]
-            preview = "kehillah_din_study_preview_effect = {{ T1 = {} T2 = {} T3 = {} }}".format(*topics)
+            # What his study adds is measured on each answer's topic, in the way it is argued; an arrangement has none.
+            measured = [(str(i), a["topic"], WAYS[a["way"]]) for i, a in enumerate(c["answers"], 1) if WAYS[a["way"]]]
             for k in (1, 2, 3):
                 event = re.search(rf"^kehillah_bet_din\.{c['base']}{k} = \{{.*?^\}}", events, re.M | re.S)[0]
-                self.assertEqual(event.count(preview), 1, (c["n"], k))
+                self.assertEqual(re.findall(r"kehillah_din_study_answer_effect = \{ ANSWER = (\d) TOPIC = (\w+) SLOT = (\w+) \}", event), measured, (c["n"], k))
                 for p in (1, 2, 3):
                     self.assertEqual(event.count(f"custom_tooltip = kehillah_din_rests_{c['n']}_{p}\n"), 1, (c["n"], k, p))
             pick = re.search(rf"^kehillah_din_case_{c['n']}_pick_effect = .*", effects, re.M)[0]

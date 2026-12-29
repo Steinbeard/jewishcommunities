@@ -109,21 +109,22 @@ CASES = [
         answers=[
             dict(line=f"“The horn is unfit. Tomorrow a whole horn is blown, and {A} does not blow it.”",
                  flavor="A horn is borrowed from another house in the quarter, and a younger man blows.",
-                 skill="learning", topic="high_holy_days", plus=["zealous", "just"], minus=["compassionate"],
+                 skill="learning", way="law", topic="high_holy_days", plus=["zealous", "just"], minus=["compassionate"],
                  outcome=f"The horn is ruled unfit. A whole horn is borrowed from another house in the quarter, and a younger man blows it in {A}’s place.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line=f"“The sound was clear, so the horn is fit. {A} blows tomorrow.”",
                  flavor=f"{A} blows, and the congregation listens closely.",
-                 skill="diplomacy", topic="high_holy_days", plus=["trusting", "content"], minus=["zealous"],
+                 skill="learning", way="law", topic="high_holy_days", plus=["trusting", "content"], minus=["zealous"],
                  outcome=f"The horn is ruled fit. {A} blows it again on the second day, and the congregation listens closely.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“Find a whole horn in the quarter tonight, and {A} blows it.”",
                  flavor="A family gives up its own horn, and is paid when the festival is over.",
-                 skill="stewardship", topic="high_holy_days", plus=["generous", "diligent"], minus=["greedy"],
+                 # way: a borrowed horn, paid for by the chest
+                 skill="stewardship", way="arrangement", topic="high_holy_days", plus=["generous", "diligent"], minus=["greedy"],
                  outcome=f"A family of the quarter gives up its own horn, and on the second day {A} blows it. The community pays the family when the festival is over.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
@@ -143,7 +144,8 @@ CASES = [
         answers=[
             dict(line="“The oven was not made fit. The matzah is given away, and the community bakes again before dark.”",
                  flavor="Every household kneads through the afternoon, and the seder starts late.",
-                 skill="learning", topic="pesach", plus=["zealous", "diligent"], minus=["lazy"],
+                 # way: the plain rule: an oven used for leaven must glow
+                 skill="learning", way="law", topic="pesach", plus=["zealous", "diligent"], minus=["lazy"],
                  outcome="The oven is ruled unfit, and the matzah is given away. Every household kneads through the afternoon, and the seder starts late.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
@@ -151,7 +153,7 @@ CASES = [
                        "kehillah_din_cost_pillar_effect = { PILLAR = stability SIZE = minor }"]),
             dict(line=f"“{A} fired it all morning. The matzah is fit.”",
                  flavor="The baskets go home as they are.",
-                 skill="diplomacy", topic="pesach", plus=["trusting", "content"], minus=["paranoid"],
+                 skill="learning", way="reading", topic="pesach", plus=["trusting", "content"], minus=["paranoid"],
                  outcome=f"The matzah from {A}’s oven is ruled fit. The baskets go home as they are, and the seder starts on time.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
@@ -160,7 +162,8 @@ CASES = [
             dict(line=f"“It is baked again, and {A} pays for the flour and the wood.”",
                  flavor=f"{A} counts out {A_HIS} coins in front of the court.",
                  # damages: the baker pays for what he spoiled
-                 skill="stewardship", topic="damages", plus=["just", "stubborn"], minus=["forgiving"],
+                 # way: a second baking, at the baker's cost
+                 skill="stewardship", way="arrangement", topic="damages", plus=["just", "stubborn"], minus=["forgiving"],
                  outcome=f"The matzah is baked again, and {A} pays for the flour and the wood, counting out {A_HIS} coins in front of the court.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -180,14 +183,16 @@ CASES = [
             dict(line="“Ground cannot be stolen. The sukkah stands for the seven days, and then it comes down.”",
                  flavor=f"{B} goes in and out through the branches all week.",
                  # festivals: whether a sukkah on another's ground is fit (Sukkah 31a)
-                 skill="learning", topic="festivals", plus=["just", "diligent"], minus=["forgiving"],
+                 # way: the answer is its innovative passage: ground cannot be stolen
+                 skill="learning", way="reading", topic="festivals", plus=["just", "diligent"], minus=["forgiving"],
                  outcome=f"The sukkah stands for the seven days. {B} goes in and out through the branches all week.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“Both households eat in it, and {B}’s door is cleared.”",
                  flavor=f"{A} moves one wall back an arm’s length, and {B} brings {B_HIS} table.",
-                 skill="diplomacy", topic="neighbours", plus=["gregarious", "forgiving"], minus=["shy"],
+                 # way: a compromise between neighbours
+                 skill="diplomacy", way="arrangement", topic="neighbours", plus=["gregarious", "forgiving"], minus=["shy"],
                  outcome=f"{A} moves one wall back an arm’s length, {B} brings {B_HIS} table, and both households keep the festival under one roof of branches.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -196,7 +201,8 @@ CASES = [
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“It stands, and {A} pays {B} for the use of {B_HIS} half.”",
                  flavor="The price is set before sunset.",
-                 skill="stewardship", topic="neighbours", plus=["just", "greedy"], minus=["generous"],
+                 # way: a payment for the ground
+                 skill="stewardship", way="arrangement", topic="neighbours", plus=["just", "greedy"], minus=["generous"],
                  outcome=f"The sukkah stands, and {A} pays {B} for the use of {B_HIS} half of the courtyard, at a price set before sunset.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -214,7 +220,8 @@ CASES = [
         answers=[
             dict(line="“In this town, the town’s custom. They read with us.”",
                  flavor="The refugees sit on the benches, and say nothing.",
-                 skill="learning", topic="fasts", plus=["stubborn", "just"], minus=["compassionate"],
+                 # way: the plain rule: the custom of the place
+                 skill="learning", way="law", topic="fasts", plus=["stubborn", "just"], minus=["compassionate"],
                  outcome=f"The fast keeps the town’s custom. The refugees sit on the benches beside {B}, and say nothing.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_case76_elders_gain_effect = yes",
@@ -223,7 +230,7 @@ CASES = [
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“Both laments are read, theirs after ours.”",
                  flavor="The service runs past noon.",
-                 skill="diplomacy", topic="prayer", plus=["compassionate", "patient"], minus=["impatient"],
+                 skill="learning", way="law", topic="prayer", plus=["compassionate", "patient"], minus=["impatient"],
                  outcome=f"Both laments are read, the town’s and then the refugees’, with {A} beside their reader. The service runs past noon.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_case76_refugees_gain_effect = yes",
@@ -233,7 +240,8 @@ CASES = [
             dict(line="“They keep their custom in the study house, with their own reader.”",
                  flavor="Lamps and a reader are paid for from the chest.",
                  # synagogue: a second place of prayer, and who pays for it
-                 skill="stewardship", topic="synagogue", plus=["generous", "diligent"], minus=["stubborn"],
+                 # way: another room and a reader, paid for from the chest
+                 skill="stewardship", way="arrangement", topic="synagogue", plus=["generous", "diligent"], minus=["stubborn"],
                  outcome=f"The refugees keep their fast in the study house, with lamps and a reader paid for from the chest. {A} and {B} each keep their own way, in two rooms.",
                  gain=["kehillah_din_case76_elders_gain_effect = yes",
                        "kehillah_din_case76_refugees_gain_effect = yes"],
@@ -257,21 +265,23 @@ CASES = [
             dict(line="“The portions are given, here as in every land.”",
                  flavor=f"From now on, the shochet sets aside the three cuts for {B}.",
                  # kashrut: a gift taken from every slaughtered animal; its law is in Hullin (130a)
-                 skill="learning", topic="kashrut", plus=["zealous", "just"], minus=["greedy"],
+                 skill="learning", way="law", topic="kashrut", plus=["zealous", "just"], minus=["greedy"],
                  outcome=f"The portions are given. From now on {A} sets aside the foreleg, the cheeks and the maw for {B}, and the butchers raise their prices.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_earnings_effect = { SIZE = minor }"]),
             dict(line="“The custom here is not to give them, and it stands.”",
                  flavor=f"{B} goes home with nothing.",
-                 skill="diplomacy", topic="tithes", plus=["content", "cynical"], minus=["zealous"],
+                 # way: holds a local custom against the plain law
+                 skill="learning", way="reading", topic="tithes", plus=["content", "cynical"], minus=["zealous"],
                  outcome=f"The custom stands, and the portions are not given. {B} goes home with nothing, and {A} and the butchers keep their prices.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“The community buys the portions from the butchers, and gives them to {B}.”",
                  flavor="The butchers are paid from the chest.",
                  # charity: the community buys them for him
-                 skill="stewardship", topic="charity", plus=["generous", "patient"], minus=["greedy"],
+                 # way: the community buys the portions
+                 skill="stewardship", way="arrangement", topic="charity", plus=["generous", "patient"], minus=["greedy"],
                  outcome=f"The community buys the portions, and {B} carries them home. The butchers are paid from the chest, and their prices hold.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
@@ -294,21 +304,24 @@ CASES = [
         answers=[
             dict(line=f"“The short way. {B} leaves his house for the hour.”",
                  flavor=f"{B} waits at the end of the lane while the bier passes beneath his rooms.",
-                 skill="learning", topic="impurity", plus=["just", "compassionate"], minus=["arrogant"],
+                 # way: the plain rule: human dignity sets the ban aside
+                 skill="learning", way="law", topic="impurity", plus=["just", "compassionate"], minus=["arrogant"],
                  outcome=f"The bier goes the short way, and {B} waits at the end of the lane while it passes beneath his rooms.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line="“The long way, and the court asks the market’s warden to let it pass.”",
                  flavor="The bier crosses the fair, between the stalls.",
-                 skill="diplomacy", topic="impurity", plus=["gregarious", "brave"], minus=["craven"],
+                 # way: another road, and a word with the warden
+                 skill="diplomacy", way="arrangement", topic="impurity", plus=["gregarious", "brave"], minus=["craven"],
                  outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man comes late to his grave.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
             dict(line="“Take up the boards over the lane, and the community pays to lay them again.”",
                  flavor=f"A carpenter climbs up before the procession leaves. Under the open sky, no impurity enters {B}’s house.",
                  # neighbours: the house's floor over a shared lane
-                 skill="stewardship", topic="neighbours", plus=["diligent", "patient"], minus=["impatient"],
+                 # way: a carpenter, paid by the community
+                 skill="stewardship", way="arrangement", topic="neighbours", plus=["diligent", "patient"], minus=["impatient"],
                  outcome=f"A carpenter opens the boards over the lane, and the bier goes the short way under the open sky. {B} stays at home.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
@@ -329,7 +342,8 @@ CASES = [
         answers=[
             dict(line="“There was a bill of divorce. A kohen may not marry her.”",
                  flavor=f"The betrothal is ended, and {L} is free to marry another man.",
-                 skill="learning", topic="lineage", plus=["zealous", "stubborn"], minus=["compassionate"],
+                 # way: the plain rule: a divorced woman is forbidden to a kohen
+                 skill="learning", way="law", topic="lineage", plus=["zealous", "stubborn"], minus=["compassionate"],
                  outcome=f"The betrothal is ended, and {L} is free to marry another man. She is shamed before the congregation, and {B} goes home alone.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
@@ -338,7 +352,7 @@ CASES = [
             dict(line="“There was no betrothal, so there was no divorce. They marry.”",
                  flavor="The wedding is set for the new month.",
                  # marriage: whether there ever was a betrothal
-                 skill="diplomacy", topic="marriage", plus=["compassionate", "trusting"], minus=["zealous"],
+                 skill="learning", way="reading", topic="marriage", plus=["compassionate", "trusting"], minus=["zealous"],
                  outcome=f"{B} and {L} are married, and both thank the court. Some say that it bent the law for a kohen.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_bride }",
@@ -347,7 +361,8 @@ CASES = [
             dict(line="“Write to her father’s town for the witnesses. The wedding waits until they answer.”",
                  flavor="A messenger leaves with a letter under the court’s seal.",
                  # witnesses: nothing is ruled until the witnesses are heard
-                 skill="stewardship", topic="witnesses", plus=["patient", "diligent"], minus=["impatient"],
+                 # way: a letter for witnesses, and a delay
+                 skill="stewardship", way="arrangement", topic="witnesses", plus=["patient", "diligent"], minus=["impatient"],
                  outcome=f"A messenger leaves for the town of {L}’s father with a letter under the court’s seal. Nobody is shamed today, but {B} and {L} resent the wait.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }",
