@@ -541,6 +541,27 @@ kehillah_library.0003 = {
 					holder ?= { set_variable = kehillah_commission_flawed_loc }
 				}
 			}
+			# 2026-12-29: how the copy was made and whose book it came from, for the event's text.
+			# A copy with none of these marks was written by our own scribe from a borrowed book.
+			if = {
+				limit = { exists = var:kehillah_library_commission_source }
+				var:kehillah_library_commission_source = { save_scope_as = kehillah_copy_source }
+			}
+			if = {
+				limit = { has_variable = kehillah_library_commission_distant }
+				save_scope_value_as = { name = kehillah_copy_way value = flag:distant }
+			}
+			else_if = {
+				limit = { has_variable = kehillah_library_commission_purchase }
+				save_scope_value_as = { name = kehillah_copy_way value = flag:bought }
+			}
+			else_if = {
+				limit = { has_variable = kehillah_library_commission_external }
+				save_scope_value_as = { name = kehillah_copy_way value = flag:their_scribes }
+			}
+			else = {
+				save_scope_value_as = { name = kehillah_copy_way value = flag:our_scribe }
+			}
 			if = {
 				limit = { exists = holder exists = scope:kehillah_commission_work }
 				holder = {
@@ -561,17 +582,111 @@ kehillah_library.0003 = {
 	}
 }
 
+# A copy we ordered has come. 2026-12-29 (Daniel): the Sofer who wrote it brings it, in a
+# study, and the book itself is shown with the Library's card.
 kehillah_library.0004 = {
 	type = character_event
 	title = kehillah_library.0004.t
 	desc = {
-		desc = kehillah_library.0004.desc
-		triggered_desc = { trigger = { has_variable = kehillah_commission_flawed_loc } desc = kehillah_library.0004.flawed }
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_copy_sofer }
+				desc = kehillah_library.0004.desc_sofer
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_copy_way ?= flag:our_scribe exists = scope:kehillah_copy_source }
+				desc = kehillah_library.0004.desc_local
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_copy_way ?= flag:bought exists = scope:kehillah_copy_source }
+				desc = kehillah_library.0004.desc_bought
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_copy_way ?= flag:their_scribes exists = scope:kehillah_copy_source }
+				desc = kehillah_library.0004.desc_their_scribes
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_copy_way ?= flag:distant }
+				desc = kehillah_library.0004.desc_distant
+			}
+			desc = kehillah_library.0004.desc
+		}
+		# How well our Sofer did it (kehillah_sf_roll_quality_effect).
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_copy_sofer NOT = { has_variable = kehillah_commission_flawed_loc } }
+			desc = kehillah_library.0004.sound_sofer
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_copy_sofer has_variable = kehillah_commission_flawed_loc }
+			desc = kehillah_library.0004.flawed_sofer
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kehillah_copy_sofer } has_variable = kehillah_commission_flawed_loc }
+			desc = kehillah_library.0004.flawed
+		}
+		# What the book is: a book written in this campaign, or one of the catalog.
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_is_book_trigger = { BOOK = var:kehillah_commission_work_loc } }
+				desc = kehillah_library.0004.about_written
+			}
+			desc = kehillah_library.0004.about
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { is_target_in_variable_list = { name = kehillah_mastered_works target = var:kehillah_commission_work_loc } }
+				desc = kehillah_library.0004.read
+			}
+			desc = kehillah_library.0004.unread
+		}
 	}
-	theme = faith
-	left_portrait = { character = root animation = personality_zealous }
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = reading }
+	right_portrait = {
+		character = scope:kehillah_copy_sofer
+		trigger = { exists = scope:kehillah_copy_sofer }
+		triggered_animation = {
+			trigger = { root = { has_variable = kehillah_commission_flawed_loc } }
+			animation = shame
+		}
+		animation = personality_content
+	}
+	widget = { gui = "event_window_widget_kehillah_new_sefer" container = "custom_widgets_container" }
+
+	trigger = { exists = var:kehillah_commission_work_loc }
+
+	immediate = {
+		if = {
+			limit = {
+				scope:kehillah_copy_way ?= flag:our_scribe
+				exists = scope:kehillah_copy_source
+			}
+			random_court_position_holder = {
+				type = sofer_kehillah_position
+				save_scope_as = kehillah_copy_sofer
+			}
+		}
+		# The book card names its author from this cache.
+		if = {
+			limit = { is_ai = no }
+			kehillah_lib_cache_authors_effect = yes
+		}
+	}
+
 	option = {
-		name = kehillah_library.0004.a
+		name = {
+			trigger = { exists = scope:kehillah_copy_sofer NOT = { has_variable = kehillah_commission_flawed_loc } }
+			text = kehillah_library.0004.a_sofer
+		}
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_copy_sofer } NOT = { has_variable = kehillah_commission_flawed_loc } }
+			text = kehillah_library.0004.a
+		}
+		name = {
+			trigger = { has_variable = kehillah_commission_flawed_loc }
+			text = kehillah_library.0004.a_flawed
+		}
 		remove_variable = kehillah_commission_work_loc
 		remove_variable = kehillah_commission_flawed_loc
 	}
