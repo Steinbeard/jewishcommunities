@@ -96,3 +96,37 @@ kehillah_host_conversion_ai_check_effect = {
 		}
 	}
 }
+
+# =====================================================================
+# A LEADER IS NOT CARRIED OFF BY HIS WIFE'S BAPTISM (2026-12-28).
+#
+# Vanilla's faith_conversion.0003, fired by on_rite_change, gives the new
+# rite to a convert's spouses and to his children who hold no land. The
+# leader of a community holds none, so when a pogrom baptized his wife the
+# game converted him the next day, and his sons the day after (the unattended
+# run of 1066-1080: all five leaders who left the faith, Jerusalem's among
+# them). docs/implementation/2026-12-28-converted-heads.md.
+#
+# Vanilla's own flag, ai_will_not_convert, exempts a character. It is lent
+# for a few days only, because it also makes him refuse every demand to
+# convert, and those stay possible. One who bears it for good is left alone.
+# Scope: the person changing religion.
+# =====================================================================
+kehillah_conversion_guard_kin_effect = {
+	every_spouse = {
+		limit = { kehillah_conversion_guarded_kin_trigger = yes }
+		kehillah_conversion_lend_guard_effect = yes
+	}
+	every_child = {
+		limit = { kehillah_conversion_guarded_kin_trigger = yes }
+		kehillah_conversion_lend_guard_effect = yes
+	}
+}
+
+kehillah_conversion_lend_guard_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = ai_will_not_convert } }
+		add_character_flag = { flag = ai_will_not_convert days = 5 }
+		debug_log = "kehillah_conversion_guard_kin_effect: a leader or his heir keeps his faith though a spouse or parent changed"
+	}
+}

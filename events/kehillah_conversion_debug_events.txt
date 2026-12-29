@@ -16,6 +16,12 @@
 #       player-recipient interaction (overridden to reach a tributary),
 #       bypassing the AI chance. Needs the host's realm Banned
 #       (kehillah_debug.75). Logs whether the interaction is valid.
+#   .5  convert the player leader and everyone in line for his seat, then
+#       run the leave-office event two days on. Expect "no Jewish heir, a
+#       stand-in was found" and "STEPPED DOWN to the stand-in"; with no
+#       other Jewish adult at court, "NO JEWISH ADULT LEFT".
+#   .6  baptize the wife of a computer leader, as a pogrom does. .7 follows
+#       by itself five days later and logs whether he is still a Jew.
 # =====================================================================
 
 namespace = kehillah_conversion_debug
@@ -118,5 +124,76 @@ kehillah_conversion_debug.4 = {
 			else = { debug_log = "kehillah_conversion_debug.4: player demand NOT valid (is the realm Banned?)" }
 		}
 		else = { debug_log = "kehillah_conversion_debug.4: no host resolvable" }
+	}
+}
+
+kehillah_conversion_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				exists = primary_title
+				kehillah_host_charter_host_available_trigger = yes
+			}
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_conversion_probe_host }
+			debug_log = "kehillah_conversion_debug.5: converting the leader and all in line for the seat"
+			primary_title = {
+				every_title_heir = {
+					limit = { is_jewish_character_trigger = yes }
+					set_character_rite = scope:kehillah_conversion_probe_host.rite
+				}
+			}
+			set_character_rite = scope:kehillah_conversion_probe_host.rite
+			trigger_event = { id = kehillah_conversion.0001 days = 2 }
+		}
+		else = { debug_log = "kehillah_conversion_debug.5: not a Kehillah leader, or no host resolvable" }
+	}
+}
+
+kehillah_conversion_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					is_ai = yes
+					is_jewish_character_trigger = yes
+					kehillah_host_charter_host_available_trigger = yes
+					any_spouse = { is_jewish_character_trigger = yes }
+				}
+			}
+			holder = {
+				save_scope_as = kehillah_conversion_probe_leader
+				domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_mob_leader }
+				random_spouse = {
+					limit = { is_jewish_character_trigger = yes }
+					kehillah_anus_baptize_effect = yes
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_conversion_probe_leader }
+			debug_log = "kehillah_conversion_debug.6: a leader's wife was baptized"
+			debug_log_scopes = yes
+			trigger_event = { id = kehillah_conversion_debug.7 days = 5 }
+		}
+		else = { debug_log = "kehillah_conversion_debug.6: no computer leader with a Jewish wife" }
+	}
+}
+
+kehillah_conversion_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { scope:kehillah_conversion_probe_leader = { is_jewish_character_trigger = yes } }
+			debug_log = "kehillah_conversion_debug.7: PASS the leader is still a Jew"
+		}
+		else = { debug_log = "kehillah_conversion_debug.7: FAIL the leader followed his wife" }
+		debug_log_scopes = yes
 	}
 }

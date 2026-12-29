@@ -7,9 +7,10 @@
 # congregation, so a leader who has left Judaism cannot keep it. He
 # keeps his life and his household: kehillah_step_down_effect makes him
 # a landless wayfarer, so a player goes on playing him; if he holds land,
-# he stays its ruler (2026-12-25). If no Jewish
-# successor exists the community dissolves through the same teardown
-# Stability collapse and expulsion use.
+# he stays its ruler (2026-12-25). If his heir is not a Jew, a stand-in of
+# the community takes the seat (2026-12-28). Only when no Jewish adult is
+# left does it dissolve, through the teardown Stability collapse and
+# expulsion use.
 #
 # Sent by kehillah_apostasy_on_actions.txt (a day after the convert
 # window) and kehillah_conversion_on_actions.txt (the quarterly sweep
@@ -57,6 +58,25 @@ kehillah_conversion.0001 = {
 			kehillah_remove_rabbi_trait_effect = yes
 		}
 
+		# Who follows him: the appointment heir if a Jew, else a stand-in from
+		# the community (2026-12-28: Jerusalem ended for want of this).
+		clear_saved_scope = kehillah_conversion_successor
+		clear_saved_scope = kehillah_departure_stand_in
+		if = {
+			limit = { kehillah_conversion_heir_is_jewish_trigger = yes }
+			primary_title.current_heir = { save_scope_as = kehillah_conversion_successor }
+			debug_log = "kehillah_conversion.0001: the appointment heir is a Jew"
+		}
+		else = {
+			kehillah_departure_find_stand_in_effect = yes
+			if = {
+				limit = { exists = scope:kehillah_departure_stand_in }
+				scope:kehillah_departure_stand_in = { save_scope_as = kehillah_conversion_successor }
+				debug_log = "kehillah_conversion.0001: no Jewish heir, a stand-in was found"
+			}
+			else = { debug_log = "kehillah_conversion.0001: no Jewish heir and no stand-in" }
+		}
+
 		# News of a leader converted by force at a pogrom (V42), while he
 		# still holds the community's title.
 		if = {
@@ -64,8 +84,7 @@ kehillah_conversion.0001 = {
 			clear_saved_scope = kehillah_news_ruler
 			primary_title.var:kehillah_mob_threat ?= { save_scope_as = kehillah_news_ruler }
 			if = {
-				limit = { kehillah_conversion_heir_is_jewish_trigger = yes }
-				primary_title.current_heir = { save_scope_as = kehillah_conversion_successor }
+				limit = { exists = scope:kehillah_conversion_successor }
 				save_scope_value_as = { name = kehillah_news_what value = flag:converted }
 				kehillah_grave_news_effect = {
 					EVENT = kehillah_grave_news.0006
@@ -86,15 +105,18 @@ kehillah_conversion.0001 = {
 		}
 
 		if = {
-			limit = { kehillah_conversion_heir_is_jewish_trigger = yes }
+			limit = { exists = scope:kehillah_conversion_successor }
 			primary_title = { save_scope_as = kehillah_conversion_community }
-			primary_title.current_heir = { save_scope_as = kehillah_conversion_successor }
 			kehillah_step_down_effect = yes
-			debug_log = "kehillah_conversion.0001: STEPPED DOWN to the appointment heir"
+			if = {
+				limit = { exists = scope:kehillah_departure_stand_in }
+				debug_log = "kehillah_conversion.0001: STEPPED DOWN to the stand-in"
+			}
+			else = { debug_log = "kehillah_conversion.0001: STEPPED DOWN to the appointment heir" }
 		}
 		else = {
 			kehillah_dissolve_community_effect = yes
-			debug_log = "kehillah_conversion.0001: NO HEIR, the community dissolved"
+			debug_log = "kehillah_conversion.0001: NO JEWISH ADULT LEFT, the community dissolved"
 		}
 
 		# Two days on, so the successor has taken up the Kehillah government

@@ -384,6 +384,23 @@ kehillah_departure_put_back_chest_effect = {
 	}
 }
 
+# 2026-12-28: a community does not end because its leader left the faith.
+# Scope: a Kehillah leader whose appointment heir is not a Jew. Saves
+# scope:kehillah_departure_stand_in, whom kehillah_step_down_effect then
+# seats: the Dayyan, else another officer, else a rabbi, else the most
+# learned (kehillah_departure_stand_in_value). Nobody fit: nothing is saved.
+kehillah_departure_find_stand_in_effect = {
+	clear_saved_scope = kehillah_departure_stand_in
+	save_temporary_scope_as = kehillah_stand_in_leaver
+	ordered_courtier = {
+		limit = {
+			kehillah_departure_stand_in_trigger = { LEAVER = scope:kehillah_stand_in_leaver }
+		}
+		order_by = kehillah_departure_stand_in_value
+		save_scope_as = kehillah_departure_stand_in
+	}
+}
+
 kehillah_step_down_effect = {
 	debug_log = "kehillah_step_down_effect: begin"
 	kehillah_record_quarter_effect = yes
@@ -392,10 +409,24 @@ kehillah_step_down_effect = {
 		limit = {
 			exists = primary_title
 			primary_title = { is_kehillah_title_trigger = yes }
-			exists = primary_title.current_heir
-			primary_title.current_heir = { is_jewish_character_trigger = yes }
+			OR = {
+				kehillah_conversion_heir_is_jewish_trigger = yes
+				# 2026-12-28: a converted leader without a Jewish heir names a
+				# stand-in first (kehillah_departure_find_stand_in_effect).
+				scope:kehillah_departure_stand_in ?= {
+					is_alive = yes
+					is_jewish_character_trigger = yes
+				}
+			}
 		}
-		primary_title.current_heir = { save_scope_as = kehillah_departure_successor }
+		if = {
+			limit = { kehillah_conversion_heir_is_jewish_trigger = yes }
+			primary_title.current_heir = { save_scope_as = kehillah_departure_successor }
+		}
+		else = {
+			scope:kehillah_departure_stand_in = { save_scope_as = kehillah_departure_successor }
+			debug_log = "kehillah_step_down_effect: no Jewish heir, a stand-in of the community takes the seat"
+		}
 		# 2026-12-27: an heir who leads another community moves here a day
 		# from now (kehillah_cand_on_title_gain). Note who lives here first.
 		primary_title = { save_scope_as = cand_dying_seat }
