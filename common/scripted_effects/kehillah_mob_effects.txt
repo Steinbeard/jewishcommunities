@@ -1116,6 +1116,13 @@ kehillah_pogrom_effect = {
 	}
 	set_variable = { name = kehillah_pogrom_last_prosperity value = kehillah_pogrom_prosperity_loss_value }
 	set_variable = { name = kehillah_pogrom_last_stability value = kehillah_pogrom_stability_loss_value }
+	# 2026-12-29: counted toward the most one crisis may take (kehillah_crisis_stability_cap).
+	primary_title = {
+		set_variable = {
+			name = kehillah_crisis_stability_taken
+			value = { value = scope:kehillah_pogrom_victim.var:kehillah_pogrom_last_stability multiply = -1 }
+		}
+	}
 	# Snapshot actual losses on the title before succession or forced conversion changes the holder.
 	primary_title = {
 	 set_variable = { name = kehillah_crisis_loss_dead value = scope:kehillah_pogrom_victim.var:kehillah_pogrom_dead }
@@ -2060,8 +2067,13 @@ kehillah_mob_ai_answers_effect = {
 			limit = { NOT = { this = scope:actor } }
 			save_scope_as = recipient
 			scope:actor.primary_title = { add_to_variable_list = { name = kehillah_mob_asked_refuge target = scope:recipient } }
+			scope:actor = {
+				set_variable = { name = kehillah_ai_try_chance value = kehillah_mob_ask_refuge_chance_value days = 1 }
+				debug_log = "KEHILLAH_AI_TRY: refuge with the lord, chance [THIS.Char.MakeScope.Var('kehillah_ai_try_chance').GetValue|0]"
+			}
 			random = {
 				chance = scope:actor.kehillah_mob_ask_refuge_chance_value
+				debug_log = "KEHILLAH_AI_TRY: refuge with the lord won"
 				scope:actor.primary_title = { set_variable = { name = kehillah_mob_refuge value = scope:recipient } }
 			}
 		}
@@ -2077,9 +2089,12 @@ kehillah_mob_ai_answers_effect = {
 		}
 		scope:kehillah_mob_leader.faith.religious_head = { save_scope_as = recipient }
 		remove_short_term_gold = medium_gold_value
+		set_variable = { name = kehillah_ai_try_chance value = kehillah_mob_ask_condemn_chance_value days = 1 }
+		debug_log = "KEHILLAH_AI_TRY: condemnation, chance [THIS.Char.MakeScope.Var('kehillah_ai_try_chance').GetValue|0]"
 		random_list = {
 			0 = {
 				modifier = { add = kehillah_mob_ask_condemn_chance_value }
+				debug_log = "KEHILLAH_AI_TRY: condemnation won"
 				kehillah_mob_condemned_effect = yes
 			}
 			0 = {
@@ -2095,8 +2110,11 @@ kehillah_mob_ai_answers_effect = {
 			gold >= minor_gold_value
 		}
 		remove_short_term_gold = minor_gold_value
+		set_variable = { name = kehillah_ai_try_chance value = kehillah_mob_defence_chance_value days = 1 }
+		debug_log = "KEHILLAH_AI_TRY: hired defence, chance [THIS.Char.MakeScope.Var('kehillah_ai_try_chance').GetValue|0]"
 		random = {
 			chance = kehillah_mob_defence_chance_value
+			debug_log = "KEHILLAH_AI_TRY: hired defence won"
 			primary_title = { set_variable = { name = kehillah_mob_defended value = yes } }
 		}
 	}
@@ -2152,8 +2170,11 @@ kehillah_mob_ai_answers_effect = {
 			kehillah_mob_treat_chance_value >= 30
 		}
 		remove_short_term_gold = kehillah_mob_treat_cost_value
+		set_variable = { name = kehillah_ai_try_chance value = kehillah_mob_treat_chance_value days = 1 }
+		debug_log = "KEHILLAH_AI_TRY: bribe, chance [THIS.Char.MakeScope.Var('kehillah_ai_try_chance').GetValue|0]"
 		random = {
 			chance = kehillah_mob_treat_chance_value
+			debug_log = "KEHILLAH_AI_TRY: bribe won"
 			primary_title = { kehillah_mob_turned_aside_effect = yes }
 		}
 	}
