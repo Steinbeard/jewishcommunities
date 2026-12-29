@@ -728,3 +728,16 @@ Daniel approved storing the spine values the same way. Every visible shelf book 
 - Not changed: the hover card, the Ledger, and the Yerushalmi volumes, which each read their standing twice.
 
 **Check:** open each tab, in your own library and in another community's. Every book should keep the binding it had, a banned book should still be dark with red cords, and a full shelf should feel lighter.
+
+## Review pass 21 — 2026-12-29: locked tracks shown, and who is copying
+
+**Status:** In source; not checked in the game yet.
+
+- **Locked tracks are back, dimmed.** Daniel: "we should actually show the locked tracks (grayed out)". This reverses his 2026-12-16 decision to hide readings closed to the reader. The row keeps its place, its name and pips are dimmed, its mark carries a lock, and its hover says what opens it. All hosts of `kehillah_book_readings` change together: the shelf card's hover, All details and the Sefarim ledger. The ledger's list column still shows only tracks begun.
+- **The acquisition tooltip names the Sofer.** When our own community is copying, one sentence names the Sofer in post and the months of work left. It replaces the general line about scribes and Scriptoria, and the "Expected in" line. With no Sofer in post (a landed library's own copyists), or a copy begun before start dates were kept, the general lines stay.
+- The name is read from the post, not stored with the copy: if the Sofer changes, the new one is named.
+
+### Check
+
+1. Hover the mastery sentence on a Bavli volume as Rashi: Pesak appears dimmed with a lock, beside Iyyun and Aggadah.
+2. Hover the "Copying:" plate: the Sofer's name and the months left.
