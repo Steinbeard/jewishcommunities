@@ -1,10 +1,8 @@
 ﻿# The pillar budgets (common/script_values/kehillah_budget_values.txt).
 # Scope of every effect here, unless marked: the Kehillah leader.
 
-# Set one budget: fix the rate of pay for today's income and today's people,
-# as vanilla does when a treasury budget is passed. $PILLAR$ is affluence,
-# stability or greatness; $LEVEL$ is half, usual, p2, p5, p10 or p20.
-# Setting the same level again works the rate out anew.
+# Set one budget. $PILLAR$ is affluence, stability or greatness; $LEVEL$ is
+# half, usual, double or triple.
 kehillah_budget_set_effect = {
 	if = {
 		limit = { exists = primary_title }
@@ -28,9 +26,9 @@ kehillah_budget_set_effect = {
 	}
 }
 
-# One pillar gets a tenth of the income, the others the usual pay.
+# One pillar gets double pay, the others the usual pay.
 kehillah_budget_favour_effect = {
-	kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = p10 }
+	kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = double }
 	kehillah_budget_reset_effect = { PILLAR = $OTHER$ }
 	kehillah_budget_reset_effect = { PILLAR = $THIRD$ }
 }
@@ -228,6 +226,9 @@ kehillah_budget_save_advice_effect = {
 # ---------------------------------------------------------------------
 kehillah_budget_yearly_effect = {
 	kehillah_budget_clear_vanilla_effect = yes
+	kehillah_budget_convert_effect = { PILLAR = affluence }
+	kehillah_budget_convert_effect = { PILLAR = stability }
+	kehillah_budget_convert_effect = { PILLAR = greatness }
 	if = {
 		limit = { is_ai = yes exists = primary_title }
 		kehillah_budget_ai_effect = yes
@@ -252,29 +253,68 @@ kehillah_budget_ai_effect = {
 			kehillah_communal_native_income_value >= kehillah_budget_ai_income_enough
 		}
 		kehillah_budget_save_advice_effect = yes
-		# With many to pay, a tenth of the income can be less than the usual pay:
-		# then it changes nothing.
+		# With many to pay, double pay can be too dear: then it changes nothing.
 		if = {
 			limit = {
 				scope:kb_advice = 1
-				kehillah_budget_affluence_at_p10_value > 1
+				kehillah_budget_affluence_cost_double_value <= kehillah_budget_ai_most_value
 			}
 			kehillah_budget_favour_effect = { PILLAR = affluence OTHER = stability THIRD = greatness }
 		}
 		else_if = {
 			limit = {
 				scope:kb_advice = 2
-				kehillah_budget_stability_at_p10_value > 1
+				kehillah_budget_stability_cost_double_value <= kehillah_budget_ai_most_value
 			}
 			kehillah_budget_favour_effect = { PILLAR = stability OTHER = affluence THIRD = greatness }
 		}
 		else_if = {
 			limit = {
 				scope:kb_advice = 3
-				kehillah_budget_greatness_at_p10_value > 1
+				kehillah_budget_greatness_cost_double_value <= kehillah_budget_ai_most_value
 			}
 			kehillah_budget_favour_effect = { PILLAR = greatness OTHER = affluence THIRD = stability }
 		}
+	}
+}
+
+# Games from before 2026-12-29: a budget could be a share of the chest's income,
+# with any rate up to 4. It becomes the nearest level there is now. The year's
+# wait is left as it was.
+kehillah_budget_convert_effect = {
+	if = {
+		limit = {
+			primary_title ?= {
+				has_variable = kehillah_budget_$PILLAR$_level
+				NOR = {
+					var:kehillah_budget_$PILLAR$_level = flag:half
+					var:kehillah_budget_$PILLAR$_level = flag:double
+					var:kehillah_budget_$PILLAR$_level = flag:triple
+				}
+			}
+		}
+		if = {
+			limit = { kehillah_budget_$PILLAR$_rate_value >= 2.5 }
+			kehillah_budget_convert_to_effect = { PILLAR = $PILLAR$ LEVEL = triple }
+		}
+		else_if = {
+			limit = { kehillah_budget_$PILLAR$_rate_value >= 1.5 }
+			kehillah_budget_convert_to_effect = { PILLAR = $PILLAR$ LEVEL = double }
+		}
+		else_if = {
+			limit = { kehillah_budget_$PILLAR$_rate_value >= 0.75 }
+			primary_title = {
+				remove_variable = kehillah_budget_$PILLAR$_level
+				remove_variable = kehillah_budget_$PILLAR$_rate
+			}
+		}
+		else = { kehillah_budget_convert_to_effect = { PILLAR = $PILLAR$ LEVEL = half } }
+	}
+}
+kehillah_budget_convert_to_effect = {
+	primary_title = {
+		set_variable = { name = kehillah_budget_$PILLAR$_level value = flag:$LEVEL$ }
+		set_variable = { name = kehillah_budget_$PILLAR$_rate value = kehillah_budget_$PILLAR$_at_$LEVEL$_value }
 	}
 }
 

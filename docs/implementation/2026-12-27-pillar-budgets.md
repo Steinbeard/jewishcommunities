@@ -1,8 +1,16 @@
 # The pillar budgets
 
-**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **In the testing queue; not yet seen in game.** All numbers are first guesses.
+**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **In the testing queue; not yet seen in game.** All numbers are first guesses. **Changed 2026-12-29:** four levels instead of six (below).
 
 Replaces [the community chest budget of 2026-12-10](2026-12-10-community-chest-budget.md), and the first version of the same day, which sold flat pillar bonuses (Lean, Customary, Generous) and paid nobody.
+
+## 2026-12-29: Half, Usual, Double, Triple
+Daniel, from play: 10% and 20% of the income showed the same cost and effect in the Affluence row. "Should we simplify the options to 4 maybe? Half, Usual, Double, Triple?" Pay was capped at 4 times the usual, and in a small community even 10% of the income is more than that, so both buttons gave the same 4.
+
+- A budget now pays 0.5, 1, 2 or 3 times the usual. Shares of the income are gone.
+- Triple is the new top, so it gives the full effect that 4 times gave: the posts bring double. Double gives half of that rise. Opinion: +10 at double, +20 at triple, as before.
+- The Gabbai's event and AI communities now give the chosen pillar **double** pay. An AI community does so only if that costs a tenth of its chest's income or less.
+- Old games: a rate over 3 counts as 3 at once. At the next yearly review each old budget becomes the nearest level; until then no button is lit.
 
 ## How vanilla does it
 A ruler with a treasury gives shares of its income to budgets. Passing a budget fixes a rate for each person it pays, so more people later cost more. The money goes to vassals and ministers, and their opinion follows it. A community has no vassals or ministers, so vanilla's laws paid nobody here. These budgets work the same way, but pay the people a community does have.
@@ -16,7 +24,7 @@ A ruler with a treasury gives shares of its income to budgets. Passing a budget 
 
 Tradespeople live from their trade and are not paid from any budget.
 
-- **Setting one.** Half pay, the usual pay, or 2, 5, 10 or 20% of the chest's monthly income. This fixes a rate, from 0 to 4 times the usual, by the people paid that day. What the rate does not use stays in the chest.
+- **Setting one.** Half, the usual, double or triple pay. What a budget does not use stays in the chest.
 - **The usual pay** is what everyone got before: 0.015 gold a month for each post, and the relief that ma'aser does not cover. A community that sets nothing pays exactly that.
 - **The work.** Posts paid less work worse (down to half). Posts paid more bring up to twice the Affluence, Greatness, Stability and care, but no more gold. It follows what was really paid last quarter, not what was promised.
 - **Opinion of the leader,** renewed each quarter: +20 from 3 times the usual, +10 from 1.5 times, −10 under 0.9, −25 under half. Families and students only have the good ones.
@@ -25,9 +33,9 @@ Tradespeople live from their trade and are not paid from any budget.
 - **When the chest falls short,** upkeep, wages and relief are all cut by the same share. Before, upkeep was paid first, then wages, then relief. This changes every community that runs short, budget or not, and its officers now dislike the leader for it. A player is told once a year at most.
 
 ## Where it is
-- **The Gabbai's accounts** (`kehillah_budget.0001`): in the first year, every three years, and the year after a raised budget fell short. He suggests the lowest pillar; his nature counts for 100 points. An option gives one pillar 10% and the others the usual pay. It is hidden when 10% would not be a rise.
+- **The Gabbai's accounts** (`kehillah_budget.0001`): in the first year, every three years, and the year after a raised budget fell short. He suggests the lowest pillar; his nature counts for 100 points. An option gives one pillar double pay and the others the usual pay.
 - **The Community Economy panel:** a Budgets section with a row for each pillar.
-- **AI communities** give the suggested pillar 10% when the chest holds 150 or more and earns 1 or more a month. Under 50, or after a short quarter, they go back to the usual pay.
+- **AI communities** give the suggested pillar double pay when the chest holds 150 or more, earns 1 or more a month, and double pay costs a tenth of that or less. Under 50, or after a short quarter, they go back to the usual pay.
 
 ## Decisions
 - **On the title, not in laws,** so the budgets outlive a leader.
@@ -45,12 +53,12 @@ Tradespeople live from their trade and are not paid from any budget.
 `event kehillah_budget_debug.N` from the leader; results are logged as `KE_BUDGET`.
 
 1. `.1` at a new start: every rate 1, every cost equal to its usual cost.
-2. `.2`: a tenth for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and their opinion by 10 or 20. The chest falls by last pay + last relief + upkeep.
+2. `.2`: double pay for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and their opinion by 10. The chest falls by last pay + last relief + upkeep.
 3. `.4`: the same on a nearly empty chest. Funded is under 1, everyone is paid that share, opinions fall, and the message comes.
 4. `.3`: half pay. Opinion −10. The next `.1` shows less from work.
 5. `.7`, then `.1`: back to 1.
-6. `.5`: the Gabbai's event, with and without a Gabbai; are any options hidden?
-7. The panel: six buttons for each row, tooltips with sensible numbers, the year's wait, the salary in a post's tooltip.
+6. `.5`: the Gabbai's event, with and without a Gabbai.
+7. The panel: four buttons for each row, a different cost on each, the year's wait, the salary in a post's tooltip.
 8. A community with no yeshiva, and one with nobody in a Stability post: the money stays in the chest.
 9. A leader's death: the budgets stay.
 10. An old save: no errors, and pay as before.

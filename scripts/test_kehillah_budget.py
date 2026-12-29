@@ -129,23 +129,36 @@ class Budget(unittest.TestCase):
                     self.assertEqual(s.number(f'kehillah_budget_{p}_work_value'), 1)
                     self.assertEqual(s.number(f'kehillah_budget_{p}_zeal_value'), 1)
 
-    def test_a_budget_costs_the_share_it_was_given_and_never_more(self):
-        capped = 0
-        for income in (0, .3, 1, 4.9, 30):
-            for posts in ((0, 0, 0), (2, 4, 3), (9, 20, 14)):
-                for poor in (0, 10, 200):
-                    s = community(income, posts, poor=poor)
-                    for p in PILLARS:
-                        for key, _, n, _ in budget.LEVELS:
-                            rate = s.number(f'kehillah_budget_{p}_at_{key}_value')
-                            cost = s.number(f'kehillah_budget_{p}_cost_{key}_value')
-                            self.assertTrue(0 <= rate <= budget.MAX_RATE, (p, key, rate))
-                            if n:
-                                self.assertLessEqual(cost, income * n / 100 + 1e-9)
-                                if 0 < rate < budget.MAX_RATE and s.number(f'kehillah_budget_{p}_more_value') >= WAGE:
-                                    self.assertAlmostEqual(cost, income * n / 100)
-                                capped += rate == budget.MAX_RATE
-        self.assertGreater(capped, 0)
+    def test_every_level_differs_and_costs_more_than_the_one_before(self):
+        for posts in ((2, 4, 3), (9, 20, 14)):
+            for poor in (0, 10, 200):
+                s = community(posts=posts, poor=poor)
+                for p in PILLARS:
+                    self.assertEqual([s.number(f'kehillah_budget_{p}_at_{key}_value') for key in KEYS], [.5, 1, 2, 3])
+                    costs = [s.number(f'kehillah_budget_{p}_cost_{key}_value') for key in KEYS]
+                    self.assertEqual(costs, sorted(set(costs)), (p, costs))
+
+    def test_raised_pay_does_what_its_tooltip_says(self):
+        loc = budget.localization()
+        opinions = read('common/opinion_modifiers/kehillah_budget_opinions.txt')
+        for key, _, rate in budget.LEVELS[2:]:
+            s = community(rates=(rate,) * 3)
+            name = 'handsome' if rate >= s.number('kehillah_budget_opinion_handsome') else 'well'
+            self.assertGreaterEqual(rate, s.number(f'kehillah_budget_opinion_{name}'))
+            self.assertIn(f'opinion = {budget.OPINION[key]}\n', body(opinions, f'kehillah_budget_{name}_opinion').replace('\r', ''))
+            for p in PILLARS:
+                tip = re.search(rf'kehillah_budget_{p}_{key}_tt:0 (.*)', loc)[1]
+                more = round(100 * (s.number(f'kehillah_budget_{p}_zeal_value') - 1))
+                self.assertIn(f'bring {more}% more', tip)
+                self.assertIn(f'+{budget.OPINION[key]}', tip)
+            relief = s.number('kehillah_in_prosperity_relief_value') / 40
+            self.assertIn(f'less, by {round(100 * relief)}%', re.search(rf'kehillah_budget_affluence_{key}_tt:0 (.*)', loc)[1])
+
+    def test_budgets_from_older_games_become_a_level_of_today(self):
+        convert = body(EFFECTS, 'kehillah_budget_convert_effect')
+        self.assertEqual(re.findall(r'_level = flag:(\w+)', convert), ['half', 'double', 'triple'])
+        for p in PILLARS:
+            self.assertIn(f'kehillah_budget_convert_effect = {{ PILLAR = {p} }}', body(EFFECTS, 'kehillah_budget_yearly_effect'))
 
     def test_the_cost_is_what_the_people_are_paid(self):
         for rates in ((1, 1, 1), (.5, .5, .5), (4, 1, 1), (1, 2.5, 4), (.2, 3, .7)):
@@ -158,13 +171,13 @@ class Budget(unittest.TestCase):
         self.assertEqual(community(posts=(0, 0, 0), rates=(.5, .5, .5)).number('kehillah_budget_promised_value'), 1)
 
     def test_pay_changes_the_work_within_bounds(self):
-        for got, work, zeal in ((0, .5, 1), (.5, .75, 1), (1, 1, 1), (2.5, 1, 1.5), (4, 1, 2), (9, 1, 2)):
+        for got, work, zeal in ((0, .5, 1), (.5, .75, 1), (1, 1, 1), (2, 1, 1.5), (3, 1, 2), (9, 1, 2)):
             s = community(rates=(got,) * 3)
             for p in PILLARS:
                 self.assertAlmostEqual(s.number(f'kehillah_budget_{p}_work_value'), work)
                 self.assertAlmostEqual(s.number(f'kehillah_budget_{p}_zeal_value'), zeal)
-        # Promised four times the usual by an empty chest: nothing is gained.
-        s = community(rates=(4, 4, 4), paid=(.1, .1, .1))
+        # Promised three times the usual by an empty chest: nothing is gained.
+        s = community(rates=(3, 3, 3), paid=(.1, .1, .1))
         self.assertEqual(s.number('kehillah_in_prosperity_relief_value'), 0)
         self.assertEqual(s.number('kehillah_budget_learning_value'), 0)
         self.assertEqual(s.number('kehillah_budget_stability_zeal_value'), 1)

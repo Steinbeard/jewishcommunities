@@ -3,14 +3,13 @@
 # THE PILLAR BUDGETS (2026-12-27)
 # Design: docs/implementation/2026-12-27-pillar-budgets.md.
 #
-# As with vanilla's treasury budgets, setting one fixes a RATE of pay for
-# each person it pays, worked out from a share of the chest's income and the
-# number of people paid that day. The rate then stays until the budget is set
-# again, so more posts filled later cost more.
+# Setting one fixes a RATE of pay for each person it pays: half, once, twice
+# or three times the usual. The rate stays until the budget is set again, so
+# more posts filled later cost more.
 #
 # Rate 1 is the usual pay: kehillah_employment_wage_month for each post, and
 # the relief that ma'aser does not cover. A community that never sets a
-# budget pays exactly that. No rate goes above 4: the rest stays in the chest.
+# budget pays exactly that. No rate goes above 3.
 #
 # On the community's title, so they outlive the leader:
 #   kehillah_budget_<pillar>_rate   the rate; not set = 1
@@ -23,7 +22,7 @@
 # Scope: the Kehillah leader (character).
 # =====================================================================
 
-kehillah_budget_rate_max = 4
+kehillah_budget_rate_max = 3
 # Affluence: how much of the hardship of families without work the relief
 # beyond the usual takes away at the highest rate, and how much less relief
 # adds to it (for each whole step below the usual).
@@ -61,10 +60,6 @@ kehillah_budget_students_value = {
 		}
 	}
 }
-kehillah_budget_fund_2_value = { value = kehillah_communal_native_income_value multiply = 0.02 }
-kehillah_budget_fund_5_value = { value = kehillah_communal_native_income_value multiply = 0.05 }
-kehillah_budget_fund_10_value = { value = kehillah_communal_native_income_value multiply = 0.1 }
-kehillah_budget_fund_20_value = { value = kehillah_communal_native_income_value multiply = 0.2 }
 
 # --- Affluence.
 kehillah_budget_affluence_rate_value = {
@@ -73,6 +68,8 @@ kehillah_budget_affluence_rate_value = {
 		limit = { primary_title ?= { has_variable = kehillah_budget_affluence_rate } }
 		value = primary_title.var:kehillah_budget_affluence_rate
 	}
+	# Budgets set before 2026-12-29 could go up to 4.
+	max = kehillah_budget_rate_max
 }
 kehillah_budget_affluence_paid_value = {
 	value = 1
@@ -94,7 +91,7 @@ kehillah_budget_affluence_work_value = {
 kehillah_budget_affluence_zeal_value = {
 	value = kehillah_budget_affluence_paid_value
 	subtract = 1
-	divide = 3
+	divide = 2
 	min = 0
 	max = 1
 	add = 1
@@ -150,7 +147,7 @@ kehillah_budget_affluence_people_value = {
 	value = kehillah_budget_affluence_staff_value
 	if = { limit = { kehillah_employment_giving_value > 0 } add = kehillah_budget_poor_value }
 }
-# The rate each button would set today, and its cost.
+# The rate each button sets, and its cost today.
 kehillah_budget_affluence_at_half_value = { value = 0.5 }
 kehillah_budget_affluence_cost_half_value = {
 	value = kehillah_budget_affluence_usual_value
@@ -181,109 +178,31 @@ kehillah_budget_affluence_cost_usual_value = {
 		}
 	}
 }
-kehillah_budget_affluence_at_p2_value = {
-	value = kehillah_budget_fund_2_value
-	if = {
-		limit = { kehillah_budget_fund_2_value < kehillah_budget_affluence_usual_value }
-		divide = kehillah_budget_affluence_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_affluence_usual_value
-		divide = { value = kehillah_budget_affluence_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_affluence_cost_p2_value = {
+kehillah_budget_affluence_at_double_value = { value = 2 }
+kehillah_budget_affluence_cost_double_value = {
 	value = kehillah_budget_affluence_usual_value
 	if = {
-		limit = { kehillah_budget_affluence_at_p2_value <= 1 }
-		multiply = kehillah_budget_affluence_at_p2_value
+		limit = { kehillah_budget_affluence_at_double_value <= 1 }
+		multiply = kehillah_budget_affluence_at_double_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_affluence_at_p2_value
+			value = kehillah_budget_affluence_at_double_value
 			subtract = 1
 			multiply = kehillah_budget_affluence_more_value
 		}
 	}
 }
-kehillah_budget_affluence_at_p5_value = {
-	value = kehillah_budget_fund_5_value
-	if = {
-		limit = { kehillah_budget_fund_5_value < kehillah_budget_affluence_usual_value }
-		divide = kehillah_budget_affluence_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_affluence_usual_value
-		divide = { value = kehillah_budget_affluence_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_affluence_cost_p5_value = {
+kehillah_budget_affluence_at_triple_value = { value = 3 }
+kehillah_budget_affluence_cost_triple_value = {
 	value = kehillah_budget_affluence_usual_value
 	if = {
-		limit = { kehillah_budget_affluence_at_p5_value <= 1 }
-		multiply = kehillah_budget_affluence_at_p5_value
+		limit = { kehillah_budget_affluence_at_triple_value <= 1 }
+		multiply = kehillah_budget_affluence_at_triple_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_affluence_at_p5_value
-			subtract = 1
-			multiply = kehillah_budget_affluence_more_value
-		}
-	}
-}
-kehillah_budget_affluence_at_p10_value = {
-	value = kehillah_budget_fund_10_value
-	if = {
-		limit = { kehillah_budget_fund_10_value < kehillah_budget_affluence_usual_value }
-		divide = kehillah_budget_affluence_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_affluence_usual_value
-		divide = { value = kehillah_budget_affluence_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_affluence_cost_p10_value = {
-	value = kehillah_budget_affluence_usual_value
-	if = {
-		limit = { kehillah_budget_affluence_at_p10_value <= 1 }
-		multiply = kehillah_budget_affluence_at_p10_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_affluence_at_p10_value
-			subtract = 1
-			multiply = kehillah_budget_affluence_more_value
-		}
-	}
-}
-kehillah_budget_affluence_at_p20_value = {
-	value = kehillah_budget_fund_20_value
-	if = {
-		limit = { kehillah_budget_fund_20_value < kehillah_budget_affluence_usual_value }
-		divide = kehillah_budget_affluence_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_affluence_usual_value
-		divide = { value = kehillah_budget_affluence_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_affluence_cost_p20_value = {
-	value = kehillah_budget_affluence_usual_value
-	if = {
-		limit = { kehillah_budget_affluence_at_p20_value <= 1 }
-		multiply = kehillah_budget_affluence_at_p20_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_affluence_at_p20_value
+			value = kehillah_budget_affluence_at_triple_value
 			subtract = 1
 			multiply = kehillah_budget_affluence_more_value
 		}
@@ -297,6 +216,8 @@ kehillah_budget_stability_rate_value = {
 		limit = { primary_title ?= { has_variable = kehillah_budget_stability_rate } }
 		value = primary_title.var:kehillah_budget_stability_rate
 	}
+	# Budgets set before 2026-12-29 could go up to 4.
+	max = kehillah_budget_rate_max
 }
 kehillah_budget_stability_paid_value = {
 	value = 1
@@ -318,7 +239,7 @@ kehillah_budget_stability_work_value = {
 kehillah_budget_stability_zeal_value = {
 	value = kehillah_budget_stability_paid_value
 	subtract = 1
-	divide = 3
+	divide = 2
 	min = 0
 	max = 1
 	add = 1
@@ -371,7 +292,7 @@ kehillah_budget_stability_share_pct_value = {
 kehillah_budget_stability_people_value = {
 	value = kehillah_budget_stability_staff_value
 }
-# The rate each button would set today, and its cost.
+# The rate each button sets, and its cost today.
 kehillah_budget_stability_at_half_value = { value = 0.5 }
 kehillah_budget_stability_cost_half_value = {
 	value = kehillah_budget_stability_usual_value
@@ -402,109 +323,31 @@ kehillah_budget_stability_cost_usual_value = {
 		}
 	}
 }
-kehillah_budget_stability_at_p2_value = {
-	value = kehillah_budget_fund_2_value
-	if = {
-		limit = { kehillah_budget_fund_2_value < kehillah_budget_stability_usual_value }
-		divide = kehillah_budget_stability_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_stability_usual_value
-		divide = { value = kehillah_budget_stability_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_stability_cost_p2_value = {
+kehillah_budget_stability_at_double_value = { value = 2 }
+kehillah_budget_stability_cost_double_value = {
 	value = kehillah_budget_stability_usual_value
 	if = {
-		limit = { kehillah_budget_stability_at_p2_value <= 1 }
-		multiply = kehillah_budget_stability_at_p2_value
+		limit = { kehillah_budget_stability_at_double_value <= 1 }
+		multiply = kehillah_budget_stability_at_double_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_stability_at_p2_value
+			value = kehillah_budget_stability_at_double_value
 			subtract = 1
 			multiply = kehillah_budget_stability_more_value
 		}
 	}
 }
-kehillah_budget_stability_at_p5_value = {
-	value = kehillah_budget_fund_5_value
-	if = {
-		limit = { kehillah_budget_fund_5_value < kehillah_budget_stability_usual_value }
-		divide = kehillah_budget_stability_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_stability_usual_value
-		divide = { value = kehillah_budget_stability_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_stability_cost_p5_value = {
+kehillah_budget_stability_at_triple_value = { value = 3 }
+kehillah_budget_stability_cost_triple_value = {
 	value = kehillah_budget_stability_usual_value
 	if = {
-		limit = { kehillah_budget_stability_at_p5_value <= 1 }
-		multiply = kehillah_budget_stability_at_p5_value
+		limit = { kehillah_budget_stability_at_triple_value <= 1 }
+		multiply = kehillah_budget_stability_at_triple_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_stability_at_p5_value
-			subtract = 1
-			multiply = kehillah_budget_stability_more_value
-		}
-	}
-}
-kehillah_budget_stability_at_p10_value = {
-	value = kehillah_budget_fund_10_value
-	if = {
-		limit = { kehillah_budget_fund_10_value < kehillah_budget_stability_usual_value }
-		divide = kehillah_budget_stability_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_stability_usual_value
-		divide = { value = kehillah_budget_stability_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_stability_cost_p10_value = {
-	value = kehillah_budget_stability_usual_value
-	if = {
-		limit = { kehillah_budget_stability_at_p10_value <= 1 }
-		multiply = kehillah_budget_stability_at_p10_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_stability_at_p10_value
-			subtract = 1
-			multiply = kehillah_budget_stability_more_value
-		}
-	}
-}
-kehillah_budget_stability_at_p20_value = {
-	value = kehillah_budget_fund_20_value
-	if = {
-		limit = { kehillah_budget_fund_20_value < kehillah_budget_stability_usual_value }
-		divide = kehillah_budget_stability_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_stability_usual_value
-		divide = { value = kehillah_budget_stability_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_stability_cost_p20_value = {
-	value = kehillah_budget_stability_usual_value
-	if = {
-		limit = { kehillah_budget_stability_at_p20_value <= 1 }
-		multiply = kehillah_budget_stability_at_p20_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_stability_at_p20_value
+			value = kehillah_budget_stability_at_triple_value
 			subtract = 1
 			multiply = kehillah_budget_stability_more_value
 		}
@@ -518,6 +361,8 @@ kehillah_budget_greatness_rate_value = {
 		limit = { primary_title ?= { has_variable = kehillah_budget_greatness_rate } }
 		value = primary_title.var:kehillah_budget_greatness_rate
 	}
+	# Budgets set before 2026-12-29 could go up to 4.
+	max = kehillah_budget_rate_max
 }
 kehillah_budget_greatness_paid_value = {
 	value = 1
@@ -539,7 +384,7 @@ kehillah_budget_greatness_work_value = {
 kehillah_budget_greatness_zeal_value = {
 	value = kehillah_budget_greatness_paid_value
 	subtract = 1
-	divide = 3
+	divide = 2
 	min = 0
 	max = 1
 	add = 1
@@ -594,7 +439,7 @@ kehillah_budget_greatness_people_value = {
 	value = kehillah_budget_greatness_staff_value
 	if = { limit = { kehillah_budget_greatness_rate_value > 1 } add = kehillah_budget_students_value }
 }
-# The rate each button would set today, and its cost.
+# The rate each button sets, and its cost today.
 kehillah_budget_greatness_at_half_value = { value = 0.5 }
 kehillah_budget_greatness_cost_half_value = {
 	value = kehillah_budget_greatness_usual_value
@@ -625,109 +470,31 @@ kehillah_budget_greatness_cost_usual_value = {
 		}
 	}
 }
-kehillah_budget_greatness_at_p2_value = {
-	value = kehillah_budget_fund_2_value
-	if = {
-		limit = { kehillah_budget_fund_2_value < kehillah_budget_greatness_usual_value }
-		divide = kehillah_budget_greatness_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_greatness_usual_value
-		divide = { value = kehillah_budget_greatness_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_greatness_cost_p2_value = {
+kehillah_budget_greatness_at_double_value = { value = 2 }
+kehillah_budget_greatness_cost_double_value = {
 	value = kehillah_budget_greatness_usual_value
 	if = {
-		limit = { kehillah_budget_greatness_at_p2_value <= 1 }
-		multiply = kehillah_budget_greatness_at_p2_value
+		limit = { kehillah_budget_greatness_at_double_value <= 1 }
+		multiply = kehillah_budget_greatness_at_double_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_greatness_at_p2_value
+			value = kehillah_budget_greatness_at_double_value
 			subtract = 1
 			multiply = kehillah_budget_greatness_more_value
 		}
 	}
 }
-kehillah_budget_greatness_at_p5_value = {
-	value = kehillah_budget_fund_5_value
-	if = {
-		limit = { kehillah_budget_fund_5_value < kehillah_budget_greatness_usual_value }
-		divide = kehillah_budget_greatness_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_greatness_usual_value
-		divide = { value = kehillah_budget_greatness_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_greatness_cost_p5_value = {
+kehillah_budget_greatness_at_triple_value = { value = 3 }
+kehillah_budget_greatness_cost_triple_value = {
 	value = kehillah_budget_greatness_usual_value
 	if = {
-		limit = { kehillah_budget_greatness_at_p5_value <= 1 }
-		multiply = kehillah_budget_greatness_at_p5_value
+		limit = { kehillah_budget_greatness_at_triple_value <= 1 }
+		multiply = kehillah_budget_greatness_at_triple_value
 	}
 	else = {
 		add = {
-			value = kehillah_budget_greatness_at_p5_value
-			subtract = 1
-			multiply = kehillah_budget_greatness_more_value
-		}
-	}
-}
-kehillah_budget_greatness_at_p10_value = {
-	value = kehillah_budget_fund_10_value
-	if = {
-		limit = { kehillah_budget_fund_10_value < kehillah_budget_greatness_usual_value }
-		divide = kehillah_budget_greatness_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_greatness_usual_value
-		divide = { value = kehillah_budget_greatness_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_greatness_cost_p10_value = {
-	value = kehillah_budget_greatness_usual_value
-	if = {
-		limit = { kehillah_budget_greatness_at_p10_value <= 1 }
-		multiply = kehillah_budget_greatness_at_p10_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_greatness_at_p10_value
-			subtract = 1
-			multiply = kehillah_budget_greatness_more_value
-		}
-	}
-}
-kehillah_budget_greatness_at_p20_value = {
-	value = kehillah_budget_fund_20_value
-	if = {
-		limit = { kehillah_budget_fund_20_value < kehillah_budget_greatness_usual_value }
-		divide = kehillah_budget_greatness_usual_value
-	}
-	else = {
-		subtract = kehillah_budget_greatness_usual_value
-		divide = { value = kehillah_budget_greatness_more_value min = kehillah_employment_wage_month }
-		add = 1
-	}
-	max = kehillah_budget_rate_max
-}
-kehillah_budget_greatness_cost_p20_value = {
-	value = kehillah_budget_greatness_usual_value
-	if = {
-		limit = { kehillah_budget_greatness_at_p20_value <= 1 }
-		multiply = kehillah_budget_greatness_at_p20_value
-	}
-	else = {
-		add = {
-			value = kehillah_budget_greatness_at_p20_value
+			value = kehillah_budget_greatness_at_triple_value
 			subtract = 1
 			multiply = kehillah_budget_greatness_more_value
 		}
@@ -849,3 +616,5 @@ kehillah_budget_need_greatness_value = {
 kehillah_budget_ai_funds_enough = 150
 kehillah_budget_ai_funds_low = 50
 kehillah_budget_ai_income_enough = 1
+# The most it gives to a raised budget: a tenth of the chest's income.
+kehillah_budget_ai_most_value = { value = kehillah_communal_native_income_value multiply = 0.1 }
