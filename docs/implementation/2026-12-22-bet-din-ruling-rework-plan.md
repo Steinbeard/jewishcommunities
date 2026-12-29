@@ -255,3 +255,7 @@ Debug: `event kehillah_din_argument_debug.2` logs the chances (`KEHILLAH_DIN_P1`
 ## Open
 
 - Whether the 77 older cases stay in the docket (they do for now, behind the forty) or leave it.
+
+## Addendum, 2026-12-28: the 77 older cases are out of the docket
+
+Daniel: "Those 77 cases were purposely excluded! They haven't been rewritten to higher standards." This settles the open question above. `kehillah_bet_din_draw_case_effect` now always sets the mark that holds the older cases back; when the forty are all heard, the community's memory is cleared and they start again. A case returns to the docket only by being rewritten in the Forty Bet Din cases doc. (For a few minutes on 2026-12-28 commit `4fcc1715` let the older cases be drawn after the forty; that part is undone here, the trigger fix in it stays.)
