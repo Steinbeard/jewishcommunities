@@ -92,7 +92,16 @@ kehillah_decree_law_proclaim_effect = {
 # the repeal, and it reaches them all (kehillah_dr_repeal_effect). scope:kehillah_dr_what is the law
 # he struck out: the other one, if it stands, goes on.
 kehillah_decree_law_repeal_effect = {
-	save_scope_value_as = { name = kehillah_dr_what value = var:kehillah_decree_law_strikes }
+	# 2026-12-28: a flag read from a variable cannot be a scope value ("Value of wrong type"; the tester: striking
+	# out the mark lifted both decrees). One branch for each literal flag.
+	if = {
+		limit = { var:kehillah_decree_law_strikes ?= flag:mark }
+		save_scope_value_as = { name = kehillah_dr_what value = flag:mark }
+	}
+	else_if = {
+		limit = { var:kehillah_decree_law_strikes ?= flag:servants }
+		save_scope_value_as = { name = kehillah_dr_what value = flag:servants }
+	}
 	remove_variable = kehillah_decree_law_strikes
 	save_scope_as = kehillah_dr_now
 	save_scope_value_as = { name = kehillah_dr_how value = flag:ruler }
