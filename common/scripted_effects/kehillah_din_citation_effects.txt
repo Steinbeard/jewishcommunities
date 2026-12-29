@@ -285,7 +285,6 @@ kehillah_din_bench_case_effect = {
 	if = { limit = { exists = scope:kds_bench_j2 } set_variable = { name = kehillah_din_bench_j2 value = scope:kds_bench_j2 days = 60 } }
 	if = { limit = { exists = scope:kds_bench_j3 } set_variable = { name = kehillah_din_bench_j3 value = scope:kds_bench_j3 days = 60 } }
 	kehillah_din_case_$CASE$_bench_effect = yes
-	kehillah_din_preview_sources_effect = yes
 	scope:kds_activity = {
 		if = { limit = { has_variable = kehillah_din_bench_av_knows } change_variable = { name = kehillah_din_bench_judges add = 1 } }
 		if = { limit = { has_variable = kehillah_din_bench_j2_knows } change_variable = { name = kehillah_din_bench_judges add = 1 } }
@@ -435,29 +434,4 @@ kehillah_din_bench_clear_effect = {
 	remove_variable = kehillah_din_bench_3_knowers
 	remove_variable = kehillah_din_bench_4_knowers
 	remove_variable = kehillah_din_bench_5_knowers
-}
-
-# What the presiding player's own reading offers on this case (Daniel, 2026-12-28), for the Source tooltip
-# of a judge who has not read the book the law stands in. Scope: the convening leader, at a case's
-# opening, after its topics are set. The two books are the ones the source step will name: the pick is
-# the same and has no chance in it. The lesser book is drawn by chance there, so here it is only marked.
-# Hidden: the pick reads local variables, which a tooltip built before the effect runs does not have.
-kehillah_din_preview_sources_effect = {
-	involved_activity ?= {
-		remove_variable = kehillah_din_preview_done
-		remove_variable = kehillah_din_preview_lesser
-	}
-	if = {
-		limit = { is_ai = no exists = involved_activity }
-		involved_activity = { save_scope_as = kehillah_din_cite_activity }
-		hidden_effect = {
-			kehillah_din_pick_citations_effect = yes
-			scope:kehillah_din_cite_activity = {
-				set_variable = kehillah_din_preview_done
-				if = { limit = { prev = { kehillah_din_lesser_any_trigger = yes } } set_variable = kehillah_din_preview_lesser }
-			}
-			remove_variable = kehillah_din_cite_grounded_standing
-			remove_variable = kehillah_din_cite_innovative_standing
-		}
-	}
 }

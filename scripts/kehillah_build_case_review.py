@@ -128,7 +128,7 @@ def card(loc, n, title, event, parts):
     facts += [tails[k] for k in ("fact_true", "fact_false") if k in tails]
     if facts:
         out.append("<h3>What the facts prove, one or the other</h3><ul>" + "".join(f"<li>{words(f, n)[3:-4]}</li>" for f in facts) + "</ul>")
-    source = loc.get(f"kehillah_din_source_{n}_known") or loc.get(f"kehillah_din_source_{n}")
+    source = loc.get(f"kehillah_din_source_{n}")
     out.append(f'<div class="src"><b>Source.</b> {words(source, n) if source else "<p>None recorded yet.</p>"}</div>')
     remarks = []
     if n in KEEP:
