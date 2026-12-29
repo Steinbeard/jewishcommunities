@@ -1318,6 +1318,69 @@ kehillah_job_pick_courtier_effect = {
 	}
 }
 
+# --- 2026-12-29: the people of the added scenes.
+# The steward of whoever rules the town of the market: he buys there too. Not
+# kehillah_job_pick_councillor_effect, which would keep him as our own lord's steward.
+kehillah_job_pick_other_buyer_effect = {
+	scope:kehillah_job_county.holder = {
+		save_scope_as = kehillah_job_ruler
+		random_councillor = {
+			limit = {
+				has_council_position = councillor_steward
+				kehillah_job_present_trigger = yes
+			}
+			save_scope_as = kehillah_job_x
+		}
+	}
+}
+# Whoever weighs the goods: the seller in the market, the lord's steward in his hall.
+kehillah_job_pick_weigher_effect = {
+	clear_saved_scope = kehillah_job_y
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job_stage >= 3 } }
+		kehillah_job_pick_councillor_effect = { HOST = scope:kehillah_ct_lord POST = steward }
+		scope:kehillah_job_x = { save_scope_as = kehillah_job_y }
+	}
+	else = {
+		kehillah_job_make_folk_effect = { TEMPLATE = pool_repopulate_stewardship PLACE = location }
+		scope:kehillah_job_folk = { save_scope_as = kehillah_job_y }
+	}
+}
+# The lord's own physician. He stays the physician of the house in the later scenes, in
+# place of one made for the job; kehillah_job_folk_kept, or he would vanish when it is over.
+kehillah_job_pick_own_physician_effect = {
+	scope:kehillah_ct_lord = {
+		random_court_position_holder = {
+			type = court_physician_court_position
+			limit = {
+				kehillah_job_present_trigger = yes
+				kehillah_job_not_person_trigger = yes
+			}
+			save_scope_as = kehillah_job_x
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_job_x
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_job_folk } }
+		}
+		scope:kehillah_ct = {
+			set_variable = kehillah_job_folk_kept
+			set_variable = { name = kehillah_job_folk value = scope:kehillah_job_x }
+		}
+		scope:kehillah_job_x = { save_scope_as = kehillah_job_folk }
+	}
+}
+kehillah_job_pick_blameless_effect = {
+	clear_saved_scope = kehillah_job_y
+	scope:kehillah_ct_lord = {
+		random_courtier = {
+			limit = { kehillah_job_blameless_trigger = yes }
+			save_scope_as = kehillah_job_y
+		}
+	}
+}
+
 # --- 7. WHAT IT WAS WORTH. Scope: the contract.
 # The reward that only this kind of work gives, in place of the fee.
 kehillah_job_reward_own_effect = {
@@ -1588,8 +1651,32 @@ kehillah_job_loan_year_more_effect = {
 
 # --- 8. HE REMEMBERS. Scope: the contract, completed, not badly done.
 # The first and the second time are kept on our title; the third time he wants
-# us for good (kehillah_job.0910).
+# us for good (kehillah_job.0910). 2026-12-29: work that was not worth paying for is
+# kept too (kehillah_job_badly_last), until we have done better.
 kehillah_job_remember_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_job
+			has_variable = kehillah_ct_worth
+			NOR = {
+				var:kehillah_job = flag:post
+				var:kehillah_job = flag:debt
+				var:kehillah_ct_why ?= flag:chaplain_book
+			}
+			task_contract_employer = { NOT = { government_has_flag = government_is_kehillah } }
+		}
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		if = {
+			limit = { task_contract_taker.primary_title = { is_target_in_variable_list = { name = kehillah_job_badly_last target = scope:kehillah_ct_lord } } }
+			task_contract_taker.primary_title = { remove_list_variable = { name = kehillah_job_badly_last target = scope:kehillah_ct_lord } }
+		}
+		if = {
+			limit = { var:kehillah_ct_worth < kehillah_ct_fair_worth }
+			task_contract_taker.primary_title = {
+				add_to_variable_list = { name = kehillah_job_badly_last target = scope:kehillah_ct_lord years = 25 }
+			}
+		}
+	}
 	if = {
 		limit = {
 			has_variable = kehillah_job

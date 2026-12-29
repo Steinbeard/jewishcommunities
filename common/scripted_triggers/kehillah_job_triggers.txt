@@ -358,3 +358,106 @@ kehillah_away_from_study_trigger = {
 		exists = involved_activity
 	}
 }
+
+# --- 2026-12-29: who has to be there for the added scenes. Scope: the leader, in the
+# chain. Read by the draw and by the tests (kehillah_work_debug.1113 and so on).
+# The last work we did for him was good / was not worth paying for.
+kehillah_job_glad_of_us_trigger = {
+	kehillah_job_served_well_trigger = { LORD = scope:kehillah_ct_lord }
+	kehillah_job_sorry_of_us_trigger = no
+}
+kehillah_job_sorry_of_us_trigger = {
+	primary_title = { is_target_in_variable_list = { name = kehillah_job_badly_last target = scope:kehillah_ct_lord } }
+}
+kehillah_job_can_1113_trigger = {
+	scope:kehillah_ct_contact ?= { is_alive = yes }
+	exists = scope:kehillah_job_county
+	scope:kehillah_job_county.holder ?= {
+		NOT = { this = scope:kehillah_ct_lord }
+		kehillah_job_has_councillor_trigger = { POST = steward }
+	}
+}
+kehillah_job_can_1133_trigger = {
+	kehillah_job_glad_of_us_trigger = yes
+	scope:kehillah_ct_lord = { kehillah_job_has_councillor_trigger = { POST = steward } }
+}
+kehillah_job_can_1134_trigger = {
+	kehillah_job_sorry_of_us_trigger = yes
+	scope:kehillah_ct_lord = { kehillah_job_has_councillor_trigger = { POST = steward } }
+}
+# Furs are counted, not weighed.
+kehillah_job_can_1192_trigger = {
+	scope:kehillah_ct = { NOT = { var:kehillah_ct_why ?= flag:goods_furs } }
+	OR = {
+		scope:kehillah_ct = { var:kehillah_job_stage <= 2 }
+		scope:kehillah_ct_lord = { kehillah_job_has_councillor_trigger = { POST = steward } }
+	}
+}
+# Only where we have not collected before: he did.
+kehillah_job_can_1215_trigger = {
+	exists = scope:kehillah_job_county
+	scope:kehillah_job_county = { NOT = { has_variable = kehillah_job_tax_memory } }
+	scope:kehillah_ct_lord = { kehillah_job_has_councillor_trigger = { POST = steward } }
+}
+kehillah_job_patient_there_trigger = {
+	scope:kehillah_ct_man ?= { is_alive = yes }
+	scope:kehillah_ct_person ?= { is_alive = yes }
+}
+kehillah_job_can_1813_trigger = {
+	kehillah_job_patient_there_trigger = yes
+	scope:kehillah_ct_lord = {
+		any_court_position_holder = {
+			type = court_physician_court_position
+			kehillah_job_present_trigger = yes
+			kehillah_job_not_person_trigger = yes
+		}
+	}
+}
+kehillah_job_can_1814_trigger = {
+	kehillah_job_patient_there_trigger = yes
+	kehillah_job_sorry_of_us_trigger = yes
+}
+# Church councils and Muslim scholars both spoke against it; of other faiths nothing is known.
+kehillah_job_can_1892_trigger = {
+	kehillah_job_patient_there_trigger = yes
+	scope:kehillah_ct_lord = {
+		any_councillor = {
+			has_council_position = councillor_court_chaplain
+			kehillah_job_present_trigger = yes
+			kehillah_job_not_person_trigger = yes
+			OR = {
+				faith.religion = religion:christianity_religion
+				faith.religion = religion:islam_religion
+			}
+		}
+	}
+}
+kehillah_job_can_1912_trigger = { kehillah_job_can_1133_trigger = yes }
+kehillah_job_can_1913_trigger = { kehillah_job_can_1134_trigger = yes }
+kehillah_job_can_1992_trigger = {
+	scope:kehillah_ct_lord = {
+		kehillah_job_has_councillor_trigger = { POST = steward }
+		any_courtier = { kehillah_job_blameless_trigger = yes }
+	}
+}
+# Scope: a courtier of the lord. He can be sent away, and is not one of the suspects.
+kehillah_job_blameless_trigger = {
+	kehillah_job_present_trigger = yes
+	kehillah_job_not_person_trigger = yes
+	is_ruler = no
+	is_councillor = no
+	NOR = {
+		is_close_family_of = scope:kehillah_ct_lord
+		is_spouse_of = scope:kehillah_ct_lord
+		is_concubine_of = scope:kehillah_ct_lord
+	}
+	trigger_if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_folk } }
+		NOT = { this = scope:kehillah_ct.var:kehillah_job_folk }
+	}
+}
+kehillah_job_can_2092_trigger = {
+	scope:kehillah_ct_contact ?= { is_alive = yes }
+	scope:kehillah_ct_person ?= { is_alive = yes }
+	scope:kehillah_ct_person = { kehillah_job_has_courtier_trigger = yes }
+}

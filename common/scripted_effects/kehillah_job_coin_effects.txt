@@ -469,6 +469,16 @@ kehillah_job_1291_a_lost_effect = {
 	kehillah_job_badly_effect = yes
 	kehillah_job_own_hurt_effect = yes
 }
+# The medicine makes the leader sick.
+kehillah_job_1891_a_lost_effect = {
+	kehillah_job_badly_effect = yes
+	root = {
+		if = {
+			limit = { NOT = { has_trait = ill } }
+			add_trait = ill
+		}
+	}
+}
 kehillah_job_1291_b_won_effect = {
 	kehillah_job_same_effect = yes
 	kehillah_job_town_made_good_effect = { TOWN = scope:kehillah_job_angry_town }
@@ -596,6 +606,7 @@ kehillah_job_debug_load_effect = {
 		task_contract_employer = { save_scope_as = kehillah_ct_lord }
 		var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
 		var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+		var:kehillah_job_man ?= { save_scope_as = kehillah_ct_man }
 		var:kehillah_job_folk ?= { save_scope_as = kehillah_job_folk }
 	}
 	if = {
@@ -627,4 +638,42 @@ kehillah_job_debug_towns_effect = {
 		scope:kehillah_ct = { remove_variable = kehillah_job_town_marked }
 		debug_log = "kehillah_work_debug: the towns remember: $HOW$"
 	}
+}
+# The same for the scenes of 2026-12-29, which need somebody or something to be there.
+kehillah_job_debug_checked_scene_effect = {
+	kehillah_job_debug_load_effect = { KIND = $KIND$ }
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		if = {
+			limit = { kehillah_job_can_$SCENE$_trigger = yes }
+			debug_log = "kehillah_work_debug: scene $SCENE$"
+			trigger_event = kehillah_job.$SCENE$
+		}
+		else = { debug_log = "kehillah_work_debug: scene $SCENE$ can't come now, somebody it needs is missing" }
+	}
+}
+# He who gave the job in hand remembers the last one. $HOW$: well_once or badly_last.
+kehillah_job_debug_remembers_effect = {
+	random_character_task_contract = {
+		limit = {
+			kehillah_ct_in_hand_trigger = yes
+			has_variable = kehillah_job_stage
+		}
+		task_contract_employer = { save_scope_as = kehillah_job_debug_lord }
+	}
+	if = {
+		limit = { exists = scope:kehillah_job_debug_lord }
+		primary_title = {
+			if = {
+				limit = { is_target_in_variable_list = { name = kehillah_job_badly_last target = scope:kehillah_job_debug_lord } }
+				remove_list_variable = { name = kehillah_job_badly_last target = scope:kehillah_job_debug_lord }
+			}
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kehillah_job_$HOW$ target = scope:kehillah_job_debug_lord } } }
+				add_to_variable_list = { name = kehillah_job_$HOW$ target = scope:kehillah_job_debug_lord years = 25 }
+			}
+		}
+		debug_log = "kehillah_work_debug: he remembers: $HOW$"
+	}
+	else = { debug_log = "kehillah_work_debug: no job in hand" }
 }
