@@ -1,0 +1,49 @@
+# People at Their Work: an everyday event for each post
+
+**Status: BUILT 2026-12-29 (Daniel's request), first eight of 99 posts, xTiger-clean, NOT played.** Adds to
+[Days of the Community](../spec/2026-12-18-days-of-the-community.md); the draw and the spacing rules
+([growing gap](../spec/2026-12-19-everyday-events-growing-gap.md)) are unchanged.
+
+## What it is
+
+One event for each post, about an ordinary hour that needs that trade. The model is Nine Men
+(`kehillah_days.0034`): a custom or a craft runs into a neighbor's errand, nobody is in the wrong, and the
+stakes are small. Daniel did not like the first samples, which were staff problems put to a manager.
+
+| Event | Post | Comes when |
+|---|---|---|
+| `.0001` Two Knocks | Shammash | any time |
+| `.0002` Lentils Again | Gabbai of the Tamchui | January to March |
+| `.0003` A Fire on the Wall | Captain of the Watch | November to February; Rabbanites |
+| `.0004` The Judge, the Donkey and the Pot | Dragoman | any time |
+| `.0005` A Cubit Left Bare | Stonemason | Rabbanites |
+| `.0006` Boiling Day | Soap Maker | any time |
+| `.0007` The Cloak | Communal Banker | November to February; a householder with little gold |
+| `.0008` A Poem in the Sack | Genizah Keeper | any time |
+
+## How the text is put together
+
+The scene, then one of three lines for ability, then one line for character.
+
+- **Ability** is the holder's own (`kehillah_employment_<post>_personal_aptitude_value`: skill, traits, years in
+  the work), not his pay or supplies. Poor is below 25, good is 50 or more (`kehillah_post_values.txt`).
+- **Character** is the first of two or three traits that he has, or a line for everyone else.
+- **Every ability line must fit every character line and every choice.** Most faults of the first draft were pairs
+  that clashed.
+
+## Choices made here
+
+- Each event has the same weight as the other everyday events. Giving the posts half of the draws waits until
+  there are many more of them.
+- Opinions are new: +10 for five years and -8 for three, not stacking, because thanks from the everyday events piled
+  up ([audit](../iteration/2026-12-28-audit-opinions-costs-decisions.md)).
+- Three triggers moved from `events/kehillah_days_events.txt` to `common/scripted_triggers/kehillah_days_triggers.txt`,
+  because an inline trigger works only in its own file.
+
+## Checks in the game
+
+1. `event kehillah_post.0001` to `.0008`, with the post filled: portraits, names, he and she, and the length of the
+   text. The console ignores an event's trigger, so an empty post leaves blanks.
+2. Boiling Day and The Judge, the Donkey and the Pot with a good and a poor holder: the choices differ.
+3. The merchant of `.0004` is of a people whose language you do not speak.
+4. `event kehillah_days_debug.4` can draw one of them.

@@ -82,19 +82,6 @@
 # parameter, so they live in common/scripted_effects/kehillah_days_effects.txt
 # and common/scripted_triggers/kehillah_days_triggers.txt.
 
-# Scope: a courtier. A householder of root's community who can stand in
-# an event beside the leader.
-scripted_trigger kehillah_days_householder_trigger = {
-	age >= 25
-	is_ai = yes
-	is_imprisoned = no
-	NOT = { has_trait = incapable }
-	NOT = { is_close_family_of = root }
-	# Not one of the leader's own council: the Dayyan is not a petitioner.
-	NOT = { is_councillor_of = root }
-	house ?= { var:kehillah_household_of ?= root.primary_title }
-}
-
 # Scope: a courtier; scope:kh_days_first is the learned man who wants the
 # seat by the ark. The rival: of another house, at least ten years older,
 # and plainly the lesser scholar.
@@ -104,34 +91,6 @@ scripted_trigger kehillah_days_seat_elder_trigger = {
 	NOT = { house = scope:kh_days_first.house }
 	age >= { value = scope:kh_days_first.age add = 10 }
 	learning < { value = scope:kh_days_first.learning subtract = 3 }
-}
-
-# Scope: the leader. He is at home and at peace enough for small matters.
-scripted_trigger kehillah_days_leader_trigger = {
-	government_has_flag = government_is_kehillah
-	is_ai = no
-	is_adult = yes
-	is_imprisoned = no
-	NOT = { has_trait = incapable }
-	is_travelling = no
-	NOT = { exists = involved_activity }
-	exists = primary_title
-	exists = domicile
-	# 2026-12-23: a trial, a decree, an expulsion and a crisis about to open
-	# count too (kehillah_trouble_crisis_active_trigger's list). They never set
-	# kehillah_crisis_stage, so small matters used to arrive in the middle of
-	# them. Stage 4, the recovery after an attack, still lets them through.
-	primary_title = {
-		NOT = { has_variable = kehillah_crisis_intro_pending }
-		NOT = { has_variable = kehillah_mob_threat }
-		NOT = { exists = var:kehillah_trial_situation }
-		NOT = { exists = var:kehillah_decree_situation }
-		NOT = { has_variable = kehillah_expulsion_quarters }
-		OR = {
-			NOT = { has_variable = kehillah_crisis_stage }
-			var:kehillah_crisis_stage = 4
-		}
-	}
 }
 
 # Scope: the leader. Men already watch the quarter's gates at night: the
@@ -2091,17 +2050,6 @@ kehillah_days.0022 = {
 #   .0033  A Stranger's Grave          (the hostel or hospice keeper, or
 #          the Gabbai; a hostel or a hekdesh)
 # =====================================================================
-
-# Scope: a courtier. Not of the leader's own house, and not come this
-# year (pass 19: the leader's heir was cast as a quarrelling neighbour,
-# his grandson as the rival singer, and a convert of that morning as an
-# established householder).
-scripted_trigger kehillah_days_outsider_trigger = {
-	NOT = { is_spouse_of = root }
-	NOT = { is_close_or_extended_family_of = root }
-	NOT = { root.player_heir ?= this }
-	NOT = { has_character_flag = kehillah_recent_arrival }
-}
 
 # Scope: a courtier. A man who can stand in an event and is no officer
 # of the council.

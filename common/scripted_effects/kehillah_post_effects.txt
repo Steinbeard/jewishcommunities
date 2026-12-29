@@ -1,0 +1,48 @@
+﻿# People at Their Work (events/kehillah_post_events.txt).
+
+# Scope: the leader. Who holds $TYPE$.
+kehillah_post_cast_effect = {
+	random_court_position_holder = {
+		type = $TYPE$
+		limit = { kehillah_post_holder_trigger = yes }
+		save_scope_as = kh_post_holder
+	}
+}
+
+# Scope: the leader. A householder who passes the trigger $WHO$ and does not
+# hold $TYPE$.
+kehillah_post_cast_neighbor_effect = {
+	random_courtier = {
+		limit = {
+			$WHO$ = yes
+			NOT = { has_court_position = $TYPE$ }
+		}
+		save_scope_as = kh_post_neighbor
+	}
+}
+
+# Scope: the leader. A Jewish merchant on the road whose language the leader
+# does not speak.
+kehillah_post_far_merchant_effect = {
+	if = {
+		limit = { NOT = { knows_language_of_culture = culture:sephardi } }
+		kehillah_post_make_merchant_effect = { CULTURE = sephardi }
+	}
+	else_if = {
+		limit = { NOT = { knows_language_of_culture = culture:romaniote } }
+		kehillah_post_make_merchant_effect = { CULTURE = romaniote }
+	}
+	else = { kehillah_post_make_merchant_effect = { CULTURE = ashkenazi } }
+}
+kehillah_post_make_merchant_effect = {
+	create_character = {
+		location = root.domicile.domicile_location
+		gender = male
+		age = { 35 60 }
+		faith = root.faith
+		culture = culture:$CULTURE$
+		stewardship = { min_template_decent_skill max_template_high_skill }
+		random_traits = yes
+		save_scope_as = kh_post_merchant
+	}
+}
