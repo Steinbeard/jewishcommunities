@@ -1,6 +1,6 @@
 # A ruler and his Jews: the tallage and the pressures
 
-**Status:** items 1 and 2 are built (the price of expulsion shown first, `fd95167e`; decree fines paid to the ruler, `1e040fe0`). **The tallage (section 3) is dropped** (Daniel, 2026-12-28: "I don't think we need to build that new tallage system now. The ruler already gets tribute through his charters"). The pressure events (section 4) are a proposal, not built. Builds on [realm-wide crises](2026-12-28-realm-wide-crises.md).
+**Status:** items 1 and 2 are built (the price of expulsion shown first, `fd95167e`; decree fines paid to the ruler, `1e040fe0`). **The tallage (section 3) is dropped** (Daniel, 2026-12-28: "I don't think we need to build that new tallage system now. The ruler already gets tribute through his charters"). **The pressure events (section 4) are built, not linted and not played** ([how they work](../implementation/2026-12-28-ruler-pressure-events.md)). Builds on [realm-wide crises](2026-12-28-realm-wide-crises.md).
 
 ## The aim
 

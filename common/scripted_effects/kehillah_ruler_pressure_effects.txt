@@ -1,0 +1,331 @@
+﻿# =====================================================================
+# THE PEOPLE AROUND A PLAYER RULER PRESS HIM ABOUT HIS JEWS (docs/spec/2026-12-28-ruler-pressures.md,
+# section 4), 2026-12-28. Daniel: "I want most players to want to keep their Jews but to understand
+# pressures to get rid of them", "or pressure to oppress them without expelling."
+#
+# Once a year, for a player ruler with a community in his realm; at most one in
+# kehillah_rp_rest_years. Computer rulers have kehillah_ruler_turn_effects.txt instead.
+#   chaplain  kehillah_ruler_pressure.0001  the mark, or the servants' decree
+#   debtor    kehillah_ruler_pressure.0002  the debts owed to Jews
+#   grant     kehillah_ruler_pressure.0003  gold for an expulsion
+#   preacher  kehillah_ruler_pressure.0004  leave to preach a holy war
+# On the ruler: kehillah_rp_rest. Saved scopes: kehillah_rp_lord (the ruler), kehillah_rp_asker (who
+# came), kehillah_rp_lender (.0002), kehillah_rp_decree (.0001), kehillah_rp_fine and _gift (sums).
+#
+# Options only show what they do; a hidden event does it, so that no list is walked for a tooltip.
+# =====================================================================
+
+# Scope: an independent, non-Jewish ruler, yearly (kehillah_outlook_yearly).
+kehillah_ruler_pressure_yearly_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_variable = kehillah_rp_rest }
+			kehillah_rp_may_come_trigger = yes
+		}
+		kehillah_rp_try_effect = { WHO = preacher EVENT = 0004 }
+		kehillah_rp_try_effect = { WHO = grant EVENT = 0003 }
+		kehillah_rp_try_effect = { WHO = debtor EVENT = 0002 }
+		kehillah_rp_try_effect = { WHO = chaplain EVENT = 0001 }
+	}
+}
+kehillah_rp_try_effect = {
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_rp_rest }
+			kehillah_rp_$WHO$_when_trigger = yes
+		}
+		random = {
+			chance = kehillah_rp_$WHO$_chance_value
+			kehillah_rp_begin_effect = { WHO = $WHO$ EVENT = $EVENT$ }
+		}
+	}
+}
+
+# Scope: the ruler. Finds who would come, and he comes. The yearly roll, or the console.
+kehillah_rp_begin_effect = {
+	save_scope_as = kehillah_rp_lord
+	clear_saved_scope = kehillah_rp_asker
+	clear_saved_scope = kehillah_rp_lender
+	clear_saved_scope = kehillah_rp_decree
+	kehillah_rp_cast_$WHO$_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_rp_asker }
+		set_variable = { name = kehillah_rp_rest value = yes years = kehillah_rp_rest_years }
+		trigger_event = kehillah_ruler_pressure.$EVENT$
+		debug_log = "KEHILLAH_PRESSURE: $WHO$"
+		debug_log_scopes = yes
+	}
+	else = { debug_log = "KEHILLAH_PRESSURE: nobody fits, $WHO$" }
+}
+
+# --- Who comes. Scope: the ruler; scope:kehillah_rp_lord is he.
+kehillah_rp_cast_chaplain_effect = {
+	if = {
+		limit = {
+			OR = {
+				kehillah_rp_mark_possible_trigger = yes
+				kehillah_rp_servants_possible_trigger = yes
+			}
+			cp:councillor_court_chaplain ?= {
+				kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+				faith = scope:kehillah_rp_lord.faith
+			}
+		}
+		cp:councillor_court_chaplain = { save_scope_as = kehillah_rp_asker }
+		random_list = {
+			50 = {
+				trigger = { kehillah_rp_mark_possible_trigger = yes }
+				save_scope_value_as = { name = kehillah_rp_decree value = flag:mark }
+			}
+			50 = {
+				trigger = { kehillah_rp_servants_possible_trigger = yes }
+				save_scope_value_as = { name = kehillah_rp_decree value = flag:servants }
+			}
+		}
+	}
+}
+
+# A vassal who owes a Jewish lender; or else a powerful one who is cold to the Jews, and complains.
+kehillah_rp_cast_debtor_effect = {
+	random_vassal = {
+		limit = {
+			kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+			any_owned_story = {
+				story_type = story_cycle_loan
+				var:lender ?= {
+					is_alive = yes
+					is_jewish_character_trigger = yes
+				}
+			}
+		}
+		save_scope_as = kehillah_rp_asker
+		random_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:lender ?= {
+					is_alive = yes
+					is_jewish_character_trigger = yes
+				}
+			}
+			var:lender = { save_scope_as = kehillah_rp_lender }
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_rp_asker } }
+		random_powerful_vassal = {
+			limit = {
+				kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+				kehillah_outlook_band_value <= -1
+			}
+			save_scope_as = kehillah_rp_asker
+		}
+	}
+}
+
+# The strongest of his powerful vassals who is not himself a protector of the Jews.
+kehillah_rp_cast_grant_effect = {
+	ordered_powerful_vassal = {
+		limit = {
+			kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+			kehillah_outlook_band_value < 2
+		}
+		order_by = max_military_strength
+		save_scope_as = kehillah_rp_asker
+	}
+}
+
+# A man of the faith who holds land under him; or else his chaplain.
+kehillah_rp_cast_preacher_effect = {
+	random_vassal = {
+		limit = {
+			OR = {
+				has_government = theocracy_government
+				has_government = ecclesiastical_government
+			}
+			kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+			faith = scope:kehillah_rp_lord.faith
+		}
+		save_scope_as = kehillah_rp_asker
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_rp_asker }
+			cp:councillor_court_chaplain ?= {
+				kehillah_rp_can_speak_trigger = { RULER = scope:kehillah_rp_lord }
+				faith = scope:kehillah_rp_lord.faith
+			}
+		}
+		cp:councillor_court_chaplain = { save_scope_as = kehillah_rp_asker }
+	}
+}
+
+# --- What he decided. Scope: the ruler, in the hidden events; scope:kehillah_rp_lord, _asker.
+
+# Runs kehillah_rp_(DOES)_one_effect on the leader of every community of the realm.
+kehillah_rp_each_community_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_rp_lord } }
+		holder = { kehillah_rp_$DOES$_one_effect = yes }
+	}
+}
+# The Kehillah players of his realm hear of it. WHAT names the texts, TYPE the message.
+kehillah_rp_tell_effect = {
+	every_player = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			NOT = { this = scope:kehillah_rp_lord }
+			exists = domicile.domicile_location
+			kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_rp_lord }
+		}
+		send_interface_message = {
+			type = $TYPE$
+			title = kehillah_rp_news_$WHAT$_t
+			desc = kehillah_rp_news_$WHAT$_d
+			left_icon = scope:kehillah_rp_lord
+			right_icon = scope:kehillah_rp_asker
+		}
+	}
+}
+
+# .0001. The law is passed as on the laws tab: on_pass records it, and a day later it is proclaimed
+# and its crisis opens (kehillah_realm_act.0002). The piety is on_pass's.
+kehillah_rp_proclaim_effect = {
+	if = {
+		limit = {
+			scope:kehillah_rp_decree = flag:mark
+			kehillah_rp_mark_possible_trigger = yes
+		}
+		add_realm_law = kehillah_jewish_mark_on
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_rp_decree = flag:servants
+			kehillah_rp_servants_possible_trigger = yes
+		}
+		add_realm_law = kehillah_jewish_servants_on
+	}
+	else = { debug_log = "KEHILLAH_PRESSURE: the law can no longer be passed" }
+}
+kehillah_rp_fine_all_effect = {
+	kehillah_rp_each_community_effect = { DOES = fine }
+	kehillah_rp_tell_effect = { WHAT = fine TYPE = msg_kehillah_news_money_bad }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_fine_one_effect = {
+	save_temporary_scope_value_as = { name = kehillah_rp_due value = kehillah_rp_fine_due_value }
+	if = {
+		limit = { scope:kehillah_rp_due > 0 }
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_rp_lord AMOUNT = scope:kehillah_rp_due }
+	}
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_rp_fine_stability }
+	add_opinion = { target = scope:kehillah_rp_lord modifier = disappointed_opinion opinion = kehillah_rp_leaders_fine }
+}
+kehillah_rp_refuse_decree_effect = {
+	every_vassal = {
+		limit = {
+			has_trait = zealous
+			NOT = { this = scope:kehillah_rp_asker }
+			NOT = { is_jewish_character_trigger = yes }
+		}
+		add_opinion = { target = scope:kehillah_rp_lord modifier = disappointed_opinion opinion = kehillah_rp_zealous_refused }
+	}
+	kehillah_rp_tell_effect = { WHAT = no_law TYPE = msg_kehillah_news_law_good }
+}
+
+# .0002. As at an expulsion, what the ruler and the lords of his realm owe the communities is void
+# (a Bond Chest saves half, once).
+kehillah_rp_cancel_all_effect = {
+	kehillah_rp_each_community_effect = { DOES = cancel }
+	# The asker's own debts to other Jewish lenders.
+	scope:kehillah_rp_asker = {
+		every_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:lender ?= { is_jewish_character_trigger = yes }
+				NOT = { has_variable = kehillah_bond_saved }
+			}
+			hidden_effect = { end_loan_story_effect = yes }
+		}
+	}
+	kehillah_rp_tell_effect = { WHAT = cancel TYPE = msg_kehillah_news_money_bad }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_cancel_one_effect = {
+	kehillah_void_community_loans_effect = { HOST = scope:kehillah_rp_lord }
+	primary_title ?= { kehillah_plunder_effect = { SIZE = kehillah_rp_cancel_affluence } }
+	add_opinion = { target = scope:kehillah_rp_lord modifier = angry_opinion opinion = kehillah_rp_leaders_cancel }
+}
+kehillah_rp_delay_all_effect = {
+	scope:kehillah_rp_asker = {
+		every_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:lender ?= { is_jewish_character_trigger = yes }
+				has_variable = amount_owed
+			}
+			change_variable = { name = amount_owed multiply = kehillah_rp_delay_debt_kept }
+		}
+	}
+	kehillah_rp_each_community_effect = { DOES = delay }
+	kehillah_rp_tell_effect = { WHAT = delay TYPE = msg_kehillah_news_money_bad }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_delay_one_effect = {
+	primary_title ?= { kehillah_plunder_effect = { SIZE = kehillah_rp_delay_affluence } }
+	add_opinion = { target = scope:kehillah_rp_lord modifier = disappointed_opinion opinion = kehillah_rp_leaders_delay }
+}
+
+# .0003. The law itself does the rest: the edict, the hearing, the seizures, the news.
+kehillah_rp_ban_effect = {
+	kehillah_settlement_laws_normalize_effect = yes
+	kehillah_settlement_law_repair_effect = yes
+	if = {
+		limit = {
+			kehillah_can_hold_settlement_law_trigger = yes
+			NOT = { has_realm_law = kehillah_jewish_settlement_banned }
+		}
+		add_realm_law = kehillah_jewish_settlement_banned
+	}
+	else = { debug_log = "KEHILLAH_PRESSURE: the ban can no longer be passed" }
+}
+kehillah_rp_gift_all_effect = {
+	kehillah_rp_each_community_effect = { DOES = gift }
+	kehillah_rp_tell_effect = { WHAT = gift TYPE = msg_kehillah_news_money_bad }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_gift_one_effect = {
+	save_temporary_scope_value_as = { name = kehillah_rp_due value = kehillah_rp_gift_due_value }
+	if = {
+		limit = { scope:kehillah_rp_due > 0 }
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_rp_lord AMOUNT = scope:kehillah_rp_due }
+	}
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_rp_gift_stability }
+	add_opinion = { target = scope:kehillah_rp_lord modifier = disappointed_opinion opinion = kehillah_rp_leaders_gift }
+}
+kehillah_rp_refuse_grant_effect = {
+	every_powerful_vassal = {
+		limit = {
+			NOT = { this = scope:kehillah_rp_asker }
+			NOT = { is_jewish_character_trigger = yes }
+		}
+		add_opinion = { target = scope:kehillah_rp_lord modifier = disappointed_opinion opinion = kehillah_rp_lords_refused }
+	}
+	# He stood by them, and they know it (kehillah_town_edict.0003 does the same for one town).
+	kehillah_rp_each_community_effect = { DOES = refuse_grant }
+	kehillah_rp_tell_effect = { WHAT = no_ban TYPE = msg_kehillah_news_law_good }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_refuse_grant_one_effect = { kehillah_ruler_deed_effect = { DEED = pledged LORD = scope:kehillah_rp_lord } }
+
+# .0004. Danger: the existing "what the holy war's preachers left behind", which fades by itself.
+kehillah_rp_preach_all_effect = {
+	kehillah_rp_tell_effect = { WHAT = preach TYPE = msg_kehillah_news_faith_bad }
+	kehillah_rp_each_community_effect = { DOES = preach }
+}
+# Scope: a Kehillah leader.
+kehillah_rp_preach_one_effect = {
+	domicile.domicile_location.county = { save_scope_as = kehillah_resent_county }
+	kehillah_resentment_raise_effect = { CAUSE = crusade AMOUNT = kehillah_rp_preaching_danger }
+}

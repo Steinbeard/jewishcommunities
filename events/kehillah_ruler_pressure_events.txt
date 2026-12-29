@@ -1,0 +1,262 @@
+﻿# The people around a player ruler press him about his Jews (docs/spec/2026-12-28-ruler-pressures.md,
+# section 4), 2026-12-28. Root: the ruler. scope:kehillah_rp_asker is who came to him.
+#   .0001 his chaplain asks for the mark or the servants' decree
+#   .0002 a vassal asks him to cancel the debts owed to Jews
+#   .0003 his powerful vassals offer gold for an expulsion
+#   .0004 a preacher of the holy war asks for leave to preach in the towns
+#   .0011 to .0041, hidden: what he chose is done (kehillah_ruler_pressure_effects.txt)
+namespace = kehillah_ruler_pressure
+
+kehillah_ruler_pressure.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_rp_decree = flag:mark } desc = kehillah_ruler_pressure.0001.t_mark }
+			desc = kehillah_ruler_pressure.0001.t_servants
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_rp_decree = flag:mark } desc = kehillah_ruler_pressure.0001.desc_mark }
+			desc = kehillah_ruler_pressure.0001.desc_servants
+		}
+		desc = kehillah_ruler_pressure.0001.desc_waits
+	}
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rp_asker animation = personality_zealous }
+	trigger = {
+		is_ai = no
+		scope:kehillah_rp_asker ?= { is_alive = yes }
+	}
+	immediate = { save_scope_value_as = { name = kehillah_rp_fine value = kehillah_rp_fine_total_value } }
+	option = {
+		name = kehillah_ruler_pressure.0001.a_mark
+		trigger = { scope:kehillah_rp_decree = flag:mark }
+		show_as_tooltip = { add_piety = minor_piety_gain }
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_chaplain_pleased } }
+		custom_tooltip = kehillah_rp_proclaim_mark_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0011 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0001.a_servants
+		trigger = { scope:kehillah_rp_decree = flag:servants }
+		show_as_tooltip = { add_piety = minor_piety_gain }
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_chaplain_pleased } }
+		custom_tooltip = kehillah_rp_proclaim_servants_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0011 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0001.b
+		trigger = { scope:kehillah_rp_fine >= kehillah_rp_least_gold }
+		add_piety = miniscule_piety_gain
+		custom_tooltip = kehillah_rp_fine_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0012 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0001.c
+		add_piety = minor_piety_loss
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_rp_chaplain_refused } }
+		custom_tooltip = kehillah_rp_refuse_decree_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0013 }
+	}
+}
+
+kehillah_ruler_pressure.0002 = {
+	type = character_event
+	title = kehillah_ruler_pressure.0002.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_rp_lender } desc = kehillah_ruler_pressure.0002.desc_owes }
+			desc = kehillah_ruler_pressure.0002.desc_complains
+		}
+	}
+	theme = vassal
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rp_asker animation = worry }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_rp_lender } character = scope:kehillah_rp_lender }
+	trigger = {
+		is_ai = no
+		scope:kehillah_rp_asker ?= { is_alive = yes }
+	}
+	immediate = { save_scope_as = kehillah_rp_lord }
+	option = {
+		name = kehillah_ruler_pressure.0002.a
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_debtor_pleased } }
+		custom_tooltip = kehillah_rp_cancel_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0021 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0002.b
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_debtor_delay_pleased } }
+		if = {
+			limit = { exists = scope:kehillah_rp_lender }
+			custom_tooltip = kehillah_rp_delay_debt_tt
+		}
+		custom_tooltip = kehillah_rp_delay_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0022 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0002.c
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_rp_debtor_refused } }
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0023 }
+	}
+}
+
+kehillah_ruler_pressure.0003 = {
+	type = character_event
+	title = kehillah_ruler_pressure.0003.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_ruler_losing_war_trigger = yes } desc = kehillah_ruler_pressure.0003.desc_war }
+			desc = kehillah_ruler_pressure.0003.desc_gold
+		}
+		desc = kehillah_ruler_pressure.0003.desc_offer
+	}
+	theme = realm
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rp_asker animation = scheme }
+	trigger = {
+		is_ai = no
+		scope:kehillah_rp_asker ?= { is_alive = yes }
+	}
+	immediate = { save_scope_value_as = { name = kehillah_rp_gift value = kehillah_rp_gift_total_value } }
+	option = {
+		name = kehillah_ruler_pressure.0003.a
+		add_gold = kehillah_rp_grant_gold_value
+		show_as_tooltip = { add_piety = kehillah_policy_lower_piety_gain }
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_lord_pleased } }
+		custom_tooltip = kehillah_rp_ban_tt
+		custom_tooltip = kehillah_rp_ban_price_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0031 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0003.b
+		trigger = { scope:kehillah_rp_gift >= kehillah_rp_least_gold }
+		custom_tooltip = kehillah_rp_gift_tt
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_rp_lord_gift } }
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0032 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0003.c
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_rp_lord_refused } }
+		custom_tooltip = kehillah_rp_refuse_grant_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0033 }
+	}
+}
+
+kehillah_ruler_pressure.0004 = {
+	type = character_event
+	title = kehillah_ruler_pressure.0004.t
+	desc = kehillah_ruler_pressure.0004.desc
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rp_asker animation = personality_zealous }
+	trigger = {
+		is_ai = no
+		scope:kehillah_rp_asker ?= { is_alive = yes }
+	}
+	immediate = { save_scope_as = kehillah_rp_lord }
+	option = {
+		name = kehillah_ruler_pressure.0004.a
+		add_piety = medium_piety_gain
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = pleased_opinion opinion = kehillah_rp_preacher_pleased } }
+		custom_tooltip = kehillah_rp_preach_tt
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0041 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0004.b
+		add_piety = minor_piety_gain
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0042 }
+	}
+	option = {
+		name = kehillah_ruler_pressure.0004.c
+		add_piety = minor_piety_loss
+		scope:kehillah_rp_asker = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_rp_preacher_refused } }
+		hidden_effect = { trigger_event = kehillah_ruler_pressure.0043 }
+	}
+}
+
+kehillah_ruler_pressure.0011 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_proclaim_effect = yes }
+}
+
+kehillah_ruler_pressure.0012 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_fine_all_effect = yes }
+}
+
+kehillah_ruler_pressure.0013 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_refuse_decree_effect = yes }
+}
+
+kehillah_ruler_pressure.0021 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_cancel_all_effect = yes }
+}
+
+kehillah_ruler_pressure.0022 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_delay_all_effect = yes }
+}
+
+kehillah_ruler_pressure.0023 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_tell_effect = { WHAT = debts_stand TYPE = msg_kehillah_news_money } }
+}
+
+kehillah_ruler_pressure.0031 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_ban_effect = yes }
+}
+
+kehillah_ruler_pressure.0032 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_gift_all_effect = yes }
+}
+
+kehillah_ruler_pressure.0033 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_refuse_grant_effect = yes }
+}
+
+kehillah_ruler_pressure.0041 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_preach_all_effect = yes }
+}
+
+kehillah_ruler_pressure.0042 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_tell_effect = { WHAT = preach_quiet TYPE = msg_kehillah_news_faith } }
+}
+
+kehillah_ruler_pressure.0043 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_rp_asker }
+	immediate = { kehillah_rp_tell_effect = { WHAT = no_preach TYPE = msg_kehillah_news_faith } }
+}

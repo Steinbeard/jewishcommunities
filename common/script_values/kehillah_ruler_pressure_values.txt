@@ -1,0 +1,116 @@
+﻿# The people around a player ruler press him about his Jews (docs/spec/2026-12-28-ruler-pressures.md,
+# section 4; kehillah_ruler_pressure_effects.txt), 2026-12-28.
+
+# After one of them has spoken, nobody else does for this long.
+kehillah_rp_rest_years = 8
+
+# --- How often, in percent a year. Scope: the ruler. It turns on the people around him and on the
+# times, not on his own outlook.
+kehillah_rp_chaplain_chance_value = {
+	value = 6
+	if = {
+		limit = { cp:councillor_court_chaplain ?= { has_trait = zealous } }
+		add = 8
+	}
+	if = {
+		limit = {
+			OR = {
+				kehillah_teaching_strict_trigger = yes
+				kehillah_teaching_exclusionary_trigger = yes
+			}
+		}
+		add = 4
+	}
+}
+kehillah_rp_debtor_chance_value = 10
+kehillah_rp_grant_chance_value = {
+	value = 12
+	if = { limit = { kehillah_ruler_losing_war_trigger = yes } add = 12 }
+}
+# A holy war lasts only a few years.
+kehillah_rp_preacher_chance_value = 30
+
+# --- The vassals' offer. Scope: the ruler.
+# He is short of gold below this (about three months' income).
+kehillah_rp_short_of_gold_value = { value = minor_gold_value }
+# The grant: about a year's income.
+kehillah_rp_grant_gold_value = { value = major_gold_value }
+
+# --- What the communities pay, as a share of the chest.
+kehillah_rp_fine_share = 0.1
+kehillah_rp_gift_share = 0.25
+# Less than this in all, and the option is not offered.
+kehillah_rp_least_gold = 10
+
+# Scope: a Kehillah leader. Only from the community's chest, never from his own purse.
+kehillah_rp_fine_due_value = {
+	value = 0
+	if = {
+		limit = { has_treasury = yes treasury > 0 }
+		add = treasury
+		multiply = kehillah_rp_fine_share
+	}
+	floor = yes
+}
+kehillah_rp_gift_due_value = {
+	value = 0
+	if = {
+		limit = { has_treasury = yes treasury > 0 }
+		add = treasury
+		multiply = kehillah_rp_gift_share
+	}
+	floor = yes
+}
+# Scope: the ruler. The same from every community of his realm.
+kehillah_rp_fine_total_value = {
+	value = 0
+	save_temporary_scope_as = kehillah_rp_sum_lord
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_rp_sum_lord } }
+		add = holder.kehillah_rp_fine_due_value
+	}
+}
+kehillah_rp_gift_total_value = {
+	value = 0
+	save_temporary_scope_as = kehillah_rp_sum_lord
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_decree_joins_trigger = { LORD = scope:kehillah_rp_sum_lord } }
+		add = holder.kehillah_rp_gift_due_value
+	}
+}
+# For the tooltips: the sums as they were when the event opened.
+kehillah_rp_fine_shown_value = { value = scope:kehillah_rp_fine }
+kehillah_rp_gift_shown_value = { value = scope:kehillah_rp_gift }
+
+# --- What it does to each community. The sizes the tooltips name are written in
+# localization/english/kehillah_ruler_pressure_l_english.yml: change them together
+# (minor to 10, moderate to 30, major to 60).
+kehillah_rp_fine_stability = -10
+kehillah_rp_gift_stability = -25
+# Affluence, as positive sizes: it stays lost for five years (kehillah_plunder_effect).
+kehillah_rp_cancel_affluence = 40
+kehillah_rp_delay_affluence = 10
+# What is left of the asking vassal's debt after a delay.
+kehillah_rp_delay_debt_kept = 0.8
+# Added to what the holy war's preachers leave behind (Danger, kehillah_danger_resent_crusade_value).
+kehillah_rp_preaching_danger = 15
+
+# --- Opinions of the ruler.
+kehillah_rp_chaplain_pleased = 20
+kehillah_rp_chaplain_refused = -20
+kehillah_rp_zealous_refused = -10
+kehillah_rp_debtor_pleased = 30
+kehillah_rp_debtor_delay_pleased = 10
+kehillah_rp_debtor_refused = -20
+kehillah_rp_lord_pleased = 25
+kehillah_rp_lord_gift = -10
+kehillah_rp_lord_refused = -20
+kehillah_rp_lords_refused = -15
+kehillah_rp_preacher_pleased = 15
+kehillah_rp_preacher_refused = -20
+kehillah_rp_leaders_fine = -10
+kehillah_rp_leaders_gift = -15
+kehillah_rp_leaders_cancel = -30
+kehillah_rp_leaders_delay = -10
