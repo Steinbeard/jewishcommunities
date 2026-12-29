@@ -29,7 +29,7 @@ counts in the first (section 3 here), and its rule that anyone may stand (sectio
    reach this list at all today.
 3. **An alert, A Seat Will Soon Be Open,** when a leader is old or ailing, his town outranks the player's own, and the
    player would be among the first three in line. One alert at a time, for the best such seat. It works like the alert
-   for the Land.
+   for the Land. **Changed 2026-12-28 (Daniel): it is a suggestion, not an alert,** because it is not urgent.
 4. **While he stands,** the seat stays marked at the top of that list with his current place.
 
 Right-clicking a leader still works, under the same rule. This replaces the answer of 2026-11-08 that anyone may stand.
