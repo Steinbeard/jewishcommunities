@@ -1,0 +1,39 @@
+﻿# A book's record at court (2026-12-29; scripts/kehillah_book_court_record.py): the rulings it carried, and how
+# many of them by an exceptional argument. The library card's hover shows it (KEHILLAH_BOOK_CARRIED).
+
+# Scope: the Bet Din activity, once the panel is counted. A ruling that two judges carried from the same book
+# counts once for it.
+kehillah_din_book_records_effect = {
+	kehillah_din_book_record_effect = { COUNT = carried TRIGGER = kehillah_din_seat_carried_by_book_trigger }
+	kehillah_din_book_record_effect = { COUNT = carried_exc TRIGGER = kehillah_din_seat_carried_exceptionally_trigger }
+}
+kehillah_din_book_record_effect = {
+	if = {
+		limit = { $TRIGGER$ = { SEAT = 1 } }
+		kehillah_book_court_record_dispatch_effect = { SOURCE = var:kehillah_din_vote_1_cited COUNT = $COUNT$ }
+	}
+	if = {
+		limit = {
+			$TRIGGER$ = { SEAT = 2 }
+			NOT = { kehillah_din_seat_same_book_trigger = { TRIGGER = $TRIGGER$ SEAT = 1 OTHER = 2 } }
+		}
+		kehillah_book_court_record_dispatch_effect = { SOURCE = var:kehillah_din_vote_2_cited COUNT = $COUNT$ }
+	}
+	if = {
+		limit = {
+			$TRIGGER$ = { SEAT = 3 }
+			NOT = { kehillah_din_seat_same_book_trigger = { TRIGGER = $TRIGGER$ SEAT = 1 OTHER = 3 } }
+			NOT = { kehillah_din_seat_same_book_trigger = { TRIGGER = $TRIGGER$ SEAT = 2 OTHER = 3 } }
+		}
+		kehillah_book_court_record_dispatch_effect = { SOURCE = var:kehillah_din_vote_3_cited COUNT = $COUNT$ }
+	}
+}
+
+# One more for a book of the library, KEY its name.
+kehillah_book_court_record_add_effect = {
+	if = {
+		limit = { NOT = { exists = global_var:kehillah_book_$COUNT$_$KEY$ } }
+		set_global_variable = { name = kehillah_book_$COUNT$_$KEY$ value = 0 }
+	}
+	change_global_variable = { name = kehillah_book_$COUNT$_$KEY$ add = 1 }
+}
