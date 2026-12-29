@@ -24,6 +24,36 @@ kehillah_din_choose_argument_effect = {
 	remove_variable = kehillah_din_argument_tmp
 }
 
+# 2026-12-29: whose argument an AI judge followed, for the verdict's text (KehillahDinVerdictFollow2 and 3): an
+# earlier judge who persuaded for the answer he now gives, an exceptional argument first. Scope: the judge in
+# seat 2 or 3, in his answer's option, after kehillah_din_choose_argument_effect. Kept as
+# kehillah_din_vote_<seat>_follows, the seat he followed, until the case is cleared.
+kehillah_din_follow_effect = {
+	hidden_effect = {
+		involved_activity = { remove_variable = kehillah_din_vote_$SEAT$_follows }
+		if = {
+			limit = { is_ai = yes }
+			if = {
+				limit = { kehillah_din_swayed_exceptionally_by_trigger = { SEAT = 1 POSITION = $POSITION$ } }
+				involved_activity = { set_variable = { name = kehillah_din_vote_$SEAT$_follows value = 1 } }
+			}
+			# In seat 2 this asks about his own vote, which is not rolled yet: never true.
+			else_if = {
+				limit = { kehillah_din_swayed_exceptionally_by_trigger = { SEAT = 2 POSITION = $POSITION$ } }
+				involved_activity = { set_variable = { name = kehillah_din_vote_$SEAT$_follows value = 2 } }
+			}
+			else_if = {
+				limit = { kehillah_din_swayed_by_trigger = { SEAT = 1 POSITION = $POSITION$ } }
+				involved_activity = { set_variable = { name = kehillah_din_vote_$SEAT$_follows value = 1 } }
+			}
+			else_if = {
+				limit = { kehillah_din_swayed_by_trigger = { SEAT = 2 POSITION = $POSITION$ } }
+				involved_activity = { set_variable = { name = kehillah_din_vote_$SEAT$_follows value = 2 } }
+			}
+		}
+	}
+}
+
 kehillah_din_prepare_argument_citations_effect = {
 	involved_activity = {
 		save_scope_as = kehillah_din_cite_activity
@@ -668,6 +698,7 @@ kehillah_din_clear_argument_seat_effect = {
 	remove_variable = kehillah_din_vote_$SEAT$_cited
 	remove_variable = kehillah_din_vote_$SEAT$_style
 	remove_variable = kehillah_din_vote_$SEAT$_exceptional
+	remove_variable = kehillah_din_vote_$SEAT$_follows
 }
 
 # Called only from the positive case tiers. Each successful citing judge

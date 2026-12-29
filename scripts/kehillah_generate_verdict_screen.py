@@ -150,10 +150,10 @@ def generate():
         answer = f"[ROOT.Char.Custom('KehillahDinVote{seat}Position')]"
         L[k + "_book"] = f"{lead} made {c('Grade')}{c('Style')} case from {c('Book')}: {answer}"
         if seat > 1:
-            L[k + "_book_same"] = f"{lead} made {c('Grade')}{c('Style')} case for the same ruling from {c('Book')}."
+            L[k + "_book_same"] = f"{lead} made {c('Grade')}{c('Style')} case for the same ruling from {c('Book')}{c('Follow')}."
         L[k + "_alone"] = f"{lead} made {c('Grade')} case, without a book: {answer}"
         if seat > 1:
-            L[k + "_alone_same"] = f"{lead} made {c('Grade')} case for the same ruling, without a book."
+            L[k + "_alone_same"] = f"{lead} made {c('Grade')} case for the same ruling, without a book{c('Follow')}."
         agrees = [same(seat, o) for o in range(1, seat)]
         has, cited = f"exists = {v}_position", f"exists = {v}_cited"
         cl += custom(f"KehillahDinVerdictJudge{seat}",
@@ -167,6 +167,10 @@ def generate():
                      [([f"{v}_style ?= flag:grounded"], "kehillah_din_verdict_traditional"),
                       ([f"{v}_style ?= flag:innovative"], "kehillah_din_verdict_innovative"),
                       ([f"{v}_style ?= flag:conciliatory"], "kehillah_din_verdict_innovative")])
+        if seat > 1:
+            # 2026-12-29: the earlier judge whose persuasive argument an AI judge followed (kehillah_din_follow_effect).
+            cl += custom(f"KehillahDinVerdictFollow{seat}",
+                         [([f"{v}_follows ?= {o}"], f"kehillah_din_verdict_follows_{o}") for o in range(1, seat)])
         books = []
         for n in sorted(QUOTES):
             for pos in sorted(QUOTES[n]):
@@ -176,6 +180,8 @@ def generate():
                                    f"{v}_cited ?= flag:{work}"], f"kehillah_din_verdict_passage_{n}_{pos}_{way}"))
         books += [([f"{v}_cited ?= flag:{w}"], f"kehillah_din_verdict_{w}") for w in works()]
         cl += custom(f"KehillahDinVerdictBook{seat}", books, fallback="kehillah_din_argument_no_work")
+    L["kehillah_din_verdict_follows_1"] = ", following my argument"
+    L["kehillah_din_verdict_follows_2"] = f", following {JUDGE[2]}’s argument"
     L["kehillah_din_verdict_persuasive"] = "a #tooltip:kehillah_din_verdict_persuasive_tt #P persuasive#!#!"
     L["kehillah_din_verdict_persuasive_tt"] = "#T Persuasive#!\\nThe argument held."
     L["kehillah_din_verdict_exceptional"] = "an #tooltip:kehillah_din_verdict_exceptional_tt #bold;color_porple exceptional#!#!"

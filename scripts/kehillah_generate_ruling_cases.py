@@ -119,6 +119,8 @@ def answer_options(c, seat):
         L = LETTER[a["skill"]]
         lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
                  f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {L} }}"]
+        if seat > 1:
+            lines.append(f"\t\tkehillah_din_follow_effect = {{ SEAT = {seat} POSITION = {pos} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         # 2026-12-29: the topic the answer rests on, and what the judge's own study adds for it.
@@ -127,6 +129,10 @@ def answer_options(c, seat):
         ai = ["\t\tai_chance = {", "\t\t\tbase = 30"]
         for t in a.get("plus", []):
             ai.append(f"\t\t\tmodifier = {{ add = 20 has_trait = {t} }}")
+        # 2026-12-29: an earlier judge who persuaded for this answer. Before the factors, so that a judge whose
+        # temperament is against it stays hard to sway.
+        for earlier in range(1, seat):
+            ai.append(f"\t\t\tkehillah_din_sway_modifier = {{ SEAT = {earlier} POSITION = {pos} }}")
         for t in a.get("minus", []):
             ai.append(f"\t\t\tmodifier = {{ factor = 0.25 has_trait = {t} }}")
         ai.append("\t\t}")
