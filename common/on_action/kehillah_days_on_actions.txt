@@ -1,10 +1,10 @@
-﻿# Days of the Community (2026-12-18): the quarterly draw of ordinary
+﻿# Days of the Community (2026-12-18): the draw of ordinary
 # business for a player Kehillah leader. Events and their gates are in
 # events/kehillah_days_events.txt; the design is in
 # docs/spec/2026-12-18-days-of-the-community.md and
 # docs/spec/2026-12-19-everyday-events-memory-and-pool.md.
 #
-# Each quarter kehillah_days_draw is called 5 to 60 days later, so the event
+# Every second quarter kehillah_days_draw is called 5 to 120 days later, so the event
 # does not land on the pulse day with the quarter's notices. (2026-12-18: a
 # delay inside random_events did not spread them.) The draw leaves out an
 # event whose people are missing, or that fired within
@@ -36,7 +36,14 @@ kehillah_days_pulse = {
 	}
 	effect = {
 		kehillah_days_bookkeeping_effect = yes
-		trigger_event = { on_action = kehillah_days_draw days = { 5 60 } }
+		# 2026-12-29 (Daniel: quarterly was too much): every second quarter, so
+		# one event about every six months. The mark outlasts the next pulse and
+		# is gone by the one after.
+		if = {
+			limit = { NOT = { primary_title ?= { has_variable = kehillah_days_paced } } }
+			primary_title ?= { set_variable = { name = kehillah_days_paced value = yes days = 140 } }
+			trigger_event = { on_action = kehillah_days_draw days = { 5 120 } }
+		}
 	}
 }
 

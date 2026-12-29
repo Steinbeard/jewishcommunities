@@ -60,3 +60,13 @@ The scene, then one of three lines for ability, then one line for character.
 2. Boiling Day with a good and a poor holder: the choices differ.
 3. The merchant of `.0004` is not a Jew, and is of a people whose language you do not speak.
 4. `event kehillah_days_debug.4` can draw one of them.
+
+## Pace, and the nurse (Daniel, 2026-12-29)
+
+- **About one everyday event every six months**, was one a quarter. `kehillah_days_pulse` starts a draw every second
+  quarter (`kehillah_days_paced` on the title, 140 days), and the draw lands 5 to 120 days later. The bookkeeping still
+  runs every quarter.
+- **The Nurse from the Town (`kehillah_days.0025`) needs the Servants' Decree.** The county holder's top liege must have
+  the law `kehillah_jewish_servants_on`, and the community must have it enforced on it (`kehillah_servants_decree`), with
+  no exemption (`kehillah_decree_suspended_servants`). Before this it was blocked while the decree stood and could come
+  anywhere else. Its text now names the decree. xTiger-clean, not played.
