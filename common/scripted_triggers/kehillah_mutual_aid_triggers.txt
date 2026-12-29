@@ -135,9 +135,19 @@ kehillah_is_captive_to_redeem_trigger = {
 # is on its title, in the list kehillah_aid_we_helped.
 kehillah_aid_grateful_to_need_trigger = {
 	save_temporary_scope_as = kehillah_aid_grateful_seat
+	# 2026-12-29: each read is guarded. In an option's tooltip the bare "var:x ?=" logged an error
+	# for every frame when the variable was not set (13,000 lines in one sitting).
 	OR = {
-		$NEED$.var:kehillah_aid_for_title ?= { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
-		$NEED$.var:kehillah_aid_home_title ?= { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
+		trigger_if = {
+			limit = { $NEED$ = { has_variable = kehillah_aid_for_title } }
+			$NEED$.var:kehillah_aid_for_title = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
+		}
+		trigger_else = { always = no }
+		trigger_if = {
+			limit = { $NEED$ = { has_variable = kehillah_aid_home_title } }
+			$NEED$.var:kehillah_aid_home_title = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
+		}
+		trigger_else = { always = no }
 	}
 }
 
@@ -258,12 +268,17 @@ kehillah_learner_trigger = {
 # chest at once: he is not already gathering for it, and the chest can spare a little. The same two
 # tests as kehillah_send_aid_interaction.
 kehillah_aid_can_send_now_trigger = {
-	$NEED$ = { save_temporary_scope_as = kehillah_aid_need }
+	# The gift sizes read scope:kehillah_aid_need. 2026-12-29: once an option's effect has saved it
+	# for good (its tooltip does), saving a temporary one of the same name logged an error a frame.
+	trigger_if = {
+		limit = { NOT = { exists = scope:kehillah_aid_need } }
+		$NEED$ = { save_temporary_scope_as = kehillah_aid_need }
+	}
 	NOT = {
 		any_character_task_contract = {
 			has_task_contract_type = kehillah_appeal_contract
 			has_variable = kehillah_ct_taken
-			var:kehillah_ct_need ?= scope:kehillah_aid_need
+			var:kehillah_ct_need ?= $NEED$
 		}
 	}
 	custom_tooltip = {
