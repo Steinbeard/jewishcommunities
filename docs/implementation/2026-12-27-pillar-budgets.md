@@ -8,9 +8,15 @@ Replaces [the community chest budget of 2026-12-10](2026-12-10-community-chest-b
 Daniel, from play: 10% and 20% of the income showed the same cost and effect in the Affluence row. "Should we simplify the options to 4 maybe? Half, Usual, Double, Triple?" Pay was capped at 4 times the usual, and in a small community even 10% of the income is more than that, so both buttons gave the same 4.
 
 - A budget now pays 0.5, 1, 2 or 3 times the usual. Shares of the income are gone.
-- Triple is the new top, so it gives the full effect that 4 times gave: the posts bring double. Double gives half of that rise. Opinion: +10 at double, +20 at triple, as before.
+- Triple is the new top, so it gives the full effect that 4 times gave: the posts bring double. Double gives half of that rise. Opinion: +10 at double, +20 at triple, as before (lowered the same day, below).
 - The Gabbai's event and AI communities now give the chosen pillar **double** pay. An AI community does so only if that costs a tenth of its chest's income or less.
 - Old games: a rate over 3 counts as 3 at once. At the next yearly review each old budget becomes the nearest level; until then no button is lit.
+
+**Same day, Daniel, second round:** "We should have each row specifically increase the corresponding pillar reward. I like that double pay doesn't double yield also. It should be a little inefficient." Until then a raise lifted every pillar its posts bring: a physician paid from Affluence brings 3 Affluence and 20 Stability, and both grew.
+
+- A raise now lifts only the row's own pillar: +50% at double, +100% at triple. Half pay still lowers all that the posts bring, since the people work worse.
+- The Affluence row pays mostly carers, who bring 3 Affluence each. Its raise now does little through them; it does more through a banker or a factor (about 30 each) and by easing the hardship of families without work.
+- Opinion of the well paid: +2 at double and +4 at triple (was +10 and +20). The bad opinions stay at -10 and -25.
 
 ## How vanilla does it
 A ruler with a treasury gives shares of its income to budgets. Passing a budget fixes a rate for each person it pays, so more people later cost more. The money goes to vassals and ministers, and their opinion follows it. A community has no vassals or ministers, so vanilla's laws paid nobody here. These budgets work the same way, but pay the people a community does have.
@@ -18,16 +24,16 @@ A ruler with a treasury gives shares of its income to budgets. Passing a budget 
 ## What there is now
 | Budget | Whom it pays | Paid above the usual |
 |---|---|---|
-| Affluence | posts of care, banking and trade, craft and husbandry; families without work | the posts bring more; families feel up to half less of their hardship |
-| Stability | the court and Kahal, inspectors, envoys, the watch | the posts bring more |
-| Greatness | teachers, preachers, poets, scribes, the library; a stipend for yeshiva students | the posts bring more; up to +10 on the chance of a travelling student each quarter |
+| Affluence | posts of care, banking and trade, craft and husbandry; families without work | the posts bring more Affluence; families feel up to half less of their hardship |
+| Stability | the court and Kahal, inspectors, envoys, the watch | the posts bring more Stability |
+| Greatness | teachers, preachers, poets, scribes, the library; a stipend for yeshiva students | the posts bring more Greatness; up to +10 on the chance of a travelling student each quarter |
 
 Tradespeople live from their trade and are not paid from any budget.
 
 - **Setting one.** Half, the usual, double or triple pay. What a budget does not use stays in the chest.
 - **The usual pay** is what everyone got before: 0.015 gold a month for each post, and the relief that ma'aser does not cover. A community that sets nothing pays exactly that.
-- **The work.** Posts paid less work worse (down to half). Posts paid more bring up to twice the Affluence, Greatness, Stability and care, but no more gold. It follows what was really paid last quarter, not what was promised.
-- **Opinion of the leader,** renewed each quarter: +20 from 3 times the usual, +10 from 1.5 times, −10 under 0.9, −25 under half. Families and students only have the good ones.
+- **The work.** Posts paid less work worse (down to half). Posts paid more bring up to twice the budget's own pillar, and no more of anything else. It follows what was really paid last quarter, not what was promised.
+- **Opinion of the leader,** renewed each quarter: +4 from 3 times the usual, +2 from 1.5 times, −10 under 0.9, −25 under half. Families and students only have the good ones.
 - **Relief reaches people.** It used to leave the chest and vanish. It is now shared between the families without work. With none, it stays in the chest.
 - **Once a year.** After a quarter the chest could not pay in full, a budget may be cut at any time.
 - **When the chest falls short,** upkeep, wages and relief are all cut by the same share. Before, upkeep was paid first, then wages, then relief. This changes every community that runs short, budget or not, and its officers now dislike the leader for it. A player is told once a year at most.
@@ -53,7 +59,7 @@ Tradespeople live from their trade and are not paid from any budget.
 `event kehillah_budget_debug.N` from the leader; results are logged as `KE_BUDGET`.
 
 1. `.1` at a new start: every rate 1, every cost equal to its usual cost.
-2. `.2`: double pay for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and their opinion by 10. The chest falls by last pay + last relief + upkeep.
+2. `.2`: double pay for each, then settled. In the log, officers' gold rises by three months' pay at the new rate, and their opinion by 2. The chest falls by last pay + last relief + upkeep.
 3. `.4`: the same on a nearly empty chest. Funded is under 1, everyone is paid that share, opinions fall, and the message comes.
 4. `.3`: half pay. Opinion −10. The next `.1` shows less from work.
 5. `.7`, then `.1`: back to 1.

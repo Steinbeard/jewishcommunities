@@ -641,8 +641,8 @@ effect = {
             body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
                     f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
                     f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
-            if term != 'gold' and base and not earns(role):
-                # 2026-12-27: paid above the usual, a post brings more.
+            if base and not earns(role) and term == budget_of(role):
+                # Paid above the usual, a post brings more of its own budget's pillar only (Daniel, 2026-12-29).
                 body = body[:-1] + f'multiply = {{ value = kehillah_budget_{budget_of(role)}_zeal_value desc = kehillah_wp_bd_good_pay }}\n}}'
             if term == 'gold' and earns(role):
                 # 2026-12-24 (pillars step 2): good and bad business, and a trade that found
