@@ -162,7 +162,6 @@ kehillah_cand_can_weigh_seat_trigger = {
 # Scope: a character. Free to declare now: no other candidacy, no cooldown,
 # and he has not chosen to stay where he is.
 kehillah_cand_free_to_declare_trigger = {
-	NOT = { kehillah_cand_stays_home_trigger = yes }
 	NOT = { exists = var:kehillah_candidacy_target }
 	NOT = { has_variable = kehillah_candidacy_cooldown }
 }
@@ -222,9 +221,17 @@ kehillah_cand_leads_community_trigger = {
 	any_held_title = { is_kehillah_title_trigger = yes }
 }
 
-# Scope: a character. He leads a community and has asked not to be considered
-# for any other (kehillah_stay_with_community_decision).
+# Scope: a character. He leads a community and is not to be considered for
+# any other. 2026-12-29 (Daniel): the Stay with My Community decision is gone.
+# A player who leads a community stays unless he is standing for a seat; the
+# variable remains for saves in which it was set.
 kehillah_cand_stays_home_trigger = {
-	has_variable = kehillah_stays_with_own_community
 	kehillah_cand_leads_community_trigger = yes
+	OR = {
+		has_variable = kehillah_stays_with_own_community
+		AND = {
+			is_ai = no
+			NOT = { exists = var:kehillah_candidacy_target }
+		}
+	}
 }
