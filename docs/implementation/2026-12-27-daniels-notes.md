@@ -21,7 +21,7 @@
 - **A course takes 160 days,** down from 240. What events, helpers, study benches and a visit add to it is cut by the same third.
 - **The journey to a teacher:** arriving now offers to stay and learn a book with him. Going home at once is still possible.
 - **Text for minor books and for books written in play:** each has its own line on what it is and what it gives. A test now covers all of them.
-- **Rashi** gets the ideas for his two commentaries 75 days in ("What I Brought Home from Worms"). As a player he needs four orders of the Babylonian Talmud
+- **Rashi** gets the ideas for his two commentaries 75 days in ("What I Brought Home from Worms"; on the second day since 2026-12-29, [note](2026-12-27-how-stories-open.md)). As a player he needs four orders of the Babylonian Talmud
   before the Talmud commentary.
 - **The Rambam:** see the dated note in [his spec](../spec/2026-12-26-the-rambams-story.md).
 - **"In What Language?"** is a new choice when a player begins a book. Hebrew (or Aramaic, for the Talmud) gives more Prestige and is read everywhere. His own tongue is

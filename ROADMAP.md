@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Rashi's story opens his game, 2026-12-29, Daniel's request. Loads without errors, not yet seen from a new start.** "What I Brought Home from Worms" comes on the second day instead of the seventy-fifth, with his years on the Rhine, his mother and his daughter, and each choice now has its own effect for ten years. [What it does and what to look at](docs/implementation/2026-12-27-how-stories-open.md).
+
 **The study scheme no longer halves the frame rate, 2026-12-29, reported by Daniel. Played.** While you read a book the game worked out your chance several times a frame, about 5 ms each; it is now kept and worked out again when something changes. His save went from about 30 to 60 frames a second or more. [Cause, numbers and what is untested](docs/implementation/2026-12-29-study-scheme-frame-cost.md).
 
 **One details page for a sefer, 2026-12-29, Daniel's suggestion. Played the same day; three faults found and fixed.** All details in the library opens the book in the Sefarim ledger, whose card now also has its living masters, the other libraries that hold it, donating a copy, and a reviewer's haskamah or cherem. The library's own crowded page is gone. [Note](docs/implementation/2026-12-23-sefarim-ledger-usability.md).

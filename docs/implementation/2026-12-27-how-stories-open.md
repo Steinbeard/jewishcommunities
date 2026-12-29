@@ -39,3 +39,18 @@ Daniel found David's first event awkward and its picture wrong. Both openings ha
 2. The first option: the planner opens on Baghdad and the camp moves with him. Then again with an activity planned before the event: the story begins and no planner opens.
 3. The third option: no story in the list, and none after the new year.
 4. A new 1178 game as Petahiah: the synagogue and both portraits; the second option shows one community and its notes in the story, and Regensburg cannot be recorded again on a visit.
+
+## Added 2026-12-29: Rashi
+
+**Status:** built at Daniel's word ("more of a story moment that happens earlier"). The files load without errors in an open game; the scene has not been seen from a new start. The full linter run ran out of memory beside that game, so only this scene and the files it needs were linted, without errors.
+
+"What I Brought Home from Worms" (`kehillah_rashi.0001`) came 75 days in, and its two choices differed only in which track gained 5 experience. It now opens his game on the second day, as Eldad's and the Rambam's scenes do.
+
+- **The scene:** ten hungry years on the Rhine, his wife's death, his notebooks, and his daughter's question about the first verse of the Torah. Yocheved and his mother Sarah are in portraits. If either is gone the text does without her.
+- **The Talmud first:** 5 Talmudics experience, and *Notebooks Lent Out* for ten years (+0.5 Prestige a month).
+- **The Torah first:** 5 Parshanut experience, and *Questions at Supper* for ten years (20% more stress loss).
+- Both still give him the ideas for his two commentaries, and what he must study first has not changed.
+
+The amounts and the ten years are not Daniel's. There is no story in the journal, as Eldad and the Rambam have, and no later scenes.
+
+To look at in game: a new 1066 game as Rashi, the event on the second day; three portraits; the text fits the window; both options' tooltips; then both ideas in the Learning window. `event kehillah_rashi_debug.1` shows the scene in any game as Rashi, `.2` logs the ideas.

@@ -6,18 +6,30 @@
 # Rambam"). He holds both ideas from here on; each book waits until he has
 # done what it asks (scripts/kehillah_writing_sparks.py NAMED), and then
 # bears its own name.
+# 2026-12-29 (Daniel: "more of a story moment that happens earlier"): it
+# opens his game on the first day, like Eldad's and the Rambam's first
+# scenes, and the choice lasts.
 #   .0001  what he brought home from Worms
 #   .0002  hidden: the two ideas
-# DOCUMENTED: some ten years of study at Mainz and Worms; the students'
-# notebooks (kuntresim) his Talmud commentary grew from; his comment on
-# the first verse asks why the Torah begins with creation. INVENTED: that
-# his daughter asked it.
+# DOCUMENTED: some ten years of study at Mainz and Worms, short of bread
+# and clothing (he says so in a responsum); the notebooks (kuntresim) his
+# Talmud commentary grew from; his comment on the first verse asks why the
+# Torah begins with creation. INVENTED: that his daughter asked it, that
+# his wife died in those years, and that his mother raised the girls
+# (history/characters/kehillah_historical_families_1066.txt).
 # =====================================================================
 kehillah_rashi.0001 = {
 	type = character_event
 	title = kehillah_rashi.0001.t
 	desc = {
-		desc = kehillah_rashi.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_rashi_mother }
+				desc = kehillah_rashi.0001.home
+			}
+			desc = kehillah_rashi.0001.home_alone
+		}
+		desc = kehillah_rashi.0001.notebooks
 		first_valid = {
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_rashi_daughter }
@@ -34,9 +46,14 @@ kehillah_rashi.0001 = {
 		trigger = { exists = scope:kehillah_rashi_daughter }
 		character = scope:kehillah_rashi_daughter
 	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_rashi_mother }
+		character = scope:kehillah_rashi_mother
+	}
 	trigger = {
 		is_alive = yes
 		is_ai = no
+		is_imprisoned = no
 		has_trait = kehillah_rabbi_trait
 		NAND = {
 			has_global_variable = kehillah_wk_work_rashi_talmud_written
@@ -50,16 +67,26 @@ kehillah_rashi.0001 = {
 				save_scope_as = kehillah_rashi_daughter
 			}
 		}
+		character:9002001 ?= {
+			if = {
+				limit = { is_alive = yes is_courtier_of = root }
+				save_scope_as = kehillah_rashi_mother
+			}
+		}
 	}
+	# The students copy his notes, and his name travels with them.
 	option = {
 		name = kehillah_rashi.0001.talmud
 		add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = 5 }
+		add_character_modifier = { modifier = kehillah_rashi_notebooks_modifier years = 10 }
 		custom_tooltip = kehillah_rashi_ideas_tt
 		hidden_effect = { trigger_event = kehillah_rashi.0002 }
 	}
+	# The evenings go to his daughters and their questions.
 	option = {
 		name = kehillah_rashi.0001.torah
 		add_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value = 5 }
+		add_character_modifier = { modifier = kehillah_rashi_table_modifier years = 10 }
 		custom_tooltip = kehillah_rashi_ideas_tt
 		hidden_effect = { trigger_event = kehillah_rashi.0002 }
 	}
