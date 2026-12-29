@@ -89,4 +89,31 @@ kehillah_rite_teaching_yearly_effect = {
 		limit = { this = faith.main_rite }
 		faith = { kehillah_faith_incidents_yearly_effect = yes }
 	}
+	# 2026-12-28 (Daniel): a head of the rite who is cold or hostile to the Jews may
+	# harden its teaching himself. A cold head only ends a protective teaching; a
+	# hostile one may go on to exclusion. Computer heads only; 25 years between changes.
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_teaching_change_cooldown }
+			exists = head_of_rite
+			NOT = { faith.religion = religion:judaism_religion }
+			head_of_rite = {
+				is_ai = yes
+				kehillah_outlook_band_value <= -1
+				OR = {
+					kehillah_teaching_protective_trigger = yes
+					AND = {
+						kehillah_outlook_band_value <= -2
+						kehillah_teaching_strict_trigger = yes
+					}
+				}
+			}
+		}
+		random = {
+			chance = head_of_rite.kehillah_teaching_head_hardens_chance_value
+			kehillah_rite_teaching_stricter_effect = yes
+			kehillah_rite_teaching_changed_effect = yes
+			debug_log = "KEHILLAH_TEACHING: a hostile head hardened his rite's teaching"
+		}
+	}
 }

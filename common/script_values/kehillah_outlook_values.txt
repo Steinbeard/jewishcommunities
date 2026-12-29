@@ -51,11 +51,14 @@ kehillah_outlook_teaching_value = {
 	}
 }
 
+kehillah_outlook_teaching_protective = 5
 kehillah_outlook_teaching_own_value = {
 	value = 0
 	if = {
 		limit = { kehillah_teaching_protective_trigger = yes }
-		add = 15
+		# 2026-12-28: 15 -> 5. Every host rite begins protective, so +15 stood under every
+		# ruler and none was ever cold (tester: 0 of 79 communities in 1096).
+		add = kehillah_outlook_teaching_protective
 	}
 	else_if = {
 		limit = { kehillah_teaching_strict_trigger = yes }
@@ -164,18 +167,20 @@ kehillah_outlook_character_value = {
 
 kehillah_outlook_character_own_value = {
 	value = 0
+	# 2026-12-28 (Daniel: "stronger personality variety would be cool"; the bonuses with
+	# the penalties): every trait counts half again as much, about +/-75 at the ends.
 	# 2026-10-13 (Daniel: "make personality have a bigger effect too to have
 	# more variety" -- in place of a flat prejudice term). Personality alone
 	# can swing a lord about +/-50: a compassionate, just lord protects; a
 	# sadistic, paranoid one is an enemy.
-	if = { limit = { has_trait = compassionate } add = 20 }
-	if = { limit = { has_trait = just } add = 15 }
-	if = { limit = { has_trait = cynical } add = 15 }
-	if = { limit = { has_trait = humble } add = 10 }
-	if = { limit = { has_trait = trusting } add = 10 }
-	if = { limit = { has_trait = forgiving } add = 5 }
-	if = { limit = { has_trait = generous } add = 5 }
-	if = { limit = { has_trait = ambitious } add = 5 }
+	if = { limit = { has_trait = compassionate } add = 30 }
+	if = { limit = { has_trait = just } add = 22 }
+	if = { limit = { has_trait = cynical } add = 22 }
+	if = { limit = { has_trait = humble } add = 15 }
+	if = { limit = { has_trait = trusting } add = 15 }
+	if = { limit = { has_trait = forgiving } add = 8 }
+	if = { limit = { has_trait = generous } add = 8 }
+	if = { limit = { has_trait = ambitious } add = 8 }
 	# The opportunist who sees taxes and loans in the Jews -- unless he owes
 	# them (kehillah_outlook_debts_value then resents it).
 	if = {
@@ -183,17 +188,17 @@ kehillah_outlook_character_own_value = {
 			has_trait = greedy
 			NOT = { kehillah_owes_jewish_lender_trigger = yes }
 		}
-		add = 5
+		add = 8
 	}
 	# Physicians knew Jewish medicine and its practitioners.
-	if = { limit = { has_trait = lifestyle_physician } add = 5 }
-	if = { limit = { has_trait = sadistic } add = -25 }
-	if = { limit = { has_trait = paranoid } add = -15 }
-	if = { limit = { has_trait = callous } add = -10 }
-	if = { limit = { has_trait = arrogant } add = -10 }
-	if = { limit = { has_trait = wrathful } add = -10 }
-	if = { limit = { has_trait = vengeful } add = -10 }
-	if = { limit = { has_trait = arbitrary } add = -5 }
+	if = { limit = { has_trait = lifestyle_physician } add = 8 }
+	if = { limit = { has_trait = sadistic } add = -38 }
+	if = { limit = { has_trait = paranoid } add = -22 }
+	if = { limit = { has_trait = callous } add = -15 }
+	if = { limit = { has_trait = arrogant } add = -15 }
+	if = { limit = { has_trait = wrathful } add = -15 }
+	if = { limit = { has_trait = vengeful } add = -15 }
+	if = { limit = { has_trait = arbitrary } add = -8 }
 	# The learned accuser: a theologian under a strict or exclusionary
 	# teaching (the Talmud's prosecutors were learned men).
 	if = {
@@ -204,7 +209,7 @@ kehillah_outlook_character_own_value = {
 				kehillah_teaching_exclusionary_trigger = yes
 			}
 		}
-		add = -5
+		add = -8
 	}
 }
 
@@ -453,7 +458,10 @@ kehillah_outlook_history_own_value = {
 		}
 		add = var:kehillah_outlook_shift
 	}
+	# 2026-12-28: it grew to +30 and lifted every ruler in time (mean +10 by 1096).
+	max = kehillah_outlook_history_max
 }
+kehillah_outlook_history_max = 15
 
 # Recent community crises leave a limited political memory rather than a
 # permanent character rewrite. The timed modifiers are visible to the player.
@@ -515,4 +523,14 @@ kehillah_jews_opinion_value = {
 	subtract = kehillah_outlook_culture_value
 	min = -50
 	max = 50
+}
+
+# Scope: a head of rite. Percent a year that he hardens its teaching on the Jews
+# (kehillah_rite_teaching_yearly_effect): cold 2, hostile 5.
+kehillah_teaching_head_hardens_chance_value = {
+	value = 2
+	if = {
+		limit = { kehillah_outlook_band_value <= -2 }
+		value = 5
+	}
 }

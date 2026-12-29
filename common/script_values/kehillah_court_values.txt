@@ -48,7 +48,9 @@ kehillah_court_pressure_blocked_factor = 0.5
 # sits every 3 years and hears 3 cases; at full growth five families
 # added about 36 between sittings while three good rulings relieved 30,
 # so the backlog only climbed. At two-thirds, about 24-28.
-kehillah_court_pressure_growth_scale = 0.67
+# 2026-12-28: 0.67 -> 0.5 (tester: about 40 arrived between two sittings, the median
+# cost went from -18 to -139 in thirty years).
+kehillah_court_pressure_growth_scale = 0.5
 kehillah_court_pressure_max = 100
 # A community's starting backlog (a new game or an old save).
 # 2026-12-24 (three pillars spec 4.7): the start differs from community to
@@ -128,7 +130,8 @@ kehillah_court_authority_even = 40
 # 2026-12-28: -4 -> -3. With the steady items halved in the pillar rebalance the
 # waiting cases became the heaviest single weight (median -128 in 1075, worst
 # -382, on a Stability of about 450; tester).
-kehillah_court_pressure_stability_per_point = -3
+# 2026-12-28 (Daniel: "How about a 250 stability penalty cap?"): -3 -> -2.5.
+kehillah_court_pressure_stability_per_point = -2.5
 
 # Scope: the Kehillah leader. How high the charter lets the court's
 # standing reach: full Bet Din jurisdiction 100, royal appeal (Christian
@@ -247,6 +250,7 @@ kehillah_court_pressure_growth_value = {
 	}
 	add = kehillah_court_pressure_prepared_growth_value
 	multiply = kehillah_court_pressure_growth_scale
+	multiply = kehillah_court_jurisdiction_growth_value
 	if = {
 		limit = { kehillah_court_blocked_trigger = yes }
 		multiply = kehillah_court_pressure_blocked_factor
@@ -313,14 +317,31 @@ kehillah_court_ai_yearly_chance_value = {
 # or communal arbitration 0.75 (a loser can still go over the court's
 # head); the lord's courts 0.5 (the court can advise, not compel).
 kehillah_court_relief_scale_value = {
-	value = 0.5
+	# 2026-12-28 (Daniel): the charter no longer weakens a ruling; it adds to what
+	# comes in (kehillah_court_jurisdiction_growth_value). What a ruling settles now
+	# rests on the judge: the leader or his Dayyan, whichever is the more learned.
+	# Learning 5 settles 0.8 of the tier, 10 the whole, 15 1.2, 20 and over 1.4.
+	value = kehillah_court_offscreen_judge_value
+	multiply = kehillah_court_relief_per_learning
+	add = kehillah_court_relief_judge_base
+	min = kehillah_court_relief_judge_min
+	max = kehillah_court_relief_judge_max
+}
+kehillah_court_relief_per_learning = 0.04
+kehillah_court_relief_judge_base = 0.6
+kehillah_court_relief_judge_min = 0.7
+kehillah_court_relief_judge_max = 1.4
+# Scope: the Kehillah leader. Matters the Bet Din may not settle finally come back:
+# full jurisdiction 1, royal appeal or communal arbitration 1.1, the lord's courts 1.25.
+kehillah_court_jurisdiction_growth_value = {
+	value = 1.25
 	if = {
 		limit = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes }
 		value = 1
 	}
 	else_if = {
 		limit = { kehillah_court_appeal_jurisdiction_trigger = yes }
-		value = 0.75
+		value = 1.1
 	}
 }
 
@@ -452,6 +473,26 @@ kehillah_court_pressure_yearly_prepared_value = {
 	value = 0
 	add = kehillah_court_pressure_prepared_growth_value
 	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
+}
+# 0 under full jurisdiction: its line is hidden. What the charter adds to the sum of
+# the lines above (shown, like them, before the halving of a court that cannot sit).
+kehillah_court_pressure_yearly_charter_value = {
+	value = kehillah_court_pressure_base_growth
+	add = kehillah_court_pressure_families_growth_value
+	if = {
+		limit = { has_character_modifier = kehillah_overcrowded_quarter_modifier }
+		add = kehillah_court_pressure_crowded
+	}
+	add = kehillah_court_pressure_prepared_growth_value
+	min = 0
+	multiply = kehillah_court_pressure_year_scale
+	multiply = {
+		value = kehillah_court_jurisdiction_growth_value
+		subtract = 1
+	}
 	multiply = 10
 	round = yes
 	divide = 10
