@@ -73,3 +73,12 @@ Run on `fe86b235`, 1066 to May 1096 (one run; run of 28 Dec in brackets): crises
 One gap found and closed: a host that was beaten off left no rest, so Tudela and Saragossa each saw a host ten weeks apart under one ruler. `kehillah_mob_dispersed_effect` now sets the same mark as a break-in.
 
 Still open: growth is flat (4 founded, 4 lost; invitations dry up after the first decade), and two of the four lost were prominent (Fustat and Jerusalem, both by expulsion after an attack). The new news of an attack and the debug events have not been seen on screen.
+
+## Addendum, 2026-12-29: growth and prominent communities
+
+Daniel approved both after the run above ("It feels weird having Fustat expelled or Jerusalem without truly bad antisemitism").
+
+- `kehillah_invitation_review_chance`: base 2 -> 4, each motive 3 -> 5. Invitations had fallen from nine in the first decade to three and two.
+- `kehillah_town_edict_allowed_trigger`: a computer ruler may send a prominent community (Greatness 700 or more) away only if he is Hostile. This covers the lord's request, the answer to a crisis and the failed messiah. A player ruler is not limited, and a town taken in a holy war keeps its own rule.
+
+Not loaded or played. To check in the next long run: invitations and foundings per decade, and that no prominent community is expelled by a ruler who is not Hostile except after a holy war.
