@@ -1,6 +1,6 @@
 ﻿# Roadmap
 
-**One details page for a sefer, 2026-12-29, Daniel's suggestion. No new linter findings, not yet seen in game.** All details in the library opens the book in the Sefarim ledger, whose card now also has its living masters, the other libraries that hold it, donating a copy, and a reviewer's haskamah or cherem. The library's own crowded page is gone. [Note](docs/implementation/2026-12-23-sefarim-ledger-usability.md).
+**One details page for a sefer, 2026-12-29, Daniel's suggestion. Played the same day; three faults found and fixed.** All details in the library opens the book in the Sefarim ledger, whose card now also has its living masters, the other libraries that hold it, donating a copy, and a reviewer's haskamah or cherem. The library's own crowded page is gone. [Note](docs/implementation/2026-12-23-sefarim-ledger-usability.md).
 
 **Faith and position icons, 2026-12-29, Daniel's picks, not yet seen in game.** Nine new faith and rite icons carved like vanilla's (Bavel and Yerushalmi corrected to match), and a painted object for each of the 99 court positions in place of repeated art and line drawings. Notes: [faith icons](docs/implementation/2026-11-12-jewish-rite-icons-and-names.md), [position icons and checklist](docs/implementation/2026-12-29-position-icons.md).
 
@@ -748,6 +748,9 @@ Minhag Bavel). 1066 not yet checked.
 - To verify: new 1066 game, pass 18 September; Sura or Pumbedita heads Bavel.
 
 ## Near-term TODO
+
+**People at Their Work: first eight BUILT 2026-12-29 (Daniel's request), xTiger-clean, NOT played.** An everyday event for each post a community can fill, with text that follows the holder's ability and character. The other 91 posts wait for Daniel's verdict on the voice.
+- **Play** the four checks in [the build note](docs/implementation/2026-12-29-people-at-their-work.md).
 
 **The edict and the crisis openings read the real situation: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** What the ruler did before, why now, who speaks for the community and how it stands (`common/scripted_effects/kehillah_situation_story_effects.txt`; the header lists what is kept for it).
 - **Look at** the length of `kehillah_expulsion.0001`, `.0002` as a player ruler, `kehillah_accusation.0001`, and the lower portraits against long text.

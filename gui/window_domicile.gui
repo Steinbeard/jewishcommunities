@@ -364,6 +364,7 @@ window = {
 				blockoverride "tab_button" {
 					onclick = "[GetVariableSystem.Set( 'kehillah_lib_panel_open', 'yes' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]"
+					onclick = "[GetVariableSystem.Clear( 'kehillah_lib_picked_work' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]"
 					onclick = "[GetScriptedGui( 'kehillah_lib_cache_authors' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 					onclick = "[DomicileWindow.Clear( 'show_building_panel' )]"
@@ -428,6 +429,8 @@ window = {
 		name = _show
 		using = Animation_FadeIn_Quick
 		on_start = "[GetScriptedGui('kehillah_business_ui_refresh').Execute(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+		# The Ledger of Sefarim reads this, to open the library inside your own Quarter.
+		on_start = "[GetVariableSystem.Set( 'kehillah_quarter_whose', Select_CString( And( DomicileWindow.GetCharacter.IsLocalPlayer, DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' ) ), 'mine', 'other' ) )]"
 		using = Sound_WindowShow_Standard
 
 		on_start = "[DomicileWindow.Clear( 'bookmark_overview' )]"
@@ -450,6 +453,7 @@ window = {
 		using = Animation_FadeOut_Quick
 		using = Sound_WindowHide_Standard
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+		on_start = "[GetVariableSystem.Clear( 'kehillah_quarter_whose' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_picked_work' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_acquire_mode' )]"
@@ -2360,7 +2364,7 @@ window = {
 			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_domicile_actions_menu' )]"
 			using = Animation_FadeIn_Quick
 			using = Sound_WindowShow_Standard
-			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_picked_work' )]"
+			# The chosen book is not cleared here: the Ledger opens the panel on its own book. The tab clears it.
 			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_acquire_mode' )]"
 			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_catalog_mode' )]"
 			# 2026-11-08: lay out the Beit Midrash shelf for this community's library.

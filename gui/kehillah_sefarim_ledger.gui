@@ -1448,6 +1448,8 @@ window = {
 			### THE CARD. First where the book stands and what it waits on; the rest opens on a click.
 			vbox = {
 				visible = "[And( Not( GetVariableSystem.Exists( 'kehillah_ledger_page' ) ), GetVariableSystem.Exists( 'kehillah_ledger_selected_work' ) )]"
+				### The page opens folded. A list left open from last time would not load for the new book.
+				state = { name = _show on_start = "[GetVariableSystem.Clear( 'kehillah_ledger_tab' )]" }
 				datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_ledger_card' )]"
 				size = { @ledger_card_w 0 }
 				layoutpolicy_vertical = expanding
@@ -2091,7 +2093,13 @@ window = {
 														onclick = "[GetVariableSystem.Set( 'kehillah_lib_genre_tab', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', GetPlayer.MakeScope.Var( 'kehillah_ledger_card' ).Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_genre_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ) ) )]"
 														onclick = "[GetScriptedGui( 'kehillah_lib_cache_authors' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 														onclick = "[GetScriptedGui( 'kehillah_lib_shelf_layout' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'library', GetPlayer.MakeScope.Var( 'kehillah_lib_view_title' ).Title.MakeScope ).End )]"
-														onclick = "[GetVariableSystem.Set( 'kehillah_lib_window_open', 'yes' )]"
+														### With your own Quarter open the library opens inside it; otherwise in its own window, in front.
+														onclick = "[GetVariableSystem.Clear( 'kehillah_lib_acquire_mode' )]"
+														onclick = "[GetVariableSystem.Clear( 'kehillah_lib_catalog_mode' )]"
+														onclick = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]"
+														onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]"
+														onclick = "[GetVariableSystem.Set( Select_CString( GetVariableSystem.HasValue( 'kehillah_quarter_whose', 'mine' ), 'kehillah_lib_panel_open', 'kehillah_lib_window_open' ), 'yes' )]"
+														onclick = "[GetVariableSystem.Set( 'kehillah_lib_window_raise', 'yes' )]"
 														onclick = "[GetVariableSystem.Clear( 'kehillah_sefarim_ledger_open' )]"
 													}
 				}

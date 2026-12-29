@@ -93,7 +93,7 @@ censured work, a rite other than Ashkenaz, and Seek and Watch in play.
 
 ## Addendum, 2026-12-29: the library's full work page moves here
 
-**Status:** Built at Daniel's suggestion. No new linter findings, related tests pass, not yet seen in game.
+**Status:** Built at Daniel's suggestion, and played the same day in Daniel's Troyes game (below).
 
 Daniel, on the page behind All details in the library: "really chaotic. What if we move some of this info to the
 details page in the Sefarim ledger, and clicking more details opens the sefarim ledger?" Most of that page was
@@ -115,6 +115,16 @@ already on the card here, so the page is gone.
   shelves must now clear `kehillah_lib_picked_work`. The debug-only `kehillah_scholarship_hub.gui` still clears
   the old name, harmlessly.
 
-To check in game: All details from the shelf; opening each new section, then choosing another book while it is open
-(the list should follow); Travel to study; Donate; Open in the Beit Midrash for a book of another genre and for one
-the library lacks.
+**Played 2026-12-29** (Troyes, September 1066). Worked at once: All details; both sections, and their lists following
+the book when another is chosen; Travel to study and Donate closing the Ledger. Three faults were found and fixed:
+
+- **Open in the Beit Midrash** opened the library's own window behind the Quarter, sometimes as a second copy of the
+  library already on screen. The Quarter now records whose it is (`kehillah_quarter_whose`), and with your own Quarter
+  open the button opens the library inside it. Otherwise the library's window opens, and comes to the front.
+- **A section left open** when the page closed never loaded its list again, for any book: the loader was already
+  visible, so its `_show` did not fire. The page now always opens with its sections folded.
+- **The masters' names** were cut off ("Rav Yitzhak of Kehillah of ..."). They are now title and first name, with the
+  place beside them.
+
+The Quarter's library panel no longer clears `kehillah_lib_picked_work` when it shows; its tab does.
+Not tried: the button while another community's Quarter is open, Haskamah and Cherem, and a book written in play.
