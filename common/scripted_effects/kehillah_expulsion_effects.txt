@@ -615,6 +615,24 @@ kehillah_policy_ai_review_effect = {
 		kehillah_lower_jewish_settlement_policy_effect = yes
 	}
 	else_if = {
+		# 2026-12-28 (Daniel: "I think we should allow them too with a high piety cost"). England in
+		# 1290 and France in 1306 expelled their Jews under the Witness teaching. A Hostile ruler bans
+		# against his faith's teaching when the pressure is higher still, and pays for it in piety.
+		limit = {
+			NOT = { is_jewish_character_trigger = yes }
+			primary_title = { kehillah_jewish_settlement_policy_discouraged_trigger = yes }
+			NOT = { kehillah_teaching_permits_ban_trigger = yes }
+			kehillah_outlook_band_value <= -2
+			kehillah_policy_net_pressure_value >= kehillah_policy_review_ban_threshold_defiant
+			kehillah_policy_restrictive_count_value >= 2
+		}
+		kehillah_policy_record_restrictive_reason_effect = yes
+		debug_log = "kehillah_policy_ai_review_effect: a Hostile ruler bans against his faith's teaching"
+		debug_log_scopes = yes
+		add_piety = kehillah_policy_ban_defiant_piety_loss
+		kehillah_lower_jewish_settlement_policy_effect = yes
+	}
+	else_if = {
 		# V31: a ban the pressures would carry, refused by the teaching.
 		# Logged for tuning; the policy stays Discouraged.
 		limit = {
@@ -725,6 +743,47 @@ kehillah_expulsion_find_haven_effect = {
 				limit = { kehillah_founding_site_base_trigger = yes }
 				order_by = prosperity_level
 				save_scope_as = kehillah_exp_haven
+			}
+		}
+	}
+}
+
+# 2026-12-28 (Daniel: with the historical rule, "a random kingdom with 4+ communities and a cold or
+# hostile ruler issue an expulsion edict around the time of the English expulsion around 1290").
+# Scope: an independent ruler, yearly (kehillah_outlook_yearly). Once in a game, in the window, one
+# such king bans Jews from his realm by the ordinary edict, whatever his faith teaches.
+kehillah_historical_expulsion_yearly_effect = {
+	if = {
+		limit = {
+			NOT = { has_game_rule = kehillah_historical_crises_off }
+			NOT = { has_global_variable = kehillah_historical_expulsion_done }
+			current_year >= kehillah_historical_expulsion_first_year
+			current_year <= kehillah_historical_expulsion_last_year
+			is_ai = yes
+			highest_held_title_tier >= tier_kingdom
+			kehillah_outlook_band_value <= -1
+			kehillah_can_hold_settlement_law_trigger = yes
+			primary_title = { NOT = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+			kehillah_realm_community_count_value >= kehillah_historical_expulsion_min_communities
+		}
+		random = {
+			chance = kehillah_historical_expulsion_chance
+			set_global_variable = { name = kehillah_historical_expulsion_done value = yes }
+			debug_log = "KEHILLAH_HISTORICAL: a king expels the Jews of his realm, as England did in 1290"
+			debug_log_scopes = yes
+			primary_title = { set_variable = { name = kehillah_policy_reason value = flag:debts } }
+			# One rung at a time, as the law goes; three calls reach Banned from any rung.
+			if = {
+				limit = { primary_title = { NOT = { kehillah_jewish_settlement_policy_banned_trigger = yes } } }
+				kehillah_lower_jewish_settlement_policy_effect = yes
+			}
+			if = {
+				limit = { primary_title = { NOT = { kehillah_jewish_settlement_policy_banned_trigger = yes } } }
+				kehillah_lower_jewish_settlement_policy_effect = yes
+			}
+			if = {
+				limit = { primary_title = { NOT = { kehillah_jewish_settlement_policy_banned_trigger = yes } } }
+				kehillah_lower_jewish_settlement_policy_effect = yes
 			}
 		}
 	}

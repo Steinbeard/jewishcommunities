@@ -171,6 +171,10 @@ kehillah_policy_review_chance = 15
 # Net pressure needed to move the policy one rung.
 kehillah_policy_review_lower_threshold = 4
 kehillah_policy_review_ban_threshold = 6
+# 2026-12-28: a Hostile ruler bans against a teaching that forbids it, at this pressure and price.
+kehillah_policy_review_ban_threshold_defiant = 8
+kehillah_policy_ban_defiant_piety_loss = -500
+kehillah_policy_ban_defiant_piety_cost = 500
 # V31: under Exclusion or Abolition, Banned needs less (V31 section 5.3).
 kehillah_policy_review_ban_threshold_exclusionary = 4
 kehillah_policy_review_raise_threshold = 4
@@ -421,4 +425,31 @@ kehillah_policy_ban_threshold_value = {
 kehillah_policy_net_pressure_value = {
 	value = kehillah_policy_restrictive_pressure_value
 	subtract = kehillah_policy_protective_pressure_value
+}
+
+# Scope: a ruler. What the Banned law costs him in piety: nothing where his faith's teaching
+# permits a ban, a great deal where it forbids one.
+kehillah_policy_law_cost_to_banned_value = {
+	value = 0
+	if = {
+		limit = { NOT = { kehillah_teaching_permits_ban_trigger = yes } }
+		value = kehillah_policy_ban_defiant_piety_cost
+	}
+}
+
+# The historical expulsion (kehillah_historical_expulsion_yearly_effect).
+kehillah_historical_expulsion_first_year = 1285
+kehillah_historical_expulsion_last_year = 1310
+kehillah_historical_expulsion_min_communities = 4
+kehillah_historical_expulsion_chance = 15
+
+# Scope: a ruler. The communities that live under him.
+kehillah_realm_community_count_value = {
+	value = 0
+	save_temporary_scope_as = kehillah_rcc_ruler
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_rcc_ruler } }
+		add = 1
+	}
 }
