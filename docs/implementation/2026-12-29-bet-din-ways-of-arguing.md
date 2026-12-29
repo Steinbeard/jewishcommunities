@@ -1,4 +1,4 @@
-**Status:** built and linted 2026-12-29 (no new xTiger reports), not played. Asked for by Daniel the same day ("a version with your proposed system that rewards different ways of studying"). On the branch `bet-din-ways`, not in master.
+**Status:** built and linted 2026-12-29 (no new xTiger reports), not played. Asked for by Daniel the same day ("a version with your proposed system that rewards different ways of studying"). In master since 2026-12-29 (built on the branch `bet-din-ways`).
 
 # Three ways of arguing in the Bet Din
 
