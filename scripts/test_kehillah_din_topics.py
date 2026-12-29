@@ -71,6 +71,20 @@ class DinTopics(unittest.TestCase):
             pick = re.search(rf"^kehillah_din_case_{c['n']}_pick_effect = .*", effects, re.M)[0]
             self.assertEqual(re.findall(r"position \?= (\d) \} kehillah_din_answer_on_(\w+)_effect", pick), [(str(i), t) for i, t in enumerate(topics, 1)])
 
+    def test_the_options_show_what_the_answer_does(self):
+        effects = (ROOT / "common/scripted_effects/kehillah_din_ruling_cases_generated_effects.txt").read_text(encoding="utf-8-sig")
+        for c in load_cases():
+            events = (ROOT / c["file"]).read_text(encoding="utf-8-sig")
+            for p, a in enumerate(c["answers"], 1):
+                name = f"kehillah_din_case{c['n']}_answer_{p}_effect"
+                body = re.search(rf"^{name} = \{{\n(.*?)^\}}", effects, re.M | re.S)[1]
+                self.assertEqual(body.split("\n\t"), ("\t" + "\n\t".join(a.get("gain", []) + a.get("cost", [])) + "\n").split("\n\t"))
+                self.assertEqual(effects.count(f"\t{name} = yes"), 1)  # the ruling runs the same effect
+                for k in (1, 2, 3):
+                    event = re.search(rf"^kehillah_bet_din\.{c['base']}{k} = \{{.*?^\}}", events, re.M | re.S)[0]
+                    call = f"{name} = yes" if k == 1 else f"scope:kbd_head ?= {{ {name} = yes }}"
+                    self.assertEqual(event.count("save_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }\n\t\t\t" + call), 1, (name, k))
+
     def test_every_book_of_law_carries_topics(self):
         for f, w in WORKS.items():
             if w.get("form") in ("code", "responsa", "oral_torah"):

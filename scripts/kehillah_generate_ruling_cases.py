@@ -112,6 +112,20 @@ def ev(c, k):
     return f"kehillah_bet_din.{c['base']}{k}"
 
 
+def outcome_preview(c, pos, seat):
+    """What the answer gives and costs if it becomes the ruling (2026-12-29), unscaled, as the closing option shows it.
+
+    The gains and costs are the head of the court's, who is not the root in seats 2 and 3."""
+    line = f"kehillah_din_case{c['n']}_answer_{pos}_effect = yes"
+    out = ["\t\tcustom_tooltip = " + ("kehillah_din_if_ruled_tt" if seat == 1 else "kehillah_din_if_ruled_guest_tt"),
+           "\t\tshow_as_tooltip = {",
+           "\t\t\tsave_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }",
+           "\t\t\t" + (line if seat == 1 else f"scope:kbd_head ?= {{ {line} }}"),
+           "\t\t}",
+           "\t\tcustom_tooltip = kehillah_din_if_ruled_strength_tt"]
+    return out
+
+
 def answer_options(c, seat):
     b1 = ev(c, 1)
     out = []
@@ -126,6 +140,7 @@ def answer_options(c, seat):
         # 2026-12-29: the topic the answer rests on, and what the judge's own study adds for it.
         lines.append(f"\t\tcustom_tooltip = kehillah_din_rests_{c['n']}_{pos}")
         lines.append(f"\t\tkehillah_din_argument_preview_{L}_effect = yes")
+        lines += outcome_preview(c, pos, seat)
         ai = ["\t\tai_chance = {", "\t\t\tbase = 30"]
         for t in a.get("plus", []):
             ai.append(f"\t\t\tmodifier = {{ add = 20 has_trait = {t} }}")
@@ -198,6 +213,7 @@ def recast_immediate(body, c, k):
         lines += [f"\t\tif = {{ limit = {{ exists = scope:kbd_{x} }} set_variable = {{ name = kehillah_din_cast_{x} value = scope:kbd_{x} }} }}" for x in c.get("extras", [])]
     else:
         lines += extra_saves(c)
+        lines.append("\t\tinvolved_activity.var:kehillah_bet_din_convening_title.holder ?= { save_scope_as = kbd_head }")
     # 2026-12-29: what his study would add to each answer, for the options' tooltips.
     topics = " ".join(f"T{p} = {a['topic']}" for p, a in enumerate(c["answers"], 1))
     lines.append(f"\t\tkehillah_din_study_preview_effect = {{ {topics} }}")
@@ -306,6 +322,11 @@ def outcome_effects(cases):
     for c in cases:
         n = c["n"]
         out.append(f"# {n}. {c['title']}")
+        # Each answer alone, for the answer options' tooltips too (outcome_preview).
+        for p, a in enumerate(c["answers"], 1):
+            out.append(f"kehillah_din_case{n}_answer_{p}_effect = {{")
+            out += ["\t" + line for line in a.get("gain", []) + a.get("cost", [])]
+            out.append("}")
         out.append(f"kehillah_din_case{n}_outcome_effect = {{")
         for p, a in enumerate(c["answers"], 1):
             kw = "if" if p == 1 else "else_if"
@@ -314,8 +335,7 @@ def outcome_effects(cases):
             else:
                 out.append(f"\t{kw} = {{")
                 out.append(f"\t\tlimit = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }}")
-            for line in a.get("gain", []) + a.get("cost", []):
-                out.append("\t\t" + line)
+            out.append(f"\t\tkehillah_din_case{n}_answer_{p}_effect = yes")
             out.append("\t}")
         out.append("}")
         out.append("")
