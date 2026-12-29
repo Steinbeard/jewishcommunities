@@ -1,0 +1,39 @@
+# Study events show the scheme they belong to
+
+**Status:** built 2026-12-29 at Daniel's request. No new xTiger reports; the study tests give the same results
+as before. Not yet seen in the game. The new windows load only after a restart.
+
+Daniel, on "Interpretation Unfinished": "I feel like we should make it clearer that this is connected to a
+study scheme". It opened in the synagogue in an ordinary window, and nothing in it said a scheme had ended.
+
+## The end of a course (`kehillah_study_torah.0001`)
+
+- It uses the large window the game gives to the end of its own schemes, with the green or red banner:
+  "Study Scheme Successful" or "Study Scheme Failed". A stretch with no book, and a forbidden book, have no banner.
+- The window is ours (`gui/event_windows/kehillah_study_result_event.gui`), built on the game's
+  `scheme_conclusion_window`. The game fixes the banner per window; one event tells of both outcomes here, so
+  the banner reads `kehillah_study_finished_result`.
+- The book stands above the choices: picture, name, kind and canonicity, its card on hover, and a click to the Ledger.
+- The study partner and the teacher who read with me stand in the window.
+
+## Scenes in the middle of a course
+
+`kehillah_study_torah.0003` to `.0007`, `kehillah_study_course.0001` to `.0012` and `kehillah_minds.0001` keep the
+standard window and carry a strip above the choices: the study scheme and its book, progress, chance, and a button
+to the schemes view (`event_window_widget_kehillah_study_scheme`). The game does the same for its own schemes; its
+strip cannot name a book.
+
+## Place
+
+`kehillah_study_torah.0001` to `.0009` are in a study with the learning icon, not in the synagogue. The two scenes
+about prayer and fasting (`kehillah_study_course.0011`, `.0012`) stay where they were.
+
+## What to look at
+
+Restart first. With a course under way:
+
+1. `event kehillah_study_flow_debug.5` adds a whole phase of progress. The result window should follow, with the banner that fits
+   the outcome, the book, and whoever read with you.
+2. `event kread.7` to `event kread.12` open six of the scenes. Look at the strip: does the longest book name fit, does the
+   bar fill, does the hover show the book's card.
+3. A long passage with a new depth and a first in the rite: the text scrolls if it is longer than the window.

@@ -1,0 +1,65 @@
+# A scene in the middle of a course: the study scheme it belongs to, its book, progress and chance.
+# After the game's event_window_widget_scheme, which cannot name the book.
+widget = {
+	name = "event_window_widget_kehillah_study_scheme"
+	datacontext = "[EventWindowWidget.GetScope.sScheme('scheme')]"
+	visible = "[And( Scheme.GetSchemeType.IsValid, GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).IsSet )]"
+	size = { 480 64 }
+	background = { using = Background_Area_ExtraDark alpha = 0.85 }
+
+	widget = {
+		datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_study_current_work' )]"
+		position = { 6 6 }
+		size = { 52 52 }
+		using = tooltip_ws
+		tooltipwidget = {
+			kehillah_library_work_tooltip = {
+				# No library is open here, so no other owner's view of the book.
+				blockoverride "owner_line" {}
+				blockoverride "rank_value" {
+					text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
+				}
+			}
+		}
+		icon = {
+			size = { 100% 100% }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+			framesize = { 128 128 }
+			frame = "[FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Scope.GetFlagName ) ) )]"
+		}
+	}
+	text_single = {
+		position = { 68 8 }
+		max_width = 290
+		align = left|nobaseline
+		text = "KEHILLAH_STUDY_SCHEME_STRIP"
+		tooltip = "SCHEME_WINDOW_TT_ITEM"
+	}
+	progressbar_standard = {
+		position = { 68 38 }
+		size = { 284 14 }
+		min = 0
+		max = 1
+		value = "[Scheme.GetProgressBar]"
+		tooltip = "[Scheme.GetProgressDescription]"
+	}
+	icon = {
+		position = { 366 17 }
+		size = { 30 30 }
+		texture = "gfx/interface/icons/schemes/icon_scheme_success.dds"
+		tooltip = "SCHEME_WINDOW_SUCCESS_TOOLTIP"
+	}
+	text_single = {
+		position = { 399 21 }
+		align = left|nobaseline
+		text = "SCHEME_WIDGET_SUCCESS_CHANCE_SHORT"
+		default_format = "#high"
+		using = Font_Size_Medium
+		tooltip = "SCHEME_WINDOW_SUCCESS_TOOLTIP"
+	}
+	button_play = {
+		position = { 444 17 }
+		onclick = "[ToggleGameViewData('intrigue_window', GetPlayer.GetID)]"
+		tooltip = "tooltip_open_scheme_view"
+	}
+}
