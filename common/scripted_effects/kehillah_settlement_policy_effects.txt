@@ -26,6 +26,8 @@ kehillah_raise_jewish_settlement_policy_effect = {
 	kehillah_settlement_law_repair_effect = yes
 	if = {
 		limit = { kehillah_can_hold_settlement_law_trigger = yes }
+		# A scripted change: anything else on a player's realm is his own act.
+		primary_title = { set_variable = { name = kehillah_policy_scripted value = yes days = 1 } }
 		if = {
 			limit = { primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
 			add_realm_law = kehillah_jewish_settlement_discouraged
@@ -57,6 +59,8 @@ kehillah_lower_jewish_settlement_policy_effect = {
 	kehillah_settlement_law_repair_effect = yes
 	if = {
 		limit = { kehillah_can_hold_settlement_law_trigger = yes }
+		# A scripted change: anything else on a player's realm is his own act.
+		primary_title = { set_variable = { name = kehillah_policy_scripted value = yes days = 1 } }
 		if = {
 			limit = { primary_title = { kehillah_jewish_settlement_policy_encouraged_trigger = yes } }
 			add_realm_law = kehillah_jewish_settlement_allowed
@@ -105,6 +109,17 @@ kehillah_settlement_policy_changed_effect = {
 			limit = { NOT = { primary_title = { has_variable = kehillah_policy_old_rung } } }
 			primary_title = { set_variable = { name = kehillah_policy_old_rung value = 2 } }
 		}
+		# A player ruler's own act: whatever moved the realm last time did not
+		# move him now (2026-12-29).
+		if = {
+			limit = {
+				is_ai = no
+				NOT = { primary_title = { has_variable = kehillah_policy_scripted } }
+			}
+			primary_title = { set_variable = { name = kehillah_policy_reason value = flag:decree } }
+		}
+		primary_title = { remove_variable = kehillah_policy_scripted }
+		kehillah_policy_news_save_effect = yes
 
 		# --- RAISED ---------------------------------------------------
 		if = {
@@ -113,6 +128,8 @@ kehillah_settlement_policy_changed_effect = {
 			# S9b: leaving Banned withdraws every pending edict of expulsion.
 			if = {
 				limit = { primary_title = { var:kehillah_policy_old_rung <= 0 } }
+				# Players hear of it in the event below, not in one of its own.
+				save_scope_value_as = { name = kehillah_lift_told_elsewhere value = yes }
 				kehillah_expulsion_lift_effect = yes
 				kehillah_realm_news_add_realm_effect = { KIND = edict_repealed }
 			}
@@ -135,9 +152,7 @@ kehillah_settlement_policy_changed_effect = {
 			}
 
 			kehillah_notify_communities_of_policy_change_effect = {
-				TYPE = msg_kehillah_policy_raised
-				TITLE = kehillah_policy_raised_msg_title
-				DESC = kehillah_policy_raised_msg_desc
+				EVENT = kehillah_policy_news.0001
 				DEED = eased
 			}
 
@@ -195,9 +210,7 @@ kehillah_settlement_policy_changed_effect = {
 			else = {
 				kehillah_realm_news_add_realm_effect = { KIND = law_lowered }
 				kehillah_notify_communities_of_policy_change_effect = {
-					TYPE = msg_kehillah_policy_lowered
-					TITLE = kehillah_policy_lowered_msg_title
-					DESC = kehillah_policy_lowered_msg_desc
+					EVENT = kehillah_policy_news.0002
 					DEED = restricted
 				}
 			}
@@ -407,11 +420,16 @@ kehillah_notify_communities_of_policy_change_effect = {
 				limit = { is_tributary = yes }
 				kehillah_apply_fresh_charter_policy_effect = yes
 			}
-			send_interface_message = {
-				type = $TYPE$
-				title = $TITLE$
-				desc = $DESC$
-				left_icon = scope:kehillah_policy_host
+			# 2026-12-29 (Daniel): an event to answer, not a banner. It lists the new
+			# charter terms, so "A Charter Revised" stays quiet meanwhile. A day on,
+			# when the contract is written and an expulsion has reached its edict.
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { this = scope:kehillah_policy_host }
+				}
+				primary_title = { set_variable = { name = kehillah_policy_news_open value = yes days = 5 } }
+				trigger_event = { id = $EVENT$ days = 1 }
 			}
 			# 2026-12-27: his doing, unless a mob forced it on him
 			# (kehillah_crisis_faction_victory_effect).

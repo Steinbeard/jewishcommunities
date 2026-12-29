@@ -597,7 +597,13 @@ kehillah_refresh_charter_state_cache_effect = {
 	# cache -- the quarter between end_tributary and the fresh charter
 	# clears it -- so neither is reported.
 	primary_title = {
+		# 2026-12-29: while the event about a new Status of the Jews is open, the
+		# terms it compares with stay those from before the change.
 		if = {
+			limit = { has_variable = kehillah_policy_news_terms_read }
+			debug_log = "kehillah_refresh_charter_state_cache_effect: the policy event still holds the old terms"
+		}
+		else_if = {
 			# A start-up PREDICTION (kehillah_predict_start_charter_effect) is
 			# not a previous charter: counting it would suppress the "fresh
 			# charter" quiet period and could report a mis-guess as a revision.
@@ -921,6 +927,8 @@ kehillah_refresh_charter_state_cache_effect = {
 					has_variable = kehillah_charter_forced_revision
 				}
 				NOT = { var:kehillah_charter_prev_terms = kehillah_charter_terms_signature_value }
+				# 2026-12-29: told by kehillah_policy_news.0001 and .0002 instead.
+				NOT = { has_variable = kehillah_policy_news_open }
 			}
 		}
 		# 2026-12-18: which way the terms moved, for the length of this read
@@ -993,6 +1001,12 @@ kehillah_refresh_charter_state_cache_effect = {
 		primary_title = {
 			remove_variable = kehillah_charter_change_reason
 			remove_variable = kehillah_charter_change_good
+		}
+	}
+	primary_title = {
+		if = {
+			limit = { has_variable = kehillah_policy_news_open }
+			set_variable = { name = kehillah_policy_news_terms_read value = yes days = 60 }
 		}
 	}
 	# 2026-11-09: in Iberia, a better or worse charter moves the struggle.

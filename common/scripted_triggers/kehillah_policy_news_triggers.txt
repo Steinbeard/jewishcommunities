@@ -1,0 +1,65 @@
+﻿# The event that tells a community its ruler changed the Status of the
+# Jews (events/kehillah_policy_news_events.txt), 2026-12-29.
+
+# Scope: a Kehillah leader, a day after the change. He still lives under that
+# ruler, and the law has not moved again (an expulsion passes through every
+# rung in one day, and only the edict should be heard).
+kehillah_policy_news_stands_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = scope:kehillah_policy_host
+	domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_policy_host
+	scope:kehillah_policy_realm = { kehillah_policy_rung_value = scope:kehillah_policy_now }
+}
+
+# Scope: a community title, after the event read the charter again.
+kehillah_policy_charter_changed_trigger = {
+	has_variable = kehillah_charter_prev_terms
+	has_variable = kehillah_charter_cache_construction
+	NOT = { var:kehillah_charter_prev_terms = kehillah_charter_terms_signature_value }
+}
+
+# Scope: a community title. One charter term each: worse than before the
+# change. Building rights count downward (0 is free); the others upward.
+kehillah_policy_lost_security_trigger = {
+	has_variable = kehillah_charter_cache_security
+	has_variable = kehillah_charter_prev_security
+	var:kehillah_charter_cache_security < var:kehillah_charter_prev_security
+}
+kehillah_policy_lost_construction_trigger = {
+	has_variable = kehillah_charter_cache_construction
+	has_variable = kehillah_charter_prev_construction
+	var:kehillah_charter_cache_construction > var:kehillah_charter_prev_construction
+}
+kehillah_policy_lost_jurisdiction_trigger = {
+	has_variable = kehillah_charter_cache_jurisdiction
+	has_variable = kehillah_charter_prev_jurisdiction
+	var:kehillah_charter_cache_jurisdiction < var:kehillah_charter_prev_jurisdiction
+}
+kehillah_policy_lost_texts_trigger = {
+	has_variable = kehillah_charter_cache_text_study
+	has_variable = kehillah_charter_prev_text_study
+	var:kehillah_charter_cache_text_study < var:kehillah_charter_prev_text_study
+}
+kehillah_policy_lost_market_trigger = {
+	has_variable = kehillah_charter_cache_market_access
+	has_variable = kehillah_charter_prev_market_access
+	var:kehillah_charter_cache_market_access < var:kehillah_charter_prev_market_access
+}
+
+# Scope: a Kehillah leader. The change took something the lord can give back.
+kehillah_policy_can_restore_term_trigger = {
+	OR = {
+		has_subject_contract_group = kehillah_christian_host_charter_prototype
+		has_subject_contract_group = kehillah_muslim_host_charter_prototype
+	}
+	primary_title = {
+		OR = {
+			kehillah_policy_lost_security_trigger = yes
+			kehillah_policy_lost_construction_trigger = yes
+			kehillah_policy_lost_jurisdiction_trigger = yes
+			kehillah_policy_lost_texts_trigger = yes
+			kehillah_policy_lost_market_trigger = yes
+		}
+	}
+}

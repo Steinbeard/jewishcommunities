@@ -1,0 +1,402 @@
+﻿# =====================================================================
+# The ruler changes the Status of the Jews (2026-12-29, Daniel: "a change
+# in policy should have an actual event to respond to that gives some more
+# info"). docs/implementation/2026-12-29-policy-change-event.md.
+#   .0001  the law is eased
+#   .0002  the law is tightened (a ban is announced by its edict instead)
+#   .0010  hidden: the lord grants one better charter term
+#   .0011  hidden: the lord gives back one term the change took
+#
+# Sent a day after the change to every community leader who is a player
+# (kehillah_notify_communities_of_policy_change_effect). Scopes saved there:
+#   kehillah_policy_host, kehillah_policy_realm, kehillah_policy_community
+#   kehillah_policy_now            the new rung, 0 Banned .. 3 Favored
+#   kehillah_policy_cause_leader   the community leader it was about, if any
+#   kehillah_policy_cause_agent    his Shtadlan, for a petition
+# The reason itself is kehillah_policy_reason on the realm title.
+#
+# The charter: the change rewrites it at once. kehillah_policy_news_open on
+# the community title keeps "A Charter Revised" from telling the same thing
+# again; the new terms are read and listed here.
+# =====================================================================
+namespace = kehillah_policy_news
+
+# --- The law is eased. Root: a Kehillah leader. ---
+kehillah_policy_news.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 3 } desc = kehillah_policy_news.0001.t_favored }
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 2 } desc = kehillah_policy_news.0001.t_tolerated }
+			desc = kehillah_policy_news.0001.t_restricted
+		}
+	}
+	desc = {
+		# Who brought it about.
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:petition
+					exists = scope:kehillah_policy_cause_agent
+					scope:kehillah_policy_cause_leader ?= root
+				}
+				desc = kehillah_policy_news.0001.petition_own
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:petition
+					exists = scope:kehillah_policy_cause_agent
+					exists = scope:kehillah_policy_cause_leader
+				}
+				desc = kehillah_policy_news.0001.petition_other
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:revenue
+					scope:kehillah_policy_cause_leader ?= root
+				}
+				desc = kehillah_policy_news.0001.revenue_own
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:revenue
+					exists = scope:kehillah_policy_cause_leader
+				}
+				desc = kehillah_policy_news.0001.revenue_other
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:patron
+					scope:kehillah_policy_cause_leader ?= root
+				}
+				desc = kehillah_policy_news.0001.patron_own
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:patron
+					exists = scope:kehillah_policy_cause_leader
+				}
+				desc = kehillah_policy_news.0001.patron_other
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:justice }
+				desc = kehillah_policy_news.0001.justice
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:towns }
+				desc = kehillah_policy_news.0001.towns
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:credit }
+				desc = kehillah_policy_news.0001.credit
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:plea }
+				desc = kehillah_policy_news.0001.plea
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:decree }
+				desc = kehillah_policy_news.0001.decree
+			}
+			desc = kehillah_policy_news.0001.plain
+		}
+		# What the law was, what it is, and what that means.
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 3 } desc = kehillah_policy_news.0001.now_favored }
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 2 } desc = kehillah_policy_news.0001.now_tolerated }
+			desc = kehillah_policy_news.0001.now_restricted
+		}
+		# What became of our charter.
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes kehillah_charter_terms_net_change_value > 0 } }
+				desc = kehillah_policy_news.charter_better
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes kehillah_charter_terms_net_change_value < 0 } }
+				desc = kehillah_policy_news.charter_worse
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes } }
+				desc = kehillah_policy_news.charter_mixed
+			}
+			triggered_desc = {
+				trigger = { is_tributary = yes }
+				desc = kehillah_policy_news.charter_same
+			}
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = scope:kehillah_policy_host
+		animation = personality_honorable
+	}
+	right_portrait = {
+		character = scope:kehillah_policy_face
+		animation = happiness
+	}
+	lower_right_portrait = {
+		trigger = {
+			exists = scope:kehillah_policy_cause_leader
+			NOT = { scope:kehillah_policy_cause_leader = root }
+			NOT = { scope:kehillah_policy_cause_leader = scope:kehillah_policy_face }
+		}
+		character = scope:kehillah_policy_cause_leader
+	}
+
+	trigger = { kehillah_policy_news_stands_trigger = yes }
+
+	immediate = { kehillah_policy_news_open_effect = yes }
+
+	# A gift for the ruler.
+	option = {
+		name = kehillah_policy_news.0001.gift
+		trigger = { treasury_or_gold >= kehillah_gift_cost_value }
+		show_as_unavailable = { always = yes }
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_policy_host AMOUNT = kehillah_gift_cost_value }
+		kehillah_ct_warms_effect = { WHO = kehillah_policy_host SIZE = deed }
+		ai_chance = { base = 20 }
+	}
+
+	# Our own Shtadlan did it.
+	option = {
+		name = kehillah_policy_news.0001.reward
+		trigger = {
+			scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:petition
+			scope:kehillah_policy_cause_leader ?= root
+			scope:kehillah_policy_cause_agent ?= { is_alive = yes NOT = { this = root } }
+			treasury_or_gold >= tiny_gold_value
+		}
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_policy_cause_agent AMOUNT = tiny_gold_value }
+		kehillah_ct_warms_effect = { WHO = kehillah_policy_cause_agent SIZE = deed }
+		ai_chance = { base = 20 }
+	}
+
+	# Another community's Shtadlan did it.
+	option = {
+		name = kehillah_policy_news.0001.thank
+		trigger = {
+			scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:petition
+			scope:kehillah_policy_cause_leader ?= { is_alive = yes NOT = { this = root } }
+		}
+		kehillah_ct_warms_effect = { WHO = kehillah_policy_cause_leader SIZE = deed }
+		ai_chance = { base = 20 }
+	}
+
+	# Ask for more while he is willing.
+	option = {
+		name = {
+			trigger = { NOT = { scope:kehillah_policy_envoy = root } }
+			text = kehillah_policy_news.0001.press
+		}
+		name = {
+			trigger = { scope:kehillah_policy_envoy = root }
+			text = kehillah_policy_news.0001.press_self
+		}
+		trigger = {
+			scope:kehillah_policy_host = { is_ai = yes }
+			kehillah_charter_can_improve_trigger = yes
+		}
+		kehillah_policy_news_ask_effect = {
+			KEY = kehillah_policy_news.0001.press
+			GAIN = kehillah_policy_news.0001.press.gain
+			EVENT = kehillah_policy_news.0010
+		}
+		ai_chance = { base = 20 }
+	}
+
+	option = {
+		name = kehillah_policy_news.0001.pray
+		add_piety = miniscule_piety_gain
+		ai_chance = { base = 40 }
+	}
+
+	after = { kehillah_policy_news_close_effect = yes }
+}
+
+# --- The law is tightened. Root: a Kehillah leader. ---
+kehillah_policy_news.0002 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 2 } desc = kehillah_policy_news.0002.t_tolerated }
+			desc = kehillah_policy_news.0002.t_restricted
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:debts }
+				desc = kehillah_policy_news.0002.debts
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:zeal }
+				desc = kehillah_policy_news.0002.zeal
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:grievance
+					scope:kehillah_policy_cause_leader ?= root
+				}
+				desc = kehillah_policy_news.0002.grievance_own
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:grievance
+					exists = scope:kehillah_policy_cause_leader
+				}
+				desc = kehillah_policy_news.0002.grievance_other
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:clergy
+					exists = scope:kehillah_policy_chaplain
+				}
+				desc = kehillah_policy_news.0002.clergy
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:temper }
+				desc = kehillah_policy_news.0002.temper
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:teaching }
+				desc = kehillah_policy_news.0002.teaching
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:hardened }
+				desc = kehillah_policy_news.0002.hardened
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:mob
+					scope:kehillah_policy_cause_leader ?= root
+				}
+				desc = kehillah_policy_news.0002.mob_own
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:mob
+					exists = scope:kehillah_policy_cause_leader
+				}
+				desc = kehillah_policy_news.0002.mob_other
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_realm.var:kehillah_policy_reason ?= flag:decree }
+				desc = kehillah_policy_news.0002.decree
+			}
+			desc = kehillah_policy_news.0002.plain
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_policy_now >= 2 } desc = kehillah_policy_news.0002.now_tolerated }
+			desc = kehillah_policy_news.0002.now_restricted
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes kehillah_charter_terms_net_change_value < 0 } }
+				desc = kehillah_policy_news.charter_worse
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes kehillah_charter_terms_net_change_value > 0 } }
+				desc = kehillah_policy_news.charter_better
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_policy_community = { kehillah_policy_charter_changed_trigger = yes } }
+				desc = kehillah_policy_news.charter_mixed
+			}
+			triggered_desc = {
+				trigger = { is_tributary = yes }
+				desc = kehillah_policy_news.charter_same
+			}
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = scope:kehillah_policy_host
+		animation = disapproval
+	}
+	right_portrait = {
+		character = scope:kehillah_policy_face
+		animation = worry
+	}
+	lower_right_portrait = {
+		trigger = {
+			exists = scope:kehillah_policy_cause_leader
+			NOT = { scope:kehillah_policy_cause_leader = root }
+			NOT = { scope:kehillah_policy_cause_leader = scope:kehillah_policy_face }
+		}
+		character = scope:kehillah_policy_cause_leader
+	}
+
+	trigger = { kehillah_policy_news_stands_trigger = yes }
+
+	immediate = { kehillah_policy_news_open_effect = yes }
+
+	# Plead for one of the terms we lost.
+	option = {
+		name = {
+			trigger = { NOT = { scope:kehillah_policy_envoy = root } }
+			text = kehillah_policy_news.0002.plead
+		}
+		name = {
+			trigger = { scope:kehillah_policy_envoy = root }
+			text = kehillah_policy_news.0002.plead_self
+		}
+		trigger = {
+			scope:kehillah_policy_host = { is_ai = yes }
+			kehillah_policy_can_restore_term_trigger = yes
+		}
+		kehillah_policy_news_ask_effect = {
+			KEY = kehillah_policy_news.0002.plead
+			GAIN = kehillah_policy_news.0002.gain
+			EVENT = kehillah_policy_news.0011
+		}
+		ai_chance = { base = 40 }
+	}
+
+	# Buy it back: certain, and dear.
+	option = {
+		name = kehillah_policy_news.0002.pay
+		trigger = {
+			scope:kehillah_policy_host = { is_ai = yes }
+			kehillah_policy_can_restore_term_trigger = yes
+			treasury_or_gold >= kehillah_policy_news_price_value
+		}
+		show_as_unavailable = {
+			scope:kehillah_policy_host = { is_ai = yes }
+			kehillah_policy_can_restore_term_trigger = yes
+		}
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_policy_host AMOUNT = kehillah_policy_news_price_value }
+		custom_tooltip = kehillah_policy_news.0002.gain
+		hidden_effect = { trigger_event = kehillah_policy_news.0011 }
+		ai_chance = { base = 20 }
+	}
+
+	option = {
+		name = kehillah_policy_news.0002.wait
+		ai_chance = { base = 40 }
+	}
+
+	after = { kehillah_policy_news_close_effect = yes }
+}
+
+# --- What the lord granted, written into the charter. Root: the leader.
+# Out of the options because an option's tooltip is worked out every frame.
+kehillah_policy_news.0010 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_charter_improve_one_term_effect = yes
+		kehillah_policy_news_quiet_reread_effect = yes
+		debug_log = "kehillah_policy_news.0010: one better term granted"
+	}
+}
+
+kehillah_policy_news.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_policy_restore_term_effect = yes
+		kehillah_policy_news_quiet_reread_effect = yes
+		debug_log = "kehillah_policy_news.0011: one lost term given back"
+	}
+}

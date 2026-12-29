@@ -1,0 +1,120 @@
+﻿# Console-only probes for kehillah_policy_news_events.txt (2026-12-29). Run
+# as a Kehillah leader; the window opens a day later.
+#   .1  our own Shtadlan wins the ruler over: the law rises one rung
+#   .2  another community's Shtadlan does (the first one found in the realm)
+#   .3  the court chaplain has the law lowered one rung (never to a ban)
+#   .4  the crowd has it lowered after an attack on our quarter
+#   .5  what the community title holds now, to debug.log
+namespace = kehillah_policy_news_debug
+
+kehillah_policy_news_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kehillah_dbg_leader
+		cp:councillor_chancellor ?= { save_scope_as = kehillah_dbg_agent }
+		domicile.domicile_location.county.holder.top_liege ?= {
+			primary_title = {
+				set_variable = { name = kehillah_policy_reason value = flag:petition }
+				set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_dbg_leader days = 1 }
+				if = {
+					limit = { exists = scope:kehillah_dbg_agent }
+					set_variable = { name = kehillah_policy_cause_agent value = scope:kehillah_dbg_agent days = 1 }
+				}
+			}
+			kehillah_raise_jewish_settlement_policy_effect = yes
+		}
+	}
+}
+
+kehillah_policy_news_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kehillah_dbg_leader
+		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_dbg_host }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_dbg_leader }
+					kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_dbg_host }
+					exists = cp:councillor_chancellor
+				}
+			}
+			holder = {
+				save_scope_as = kehillah_dbg_other
+				cp:councillor_chancellor = { save_scope_as = kehillah_dbg_agent }
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_dbg_other }
+			scope:kehillah_dbg_host = {
+				primary_title = {
+					set_variable = { name = kehillah_policy_reason value = flag:petition }
+					set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_dbg_other days = 1 }
+					set_variable = { name = kehillah_policy_cause_agent value = scope:kehillah_dbg_agent days = 1 }
+				}
+				kehillah_raise_jewish_settlement_policy_effect = yes
+			}
+		}
+		else = { debug_log = "kehillah_policy_news_debug.2: no other community with a Shtadlan in this realm" }
+	}
+}
+
+kehillah_policy_news_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege ?= {
+			if = {
+				limit = { primary_title = { kehillah_policy_rung_value >= 2 } }
+				primary_title = { set_variable = { name = kehillah_policy_reason value = flag:clergy } }
+				kehillah_lower_jewish_settlement_policy_effect = yes
+			}
+			else = { debug_log = "kehillah_policy_news_debug.3: already Restricted or Banned" }
+		}
+	}
+}
+
+kehillah_policy_news_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kehillah_dbg_leader
+		domicile.domicile_location.county.holder.top_liege ?= {
+			if = {
+				limit = { primary_title = { kehillah_policy_rung_value >= 2 } }
+				primary_title = {
+					set_variable = { name = kehillah_policy_reason value = flag:mob }
+					set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_dbg_leader days = 1 }
+				}
+				kehillah_lower_jewish_settlement_policy_effect = yes
+			}
+			else = { debug_log = "kehillah_policy_news_debug.4: already Restricted or Banned" }
+		}
+	}
+}
+
+kehillah_policy_news_debug.5 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_title = {
+			save_scope_value_as = { name = kehillah_dbg_terms_now value = kehillah_charter_terms_signature_value }
+			if = {
+				limit = { has_variable = kehillah_charter_prev_terms }
+				save_scope_value_as = { name = kehillah_dbg_terms_before value = var:kehillah_charter_prev_terms }
+			}
+			if = { limit = { has_variable = kehillah_policy_news_open } debug_log = "kehillah_policy_news_debug.5: the event's mark is still on the title" }
+			else = { debug_log = "kehillah_policy_news_debug.5: no mark left on the title" }
+		}
+		debug_log_scopes = yes
+	}
+}

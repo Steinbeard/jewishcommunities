@@ -316,7 +316,16 @@ kehillah_expulsion_lift_effect = {
 		}
 		holder = {
 			kehillah_expulsion_clear_effect = yes
-			trigger_event = kehillah_expulsion.0005
+			# 2026-12-29: told in the event about the law itself (kehillah_policy_news.0001).
+			if = {
+				limit = {
+					NAND = {
+						is_ai = no
+						exists = scope:kehillah_lift_told_elsewhere
+					}
+				}
+				trigger_event = kehillah_expulsion.0005
+			}
 		}
 	}
 }
@@ -661,6 +670,7 @@ kehillah_policy_ai_review_effect = {
 
 # Scope: the host ruler. Records the strongest restrictive pressure.
 kehillah_policy_record_restrictive_reason_effect = {
+	save_scope_as = kehillah_reason_host
 	primary_title = { save_scope_as = kehillah_reason_realm }
 	# V31: the zeal and clergy weights now vary with the teaching, so the
 	# reason is the LARGEST pressure, not the first one present (ties go
@@ -688,6 +698,24 @@ kehillah_policy_record_restrictive_reason_effect = {
 			kehillah_policy_pressure_grievance_value >= kehillah_policy_pressure_clergy_value
 		}
 		scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_reason value = flag:grievance } }
+		# Whom he dislikes, for the event (kehillah_policy_news.0002). A player
+		# before anybody else: it is his to answer.
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_reason_host }
+					reverse_opinion = { target = scope:kehillah_reason_host value <= -25 }
+				}
+			}
+			weight = {
+				base = 1
+				modifier = { add = 1000 holder = { is_ai = no } }
+			}
+			holder = { save_scope_as = kehillah_reason_leader }
+			scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_reason_leader days = 1 } }
+		}
 	}
 	else_if = {
 		limit = { kehillah_policy_pressure_clergy_value > 0 }
@@ -700,14 +728,48 @@ kehillah_policy_record_restrictive_reason_effect = {
 
 # Scope: the host ruler. Records the strongest protective pressure.
 kehillah_policy_record_protective_reason_effect = {
+	save_scope_as = kehillah_reason_host
 	primary_title = { save_scope_as = kehillah_reason_realm }
 	if = {
 		limit = { kehillah_policy_has_prosperous_community_trigger = yes }
 		scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_reason value = flag:revenue } }
+		# Whose community it is, for the event (kehillah_policy_news.0001).
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				has_variable = kehillah_var_prosperity
+				var:kehillah_var_prosperity >= kehillah_band_flourishing_threshold
+				holder = { kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_reason_host } }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 1000 holder = { is_ai = no } }
+			}
+			holder = { save_scope_as = kehillah_reason_leader }
+			scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_reason_leader days = 1 } }
+		}
 	}
 	else_if = {
 		limit = { kehillah_policy_has_patron_trigger = yes }
 		scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_reason value = flag:patron } }
+		# Whom he thinks well of, for the event (kehillah_policy_news.0001).
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					kehillah_is_host_of_community_trigger = { HOST = scope:kehillah_reason_host }
+					reverse_opinion = { target = scope:kehillah_reason_host value >= 30 }
+				}
+			}
+			weight = {
+				base = 1
+				modifier = { add = 1000 holder = { is_ai = no } }
+			}
+			holder = { save_scope_as = kehillah_reason_leader }
+			scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_cause_leader value = scope:kehillah_reason_leader days = 1 } }
+		}
 	}
 	else = {
 		scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_reason value = flag:justice } }
