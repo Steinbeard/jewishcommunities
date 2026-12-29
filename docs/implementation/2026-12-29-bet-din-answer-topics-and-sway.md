@@ -1,4 +1,4 @@
-**Status:** built and linted 2026-12-29 (no new xTiger reports), not played. Approved by Daniel in conversation the same day. On the branch `bet-din-answer-topics-and-sway`. Changes the choice of sources in [the ruling rework](2026-12-22-bet-din-ruling-rework-plan.md) (phase 2) and how often the steps of [the five-step ruling](2026-12-28-five-step-ruling.md) come up; the steps, their points and their scaling stay.
+**Status:** built and linted 2026-12-29 (no new xTiger reports), not played. Approved by Daniel in conversation the same day. On the branch `bet-din-answer-topics-and-sway`. Changes the choice of sources in [the ruling rework](2026-12-22-bet-din-ruling-rework-plan.md) (phase 2) and how often the steps of [the five-step ruling](2026-12-28-five-step-ruling.md) come up; the steps, their points and their scaling stay. On the branch `bet-din-ways`, [three ways of arguing](2026-12-29-bet-din-ways-of-arguing.md) replaces the line on what study adds, and an AI judge looks at his books.
 
 # Answers with topics, persuasion that sways, and choices that show what they do
 
