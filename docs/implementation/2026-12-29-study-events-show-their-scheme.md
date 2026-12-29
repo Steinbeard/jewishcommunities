@@ -1,7 +1,8 @@
 # Study events show the scheme they belong to
 
 **Status:** built 2026-12-29 at Daniel's request. No new xTiger reports; the study tests give the same results
-as before. Not yet seen in the game. The new windows load only after a restart.
+as before. The result window was seen in the game by Daniel; the strip, the new pose, the new tooltip and the
+milestone windows were not yet. New windows load only after a restart.
 
 Daniel, on "Interpretation Unfinished": "I feel like we should make it clearer that this is connected to a
 study scheme". It opened in the synagogue in an ordinary window, and nothing in it said a scheme had ended.
@@ -14,7 +15,13 @@ study scheme". It opened in the synagogue in an ordinary window, and nothing in 
   `scheme_conclusion_window`. The game fixes the banner per window; one event tells of both outcomes here, so
   the banner reads `kehillah_study_finished_result`.
 - The book stands above the choices: picture, name, kind and canonicity, its card on hover, and a click to the Ledger.
-- The study partner and the teacher who read with me stand in the window.
+- The study partner and the teacher who read with me stand in the window. The partner is glad after a success and
+  still arguing after a failure (Daniel: the first pose was too like the reader's own).
+- The choices' tooltip shows what the course gave in the game's own effect lines ("Gain Piety +110"), as vanilla does
+  for rewards already given (Daniel: "this tooltip doesn't feel like vanilla"). It was four sentences of ours,
+  "Already earned". The 2026-12-17 review removed these lines because they shared a tooltip with the next book's
+  pitch; the choices no longer carry one. Every reader who is not a rabbi is told their experience is kept for
+  ordination, and any Religious Scholar sees theirs, as the reward really works.
 
 ## Scenes in the middle of a course
 
@@ -28,6 +35,13 @@ strip cannot name a book.
 `kehillah_study_torah.0001` to `.0009` are in a study with the learning icon, not in the synagogue. The two scenes
 about prayer and fasting (`kehillah_study_course.0011`, `.0012`) stay where they were.
 
+## Milestones in the large window
+
+Daniel, 2026-12-29: a finished book (`kehillah_writing.0302`, also when the writing fails), a siyum
+(`kehillah_sefer.0010`), semicha (`kehillah_yeshiva.0302`) and the yeshiva examination (`kehillah_yeshiva.0305`,
+also a Kallah's strict examination) use `big_event_window`. Every other learning event stays standard: scenes in
+the middle of a course, routine news, and the choice of a way to read, which can have 14 options.
+
 ## What to look at
 
 Restart first. With a course under way:
@@ -37,3 +51,4 @@ Restart first. With a course under way:
 2. `event kread.7` to `event kread.12` open six of the scenes. Look at the strip: does the longest book name fit, does the
    bar fill, does the hover show the book's card.
 3. A long passage with a new depth and a first in the rite: the text scrolls if it is longer than the window.
+4. The four milestones: the figures at full height, and for a finished book the manuscript at the right edge.

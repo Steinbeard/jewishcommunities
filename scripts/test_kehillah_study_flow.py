@@ -108,11 +108,18 @@ class FlowTests(unittest.TestCase):
     def test_completion_title_and_reward_localization(self):
         loc = read("localization/english/kehillah_study_completion_l_english.yml")
         self.assertRegex(loc, r'(?m)^ kehillah_study_title_depth_level:0 "')
-        rewards = read("localization/english/kehillah_study_result_l_english.yml")
-        for key in ("XP", "LEARNING", "PIETY", "FULFILLMENT"):
-            line = next(l for l in rewards.splitlines() if f"KEHILLAH_STUDY_RESULT_{key}_EARNED:" in l)
-            self.assertIn("[GetPlayer.MakeScope.ScriptValue(",line)
-            self.assertNotIn("ROOT.Char",line)
+        # 2026-12-29: the choices show the rewards in the game's own effect lines, and give none again.
+        shown = tree("common/scripted_effects/kehillah_study_reward_effects.txt")["kehillah_study_torah_rewards_tt_effect"]
+        lines = repr(next(v for k, _, v in shown if k == "show_as_tooltip"))
+        for effect in ("add_trait_xp", "add_learning_lifestyle_xp", "add_piety", "change_spiritual_fulfillment"):
+            self.assertIn(effect, lines)
+            self.assertNotIn(effect, repr([n for n in shown if n[0] != "show_as_tooltip"]))
+        acknowledge = tree("common/scripted_effects/kehillah_study_result_effects.txt")["kehillah_study_result_acknowledge_effect"]
+        self.assertIn("kehillah_study_torah_rewards_tt_effect", repr(acknowledge))
+        mastered = read("localization/english/kehillah_study_mastered_l_english.yml")
+        line = next(l for l in mastered.splitlines() if "kehillah_study_reward_banked_tt:" in l)
+        self.assertIn("[GetPlayer.MakeScope.ScriptValue(", line)
+        self.assertNotIn("ROOT.Char", line)
 
     def test_torah_tiers_have_distinct_passages_and_glossaries(self):
         rel = "common/customizable_localization/kehillah_torah_breakthrough_custom_loc.txt"
