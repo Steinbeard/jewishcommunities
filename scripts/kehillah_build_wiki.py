@@ -30,7 +30,7 @@ BOOKMARKS = (867, 1066, 1178)
 # Articles may use their pictures (src="gatherings/img/...").
 SIBLINGS = {"playtest": "docs/playtest-report", "study-walkthrough": "docs/study-walkthrough",
             "case-review": "docs/case-review", "ruling-test": "docs/ruling-test",
-            "gatherings": "docs/gatherings"}
+            "gatherings": "docs/gatherings", "argument-flow": "docs/argument-flow"}
 GENERATED = {"books", "buildings"}
 
 
