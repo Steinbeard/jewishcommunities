@@ -10,6 +10,8 @@ VALUES = 'common/script_values/kehillah_yeshiva_values.txt'
 TERM = 'common/scripted_effects/kehillah_yeshiva_term_effects.txt'
 DEPTH = 'common/scripted_effects/kehillah_reading_depth_effects.txt'
 WIDGET = 'gui/activity_window_widgets/kehillah_yeshiva_semicha_progress.gui'
+ENDING = 'gui/activity_window_widgets/kehillah_yeshiva_semicha_conclusion.gui'
+TYPES = 'gui/activity_window_widgets/kehillah_yeshiva_semicha_widget_types.gui'
 
 
 class SemichaEstimate(unittest.TestCase):
@@ -20,11 +22,20 @@ class SemichaEstimate(unittest.TestCase):
         self.assertIn('name = "kehillah_yeshiva_semicha_progress"', widget)
         self.assertIn("'activity_kehillah_learn_torah_journey'", widget)
 
+    def test_the_last_page_has_it_in_its_panel(self):
+        # 2026-12-30: not squeezed between the intent and the buttons.
+        activity = source('common/activities/activity_types/kehillah_learn_torah_journey.txt')
+        self.assertIn('kehillah_yeshiva_semicha_conclusion = "activity_plugin_widgets_conclusion"', activity)
+        self.assertIn('name = "kehillah_yeshiva_semicha_conclusion"', source(ENDING))
+        self.assertIn('Not( Activity.IsComplete )', source(WIDGET))
+        for widget in (WIDGET, ENDING):
+            self.assertIn('progressbar_kehillah_semicha = {', source(widget))
+
     def test_the_window_reads_only_stored_variables(self):
         # GUI-read script values that touch unset variables flood error.log.
-        widget = source(WIDGET)
-        self.assertNotIn('ScriptValue', widget)
-        self.assertIn("Var( 'kehillah_yeshiva_est_percent' )", widget)
+        for path in (WIDGET, ENDING, TYPES):
+            self.assertNotIn('ScriptValue', source(path))
+        self.assertIn("Var( 'kehillah_yeshiva_est_percent' )", source(TYPES))
 
     def test_estimate_uses_the_yeshivas_own_sums(self):
         update = block(source(TERM), 'kehillah_yeshiva_update_estimate_effect')

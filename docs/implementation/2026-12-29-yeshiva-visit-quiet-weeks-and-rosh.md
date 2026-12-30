@@ -50,13 +50,25 @@ yeshiva, 1 for a month there, and what the events give, as before.
 - **Known edge:** who arrives in the last weeks of a term can hardly finish a course in it, and may get
   the warning for a weak term. Only two in a row send him home.
 
+## The window tidied, 2026-12-30
+
+Daniel's screenshot of the visit's last page: the bar was squeezed between his intent and the buttons,
+and red though nothing had failed.
+
+- **During the stay** the bar has room on both sides, is dark where empty, says "0 of 30 points" in its
+  middle and keeps the two marks. The line under it is shorter, to fit beside the intent button.
+- **On the last page** the bottom row is clear, and the panel on the left says what is left to semicha
+  (`kehillah_yeshiva_semicha_conclusion.gui`, in vanilla's slot for rewards). One who was ordained, or
+  only read a book, sees just "Your visit is over."
+- Both use one bar, in `kehillah_yeshiva_semicha_widget_types.gui`.
+
 ## To play
 
 1. A week without news in a yeshiva visit or a feast: no banner. A week with news: the banner as before.
 2. Go up for a term with a book open that the yeshiva also has: the day after arrival the rosh introduces
    a partner, and the course shows him in the Teacher seat.
 3. A save already in a term: at the next monthly check a toast names the rosh.
-4. The visit's window: the bar has marks at 10, 20 and 30, the numbers fit inside it, and the line and the
-   hover agree with it. `event kehillah_yeshiva_debug.14` finishes a course at once.
+4. The visit's window: the bar has two marks and the points in its middle, and the line and the hover agree
+   with it. On the last page the same is in the panel on the left, not in the bottom row. `event kehillah_yeshiva_debug.14` finishes a course at once.
 5. After a third success, ordination comes within a month, in mid-term too.
 6. At a yeshiva whose rav is its own rosh, he stands in the visit's window.
