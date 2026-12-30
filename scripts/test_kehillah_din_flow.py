@@ -15,7 +15,11 @@ TRIGGERS = "common/scripted_triggers/kehillah_din_flow_triggers.txt"
 VALUES = "common/script_values/kehillah_din_flow_values.txt"
 DEBUG = "events/kehillah_din_flow_debug_events.txt"
 DRAW = "common/scripted_effects/kehillah_bet_din_scripted_effects.txt"
-SCRIPT = [flow.EVENTS, flow.EFFECTS, SHARED, TRIGGERS, VALUES, DEBUG]
+SCRIPT = [flow.EVENTS, flow.EFFECTS, flow.GUIS, flow.VALUES, SHARED, TRIGGERS, VALUES, DEBUG]
+PICKER = "gui/kehillah_din_flow_picker.gui"
+WINDOW = f"gui/event_windows/{flow.WINDOW}.gui"
+SLOT = "gui/event_window_widgets/event_window_widget_kehillah_din_flow_source.gui"
+GUI = [PICKER, WINDOW, SLOT]
 COURT = "common/script_values/kehillah_court_values.txt"
 COMMENT = re.compile(r"#.*")
 
@@ -99,13 +103,13 @@ class Generated(unittest.TestCase):
             self.assertEqual(flow.read(path), build(), path)
 
     def test_braces(self):
-        for path in SCRIPT + [flow.CUSTOM]:
+        for path in SCRIPT + GUI + [flow.CUSTOM]:
             text = re.sub(r'"[^"\n]*"', "", code(path))
             self.assertEqual(text.count("{"), text.count("}"), path)
 
-    def test_four_screens_for_each_case(self):
+    def test_three_screens_for_each_case(self):
         ids = re.findall(r"^kehillah_din_flow\.(\d+) = \{", code(flow.EVENTS), re.M)
-        self.assertEqual(ids, [str(n * 10 + s) for n in (32, 61, 116) for s in range(1, 5)])
+        self.assertEqual(ids, [str(n * 10 + s) for n in (32, 61, 116) for s in range(1, 4)])
         self.assertEqual(set(re.findall(r"trigger_event = kehillah_din_flow\.(\d+)", code(flow.EVENTS) + code(flow.EFFECTS))), set(ids))
 
     def test_every_text_exists_and_is_used(self):
@@ -121,8 +125,8 @@ class Generated(unittest.TestCase):
                     continue
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
-        text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_modifier(_desc)?$", k)], [])
+        text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|bears)_\d+$|_modifier(_desc)?$", k)], [])
 
     def test_every_heading_can_be_printed(self):
         written = headings.text()
@@ -131,14 +135,11 @@ class Generated(unittest.TestCase):
             self.assertIn(f"\n{key} = {{", written.replace("\r\n", "\n"))
 
     def test_a_greyed_button_says_why(self):
-        triggers = code(TRIGGERS)
         for o in re.split(r"\n\toption = \{", code(flow.EVENTS))[1:]:
             if "show_as_unavailable" not in o:
                 continue
             trigger = body("\n" + re.sub(r"^\t\t", "", o, flags=re.M), "trigger")
-            called = re.findall(r"kehillah_din_flow_can_\w+_trigger", trigger)
-            reasons = trigger + "".join(body(triggers, t) for t in called)
-            self.assertIn("text = kehillah_din_flow_why_", reasons)
+            self.assertIn("text = kehillah_din_flow_why_", trigger)
 
     def test_never_more_than_four_buttons(self):
         """The game hides a button beyond four. On the bench, one of the three arrangements belongs to his answer."""
@@ -187,7 +188,7 @@ class Script(unittest.TestCase):
         """Every kehillah_din_flow_ variable set on the head, with the parameters of the shared effects filled in."""
         text = code(SHARED) + code(flow.EFFECTS) + code(flow.EVENTS)
         names = set(re.findall(r"set_variable = \{\s*name = kehillah_din_flow_([\w$]+)", text))
-        fill = {"$SLOT$": list(flow.SLOTS), "$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$SKILL$": ["diplomacy", "stewardship"]}
+        fill = {"$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$SKILL$": ["diplomacy", "stewardship"]}
         for p, values in fill.items():
             names = {n.replace(p, v) for n in names for v in (values if p in n else [""])}
         self.assertFalse([n for n in names if "$" in n])
@@ -195,9 +196,7 @@ class Script(unittest.TestCase):
 
     def test_every_variable_is_cleared_with_the_case(self):
         b = body(code(SHARED), "kehillah_din_flow_clear_effect")
-        shelf = body(code(SHARED), "kehillah_din_flow_empty_shelf_effect")
         cleared = set(re.findall(r"remove_variable = kehillah_din_flow_(\w+)", b))
-        cleared |= {x.replace("$SLOT$", s) for x in re.findall(r"remove_variable = kehillah_din_flow_([\w$]+)", shelf) for s in flow.SLOTS}
         self.assertEqual(self.variables() ^ cleared, set())
 
     def test_nothing_is_read_that_is_never_set(self):
@@ -214,20 +213,76 @@ class Script(unittest.TestCase):
         self.assertEqual(len(re.findall(r"kehillah_din_flow_case\d+_roll_effect = yes", events)), 3)
         self.assertNotIn("random", events)
 
-    def test_every_book_the_court_can_cite_is_on_the_shelf(self):
+    def test_the_lists_are_cleared_with_the_case(self):
+        lists = {n.replace("$ANSWER$", k) for n in re.findall(r"add_to_variable_list = \{ name = kehillah_din_flow_([\w$]+)", code(SHARED)) if "debug" not in n for k in "123"}
+        self.assertEqual(lists, {"shelf", "on_1", "on_2", "on_3"})
+        for name in ("kehillah_din_flow_clear_effect", "kehillah_din_flow_shelf_start_effect"):
+            self.assertEqual(set(re.findall(r"clear_variable_list = kehillah_din_flow_(\w+)", body(code(SHARED), name))), lists, name)
+
+    def test_every_book_the_court_can_cite_is_offered(self):
         w = flow.works()
         self.assertEqual(len(w), 46)
-        effects = code(flow.EFFECTS)
-        for slot in flow.SLOTS:
-            b = body(effects, f"kehillah_din_flow_shelf_{slot}_effect")
-            self.assertEqual(b.count("kehillah_din_flow_weigh_effect"), 47)
-            for name in w:
-                self.assertIn(f"BOOK = flag:{name} ", b)
-        self.assertEqual(body(effects, "kehillah_din_flow_learn_effect").count("kehillah_din_flow_know_effect"), 47)
+        b = body(code(flow.EFFECTS), "kehillah_din_flow_shelf_effect")
+        self.assertEqual(b.count("kehillah_din_flow_offer_effect"), 47)
+        guis, values = code(flow.GUIS), code(flow.VALUES)
+        for name in w:
+            self.assertIn(f"BOOK = flag:{name} }}", b)
+        for name in list(w) + ["-"]:
+            self.assertEqual(guis.count(f"kehillah_din_flow_pick_{name} = {{"), 1)
+            for row in ("bears", "depths", "cited"):
+                self.assertEqual(values.count(f"kehillah_din_flow_{row}_{name} = {{"), 1)
         self.assertEqual(list(w["work_halakhot_gedolot"]), ["pesak"])
         self.assertEqual(set(w["work_bavli_nezikin"]), set(flow.READINGS))
         # Tradition works exactly as Pesak.
         self.assertEqual(w["work_kitab_alkafi"]["pesak"], "kehillah_reading_work_kitab_alkafi_tradition_depth")
+
+    def test_the_readings_that_act_are_those_of_the_book_cited(self):
+        for name, book, standing, depth, own in flow.books():
+            pick = body(code(flow.GUIS), f"kehillah_din_flow_pick_{name}")
+            self.assertEqual(pick.count("take_up_effect"), 1)
+            self.assertIn(f"BOOK = {book} ST = {standing} {flow.depths(depth)} OWN = {own}", pick)
+            if name != "-":  # no other book's depth
+                self.assertEqual(set(re.findall(r"kehillah_reading_(work_\w+?)_(?:pesak|iyyun|aggadah|tradition)_depth", pick)) - {name}, set())
+        self.assertNotIn("know_", re.sub(r"_know_tt", "", code(SHARED) + code(flow.EFFECTS) + code(flow.EVENTS)))
+
+    def test_the_slot_is_filled_only_before_he_answers_and_only_from_the_list(self):
+        shared = code(SHARED)
+        guard = body(shared, "kehillah_din_flow_take_up_effect")
+        self.assertIn("NOT = { has_variable = kehillah_din_flow_pos }", guard)
+        self.assertIn("name = kehillah_din_flow_shelf target = $BOOK$", guard)
+        self.assertIn("NOT = { has_variable = kehillah_din_flow_pos }", body(code(flow.GUIS), "kehillah_din_flow_pick_none"))
+        # A book that does not cover the answer he gives is put down.
+        choose = body(shared, "kehillah_din_flow_choose_effect")
+        self.assertIn("NOT = { var:kehillah_din_flow_bears_$ANSWER$ ?= 1 }", choose)
+        self.assertIn("kehillah_din_flow_put_down_effect = yes", choose)
+
+    def test_the_picker_is_on_the_first_screen_only(self):
+        for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
+            first = re.match(r"kehillah_din_flow\.\d+1 =", ev) is not None
+            self.assertEqual("event_window_widget_kehillah_din_flow_source" in ev, first, ev[:24])
+            self.assertIn(f"window = {flow.WINDOW}\n", ev)
+
+    def test_the_window_reads_only_what_the_script_sets(self):
+        text = "\n".join(re.sub(r"###.*", "", flow.read(p)) for p in GUI)
+        read = set(re.findall(r"Var\( 'kehillah_din_flow_(\w+)' \)", text))
+        self.assertEqual(read - self.variables(), set())
+        self.assertIn("GetList( 'kehillah_din_flow_shelf' )", text)
+
+    def test_every_row_has_its_words(self):
+        texts = flow.loc_texts()
+        for p in range(4):
+            for i in range(4):
+                for a in range(4):
+                    self.assertIn(f"kehillah_din_flow_depths_{p * 100 + i * 10 + a}", texts)
+        for bits in range(1, 8):
+            self.assertIn(f"kehillah_din_flow_bears_{bits}", texts)
+
+    def test_the_bench_says_what_each_colleague_would_rule(self):
+        for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
+            if re.match(r"kehillah_din_flow\.\d+2 =", ev):
+                for seat in (2, 3):
+                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_leans_{seat}\b", ev)), 3)
+                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_agrees_{seat}\b", ev)), 3)
 
     def test_outcomes_are_todays_with_the_grudge_apart(self):
         for c in flow.flow_cases():

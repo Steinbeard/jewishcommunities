@@ -1,8 +1,8 @@
 # The Bet Din case flow: what the judge has studied, a prototype for three cases
 
-**Status: rebuilt 2026-12-30 on the branch `bet-din-dayyanut`, linted (no new xTiger reports), NOT played. It replaces the argument flow of the same morning. The three-case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
+**Status: rebuilt 2026-12-30, then given a book picker the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
 
-The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Now every reading you have studied on a case's topic does something visible in every case.
+The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot above the answers, and the readings that act are the ones you have studied **in that book**.
 
 ## How to play it
 
@@ -25,26 +25,29 @@ Use a **test save**: the commands change what your character has read and more. 
 6. Convene a sitting. Its cases are the refugees (32), the missing scroll (61) and the funeral (116).
 7. `event kehillah_din_flow_debug.4` turns the flow off. What the other commands gave stays.
 
-What `.5` knows:
+What `.5` knows, one book each:
 
-| Topic | Answers | Pesak | Iyyun | Aggadah |
+| Book | Answers it covers | Pesak | Iyyun | Aggadah |
 |---|---|---|---|---|
-| Charity, damages, property, neighbors | refugees, all three; scroll, first and second; funeral, third | I | III | II |
-| Scribal | scroll, third | II | I | III |
-| Impurity | funeral, first and second | III | II | I |
+| Talmud Bavli Nezikin | refugees, all three; scroll, first and second; funeral, third | I | III | II |
+| Talmud Bavli Moed | scroll, third | II | I | III |
+| Talmud Bavli Niddah | funeral, first and second | III | II | I |
 
 ## The screens
 
-1. **Judgment.** The case and three answers. Each answer's hover gives its topic, what each reading you have studied will do, what the ruling would be called, and the gains and costs as before.
-2. **Source.** What each colleague thinks, then up to three books and *Rest on no book.*
-3. **Bench**, only if a colleague disagrees. His objection, and four buttons: argue it out, an arrangement, stand by your answer, yield.
-4. **Verdict.** What happened, told; its button lists everything the ruling did.
+1. **Judgment.** The case, a slot for the book you cite, and three answers.
+   - The empty slot is a dashed square with a grey book. A click opens the list of every book you have read that covers at least one of the three answers. Each row gives the book's picture, name, kind and standing, what you have studied in it, and which answers it covers.
+   - A click on a row puts the book in the slot. The answers that it covers turn gold. A click on the filled slot opens the list again; the cross, or *Cite no book*, empties it.
+   - Each answer's hover says what citing the book there will do: your readings in it, *For the ruling*, *For you*, and what it is worth against a colleague. With an empty slot it says that you cite no book, that none of your readings acts, and how many books you have read that cover this.
+   - If you give an answer that the book in the slot does not cover, you cite no book. The hover says so first.
+2. **Bench**, only if a colleague disagrees. What each colleague would rule, how the vote stands, his objection, and four buttons: argue it out, an arrangement, stand by your answer, yield.
+3. **Verdict.** What happened, told; its button lists everything the ruling did.
 
 ## The rules
 
 ### What study does
 
-The best depth in each reading, over every book you have read that covers the answer's topic. Grades stop at III. Tradition counts as Pesak.
+Your depth in each reading, in the book you cite. Another book you have studied more deeply does not count. A book you have only read can be cited, but none of its readings acts. Grades stop at III. Tradition counts as Pesak.
 
 | | I | II | III | If outvoted |
 |---|---|---|---|---|
@@ -68,7 +71,7 @@ The best depth in each reading, over every book you have read that covers the an
 
 ### The bench
 
-**Argue it out** = 15, plus half your Learning points (0 to 15), plus the sitting's preparation bonus or lay judge's penalty as elsewhere, plus the source, plus 10 for your teacher's book or your own, plus 5 for each grade of each reading. Never under 5% or over 90%.
+**Argue it out** = 15, plus half your Learning points (0 to 15), plus the sitting's preparation bonus or lay judge's penalty as elsewhere, plus the source, plus 10 for your teacher's book or your own, plus 5 for each grade of each reading in the book you cite. Never under 5% or over 90%.
 
 | Source | Points | Of the failures, how many put him off |
 |---|---|---|
@@ -151,8 +154,21 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 
 - By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt` (the numbers), `common/modifiers/kehillah_din_name_modifiers.txt`, `events/kehillah_din_flow_debug_events.txt`.
 - Case texts: `flow=dict(...)` on the nine answers in `scripts/kehillah_din_ruling_cases_data_d.py`, `_e.py` and `_f.py`.
-- Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization and the texts.
+- Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
+- The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, gold ground), `gui/event_window_widgets/event_window_widget_kehillah_din_flow_source.gui`, and the window `gui/event_windows/kehillah_din_flow_event.gui`, a taller copy of the game's `character_event` window. Compare that copy with the game's after an update.
+- The empty slot's picture: `scripts/kehillah_din_source_slot_art.py`.
 - Tests: `scripts/test_kehillah_din_flow.py`.
+
+## How the choice is kept, and what updates while a screen is open
+
+Found in a test game, 1.21.2:
+
+- **An option's hover is built anew each time you point at it.** After a click in the picker, the next hover reads the new variables, so the hovers need nothing special.
+- **The interface reads player variables live.** The slot, the list and the gold under the answers change at once. The gold is a widget behind each option button in our own event window; the game's window has no place for it.
+- A person's name on an option button opens that person's card instead of the button's hover. Names on buttons therefore use `GetFirstNameNoTooltip`.
+
+- The book is `kehillah_din_flow_book` on the player, set by a scripted GUI. It can change only while he has not answered, and only to a book on the list. It is cleared when a case is drawn and when it ends, with the list.
+- The AI never sees these events: the flow is for the head of the court, a player, with the console mark set.
 
 ## What to look at when it is played
 
