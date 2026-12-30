@@ -1,49 +1,59 @@
-﻿# A Jewish adventurer with a claim on a Kehillah seat can dispute it with
-# the man who sits there (2026-12-27; before, it was handed over at once).
-# Opens kehillah_dispute (common/scripted_effects/kehillah_dispute_effects.txt).
+﻿# CLAIM THE LEADERSHIP (2026-12-30). A Jewish adventurer with a claim on a
+# community asks its leader for the seat, or disputes it with him at once. One
+# window for what used to be two interactions, Ask for the Community (sons of
+# David only) and Dispute the Leadership.
+#   he agrees    kehillah_return.0030, the seat is handed over
+#   he refuses   kehillah_dispute.0009, where the claimant may still dispute it
+#   at once      kehillah_dispute_open_effect, as the refusal's first option
+# docs/implementation/2026-12-30-claim-the-leadership.md
 # A resident who is not a ruler cannot be a player; the computer opens his
 # dispute in common/on_action/kehillah_dispute_on_actions.txt.
 kehillah_press_community_claim_interaction = {
 	icon = heir
 	category = interaction_category_diplomacy
-	common_interaction = no
+	common_interaction = yes
 	use_diplomatic_range = no
+	popup_on_receive = yes
+	can_send_despite_rejection = yes
 	desc = kehillah_press_community_claim_interaction_desc
-	auto_accept = yes
-	# 2026-12-28 (Daniel): by the community's rank; it was 150 everywhere.
+	notification_text = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:actor = { kehillah_claims_as_exilarch_trigger = { SEAT = scope:recipient.primary_title } } }
+				desc = kehillah_claim_seat_notification_exilarch
+			}
+			desc = kehillah_claim_seat_notification
+		}
+	}
+	ai_min_reply_days = 2
+	ai_max_reply_days = 5
+
+	# Only a dispute costs prestige, by the community's rank. After a refusal it
+	# is paid in kehillah_dispute.0009.
 	cost = {
 		prestige = {
 			value = 0
 			if = {
-				limit = { exists = scope:recipient.primary_title }
+				limit = {
+					scope:dispute ?= yes
+					exists = scope:recipient.primary_title
+				}
 				add = scope:recipient.primary_title.kehillah_dispute_press_cost_value
 			}
 		}
 	}
+
 	is_shown = {
+		NOT = { scope:actor = scope:recipient }
 		exists = scope:recipient.primary_title
 		scope:recipient.primary_title = { is_kehillah_title_trigger = yes }
 		scope:actor = {
 			is_jewish_character_trigger = yes
 			has_government = landless_adventurer_government
-			OR = {
-				# Explicit claims only, so a living leader's sons (implicit
-				# claims) cannot unseat their father with this.
-				has_claim_on = scope:recipient.primary_title
-				is_target_in_variable_list = {
-					name = kehillah_community_claims
-					target = scope:recipient.primary_title
-				}
-				# 2026-12-27: a former leader's children, and the second and
-				# third in the count (kehillah_seat_claims_effects.txt).
-				is_target_in_variable_list = {
-					name = kehillah_weak_community_claims
-					target = scope:recipient.primary_title
-				}
-			}
+			kehillah_has_seat_claim_trigger = { SEAT = scope:recipient.primary_title }
 		}
 	}
-	is_valid = {
+	is_valid_showing_failures_only = {
 		scope:actor = {
 			is_adult = yes
 			is_imprisoned = no
@@ -56,13 +66,12 @@ kehillah_press_community_claim_interaction = {
 				text = kehillah_dispute_one_at_a_time_tt
 				NOT = { has_variable = kehillah_dispute_seat }
 			}
-			custom_tooltip = {
-				text = kehillah_dispute_barred_tt
-				NOT = {
-					is_target_in_variable_list = {
-						name = kehillah_dispute_barred
-						target = scope:recipient.primary_title
-					}
+			# Barred from a dispute, he can still ask, but not twice in two years.
+			trigger_if = {
+				limit = { kehillah_seat_barred_trigger = { SEAT = scope:recipient.primary_title } }
+				custom_tooltip = {
+					text = kehillah_claim_seat_not_asked_tt
+					NOT = { kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title } }
 				}
 			}
 		}
@@ -71,11 +80,140 @@ kehillah_press_community_claim_interaction = {
 			scope:recipient.primary_title = { NOT = { has_variable = kehillah_dispute_claimant } }
 		}
 	}
-	on_auto_accept = {
-		custom_tooltip = kehillah_dispute_open_tt
-		hidden_effect = {
-			scope:recipient.primary_title = { save_scope_as = kds_seat }
-			scope:actor = { kehillah_dispute_open_effect = yes }
+
+	send_option = {
+		is_valid = {
+			custom_tooltip = {
+				text = kehillah_claim_seat_not_asked_tt
+				scope:actor = { NOT = { kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title } } }
+			}
+		}
+		starts_enabled = {
+			scope:actor = { NOT = { kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title } } }
+		}
+		flag = ask
+		localization = kehillah_claim_seat_ask
+		current_description = kehillah_claim_seat_ask_desc
+	}
+	send_option = {
+		is_shown = { scope:recipient = { is_ai = yes } }
+		is_valid = {
+			custom_tooltip = {
+				text = kehillah_claim_seat_not_asked_tt
+				scope:actor = { NOT = { kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title } } }
+			}
+		}
+		flag = post
+		localization = kehillah_claim_seat_post
+		current_description = kehillah_claim_seat_post_desc
+	}
+	send_option = {
+		is_valid = {
+			custom_tooltip = {
+				text = kehillah_dispute_barred_tt
+				scope:actor = { NOT = { kehillah_seat_barred_trigger = { SEAT = scope:recipient.primary_title } } }
+			}
+		}
+		starts_enabled = {
+			scope:actor = {
+				kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title }
+				NOT = { kehillah_seat_barred_trigger = { SEAT = scope:recipient.primary_title } }
+			}
+		}
+		flag = dispute
+		localization = kehillah_claim_seat_dispute
+		current_description = kehillah_claim_seat_dispute_desc
+		can_invalidate_interaction = yes
+	}
+	send_options_exclusive = yes
+
+	# A dispute needs no consent.
+	auto_accept = {
+		custom_tooltip = {
+			text = kehillah_claim_seat_no_consent_tt
+			scope:dispute ?= yes
 		}
 	}
+	ai_accept = {
+		base = -40	# a number: a script value here is refused at load (tester, 2026-12-28)
+		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
+		# A son of David who comes home to an old seat of the Exilarchs has the
+		# community's own history behind him. Anyone else is asking a favour.
+		modifier = {
+			add = -30
+			desc = kehillah_claim_seat_accept_no_reason
+			scope:actor = { NOT = { kehillah_claims_as_exilarch_trigger = { SEAT = scope:recipient.primary_title } } }
+		}
+		modifier = {
+			add = 15
+			desc = kehillah_claim_seat_accept_led_before
+			scope:actor = { kehillah_dispute_led_before_trigger = { SEAT = scope:recipient.primary_title } }
+		}
+		modifier = {
+			add = -60
+			desc = kehillah_claim_seat_accept_is_exilarch
+			scope:recipient = { kehillah_is_exilarch_trigger = yes }
+		}
+		modifier = {
+			scope:actor = { kehillah_claims_as_exilarch_trigger = { SEAT = scope:recipient.primary_title } }
+			NOT = { kehillah_return_keys_heads_value = 0 }
+			add = kehillah_return_keys_heads_value
+			desc = kehillah_return_accept_heads_for
+		}
+		modifier = { scope:post ?= yes add = kehillah_return_keys_post desc = kehillah_return_accept_post }
+		modifier = { add = -25 desc = kehillah_return_accept_ambitious scope:recipient = { has_trait = ambitious } }
+		modifier = { add = -15 desc = kehillah_return_accept_arrogant scope:recipient = { has_trait = arrogant } }
+		modifier = { add = -15 desc = kehillah_return_accept_greedy_seat scope:recipient = { has_trait = greedy } }
+		modifier = { add = -10 desc = kehillah_return_accept_stubborn scope:recipient = { has_trait = stubborn } }
+		modifier = { add = 20 desc = kehillah_return_accept_content scope:recipient = { has_trait = content } }
+		modifier = { add = 20 desc = kehillah_return_accept_humble scope:recipient = { has_trait = humble } }
+		modifier = { add = 10 desc = kehillah_return_accept_just scope:recipient = { has_trait = just } }
+		# If no option at all is chosen, asking again so soon gets a no.
+		modifier = {
+			add = -1000
+			desc = kehillah_claim_seat_accept_asked
+			scope:actor = { kehillah_seat_asked_trigger = { SEAT = scope:recipient.primary_title } }
+		}
+	}
+
+	on_accept = {
+		if = {
+			limit = { scope:dispute ?= yes }
+			custom_tooltip = kehillah_dispute_open_tt
+			hidden_effect = {
+				scope:recipient.primary_title = { save_scope_as = kds_seat }
+				scope:actor = { kehillah_dispute_open_effect = yes }
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_claim_seat_accepted_tt
+			hidden_effect = {
+				scope:actor = {
+					set_variable = { name = kehillah_return_keys value = scope:recipient.primary_title years = 1 }
+					if = {
+						limit = { scope:post ?= yes }
+						set_variable = { name = kehillah_return_post value = scope:recipient years = 1 }
+					}
+					trigger_event = { id = kehillah_return.0030 days = 1 }
+				}
+			}
+		}
+	}
+	on_decline = {
+		custom_tooltip = kehillah_claim_seat_declined_tt
+		scope:recipient = { add_opinion = { target = scope:actor modifier = kehillah_exilarch_asked_keys_opinion } }
+		hidden_effect = {
+			scope:recipient.primary_title = { save_scope_as = kds_seat }
+			scope:recipient = { save_scope_as = kds_head }
+			scope:actor = {
+				if = {
+					limit = { NOT = { kehillah_seat_asked_trigger = { SEAT = scope:kds_seat } } }
+					add_to_variable_list = { name = kehillah_seats_asked target = scope:kds_seat years = 2 }
+				}
+				trigger_event = kehillah_dispute.0009
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
 }

@@ -1,5 +1,7 @@
 **Status: BUILT BY READING ONLY, 2026-12-28. Not linted, not played.** Approved by Daniel. Builds [the Exilarch's return](../spec/2026-12-26-the-exilarchs-return.md) in its smallest version, on top of [a disputed leadership](2026-12-27-disputed-leadership.md). Replaces Restore (sections 6 and 11.6) of [the Exilarchate and the Geonim](../spec/2026-12-06-exilarchate-and-geonim.md).
 
+**2026-12-30:** how a claimant opens it has changed: see [Claim the Leadership](2026-12-30-claim-the-leadership.md).
+
 # The Exilarch's return
 
 ## What was built
