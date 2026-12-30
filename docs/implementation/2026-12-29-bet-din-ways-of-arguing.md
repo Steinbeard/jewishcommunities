@@ -29,7 +29,7 @@ Only for the forty cases. The 77 older ones keep the whole of it.
 - The fifth event of each case, its 120 lines on what the judge argued ("I have told the court...", `kehillah_din_ruling_argue_lines.py`) and the texts on what each book he has read could do.
 - **Citing the other kind of book.** A player lost nothing by leaving it alone: once study counts by half, the answer's own source was as good or better. A judge who knows the matter only from a code still argues another reading from it.
 - **"I need no book for this."** A judge cannot hold a book back. This matters when the host's rite bans the book: he pays with Cherem, or gives another answer. The hover warns him. An AI judge does not look at the ban, as he did not before.
-- **The lesser book** (the place `conciliatory`), and all that hung on it: the prestige it gave when it persuaded and took when it failed, the standing it gained in the judge's rite from a ruling (`kehillah_din_lesser_reception_dispatch_effect`), and the leaning of ambitious, arrogant and learned AI judges to it. A ruling in the docket can no longer raise a little-known book. Nothing else asks for that style.
+- **The lesser book** (the place `conciliatory`), and all that hung on it: the prestige it gave when it persuaded and took when it failed, the standing it gained in the judge's rite from a ruling (`kehillah_din_lesser_reception_dispatch_effect`), and the leaning of ambitious, arrogant and learned AI judges to it. A ruling in the docket can no longer raise a little-known book. **This was also how a judge cited a book of his own writing before his rite held it Authoritative** (Rashi's Leket Shlomo in the wiki's play-through). Now his own book waits until it is Authoritative, and is cited only if it then stands higher than the other books he has read on the matter. Nothing else asks for that style.
 
 ## What it changes in earlier notes
 
@@ -237,4 +237,5 @@ Eleven answers have a passage and are arrangements all the same: 4, 5, 16, 23, 4
 6. After a persuasive ruling, the book's card in the Library counts it, and the judge has the Stability or the prestige of its style.
 7. Win case 15 with answer 3 and a strong ruling: "Make this the rule of the town." is offered.
 8. `error.log` during a sitting, with an answer hovered for some seconds: no new lines about variables not set.
-9. The hover for a judge who has read nothing, for one who knows a matter only from a code (case 28, taxes), and for one whose code was written in play.
+9. The wiki's Bet Din page (`docs/wiki/pages/bet-din.html`, "2. Choose a source") still describes the source screen. Change it when this is merged.
+10. The hover for a judge who has read nothing, for one who knows a matter only from a code (case 28, taxes), and for one whose code was written in play.
