@@ -155,7 +155,7 @@ def answer_options(c, seat):
         if a["way"] == "arrangement":
             lines.append(f"\t\tkehillah_din_arrangement_preview_{LETTER[a['skill']]}_effect = yes")
         else:
-            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} }}")
+            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         lines += outcome_preview(c, pos, seat)
@@ -463,15 +463,6 @@ def rests_line(a):
     return f"Rests on [Concept('kehillah_din_{name}','{words}')|E]: {topic_name(a)}"
 
 
-def unstudied_line(a):
-    """What he lacks, and so what would help."""
-    if a["way"] == "reading":
-        return f"You have not studied [kehillah_reading_iyyun|E] or [kehillah_reading_aggadah|E] on {topic_name(a)}"
-    if not TOPIC_ORDERS[a["topic"]]:
-        return f"You have read no code of law on {topic_name(a)}, which the Talmud does not treat at length"
-    return f"You have not studied [kehillah_reading_pesak|E] on {topic_name(a)}, or read a code of law on it"
-
-
 def loc_lines(c):
     n = c["n"]
     b1, b4 = ev(c, 1), ev(c, 4)
@@ -487,8 +478,6 @@ def loc_lines(c):
         L[f"{b1}.{k}.flavor"] = a["flavor"]
         L[f"{b1}.{k}.argue"] = argue_line(n, p)
         L[f"kehillah_din_rests_{n}_{p}"] = rests_line(a)
-        if WAYS[a["way"]]:
-            L[f"kehillah_din_unstudied_{n}_{p}"] = unstudied_line(a)
         L[f"{b4}.outcome_{p}"] = a["outcome"]
         L[f"{b4}.verdict_{p}"] = "Verdict: " + VERDICTS[n][p - 1]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"

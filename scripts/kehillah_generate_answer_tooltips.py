@@ -52,6 +52,9 @@ def loc():
         }
         for reading in ("pesak", "iyyun", "aggadah"):
             lines[f"by_{reading}_tt"] = f"Studied [kehillah_reading_{reading}|E] {depth} in {name['study']}: {points(p, 'depth_points')}"
+        # Study of the other kind (kehillah_din_half_study_effect).
+        lines |= {k.replace("_tt", "_half"): text.replace(f": {points(p, 'depth_points')}", f", counted by half here: {points(p, 'depth_points')}")
+                  for k, text in lines.items() if k.startswith("by_")}
         for k, text in lines.items():
             out.append(f' kehillah_din_ans_{p}_{k}:0 "{text}"')
         for k in NAMES:

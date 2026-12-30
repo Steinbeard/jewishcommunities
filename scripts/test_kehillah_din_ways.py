@@ -5,7 +5,7 @@ from pathlib import Path
 
 import kehillah_generate_answer_tooltips as tooltips
 from kehillah_din_topics import TOPIC_ORDERS
-from kehillah_generate_ruling_cases import WAYS, ev, letter, load_cases, rests_line, unstudied_line
+from kehillah_generate_ruling_cases import WAYS, ev, letter, load_cases, rests_line
 
 ROOT = Path(__file__).resolve().parents[1]
 OTHER = {"law": "innovative", "reading": "grounded"}
@@ -52,7 +52,7 @@ class Ways(unittest.TestCase):
                     # The way is cleared by the first effect and set by the second.
                     self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(f"kehillah_din_argue_way_effect = {{ WAY = {a['way']} }}"), where)
                     # What kind of argument, how likely, what it does.
-                    odds = "_arrangement_preview_" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
+                    odds = "_arrangement_preview_" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
                     order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p}\n", odds, "kehillah_din_if_ruled_")]
                     self.assertEqual(order, sorted(order), where)
                     self.assertEqual("kehillah_din_ai_study_weight" in body, a["way"] != "arrangement", where)
@@ -82,12 +82,11 @@ class Ways(unittest.TestCase):
         for c in self.cases:
             for p, a in enumerate(c["answers"], 1):
                 self.assertIn(f' kehillah_din_rests_{c["n"]}_{p}:0 "{rests_line(a)}"', self.loc)
-                if WAYS[a["way"]]:
-                    self.assertIn(f' kehillah_din_unstudied_{c["n"]}_{p}:0 "{unstudied_line(a)}"', self.loc)
         effects = read("common/scripted_effects/kehillah_din_ways_effects.txt")
-        for key in set(re.findall(r"custom_tooltip = (kehillah_din_ans_\$ANSWER\$_\w+|kehillah_din_\w+)\s", effects)):
+        for key in set(re.findall(r"custom_tooltip = (kehillah_din_ans_\$ANSWER\$_[\w$]+|kehillah_din_\w+)\s", effects)):
             for p in (1, 2, 3):
-                self.assertIn(f" {key.replace('$ANSWER$', str(p))}:0 ", self.loc)
+                for line in ("tt", "half") if "$LINE$" in key else ("",):
+                    self.assertIn(f" {key.replace('$ANSWER$', str(p)).replace('$LINE$', line)}:0 ", self.loc)
 
     def test_the_generated_tooltips_are_current(self):
         for rel, text in (("common/customizable_localization/kehillah_din_answer_custom_loc.txt", tooltips.custom_loc()),

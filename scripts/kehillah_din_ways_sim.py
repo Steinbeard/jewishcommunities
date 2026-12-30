@@ -2,12 +2,13 @@
 
 Run from anywhere: python scripts/kehillah_din_ways_sim.py [sittings]
 docs/implementation/2026-12-29-bet-din-ways-of-arguing.md has the results. The benches, the traits, the winner,
-the steps and the docket are those of kehillah_din_sway_sim.py; this plays the same sittings under two rules:
-  before  the branch's base (a35c3adb): an answer counts its old skill (OLD_SKILL), and a judge cites his book for
-          the ruling or for another reading, whichever he likes, with his depth in it
-  after   settled law and another reading are argued with Learning; depth counts only in the answer's own way, a book
-          cited the other way adds the reading alone; an arrangement counts its skill several times and cites nothing;
-          an AI judge leans to an answer whose way he has studied
+the steps and the docket are those of kehillah_din_sway_sim.py; this plays the same sittings under three rules:
+  no kinds  before the kinds of argument (a35c3adb): a judge cites his book for the ruling or for another reading,
+            whichever he likes, with his depth in it
+  Learning  the first build (master at 8d70fa8a): settled law and another reading are argued with Learning; depth
+            counts only in the answer's own way, a book cited the other way adds the reading alone; an arrangement
+            counts its skill several times and cites nothing; an AI judge leans to an answer whose way he has studied
+  half      each answer has its own skill again, and study of the other kind counts by half
 Assumed here, beside BENCHES: each judge leans to the law or to analysis. In a volume he has read his depth in that
 reading is the one BENCHES gives, and in the other it is one or two less. A topic that no order of the Mishnah treats
 is known only from a code, for the ruling.
@@ -24,17 +25,10 @@ from kehillah_generate_ruling_cases import AI_NONE, AI_OTHER, AI_OWN, load_cases
 
 FACTOR = value("kehillah_din_arrangement_skill_factor")
 STUDY_WEIGHT = value("kehillah_din_ai_study_weight")
+OTHER_KIND = value("kehillah_din_other_kind_depth_factor")
 WAYS = ("law", "reading", "arrangement")
-# The skill of each answer whose skill changed, as it was before.
-OLD_SKILL = {
-    "diplomacy": ((2, 3), (4, 1), (5, 2), (7, 1), (11, 2), (13, 1), (14, 2), (15, 2), (16, 2), (18, 3), (21, 2), (28, 2),
-                  (29, 3), (32, 1), (37, 2), (44, 2), (66, 3), (67, 2), (68, 2), (69, 2), (72, 2), (76, 2), (80, 2),
-                  (105, 2), (114, 1), (115, 2), (117, 2)),
-    "stewardship": ((2, 1), (11, 3), (13, 3), (21, 3), (23, 2), (27, 2), (31, 2), (33, 1), (37, 3), (47, 2), (61, 2),
-                    (79, 2), (100, 2), (106, 2), (109, 2), (114, 2)),
-}
-OLD_SKILL = {answer: skill for skill, answers in OLD_SKILL.items() for answer in answers}
-
+OTHER = {"law": "reading", "reading": "law"}
+RULES = ("no kinds", "Learning", "half")
 
 class Judge(base.Judge):
     def __init__(self, bench, prepared=0):
@@ -56,26 +50,33 @@ class Judge(base.Judge):
         read = [r for r in read if r[0] is not None]
         return max(read) if read else None
 
-    def odds(self, answer, new, cites):
+    def odds(self, answer, rules, cites):
         """(chance to persuade, its exceptional share, the book), citing in the way named, or None for no book."""
         way = answer["way"]
-        if new and way == "arrangement":
-            total = round(FACTOR * self.points(answer["skill"])) + self.prepared
+        skill = "learning" if rules == "Learning" and way != "arrangement" else answer["skill"]
+        if rules != "no kinds" and way == "arrangement":
+            total = round(FACTOR * self.points(skill)) + self.prepared
             return min(CEILING, max(FLOOR, total)), 0, None
         src = self.cite(answer["topic"], cites) if cites else None
-        exc = EXC * src[0] if src and not (new and cites != way) else 0
-        total = self.points(answer["skill" if new else "old_skill"]) + self.prepared + (READ + 2 * exc * DEPTH / EXC if src else 0)
+        depth = src[0] if src and (rules == "no kinds" or cites == way) else 0
+        points, exc = DEPTH * depth, EXC * depth
+        if rules == "half" and cites == way:
+            other = self.cite(answer["topic"], OTHER[way])
+            half = int(OTHER_KIND * DEPTH * other[0] + 0.5) if other else 0
+            if half > points:
+                points, src = half, src or other  # a reading known only from a code is argued from the code
+        total = self.points(skill) + self.prepared + (READ + points + exc if src else 0)
         total = min(CEILING, max(FLOOR, total))
         return total, min(exc, total), src and src[1]
 
-    def best(self, answer, new):
-        return max((self.odds(answer, new, c) for c in ("law", "reading", None)), key=lambda o: o[0])
+    def best(self, answer, rules):
+        return max((self.odds(answer, rules, c) for c in ("law", "reading", None)), key=lambda o: o[0])
 
-    def weigh(self, answers, votes, new):
+    def weigh(self, answers, votes, rules):
         weights = []
         for i, a in enumerate(answers):
             w = 30 + 20 * len(self.traits & set(a.get("plus", ())))
-            if new and a["way"] != "arrangement":
+            if rules != "no kinds" and a["way"] != "arrangement":
                 src = self.cite(a["topic"], a["way"])
                 w += STUDY_WEIGHT if src and src[0] >= 1 else 0
             for v in votes:
@@ -85,24 +86,23 @@ class Judge(base.Judge):
             weights.append(w * 0.25 ** len(self.traits & set(a.get("minus", ()))))
         return random.choices(range(3), weights)[0]
 
-    def source(self, answer, new):
-        """An AI judge's choice on the source screen. Before: 50 for the law, 25 for another reading, 25 for no book."""
-        own = answer["way"] if new and answer["way"] != "arrangement" else "law"
-        other = "reading" if own == "law" else "law"
-        first, second, none = (AI_OWN, AI_OTHER, AI_NONE) if new else (50, 25, 25)
-        open_ = [(c, w) for c, w in ((own, first), (other, second)) if self.cite(answer["topic"], c)] + [(None, none)]
+    def source(self, answer, rules):
+        """An AI judge's choice on the source screen. With no kinds: 50 for the law, 25 for another reading, 25 for no book."""
+        own = answer["way"] if rules != "no kinds" and answer["way"] != "arrangement" else "law"
+        first, second, none = (50, 25, 25) if rules == "no kinds" else (AI_OWN, AI_OTHER, AI_NONE)
+        open_ = [(c, w) for c, w in ((own, first), (OTHER[own], second)) if self.cite(answer["topic"], c)] + [(None, none)]
         return random.choices([c for c, _w in open_], [w for _c, w in open_])[0]
 
 
-def ruling(case, bench, new, player, stats):
+def ruling(case, bench, rules, player, stats):
     answers, votes = case["answers"], []
     for seat, judge in enumerate(bench):
         if seat == 0 and player:
-            i = max(range(3), key=lambda k: judge.best(answers[k], new)[0])
-            chance, exc, book = judge.best(answers[i], new)
+            i = max(range(3), key=lambda k: judge.best(answers[k], rules)[0])
+            chance, exc, book = judge.best(answers[i], rules)
         else:
-            i = judge.weigh(answers, votes, new)
-            chance, exc, book = judge.odds(answers[i], new, judge.source(answers[i], new))
+            i = judge.weigh(answers, votes, rules)
+            chance, exc, book = judge.odds(answers[i], rules, judge.source(answers[i], rules))
         roll = random.uniform(0, 100)
         votes.append({"answer": i, "held": roll < chance, "exceptional": roll < exc, "book": book})
         who = "player" if seat == 0 and player else "others"
@@ -124,23 +124,14 @@ def ruling(case, bench, new, player, stats):
     return 0
 
 
-def cases_with_old_skills():
-    cases = load_cases()
-    for c in cases:
-        for p, a in enumerate(c["answers"], 1):
-            a["old_skill"] = OLD_SKILL.get((c["n"], p), a["skill"])
-        assert {a["old_skill"] for a in c["answers"]} == {"learning", "diplomacy", "stewardship"}, c["n"]
-    return cases
-
-
-def play(head_kind, others, player, prepared, new, sittings, seed=1229):
+def play(head_kind, others, player, prepared, rules, sittings, seed=1229):
     random.seed(seed)
-    cases, steps, dockets, stats = cases_with_old_skills(), Counter(), Counter(), Counter()
+    cases, steps, dockets, stats = load_cases(), Counter(), Counter(), Counter()
     for _ in range(sittings):
         bench = [Judge(kind, prepared) for kind in (head_kind, others, others)]
         score = 0
         for case in random.sample(cases, 3):
-            step = ruling(case, bench, new, player, stats)
+            step = ruling(case, bench, rules, player, stats)
             steps[step] += 1
             score += step - 1
         dockets[3 if score >= LANDMARK else 2 if score >= STRONG else 1 if score >= ADEQUATE else 0] += 1
@@ -155,16 +146,16 @@ def ways_line(stats, who):
 
 def main():
     sittings = int(sys.argv[1]) if len(sys.argv) > 1 else 40000
-    print(f"{sittings} sittings of three cases; an arrangement's skill x{FACTOR:g}, study weight {STUDY_WEIGHT:g}. Percent.")
-    print(f"{'':46}" + "".join(f"{s:>10}" for s in STEPS) + "  |" + "".join(f"{d:>10}" for d in DOCKETS))
+    print(f"{sittings} sittings of three cases; an arrangement's skill x{FACTOR:g}, study weight {STUDY_WEIGHT:g}, other kind x{OTHER_KIND:g}. Percent.")
+    print(f"{'':48}" + "".join(f"{s:>10}" for s in STEPS) + "  |" + "".join(f"{d:>10}" for d in DOCKETS))
     for who, *setting in SITTINGS:
         lines = []
-        for name, new in (("before", False), ("after", True)):
-            s, d, stats = play(*setting, new, sittings)
-            print(f"{who + ', ' + name:46}" + "".join(f"{x:10.1f}" for x in s) + "  |" + "".join(f"{x:10.1f}" for x in d))
+        for rules in RULES:
+            s, d, stats = play(*setting, rules, sittings)
+            print(f"{who + ', ' + rules:48}" + "".join(f"{x:10.1f}" for x in s) + "  |" + "".join(f"{x:10.1f}" for x in d))
             for group in ("player", "others"):
                 if stats[group, "law", "chosen"]:
-                    lines.append(f"    {name}, {group}: {ways_line(stats, group)}")
+                    lines.append(f"    {rules}, {group}: {ways_line(stats, group)}")
         print("\n".join(lines))
 
 
