@@ -297,6 +297,8 @@ pending.
 - **More outlook sources** (``kehillah_outlook_on_jews_value``):
   - A Jewish friend or lover: +10. A Jewish rival or nemesis: -10.
   - Pledged to a great holy war (crusade fever, the Rhineland 1096): -10. The holy_warrior trait: -5.
+    (2026-12-30, Daniel: Crusader / Mujahid (``faith_warrior``) and Crusader King (``crusader_king``)
+    count the same: one -5 for any of the three, never added up, and not for Jewish characters.)
 - **More personal-history shifts:** a Shtadlan's petition that moves a lord's policy gives him +5
   outlook.
 
