@@ -2,7 +2,7 @@
 
 **Visiting a community costs more, 2026-12-30, Daniel's request. Not played.** A household for the camp costs 75 gold in 1066, was 10; provisions in the quarter cost twice the town's price. [The prices](docs/implementation/2026-12-27-visit-greetings-and-home-offer.md#2-rewards).
 
-**The other stories explain their steps and end in a reward too, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** Eldad's, Petahiah's and the Rambam's story windows now say what to do next, what follows, and which modifier finishing gives for life: *The Man from Dan*, *Traveler to Far Communities*, *The Great Eagle*. [Numbers and what to look at](docs/implementation/2026-12-30-story-windows-and-rewards.md).
+**The other stories explain their steps and end in a reward too, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** Eldad's, Petahiah's and the Rambam's story windows now say what to do next, what follows, and which modifier finishing gives for life: *The Man from Dan*, *Traveler to Far Communities*, *The Great Eagle*. Rashi's window has the steps too, but keeps his rewards a surprise. [Numbers and what to look at](docs/implementation/2026-12-30-story-windows-and-rewards.md).
 
 **David's story explains its steps and ends in a reward, 2026-12-30, Daniel's request. xTiger reports nothing on the touched files, not played; needs a restart.** The story window showed only a bar from 0 to 3. It now lists the three steps, says what to do for the one you are at, and names the reward: *Restorer of the Exilarchate*, for life. A David who is Exilarch already gets it at the next yearly check. [Note](docs/implementation/2026-12-16-david-exilarch-story.md#the-window-and-the-reward-2026-12-30).
 

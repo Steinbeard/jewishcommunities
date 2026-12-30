@@ -31,9 +31,14 @@ Not Daniel's: the names, the numbers, and that Eldad's reward is the same whiche
 
 `scripts/test_kehillah_story_windows.py` checks, for all four, that the window names the reward and that the reward is given.
 
+## Rashi
+
+He already had rewards (*Parshandata*, *House of Rashi* and copies for his rite), so only his window changed, the same day. It ticks off each commentary, or says that someone else wrote it first, says how to write the next one, and warns that another author can come first. It does not name the rewards: Daniel wants Parshandata to stay a surprise. The bar stays, since it counts real books.
+
 ## To look at
 
 1. Each window: does the text fit, and does the reward's name show its effects on hover?
 2. Petahiah after ten communities and fifteen notes: the second step, and the third once the decision is taken.
 3. The Rambam once the code is written: the second step; and the third after the Raavad is answered.
 4. The last event of each story: the reward in the option's tooltip.
+5. Rashi: the window before and after the first commentary.

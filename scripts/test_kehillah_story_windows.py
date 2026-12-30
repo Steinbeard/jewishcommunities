@@ -65,5 +65,19 @@ class StoryWindowTests(unittest.TestCase):
                 self.assertRegex(read(path), rf"(?i)modifier = {reward}")
 
 
+    def test_rashis_window_keeps_parshandata_a_surprise(self):
+        self.assertIn('custom_string_key = "KEHILLAH_RASHI_STORY_STEPS"', read("common/story_cycles/kehillah_rashi_story_cycle.txt"))
+        text = self.loc["KEHILLAH_RASHI_STORY_STEPS"]
+        names = re.findall(r"Custom\('(\w+)'\)", text)
+        self.assertEqual(len(names), 3)
+        for name in names:
+            block = re.search(rf"(?ms)^{name} = \{{.*?^\}}", self.custom).group(0)
+            self.assertIn("fallback = yes", block)
+            for key in re.findall(r"localization_key = (\w+)", block):
+                text += self.loc[key]
+        for hidden in ("parshandata", "house of rashi", "kehillah_rashi_house_modifier"):
+            self.assertNotIn(hidden, text.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
