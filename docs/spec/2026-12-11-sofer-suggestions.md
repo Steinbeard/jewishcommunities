@@ -14,6 +14,12 @@ is unchanged.
 The merchant option now opens event 11 (what to ask for) directly; the option
 checks that the chest can pay the search fee and names the fee in its tooltip.
 
+**Addendum 2026-12-29 (Daniel):** "Commission a book from our Sofer" is always
+listed. Without a Sofer's Room, or with nobody in the post, it is greyed out and says
+which is missing. It used to be hidden, so a community with a room and no Sofer
+(Worms in two of Daniel's saves) had no way to learn why it could not copy. This
+replaces "only shown when a Sofer is in post" below.
+
 ## What the player gets
 
 **Seek New Books** (the decision formerly "Seek Books Through Merchants", same

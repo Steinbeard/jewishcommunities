@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Seek New Books always lists our Sofer, 2026-12-29, Daniel's request. No new xTiger reports, not yet seen in game.** Without a Sofer's Room, or with nobody in the post, "Commission a book from our Sofer" is greyed out and says which is missing; it used to be hidden. Worms has the room, but its Sofer post was empty in two saves: the one staffing pass at the start fills the trades and most other offices first. That order is unchanged. [Spec addendum](docs/spec/2026-12-11-sofer-suggestions.md).
+
 **Forced converts and the Jews, 2026-12-29, Daniel's request. No xTiger reports on the change, not played.** A Jew forced into Islam and the Jews now regard each other 40 better, as if the convert's rite had Jewish Syncretism. Converts to Christianity had this already, as Conversos. Asking a forced convert of your court to return can now be discovered for ten years, like a quiet return. [Note](docs/implementation/2026-12-06-apostasy.md).
 
 **One window at a time when a book is finished, 2026-12-29, Daniel's request. No new xTiger reports, not played; needs a restart.** A book that teaches a way of reading asks about it in the result window itself, and a teacher's lesson or "A Scholar's Life" waits its turn. [Note](docs/implementation/2026-12-29-study-events-show-their-scheme.md).
