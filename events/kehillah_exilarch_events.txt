@@ -351,7 +351,20 @@ kehillah_exilarch.0030 = {
 		animation = happiness
 	}
 
-	trigger = { kehillah_exilarch_confirmed_trigger = yes }
+	trigger = {
+		kehillah_exilarch_confirmed_trigger = yes
+		NOT = { kehillah_exilarch_david_first_trigger = yes }
+	}
+	# A save from before 2026-12-30 may have this one waiting for him.
+	on_trigger_fail = {
+		if = {
+			limit = {
+				kehillah_exilarch_confirmed_trigger = yes
+				kehillah_exilarch_david_first_trigger = yes
+			}
+			trigger_event = kehillah_exilarch.0031
+		}
+	}
 
 	immediate = {
 		ordered_in_global_list = {
@@ -406,6 +419,158 @@ kehillah_exilarch.0030 = {
 	# A plain installation; the poor eat first.
 	option = {
 		name = kehillah_exilarch.0030.c
+		add_piety = medium_piety_gain
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_installation_stability }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = humble }
+			modifier = { add = 20 has_trait = generous }
+			modifier = { add = 20 has_trait = greedy }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0031 -- The first Sabbath of an Exilarch where there was none
+# (2026-12-30). In place of .0030 and of kehillah_david_story.0004. The other
+# communities hear of it here, and answer
+# (kehillah_exilarch_restored_reactions_effect).
+# ---------------------------------------------------------------------
+kehillah_exilarch.0031 = {
+	type = character_event
+	window = big_event_window
+	title = kehillah_exilarch.0031.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kxi_david }
+				desc = kehillah_exilarch.0031.desc_david
+			}
+			desc = kehillah_exilarch.0031.desc_other
+		}
+		desc = kehillah_exilarch.0031.desc_canopy
+		# The two seats beside him.
+		first_valid = {
+			triggered_desc = {
+				trigger = { NOT = { exists = scope:kehillah_return_head_a } }
+				desc = kehillah_exilarch.0031.desc_no_heads
+			}
+			triggered_desc = {
+				trigger = { NOT = { exists = scope:kehillah_return_head_b } exists = scope:kxi_a_away }
+				desc = kehillah_exilarch.0031.desc_one_away
+			}
+			triggered_desc = {
+				trigger = { NOT = { exists = scope:kehillah_return_head_b } }
+				desc = kehillah_exilarch.0031.desc_one_came
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kxi_a_away exists = scope:kxi_b_away }
+				desc = kehillah_exilarch.0031.desc_both_away
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kxi_a_away }
+				desc = kehillah_exilarch.0031.desc_a_away
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kxi_b_away }
+				desc = kehillah_exilarch.0031.desc_b_away
+			}
+			desc = kehillah_exilarch.0031.desc_both_came
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kxi_david }
+				desc = kehillah_exilarch.0031.desc_prayer_david
+			}
+			desc = kehillah_exilarch.0031.desc_prayer
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_exilarch_host }
+			desc = kehillah_exilarch.0031.desc_letters
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = {
+		character = root
+		triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+		animation = personality_honorable
+	}
+	right_portrait = {
+		trigger = { exists = scope:kehillah_return_head_a }
+		character = scope:kehillah_return_head_a
+		triggered_animation = {
+			trigger = { exists = scope:kxi_a_away }
+			animation = disapproval
+		}
+		animation = happiness
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_return_head_b }
+		character = scope:kehillah_return_head_b
+		triggered_animation = {
+			trigger = { exists = scope:kxi_b_away }
+			animation = disapproval
+		}
+		animation = happiness
+	}
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_exilarch_host }
+		character = scope:kehillah_exilarch_host
+	}
+
+	trigger = { kehillah_exilarch_confirmed_trigger = yes }
+
+	immediate = {
+		hidden_effect = {
+			kehillah_exilarch_restored_prepare_effect = yes
+			remove_variable = kehillah_exilarch_installing
+		}
+		add_prestige = 150
+		kehillah_exilarch_restored_reactions_effect = yes
+		hidden_effect = { kehillah_exilarch_david_done_effect = yes }
+	}
+
+	# A feast, and a gift for every academy.
+	option = {
+		name = kehillah_exilarch.0031.a
+		trigger = { kehillah_communal_funds_value >= kehillah_exilarch_installation_gold_value }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_exilarch_installation_gold_value }
+		add_prestige = medium_prestige_gain
+		custom_tooltip = kehillah_exilarch.0030.a.tt
+		hidden_effect = {
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { holder ?= { kehillah_is_gaon_trigger = yes NOT = { this = root } } }
+				holder = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 has_trait = arrogant }
+			modifier = { add = 20 has_trait = gregarious }
+			modifier = { add = -30 has_trait = greedy }
+		}
+	}
+
+	# To the palace, to thank the ruler.
+	option = {
+		name = kehillah_exilarch.0031.b
+		trigger = { exists = scope:kehillah_exilarch_host }
+		add_prestige = minor_prestige_gain
+		var:kehillah_exilarch_of ?= {
+			add_opinion = { target = root modifier = respect_opinion opinion = 15 }
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 has_trait = ambitious }
+			modifier = { add = 10 diplomacy >= 12 }
+		}
+	}
+
+	# The poor eat first.
+	option = {
+		name = kehillah_exilarch.0031.c
 		add_piety = medium_piety_gain
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_installation_stability }
 		ai_chance = {

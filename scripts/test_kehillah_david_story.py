@@ -18,7 +18,7 @@ class DavidStoryTests(unittest.TestCase):
         success = cycle.split("triggered_effect = {", 1)[1].split("effect = {", 1)[0]
         self.assertIn("has_title = title:d_kehillah_baghdad", success)
         self.assertIn("kehillah_exilarch_confirmed_trigger = yes", success)
-        self.assertLess(cycle.index("kehillah_david_story.0004"), cycle.index("kehillah_david_story.0003"))
+        self.assertLess(cycle.index("kehillah_david_story_finished"), cycle.index("kehillah_david_story.0003"))
         self.assertLess(cycle.index("kehillah_david_story.0003"), cycle.index("kehillah_david_story.0002"))
         self.assertIn("on_owner_death = { end_story = yes }", cycle)
         self.assertNotIn("change_title_holder", cycle)

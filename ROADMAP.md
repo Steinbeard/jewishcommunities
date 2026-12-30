@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**The Exilarchate restored: one large window, 2026-12-30, Daniel's request. Not played.** A week after the ruler agrees, *An Exilarch in Baghdad* takes the place of the old installation and of David's last event. Other communities now hear of it: their leaders welcome the Exilarch or resent him, and the window names them. [Who reacts, and what to look at](docs/implementation/2026-12-30-exilarchate-restored-one-window.md).
+
 **A term at your own community's yeshiva lasts the term, 2026-12-30, Daniel's report. No new xTiger reports, not played.** It ended a day after it began, and a student already enrolled there could not begin another. Now it holds him as a yeshiva elsewhere does, and a next term is offered. [The note](docs/implementation/2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).
 
 **The books in "What Shall I Study Next?", 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** The book just studied and the one suggested stand above the choices, each with its card on hover and a click to the Ledger. The event is now in the study. [Note](docs/implementation/2026-12-29-study-events-show-their-scheme.md).

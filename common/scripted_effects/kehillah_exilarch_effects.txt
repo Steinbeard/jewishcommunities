@@ -293,7 +293,16 @@ kehillah_exilarch_lapse_effect = {
 kehillah_exilarch_announce_effect = {
 	save_scope_as = kehillah_news_exilarch
 	every_player = {
-		limit = { faith = faith:rabbinic_faith }
+		limit = {
+			faith = faith:rabbinic_faith
+			# He reads kehillah_return.0020 the same day (2026-12-30).
+			NOT = {
+				AND = {
+					this = scope:kehillah_news_exilarch
+					has_variable = kehillah_exilarch_installing
+				}
+			}
+		}
 		send_interface_message = {
 			type = msg_kehillah_news_office
 			title = $TITLE$
@@ -446,7 +455,13 @@ kehillah_exilarch_host_confirms_effect = {
 				NOT = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
 				NOT = { var:kehillah_exilarch_seek_mode ?= flag:doubted }
 			}
-			trigger_event = { id = kehillah_exilarch.0030 days = 7 }
+			if = {
+				limit = { flag:$NEWS$ = flag:restored }
+				trigger_event = { id = kehillah_exilarch.0031 days = 7 }
+				# His story waits for it (story_kehillah_david_exile).
+				set_variable = { name = kehillah_exilarch_installing value = yes days = 30 }
+			}
+			else = { trigger_event = { id = kehillah_exilarch.0030 days = 7 } }
 		}
 		if = {
 			limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
