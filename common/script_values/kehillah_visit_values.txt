@@ -61,18 +61,44 @@ kehillah_visit_supplies_dear_value = {
 	round = yes
 	min = 1
 }
-# Goods bought in one community and sold in another.
-# A camp carries a few bales for 40 gold. A trading company buys a whole lot, for half a
-# year's income (2026-12-30), and what it paid is kept in kehillah_visit_goods_paid, because
-# its income changes on the way.
-kehillah_visit_goods_cost_value = {
+# Goods bought in one community and sold in another. kehillah_visit_pick_ware_effect chooses
+# which (scope:kehillah_visit_ware); each has its own price and its own risk (2026-12-30).
+# docs/implementation/2026-12-30-goods-and-errand-alerts.md
+# A camp pays 40 gold for wool, 60 for the middle goods, 100 for silk and gems. A trading
+# company buys a whole lot: half a year's income, at least 100, and as much more for the rest.
+kehillah_visit_ware_cost_value = {
 	value = 40
 	if = {
 		limit = { kehillah_visit_merchant_trigger = yes }
 		value = medium_gold_value
 		min = 100
 	}
+	if = {
+		limit = { kehillah_visit_ware_dear_trigger = yes }
+		multiply = 2.5
+	}
+	else_if = {
+		limit = { NOT = { scope:kehillah_visit_ware ?= flag:kvw_wool } }
+		multiply = 1.5
+	}
+	round = yes
 }
+# What there is to win or lose: a quarter of the price of wool, half of that of silk and gems.
+kehillah_visit_ware_gain_value = {
+	value = kehillah_visit_ware_cost_value
+	if = {
+		limit = { kehillah_visit_ware_dear_trigger = yes }
+		multiply = 0.5
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_wool }
+		multiply = 0.25
+	}
+	else = { multiply = 0.375 }
+	round = yes
+}
+# At the sale. Paid and gain were kept when he bought (a company's income changes on the way).
+# Without them the goods are wool from an older save: 40 gold, and 15 to win or lose.
 kehillah_visit_goods_paid_value = {
 	value = 40
 	if = {
@@ -80,14 +106,11 @@ kehillah_visit_goods_paid_value = {
 		value = var:kehillah_visit_goods_paid
 	}
 }
-# What there is to win or lose: for a camp 15 on 40, for a company the same share.
 kehillah_visit_goods_margin_value = {
 	value = minor_gold_laamps_value
 	if = {
-		limit = { has_variable = kehillah_visit_goods_paid }
-		value = var:kehillah_visit_goods_paid
-		multiply = 0.375
-		round = yes
+		limit = { has_variable = kehillah_visit_goods_gain }
+		value = var:kehillah_visit_goods_gain
 	}
 }
 kehillah_visit_goods_good_price_value = {

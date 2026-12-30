@@ -11,7 +11,8 @@
 #   .0007  The synagogue.
 #   .0008  The market street.
 #   .0009  In the leader's house: the seat, or a home here.
-#   .0010  In the market: letters or wool for another community.
+#   .0010  In the market: letters or goods for another community.
+#   .0011  Hidden: the time for an errand has run out.
 #
 # Jewish adventurers come here from Visit Local Settlement, and Jewish merchants (2026-12-30)
 # from Visit Holding (events/kehillah_merchant_visit_hub_override.txt).
@@ -1002,7 +1003,7 @@ kehillah_visit.0009 = {
 	}
 }
 
-# An errand: letters are safe and pay a little, wool is a venture.
+# An errand: letters are safe and pay a little, goods are a venture.
 kehillah_visit.0010 = {
 	type = character_event
 	window = visit_settlement_window
@@ -1015,6 +1016,11 @@ kehillah_visit.0010 = {
 	immediate = {
 		kehillah_visit_arrive_effect = yes
 		kehillah_visit_save_trader_effect = yes
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_ware } }
+			kehillah_visit_pick_ware_effect = yes
+		}
+		kehillah_visit_price_ware_effect = yes
 	}
 	trigger = { exists = scope:kehillah_visit_letters_town }
 
@@ -1026,25 +1032,58 @@ kehillah_visit.0010 = {
 	}
 	option = {
 		name = kehillah_visit.0008.goods
-		trigger = { gold >= kehillah_visit_goods_cost_value }
+		trigger = { gold >= scope:kehillah_visit_ware_cost }
 		show_as_unavailable = { always = yes }
 		custom_tooltip = kehillah_visit.0008.goods.tt
-		hidden_effect = {
-			if = {
-				limit = { kehillah_visit_merchant_trigger = yes }
-				set_variable = {
-					name = kehillah_visit_goods_paid
-					value = kehillah_visit_goods_cost_value
-					years = kehillah_visit_letters_years_value
-				}
-			}
-		}
-		remove_short_term_gold = kehillah_visit_goods_cost_value
+		hidden_effect = { kehillah_visit_note_ware_effect = yes }
+		remove_short_term_gold = scope:kehillah_visit_ware_cost
 		kehillah_visit_take_errand_effect = { WHAT = goods }
 		kehillah_visit_stay_in_market_effect = yes
 	}
 	option = {
 		name = kehillah_visit.0010.back
 		kehillah_visit_stay_in_market_effect = yes
+	}
+}
+
+# Three years are over. Nothing happens if that errand was done; he may have a newer one.
+kehillah_visit.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				scope:kehillah_visit_errand_what ?= flag:kve_letters
+				has_variable = kehillah_visit_letters_no
+				var:kehillah_visit_letters_no ?= scope:kehillah_visit_errand_no
+			}
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_visit.0011.letters_t
+					desc = kehillah_visit.0011.letters
+					left_icon = root
+				}
+			}
+			kehillah_visit_end_errand_effect = { WHAT = letters }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_visit_errand_what ?= flag:kve_goods
+				has_variable = kehillah_visit_goods_no
+				var:kehillah_visit_goods_no ?= scope:kehillah_visit_errand_no
+			}
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_money_bad
+					title = kehillah_visit.0011.goods_t
+					desc = kehillah_visit.0011.goods
+					left_icon = root
+				}
+			}
+			kehillah_visit_end_errand_effect = { WHAT = goods }
+		}
 	}
 }

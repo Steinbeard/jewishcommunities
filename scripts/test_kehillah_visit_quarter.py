@@ -67,6 +67,20 @@ class QuarterTest(unittest.TestCase):
         household = self.event("0006").split("name = kehillah_visit.0001.b\n", 1)[1].split("\n\t}", 1)[0]
         self.assertEqual(household.count("kehillah_visit_merchant_trigger = no"), 2)
 
+    def test_every_good_has_a_name_and_is_kept(self):
+        loc = read("localization/english/kehillah_visit_community_l_english.yml")
+        pick = self.effects.split("kehillah_visit_pick_ware_effect = {", 1)[1].split("\n}\n", 1)[0]
+        note = self.effects.split("kehillah_visit_note_ware_effect = {", 1)[1].split("\n}\n", 1)[0]
+        goods = set(re.findall(r"flag:(kvw_\w+)", pick))
+        self.assertEqual(len(goods), 8)
+        for good in goods:
+            self.assertIn(f" kvware_{good}:0 ", loc)
+            self.assertIn(f"value = flag:{good} }}", note)
+
+    def test_every_errand_ends(self):
+        self.assertIn("id = kehillah_visit.0011 days = 1096", self.effects)
+        self.assertIn("kehillah_visit_letters_years_value = 3\n", read("common/script_values/kehillah_visit_values.txt"))
+
 
 if __name__ == "__main__":
     unittest.main()

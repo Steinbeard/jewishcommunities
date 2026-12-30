@@ -1,4 +1,5 @@
 **Status:** BUILT 2026-12-30 at Daniel's request. xTiger reports nothing on our files; not played. Needs a restart.
+**Changed the same day:** wool is now one of eight goods, each with its own price and risk ([goods and alerts](2026-12-30-goods-and-errand-alerts.md)); the wool row and check 3 below are out of date.
 It extends [the quarter as a place](2026-12-27-the-quarter-as-a-place.md) and [its later changes](2026-12-27-visit-greetings-and-home-offer.md).
 
 # Jewish merchants visit the quarter

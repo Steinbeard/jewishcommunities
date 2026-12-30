@@ -381,6 +381,112 @@ kehillah_visit_quarrel_lose_effect = {
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = disappointed_opinion BY = -10 }
 	kehillah_visit_talk_effect = { HOW = bad }
 }
+# Which goods the trader has today, once in a visit: likely what the land around the town
+# yields, never what the other town has of its own. Wool is everywhere.
+kehillah_visit_pick_ware_effect = {
+	location.county = { save_scope_as = kehillah_visit_ware_from }
+	scope:kehillah_visit_letters_town.holder.domicile.domicile_location.county ?= { save_scope_as = kehillah_visit_ware_to }
+	random_list = {
+		20 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_wool } } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_wool }
+		}
+		# Furs
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_furs } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_furs } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_furs }
+		}
+		# Amber
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_amber } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_amber } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_amber }
+		}
+		# Sugar
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_sugar } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_sugar } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_sugar }
+		}
+		# Incense
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_incense } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_incense } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_incense }
+		}
+		# Spices
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_spices } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_spices } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_spices }
+		}
+		# Silk
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_silk } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_silk } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_silk }
+		}
+		# Gems
+		1 = {
+			trigger = { NOT = { scope:kehillah_visit_ware_to ?= { has_potential_for_trade_good = trade_good_type:trade_good_gems } } }
+			modifier = { add = 40 scope:kehillah_visit_ware_from = { has_potential_for_trade_good = trade_good_type:trade_good_gems } }
+			save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_gems }
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_visit_ware } }
+		save_scope_value_as = { name = kehillah_visit_ware value = flag:kvw_wool }
+	}
+}
+# His price, and what a good and a bad sale would bring. The page and the purchase read these.
+kehillah_visit_price_ware_effect = {
+	save_scope_value_as = { name = kehillah_visit_ware_cost value = kehillah_visit_ware_cost_value }
+	save_scope_value_as = { name = kehillah_visit_ware_gain value = kehillah_visit_ware_gain_value }
+	save_scope_value_as = {
+		name = kehillah_visit_ware_good
+		value = { value = scope:kehillah_visit_ware_cost add = scope:kehillah_visit_ware_gain }
+	}
+	save_scope_value_as = {
+		name = kehillah_visit_ware_poor
+		value = { value = scope:kehillah_visit_ware_cost subtract = scope:kehillah_visit_ware_gain }
+	}
+}
+# These have no end of their own: kehillah_visit_end_errand_effect removes them.
+kehillah_visit_note_ware_effect = {
+	set_variable = { name = kehillah_visit_goods_paid value = scope:kehillah_visit_ware_cost }
+	set_variable = { name = kehillah_visit_goods_gain value = scope:kehillah_visit_ware_gain }
+	if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_furs }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_furs }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_amber }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_amber }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_sugar }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_sugar }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_incense }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_incense }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_spices }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_spices }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_silk }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_silk }
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_gems }
+		set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_gems }
+	}
+	else = { set_variable = { name = kehillah_visit_goods_kind value = flag:kvw_wool } }
+}
+
 # $WHAT$: letters or goods, for the community the trader named.
 kehillah_visit_take_errand_effect = {
 	set_variable = {
@@ -394,13 +500,30 @@ kehillah_visit_take_errand_effect = {
 	}
 	hidden_effect = {
 		add_to_variable_list = { name = kehillah_visit_errand_at target = scope:kehillah_visit_title years = 1 }
+		# Each errand has a number, so that the event which ends it leaves a later one alone.
+		if = {
+			limit = { NOT = { has_variable = kehillah_visit_errands_taken } }
+			set_variable = { name = kehillah_visit_errands_taken value = 0 }
+		}
+		change_variable = { name = kehillah_visit_errands_taken add = 1 }
+		set_variable = { name = kehillah_visit_$WHAT$_no value = var:kehillah_visit_errands_taken }
+		save_scope_value_as = { name = kehillah_visit_errand_no value = var:kehillah_visit_errands_taken }
+		save_scope_value_as = { name = kehillah_visit_errand_what value = flag:kve_$WHAT$ }
+		# The day after kehillah_visit_letters_years_value has passed.
+		trigger_event = { id = kehillah_visit.0011 days = 1096 }
 	}
 }
 kehillah_visit_end_errand_effect = {
 	hidden_effect = {
 		remove_variable ?= kehillah_visit_$WHAT$_to
 		remove_variable ?= kehillah_visit_$WHAT$_paid
-		remove_character_modifier = kehillah_visit_$WHAT$_modifier
+		remove_variable ?= kehillah_visit_$WHAT$_gain
+		remove_variable ?= kehillah_visit_$WHAT$_kind
+		remove_variable ?= kehillah_visit_$WHAT$_no
+		if = {
+			limit = { has_character_modifier = kehillah_visit_$WHAT$_modifier }
+			remove_character_modifier = kehillah_visit_$WHAT$_modifier
+		}
 	}
 }
 kehillah_visit_stay_in_market_effect = {
@@ -709,6 +832,31 @@ kehillah_visit_share_cooldown_effect = {
 		if = {
 			limit = { NOT = { has_variable = $VAR$ } }
 			set_variable = { name = $VAR$ value = yes days = visit_settlement_minimum_cooldown_days }
+		}
+	}
+}
+
+# Scope: the player. One alert for each thing he carries. $HERE$ = yes: he is in its town.
+kehillah_visit_errand_alert_effect = {
+	if = {
+		limit = {
+			kehillah_visit_errand_alert_trigger = yes
+			has_variable = kehillah_visit_$WHAT$_to
+		}
+		var:kehillah_visit_$WHAT$_to = {
+			if = {
+				limit = {
+					exists = holder.domicile.domicile_location
+					holder = { is_jewish_character_trigger = yes }
+					kehillah_visit_errand_here_trigger = $HERE$
+				}
+				holder = { save_temporary_scope_as = kehillah_visit_errand_leader }
+				try_create_important_action = {
+					important_action_type = $TYPE$
+					actor = root
+					recipient = scope:kehillah_visit_errand_leader
+				}
+			}
 		}
 	}
 }
