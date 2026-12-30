@@ -28,6 +28,8 @@
 
 **A term at your own community's yeshiva lasts the term, 2026-12-30, Daniel's report. No new xTiger reports, not played.** It ended a day after it began, and a student already enrolled there could not begin another. Now it holds him as a yeshiva elsewhere does, and a next term is offered. [The note](docs/implementation/2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).
 
+**One Sanhedrin title, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** The Great Sanhedrin, held from Hillel to Gamaliel VI, is the one head-of-faith title of a restored Sanhedrin too. It stands beside an ordinary Kehillah, in history (Yavneh, Usha, Beit She'arim, Sepphoris, Tiberias) and in play. [Note, with test commands and steps](docs/implementation/2026-12-30-one-sanhedrin-title.md).
+
 **Documented pedigrees, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** The Rambam's line goes back six generations beyond his father and the Patriarchs' to Hillel. Most Geonim and about twenty scholars have the fathers whom sources name; none is invented. [Note, with what was left out and five things to look at](docs/implementation/2026-12-30-documented-pedigrees.md).
 
 **The 1178 Exilarch has his full pedigree, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** Shmuel of Mosul descends father by father from the Exilarch Josiah, and so from King David. Four men between are invented. Zakkai of Mosul is now his uncle and his rival David his cousin. [Note, with sources](docs/implementation/2026-12-30-samuel-of-mosul-pedigree.md).

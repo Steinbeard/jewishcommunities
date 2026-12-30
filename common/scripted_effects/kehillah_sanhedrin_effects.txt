@@ -4,9 +4,10 @@
 #
 # THE SEAT. global_var:kehillah_sanhedrin_seat is a county in the de jure
 # Kingdom of Jerusalem held by the founder (a king or lord of the Land, or a
-# community leader granted it, kehillah_petition_for_land_decision). It is
-# Rabbinic Judaism's head-of-faith title, and carries the members' election
-# (kehillah_sanhedrin_succession_law). Its holder is always LANDED, which is
+# community leader granted it, kehillah_petition_for_land_decision). It
+# carries the members' election (kehillah_sanhedrin_succession_law). The
+# head-of-faith title is the Great Sanhedrin, held beside it
+# (kehillah_sanhedrin_take_office_effect, 2026-12-30). Its holder is always LANDED, which is
 # why this works: live tests on 2026-10-19 showed CK3 forces any landless
 # head of faith onto vanilla theocracy and strips his Quarter, while a
 # landed one keeps kehillah_landed_government.
@@ -235,24 +236,6 @@ kehillah_become_vassal_of_realm_effect = {
 	}
 }
 
-# ---------------------------------------------------------------------
-# Name the Sanhedrin's head-of-faith title after its seat county (Daniel:
-# "Sanhedrin of Jerusalem"). Scope: the title. set_title_name takes only a
-# static key, so there is one per county of the de jure Kingdom of
-# Jerusalem; reset_title_name restores a community's own name on lapse.
-# ---------------------------------------------------------------------
-kehillah_sanhedrin_name_title_effect = {
-	if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_jerusalem } set_title_name = kehillah_sanhedrin_of_jerusalem }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_tiberias } set_title_name = kehillah_sanhedrin_of_tiberias }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_acre } set_title_name = kehillah_sanhedrin_of_acre }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_jaffa } set_title_name = kehillah_sanhedrin_of_jaffa }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_ghazza } set_title_name = kehillah_sanhedrin_of_ghazza }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_kerak } set_title_name = kehillah_sanhedrin_of_kerak }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_negev } set_title_name = kehillah_sanhedrin_of_negev }
-	else_if = { limit = { global_var:kehillah_sanhedrin_seat = title:c_irbid } set_title_name = kehillah_sanhedrin_of_irbid }
-	else = { set_title_name = kehillah_sanhedrin_great }
-}
-
 # Where the court would sit. Scope: the founder. Saves him, his community if he
 # leads one, and scope:kehillah_sanhedrin_county.
 kehillah_sanhedrin_find_county_effect = {
@@ -340,47 +323,6 @@ kehillah_sanhedrin_restore_effect = {
 				add_title_law = kehillah_sanhedrin_succession_law
 			}
 			set_primary_title_to = scope:kehillah_sanhedrin_community
-			# The head-of-faith title is the community itself, renamed for
-			# the seat (Daniel, 2026-10-19). It stays his primary title, so
-			# every Kehillah system keeps reading it.
-			scope:kehillah_sanhedrin_community = { kehillah_sanhedrin_name_title_effect = yes }
-			set_global_variable = { name = kehillah_sanhedrin_title value = scope:kehillah_sanhedrin_community }
-		}
-		else = {
-			# A founder with no community (a king or lord): a dynamic,
-			# landless Sanhedrin duchy carries the headship and the election.
-			create_dynamic_title = {
-				tier = duchy
-				name = kehillah_sanhedrin_great
-			}
-			create_title_and_vassal_change = {
-				type = created
-				save_scope_as = change
-				add_claim_on_loss = no
-			}
-			scope:new_title ?= {
-				save_scope_as = kehillah_sanhedrin_new_title
-				set_variable = kehillah_sanhedrin_dynamic_title
-				set_variable = kehillah_sanhedrin_seat_title
-				set_capital_county = scope:kehillah_sanhedrin_county
-				set_landless_title = yes
-				set_destroy_on_succession = no
-				set_no_automatic_claims = yes
-				set_definitive_form = yes
-				set_can_be_named_after_dynasty = no
-				set_can_use_nomadic_naming = no
-				kehillah_sanhedrin_name_title_effect = yes
-				change_title_holder = {
-					holder = scope:kehillah_sanhedrin_founder
-					change = scope:change
-				}
-			}
-			resolve_title_and_vassal_change = scope:change
-			if = {
-				limit = { exists = scope:kehillah_sanhedrin_new_title }
-				scope:kehillah_sanhedrin_new_title = { add_title_law = kehillah_sanhedrin_succession_law }
-				set_global_variable = { name = kehillah_sanhedrin_title value = scope:kehillah_sanhedrin_new_title }
-			}
 		}
 		kehillah_reconcile_landed_government_effect = yes
 		kehillah_sanhedrin_remember_liege_effect = yes
@@ -410,18 +352,98 @@ kehillah_sanhedrin_restore_effect = {
 }
 
 # ---------------------------------------------------------------------
-# The head-of-faith title's Sanhedrin name. A change of holder resets a
-# title's name (the elected Nasi's community came back as "Kehillah of
-# Jerusalem", live 2026-10-19), so this runs at the install, the day after
-# (kehillah_synod.0003) and yearly. Scope: anyone.
+# THE GREAT SANHEDRIN (2026-12-30, Daniel): one title heads the faith, the one
+# Hillel and Judah ha-Nasi held, beside the Nasi's community or realm, which
+# stays his first title and keeps its own name. Scope: the holder of the seat.
+# Run at the restoration, for each new Nasi and yearly. It carries the members'
+# election, so that on his death it goes where the seat goes, never to a child.
+# In an older save the headship is on his community, or on a title made for a
+# king: it moves here, but not while a ruling stands, which that title carries.
 # ---------------------------------------------------------------------
-kehillah_sanhedrin_refresh_title_name_effect = {
+kehillah_sanhedrin_take_office_effect = {
 	if = {
 		limit = {
-			exists = global_var:kehillah_sanhedrin_seat
-			exists = global_var:kehillah_sanhedrin_title
+			faith = faith:rabbinic_faith
+			global_var:kehillah_sanhedrin_seat.holder ?= this
+			NOT = { has_title = title:d_kehillah_historical_sanhedrin_tiberias }
 		}
-		global_var:kehillah_sanhedrin_title = { kehillah_sanhedrin_name_title_effect = yes }
+		save_scope_as = kehillah_office_nasi
+		clear_saved_scope = kehillah_office_primary
+		primary_title ?= { save_scope_as = kehillah_office_primary }
+		create_title_and_vassal_change = {
+			type = appointment
+			save_scope_as = kehillah_office_change
+			add_claim_on_loss = no
+		}
+		title:d_kehillah_historical_sanhedrin_tiberias = {
+			change_title_holder = {
+				holder = scope:kehillah_office_nasi
+				change = scope:kehillah_office_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:kehillah_office_change
+		title:d_kehillah_historical_sanhedrin_tiberias = {
+			set_variable = kehillah_sanhedrin_seat_title
+			# Read when a king loses his last land (kehillah_last_land_effects.txt).
+			set_variable = kehillah_sanhedrin_dynamic_title
+			set_capital_county = global_var:kehillah_sanhedrin_seat
+			if = {
+				limit = { NOT = { has_title_law = kehillah_sanhedrin_succession_law } }
+				add_title_law = kehillah_sanhedrin_succession_law
+			}
+		}
+		# A count's first title is the Sanhedrin: it outranks his county.
+		if = {
+			limit = { scope:kehillah_office_primary ?= { tier >= tier_duchy } }
+			set_primary_title_to = scope:kehillah_office_primary
+		}
+		debug_log = "KEHILLAH_SANHEDRIN: the Nasi holds the Great Sanhedrin"
+	}
+	if = {
+		limit = {
+			has_title = title:d_kehillah_historical_sanhedrin_tiberias
+			NOT = { exists = global_var:kehillah_sanhedrin_title }
+		}
+		set_global_variable = { name = kehillah_sanhedrin_title value = title:d_kehillah_historical_sanhedrin_tiberias }
+	}
+	else_if = {
+		limit = {
+			has_title = title:d_kehillah_historical_sanhedrin_tiberias
+			global_var:kehillah_sanhedrin_title = {
+				NOT = { this = title:d_kehillah_historical_sanhedrin_tiberias }
+				NOT = { has_variable = kehillah_hc_open }
+			}
+		}
+		global_var:kehillah_sanhedrin_title = { save_scope_as = kehillah_office_before }
+		# The new head first, so that the faith is never without one.
+		if = {
+			limit = { kehillah_sanhedrin_heads_faith_trigger = yes }
+			faith:rabbinic_faith = { set_religious_head_title = title:d_kehillah_historical_sanhedrin_tiberias }
+		}
+		set_global_variable = { name = kehillah_sanhedrin_title value = title:d_kehillah_historical_sanhedrin_tiberias }
+		scope:kehillah_office_before = {
+			if = {
+				limit = { has_variable = kehillah_sanhedrin_dynamic_title }
+				holder ?= { destroy_title = prev }
+			}
+			else = { reset_title_name = yes }
+		}
+		debug_log = "KEHILLAH_SANHEDRIN: the headship moved to the Great Sanhedrin"
+	}
+}
+
+# The office is vacant again, and may be restored later. Scope: anyone.
+kehillah_sanhedrin_vacate_office_effect = {
+	title:d_kehillah_historical_sanhedrin_tiberias = {
+		holder ?= { destroy_title = prev }
+		if = {
+			limit = { has_variable = kehillah_sanhedrin_dynamic_title }
+			remove_variable = kehillah_sanhedrin_dynamic_title
+		}
+		if = {
+			limit = { has_variable = kehillah_sanhedrin_seat_title }
+			remove_variable = kehillah_sanhedrin_seat_title
+		}
 	}
 }
 
@@ -431,7 +453,7 @@ kehillah_sanhedrin_refresh_title_name_effect = {
 # restoration and yearly; an independent Nasi clears the record.
 # ---------------------------------------------------------------------
 kehillah_sanhedrin_remember_liege_effect = {
-	kehillah_sanhedrin_refresh_title_name_effect = yes
+	global_var:kehillah_sanhedrin_seat.holder ?= { kehillah_sanhedrin_take_office_effect = yes }
 	if = {
 		limit = { exists = global_var:kehillah_sanhedrin_seat.holder }
 		global_var:kehillah_sanhedrin_seat = {
@@ -540,6 +562,7 @@ kehillah_sanhedrin_install_nasi_effect = {
 		}
 		set_primary_title_to = global_var:kehillah_sanhedrin_seat_community
 	}
+	kehillah_sanhedrin_take_office_effect = yes
 	kehillah_reconcile_landed_government_effect = yes
 	# The seat is held of the realm it lay in (Daniel); succession onto
 	# kehillah_government leaves the heir independent.
@@ -547,7 +570,6 @@ kehillah_sanhedrin_install_nasi_effect = {
 		limit = { exists = global_var:kehillah_sanhedrin_seat.var:kehillah_sanhedrin_seat_liege_realm }
 		kehillah_become_vassal_of_realm_effect = { REALM = global_var:kehillah_sanhedrin_seat.var:kehillah_sanhedrin_seat_liege_realm }
 	}
-	kehillah_sanhedrin_refresh_title_name_effect = yes
 	# Not if the faith has another head by now.
 	if = {
 		limit = { kehillah_sanhedrin_heads_faith_trigger = yes }
@@ -993,6 +1015,15 @@ kehillah_sanhedrin_lapse_effect = {
 		}
 		save_scope_value_as = { name = kehillah_sanhedrin_led value = yes }
 	}
+	# Before the title is given up: it is a lasting one, and the faith would
+	# stay tied to it with nobody in it.
+	if = {
+		limit = {
+			exists = scope:kehillah_sanhedrin_led
+			exists = faith:rabbinic_faith.religious_head_title
+		}
+		faith:rabbinic_faith = { remove_religious_head_title = yes }
+	}
 	# Its last ruling binds nobody now, and is no longer a quarrel.
 	kehillah_hc_save_court_effect = yes
 	kehillah_hc_close_effect = yes
@@ -1021,18 +1052,12 @@ kehillah_sanhedrin_lapse_effect = {
 		}
 		remove_global_variable = kehillah_sanhedrin_title
 	}
+	kehillah_sanhedrin_vacate_office_effect = yes
 	global_var:kehillah_sanhedrin_seat_community ?= {
 		if = {
 			limit = { has_variable = kehillah_sanhedrin_seat_title }
 			remove_variable = kehillah_sanhedrin_seat_title
 		}
-	}
-	if = {
-		limit = {
-			exists = scope:kehillah_sanhedrin_led
-			exists = faith:rabbinic_faith.religious_head
-		}
-		faith:rabbinic_faith = { remove_religious_head_title = yes }
 	}
 	if = {
 		limit = { exists = scope:kehillah_sanhedrin_led }

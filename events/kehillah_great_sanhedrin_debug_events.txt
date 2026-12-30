@@ -1,0 +1,339 @@
+﻿# Console-only tests of the one Sanhedrin title (2026-12-30,
+# docs/implementation/2026-12-30-one-sanhedrin-title.md, which has the steps). Never
+# fired by the game. Use a save you can throw away: all but .2 change it.
+#
+#   event kehillah_great_sanhedrin_debug.<n>
+#
+#   1  I lead the restored Sanhedrin (kehillah_endgame_debug.12), and after ten
+#      days the report. For any adult Rabbinic community leader or landed ruler
+#   2  the report, now, in a window; also in debug.log as GREAT_SANHEDRIN
+#   3  the Nasi dies. Then unpause for five days and fire .2
+#   4  a ruler of another faith takes the Nasi's seat: the Sanhedrin ends. Report
+#      after three days
+#   5  the Sanhedrin is put back as in a save from before 2026-12-30, with the Nasi's
+#      community at the head of the faith; two days later the yearly check brings
+#      it over, and the report follows. For a Nasi who leads a community
+namespace = kehillah_great_sanhedrin_debug
+
+scripted_trigger kehillah_gsd_held_trigger = {
+	title:d_kehillah_historical_sanhedrin_tiberias.holder ?= global_var:kehillah_sanhedrin_seat.holder
+}
+scripted_trigger kehillah_gsd_head_trigger = {
+	faith:rabbinic_faith.religious_head_title ?= title:d_kehillah_historical_sanhedrin_tiberias
+	faith:rabbinic_faith.religious_head ?= global_var:kehillah_sanhedrin_seat.holder
+}
+scripted_trigger kehillah_gsd_first_trigger = {
+	global_var:kehillah_sanhedrin_seat.holder ?= { NOT = { primary_title ?= title:d_kehillah_historical_sanhedrin_tiberias } }
+}
+scripted_trigger kehillah_gsd_land_trigger = {
+	global_var:kehillah_sanhedrin_seat.holder ?= { is_landed = yes }
+}
+scripted_trigger kehillah_gsd_quarter_trigger = {
+	global_var:kehillah_sanhedrin_seat.holder ?= { has_government = kehillah_landed_government exists = domicile }
+}
+scripted_trigger kehillah_gsd_heir_trigger = {
+	exists = global_var:kehillah_sanhedrin_seat.current_heir
+	title:d_kehillah_historical_sanhedrin_tiberias.current_heir ?= global_var:kehillah_sanhedrin_seat.current_heir
+}
+scripted_trigger kehillah_gsd_vacant_trigger = {
+	NOT = { exists = title:d_kehillah_historical_sanhedrin_tiberias.holder }
+}
+scripted_trigger kehillah_gsd_nohead_trigger = {
+	NOT = { faith:rabbinic_faith.religious_head_title ?= title:d_kehillah_historical_sanhedrin_tiberias }
+}
+
+kehillah_great_sanhedrin_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_endgame_debug.12
+		trigger_event = { id = kehillah_great_sanhedrin_debug.2 days = 10 }
+	}
+}
+
+kehillah_great_sanhedrin_debug.2 = {
+	type = character_event
+	title = kehillah_gsd_t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_global_variable = kehillah_sanhedrin_seat exists = global_var:kehillah_sanhedrin_seat.holder }
+				desc = kehillah_gsd_sits
+			}
+			desc = kehillah_gsd_none
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					kehillah_gsd_held_trigger = yes
+				}
+				desc = kehillah_gsd_held_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+				}
+				desc = kehillah_gsd_held_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					kehillah_gsd_head_trigger = yes
+				}
+				desc = kehillah_gsd_head_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+				}
+				desc = kehillah_gsd_head_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					kehillah_gsd_first_trigger = yes
+				}
+				desc = kehillah_gsd_first_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+				}
+				desc = kehillah_gsd_first_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					kehillah_gsd_land_trigger = yes
+				}
+				desc = kehillah_gsd_land_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+				}
+				desc = kehillah_gsd_land_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					global_var:kehillah_sanhedrin_seat.holder ?= { primary_title ?= { is_kehillah_title_trigger = yes } }
+					kehillah_gsd_quarter_trigger = yes
+				}
+				desc = kehillah_gsd_quarter_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					global_var:kehillah_sanhedrin_seat.holder ?= { primary_title ?= { is_kehillah_title_trigger = yes } }
+				}
+				desc = kehillah_gsd_quarter_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+					kehillah_gsd_heir_trigger = yes
+				}
+				desc = kehillah_gsd_heir_good
+			}
+			triggered_desc = {
+				trigger = {
+					has_global_variable = kehillah_sanhedrin_seat
+				}
+				desc = kehillah_gsd_heir_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_sanhedrin_seat }
+					kehillah_gsd_vacant_trigger = yes
+				}
+				desc = kehillah_gsd_vacant_good
+			}
+			triggered_desc = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_sanhedrin_seat }
+				}
+				desc = kehillah_gsd_vacant_bad
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_sanhedrin_seat }
+					kehillah_gsd_nohead_trigger = yes
+				}
+				desc = kehillah_gsd_nohead_good
+			}
+			triggered_desc = {
+				trigger = {
+					NOT = { has_global_variable = kehillah_sanhedrin_seat }
+				}
+				desc = kehillah_gsd_nohead_bad
+			}
+		}
+	}
+	theme = faith
+	left_portrait = {
+		trigger = { exists = scope:kehillah_gsd_nasi }
+		character = scope:kehillah_gsd_nasi
+	}
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_seat exists = global_var:kehillah_sanhedrin_seat.holder }
+			global_var:kehillah_sanhedrin_seat.holder = { save_scope_as = kehillah_gsd_nasi }
+			scope:kehillah_gsd_nasi.primary_title ?= { save_scope_as = kehillah_gsd_first }
+			global_var:kehillah_sanhedrin_seat = { save_scope_as = kehillah_gsd_seat }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+			}
+			if = { limit = { kehillah_gsd_held_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS held" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL held" }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+			}
+			if = { limit = { kehillah_gsd_head_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS head" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL head" }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+			}
+			if = { limit = { kehillah_gsd_first_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS first" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL first" }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+			}
+			if = { limit = { kehillah_gsd_land_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS land" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL land" }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+				global_var:kehillah_sanhedrin_seat.holder ?= { primary_title ?= { is_kehillah_title_trigger = yes } }
+			}
+			if = { limit = { kehillah_gsd_quarter_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS quarter" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL quarter" }
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+			}
+			if = { limit = { kehillah_gsd_heir_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS heir" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL heir" }
+		}
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_sanhedrin_seat }
+			}
+			if = { limit = { kehillah_gsd_vacant_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS vacant" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL vacant" }
+		}
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_sanhedrin_seat }
+			}
+			if = { limit = { kehillah_gsd_nohead_trigger = yes } debug_log = "GREAT_SANHEDRIN: PASS nohead" }
+			else = { debug_log = "GREAT_SANHEDRIN: FAIL nohead" }
+		}
+		debug_log_scopes = yes
+	}
+	option = { name = kehillah_gsd_ok }
+}
+
+kehillah_great_sanhedrin_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_seat exists = global_var:kehillah_sanhedrin_seat.holder }
+			debug_log = "GREAT_SANHEDRIN: the Nasi dies"
+			global_var:kehillah_sanhedrin_seat.holder = { death = natural }
+		}
+		else = { trigger_event = kehillah_great_sanhedrin_debug.2 }
+	}
+}
+
+kehillah_great_sanhedrin_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_seat }
+			random_ruler = {
+				limit = {
+					is_ai = yes
+					is_landed = yes
+					is_independent_ruler = yes
+					primary_title.tier >= tier_duchy
+					NOT = { religion = religion:judaism_religion }
+				}
+				save_scope_as = kehillah_gsd_taker
+			}
+			create_title_and_vassal_change = {
+				type = conquest
+				save_scope_as = kehillah_gsd_change
+			}
+			global_var:kehillah_sanhedrin_seat = {
+				change_title_holder = {
+					holder = scope:kehillah_gsd_taker
+					change = scope:kehillah_gsd_change
+				}
+			}
+			resolve_title_and_vassal_change = scope:kehillah_gsd_change
+		}
+		trigger_event = { id = kehillah_great_sanhedrin_debug.2 days = 3 }
+	}
+}
+
+kehillah_great_sanhedrin_debug.5 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_is_sanhedrin_head_trigger = yes
+				primary_title ?= { is_kehillah_title_trigger = yes }
+			}
+			primary_title = { save_scope_as = kehillah_gsd_old }
+			scope:kehillah_gsd_old = { set_title_name = kehillah_sanhedrin_of_jerusalem }
+			faith:rabbinic_faith = { set_religious_head_title = scope:kehillah_gsd_old }
+			set_global_variable = { name = kehillah_sanhedrin_title value = scope:kehillah_gsd_old }
+			kehillah_sanhedrin_vacate_office_effect = yes
+			debug_log = "GREAT_SANHEDRIN: put back as in an older save"
+			trigger_event = { id = kehillah_great_sanhedrin_debug.105 days = 2 }
+		}
+		else = { trigger_event = kehillah_great_sanhedrin_debug.2 }
+	}
+}
+# Not for the console.
+kehillah_great_sanhedrin_debug.105 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_sanhedrin_refresh_seats_effect = yes
+		trigger_event = { id = kehillah_great_sanhedrin_debug.2 days = 1 }
+	}
+}

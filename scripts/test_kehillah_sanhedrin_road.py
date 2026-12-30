@@ -145,6 +145,37 @@ class RoadToTheSanhedrin(unittest.TestCase):
         self.assertIn('kehillah_rd_arrive_effect = yes', college)
         self.assertIn('kehillah_fd_call_college_effect = yes', college)
 
+    def test_the_nasi_holds_the_office_of_the_patriarchs(self):
+        office = 'title:d_kehillah_historical_sanhedrin_tiberias'
+        take, vacate = block(COURT, 'kehillah_sanhedrin_take_office_effect'), block(COURT, 'kehillah_sanhedrin_vacate_office_effect')
+        self.assertIn(office, take)
+        # One title, with one name: nothing else is named or made for the court.
+        self.assertNotIn('kehillah_sanhedrin_of_', COURT)
+        self.assertEqual(take.count('set_global_variable = { name = kehillah_sanhedrin_title value = ' + office), 2)
+        # An older save's ruling stays on the title that carries it; the faith is never without a head on the way.
+        self.assertIn('NOT = { has_variable = kehillah_hc_open }', take)
+        self.assertLess(take.index('set_religious_head_title'), take.index('reset_title_name'))
+        lapse = block(COURT, 'kehillah_sanhedrin_lapse_effect')
+        self.assertLess(lapse.index('remove_religious_head_title'), lapse.index('destroy_title'))
+        self.assertNotIn('create_dynamic_title', block(COURT, 'kehillah_sanhedrin_restore_effect'))
+        for name in ('kehillah_sanhedrin_install_nasi_effect', 'kehillah_sanhedrin_remember_liege_effect'):
+            self.assertIn('kehillah_sanhedrin_take_office_effect = yes', block(COURT, name))
+        self.assertIn('kehillah_sanhedrin_vacate_office_effect = yes', block(COURT, 'kehillah_sanhedrin_lapse_effect'))
+        # The mark first: the law is only for titles that have it. His community stays his first title.
+        self.assertLess(take.index('set_variable = kehillah_sanhedrin_seat_title'), take.index('add_title_law'))
+        self.assertLess(take.index('resolve_title_and_vassal_change'), take.index('set_primary_title_to'))
+        self.assertIn('destroy_title', vacate)
+
+    def test_every_patriarch_held_it(self):
+        town = block(source('history/titles/kehillah_v51_bookmark_titles.txt'), 'd_kehillah_tiberias')
+        for who in range(9000919, 9000926):
+            self.assertIn(f'holder = {who} ', town)
+        history = block(source('history/titles/kehillah_historical_office_titles.txt'), 'd_kehillah_historical_sanhedrin_tiberias')
+        for who in ('hillel', 'shimon_i', 'gamliel_i', 'shimon_ii'):
+            self.assertIn(f'holder = kehillah_hillelite_{who} ', history)
+        for who in (9000915, 9000917, 9000405, *range(9000918, 9000926)):
+            self.assertIn(f'holder = {who} ', history)
+
     def test_the_petition_waits_for_the_road_and_counts_the_favor(self):
         petition = block(DECISIONS, 'kehillah_petition_for_land_decision')
         shown = petition[petition.index('is_shown'):petition.index('is_valid')]
