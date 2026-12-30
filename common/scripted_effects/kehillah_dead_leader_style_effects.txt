@@ -24,11 +24,13 @@
 # of leader for that title (kehillah_on_title_gain), which is how
 # runtime-founded communities are covered.
 #
-# Gaon Ravina (Sura) never needed this: kehillah_historical_gaon_sura_male
-# keys on the TITLE (titles = { d_kehillah_sura }), and a dead character's
-# Causing Title is still his primary title, like vanilla's dead Caliph.
-# The new titles-keyed kehillah_dead_parnas_titled entry uses the same
-# route as a safety net for every authored title.
+# A dead character's Causing Title is still his primary title, like
+# vanilla's dead Caliph. The titles-keyed kehillah_dead_parnas_titled entry
+# uses that as a safety net for every authored title.
+#
+# Sura (2026-12-30): its past leaders at game start were Geonim and are
+# flagged once (kehillah_flag_all_dead_past_leaders_effect). One who dies
+# during play was Gaon only if Sura's seat was filled when he left it.
 #
 # Higher runtime offices (Nagid, Nasi, Rabbenu) are copied only if the
 # living flag is still visible on the dead character. If a dead Nagid
@@ -41,6 +43,17 @@ kehillah_flag_dead_past_leaders_effect = {
 	holder ?= { kehillah_flag_dead_consorts_effect = yes }
 	every_past_holder = {
 		limit = { is_alive = no }
+		# Sura: asked once, before kehillah_leader_flag marks him as seen, so
+		# that a later Gaon does not make Geonim of the Ravs before him.
+		if = {
+			limit = {
+				scope:kehillah_dead_style_title = title:d_kehillah_sura
+				scope:kehillah_dead_style_title = { has_variable = kehillah_yeshiva_geonic }
+				has_trait = kehillah_rabbi_trait
+				NOT = { has_dead_character_flag = kehillah_leader_flag }
+			}
+			add_dead_character_flag = { flag = kehillah_gaon_flag years = 1000 }
+		}
 		add_dead_character_flag = { flag = kehillah_leader_flag years = 1000 }
 		kehillah_flag_dead_consorts_effect = yes
 		if = {
@@ -56,7 +69,7 @@ kehillah_flag_dead_past_leaders_effect = {
 			add_dead_character_flag = { flag = kehillah_regional_nasi_flag years = 1000 }
 		}
 		# The Babylonian offices: the Gaonate itself, and a rabbi at the
-		# head of Sura, Pumbedita or Kairouan (as the living rule in
+		# head of Pumbedita or Kairouan (as the living rule in
 		# kehillah_update_leader_flavor_effect).
 		if = {
 			limit = {
@@ -65,7 +78,6 @@ kehillah_flag_dead_past_leaders_effect = {
 					AND = {
 						has_trait = kehillah_rabbi_trait
 						OR = {
-							scope:kehillah_dead_style_title = title:d_kehillah_sura
 							scope:kehillah_dead_style_title = title:d_kehillah_kairouan
 							scope:kehillah_dead_style_title = title:d_kehillah_pumbedita_academy
 							scope:kehillah_dead_style_title = title:d_kehillah_sura_academy
@@ -195,7 +207,19 @@ kehillah_flag_all_dead_past_leaders_effect = {
 	title:d_kehillah_seville = { kehillah_flag_dead_past_leaders_effect = yes }
 	title:d_kehillah_sijilmasa = { kehillah_flag_dead_past_leaders_effect = yes }
 	title:d_kehillah_speyer = { kehillah_flag_dead_past_leaders_effect = yes }
-	title:d_kehillah_sura = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_sura = {
+		kehillah_flag_dead_past_leaders_effect = yes
+		# Its historical Geonim. Netanel (9000223), the invented leader of
+		# 1066, is a past holder in 1178 and was never Gaon.
+		every_past_holder = {
+			limit = {
+				is_alive = no
+				has_trait = kehillah_rabbi_trait
+				NOT = { this = character:9000223 }
+			}
+			add_dead_character_flag = { flag = kehillah_gaon_flag years = 1000 }
+		}
+	}
 	title:d_kehillah_talavera_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
 	title:d_kehillah_tarragona = { kehillah_flag_dead_past_leaders_effect = yes }
 	title:d_kehillah_thebes = { kehillah_flag_dead_past_leaders_effect = yes }

@@ -26,7 +26,7 @@ Two new characters deliberately serve more than one roster:
 - `9000601` is both Hezekiah I the exilarch and Hezekiah Gaon of Pumbedita.
 - `9000575` is Mar Zutra III in both the exilarchal tradition and the early Palestinian list.
 
-The representative 1066 Sura scholar `9000223` remains distinct from the historical Sherira Gaon `9000859`. The contested Pumbedita name Rav Bosai/Bostanai `9000818` remains distinct from exilarch Bostanai `9000580`; the source does not justify collapsing them.
+The representative 1066 Sura scholar `9000223` (Netanel; named Sherira until 2026-12-30) remains distinct from the historical Sherira Gaon `9000859`. The contested Pumbedita name Rav Bosai/Bostanai `9000818` remains distinct from exilarch Bostanai `9000580`; the source does not justify collapsing them.
 
 Every one of the 244 staged IDs is assigned in the office-title map or explicitly listed under `not_title_history`. The David-to-Jehoiachin royal ancestors are in the latter group: they are genealogy, not retrospective Exilarch holders. Cross-office figures reuse one ID, so Hezekiah I appears in both the Exilarchate and Pumbedita sequences and Mar Zutra III appears only in the contested Palestinian sequence rather than being asserted as an acting Babylonian holder.
 

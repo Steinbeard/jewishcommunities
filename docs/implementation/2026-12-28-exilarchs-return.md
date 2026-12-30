@@ -60,7 +60,7 @@ A favor he owes makes it a certain yes. A refusal closes the petition for five y
 Lint first. Then play David ben Chizkiyahu, 1066, on a save you can throw away. Console: `event kehillah_return_debug.<n>`.
 
 1. **The supper.** Start the game. Five portraits; the caliph's sentence is there; three options; the first opens the travel planner.
-2. **Memories.** Wait four days. Run `.12` and read `KEHILLAH_RETURN` in `debug.log`. Hover the opinions of Ezra of Baghdad, Natan of Pumbedita, Sherira of Sura and the caliph towards David. Start again: they should differ between games.
+2. **Memories.** Wait four days. Run `.12` and read `KEHILLAH_RETURN` in `debug.log`. Hover the opinions of Ezra of Baghdad, Natan of Pumbedita, Netanel of Sura (Sherira until 2026-12-30) and the caliph towards David. Start again: they should differ between games.
 3. **Arrival.** Run `.1` to `.5`, each from the same save. The leader's words must fit; the first option opens *Ask for the Community*, the second *press your claim*. Twenty days later the letters come and must fit too.
 4. **The seat, asked for.** After `.1`, sway or give gifts until the window says he will accept. Offer a post. A day after his answer he steps down, and about five days later he has the post. He must still live in the community, and the chest and the residents must still be there.
 5. **The seat, refused.** After `.2`, ask although he will refuse. A message; about twenty days later *A Letter Against Me*, if he is ambitious, arrogant, deceitful, vengeful or paranoid, or believed the charges.

@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**The leader of Sura in 1066 is Rav Netanel, not Gaon Sherira, 2026-12-30, Daniel's request. Not played.** He is invented, and his old name read as the real Sherira Gaon of Pumbedita. Sura's leaders in 1066 and 1178 are now styled Rav until the vacant seat is filled; Sura's historical Geonim, and any later Gaon, keep the style after death. The name needs a new game. Look at: Sura's leader in 1066 and 1178 (Rav), Amram in 867 (Gaon), and Sura's past leaders in the title history (Gaon).
+
 **No "Completed" messages when a new leader's Quarter is rebuilt, 2026-12-30, Daniel's report. No xTiger problems beyond a known false positive, not played.** Taking over a community put up one message for every building the script restored. Buildings added by script (seeded, mended or rebuilt) are now silent; what you build yourself is still announced. This needed a copy of vanilla's `common/on_action/domicile_on_actions.txt`, because an on_action takes only one effect block.
 
 **Winning a seat: two windows, not seven, 2026-12-30, Daniel's request. Not played.** Who wins a seat by a dispute, or is given it by its leader, meets his officers in *The Seat Is Mine* and then has his first Shabbat; the repeated announcements are gone. For David at Baghdad the Shabbat also brings up his father's office. [What went where, and what to look at](docs/implementation/2026-12-30-winning-a-seat-fewer-windows.md).
