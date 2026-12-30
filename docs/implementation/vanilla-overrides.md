@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (39)
+## Whole files (40)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -25,6 +25,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/lifestyle_perks/00_stewardship_1_wealth_tree_perks.txt` | 45 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_stewardship_2_domain_tree_perks.txt` | 45 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_stewardship_3_duty_tree_perks.txt` | 38 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/on_action/domicile_on_actions.txt` | 3 | - |
 | `common/struggle/struggles/iberian_struggle_script.txt` | 19 | `kehillah_build_iberian_struggle_override.py` |
 | `common/succession_election/00_pam_clerical_elective.txt` | 1 | - |
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 36 | - |
@@ -50,7 +51,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (192)
+## Single definitions (193)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -119,6 +120,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_triggers/kehillah_marriage_interfaith_override.txt` | `common/scripted_triggers/00_marriage_triggers.txt` | `can_marry_character_trigger`, `marriage_interaction_valid_target_trigger` | - |
 | `common/scripted_triggers/kehillah_mass_conversion_override.txt` | `common/scripted_triggers/pam_scripted_triggers.txt` | `pam_mass_rite_conversion_requirements_trigger` | - |
 | `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger`, `portrait_wear_armor_trigger`, `portrait_religious_head_ruler_trigger`, `portrait_religious_head_no_poverty_trigger` | - |
+| `common/scripted_triggers/kehillah_trade_goods_events_override.txt` | `common/scripted_triggers/gdp_merchant_triggers.txt` | `gdp_tgf_eligible_trigger` | - |
 | `common/scripted_triggers/zz_kehillah_passive_rite_learning_override.txt` | `common/scripted_triggers/passive_rite_learning_triggers.txt` | `passive_rite_learning_doctrine_is_learnable_trigger` | - |
 | `common/traits/kehillah_cleric_trait_override.txt` | `common/traits/00_traits.txt` | `cleric` | - |
 | `events/activities/feast_activity/kehillah_feast_opening_events.txt` | `events/activities/feast_activity/feast_events.txt` | `feast.2001` | `kehillah_build_kosher_overrides.py` |

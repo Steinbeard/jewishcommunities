@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**No "Completed" messages when a new leader's Quarter is rebuilt, 2026-12-30, Daniel's report. No xTiger problems beyond a known false positive, not played.** Taking over a community put up one message for every building the script restored. Buildings added by script (seeded, mended or rebuilt) are now silent; what you build yourself is still announced. This needed a copy of vanilla's `common/on_action/domicile_on_actions.txt`, because an on_action takes only one effect block.
+
 **Winning a seat: two windows, not seven, 2026-12-30, Daniel's request. Not played.** Who wins a seat by a dispute, or is given it by its leader, meets his officers in *The Seat Is Mine* and then has his first Shabbat; the repeated announcements are gone. For David at Baghdad the Shabbat also brings up his father's office. [What went where, and what to look at](docs/implementation/2026-12-30-winning-a-seat-fewer-windows.md).
 
 **A book's court topics where you look at your books, 2026-12-29, Daniel's request. No new xTiger reports, not played. In master since 2026-12-29.** The Learning window's Books tab and "Your study" in the Ledger's card now say what a book is "Cited at court on", each topic with its tooltip; books written in play have the line too, and a book no court cites has none. Open: a new book of law or responsa is cited on a whole order of the Mishnah besides its own topics, which the spec did not intend. [Note](docs/implementation/2026-12-29-court-topics-on-books.md).
