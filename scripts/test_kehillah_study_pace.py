@@ -31,6 +31,12 @@ class StudyPace(unittest.TestCase):
         self.assertIn(f"max = {pace.TOP_LEARNING}\t", values)
         self.assertIn(f"multiply = {pace.DEPTH_DAYS}\t", values)
 
+    def test_a_missing_modifier_is_put_back(self):
+        move = read("common/scripted_effects/kehillah_study_pace_effects.txt").split("kehillah_study_pace_move_effect = {", 1)[1]
+        self.assertRegex(move, r"\n\tkehillah_study_pace_\$KIND\$_on_effect = yes\n}")
+        effects = pace.effects()
+        self.assertEqual(effects.count("add_scheme_modifier"), effects.count("NOT = { has_scheme_modifier"))
+
     def test_nothing_gives_a_course_flat_days(self):
         for path in list((ROOT / "events").glob("kehillah_*.txt")) + list((ROOT / "common").rglob("kehillah_*.txt")):
             text = re.sub(r"#.*", "", path.read_text(encoding="utf-8-sig"))

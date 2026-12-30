@@ -52,3 +52,17 @@ Restart first. With a course under way:
    bar fill, does the hover show the book's card.
 3. A long passage with a new depth and a first in the rite: the text scrolls if it is longer than the window.
 4. The four milestones: the figures at full height, and for a finished book the manuscript at the right edge.
+
+## One window at a time (2026-12-29, Daniel; not played)
+
+A finished book that teaches a way of reading used to open "A Way of Reading" in the same moment as the result
+window, and the choice of the next book then opened on top of it. Now the result window asks it: the text gains a
+paragraph, and its options are the answers (take the reading, take it with a tenet that favours it, or decline).
+Each answer leads to what to read next, where going home, another book and stopping are offered as before.
+
+"A Scholar's Life" and a teacher's lesson wait for the result window and open one after the other, before the next
+book. All of this is `kehillah_study_result_follow_effect`. A book read outside a course (one sitting on a visit) has
+no result window and keeps the separate events.
+
+To look at: a first reading of a book such as *Hovot ha-Levavot* by someone who does not know Devotion; the same
+with a teacher; and on a yeshiva visit, that the window after the answer still offers going home.

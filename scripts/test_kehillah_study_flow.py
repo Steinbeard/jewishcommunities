@@ -67,14 +67,42 @@ class FlowTests(unittest.TestCase):
                            ("is_ai", "=", "no") in dict((a, c) for a, _, c in v)["trigger"])
         player_close = next(v for k, _, v in result if k == "option" and
                             ("name", "=", "KEHILLAH_STUDY_RESULT_CLOSE") in v)
-        self.assertIn("kehillah_study_guidance.0001", repr(player_next))
+        self.assertIn("kehillah_study_result_next_effect", repr(player_next))
         self.assertNotIn("trigger_event", repr(player_close))
         self.assertIn("kehillah_study_close_result_course_effect", repr(player_close))
         # 2026-12-22: on a book visit, closing the book gives way to the shelves.
         self.assertIn(("kehillah_on_book_visit_trigger", "=", "no"), dict((a, c) for a, _, c in player_close)["trigger"])
         shelves = next(v for k, _, v in result if k == "option" and
                        ("name", "=", "kehillah_study_torah.0001.other_book") in v)
-        self.assertIn("kehillah_learn_torah_journey.0001", repr(shelves))
+        self.assertIn("('name', '=', 'kehillah_study_result_then'), ('value', '=', '2')", repr(shelves))
+
+    def test_one_window_at_a_time_at_the_end_of_a_course(self):
+        # 2026-12-29: a book's reading was an event of its own on top of the completion event.
+        scheme = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")
+        self.assertLess(scheme.index("set_variable = kehillah_study_result_open"),
+                        scheme.index("kehillah_study_torah_resolve_current_work_effect = yes"))
+        self.assertLess(scheme.index("kehillah_study_torah_resolve_current_work_effect = yes"),
+                        scheme.index("remove_variable = kehillah_study_result_open"))
+        for rel in ("mastery_methods", "library", "open_book_generated", "library_journey", "mastery_methods_generated"):
+            text = re.sub(r"\s+", " ", read(f"common/scripted_effects/kehillah_{rel}_effects.txt"))
+            fired = len(re.findall(r"trigger_event = (?:\{ id = )?kehillah_reading_read\.000", text))
+            held = len(re.findall(r"has_variable = kehillah_study_result_open \} set_variable = kehillah_study_\w+_in_result \} "
+                                  r"else = \{ (?:hidden_effect = \{ )?trigger_event = (?:\{ id = )?kehillah_reading_read\.000", text))
+            self.assertEqual((fired, held), (1, 1), rel)
+        result = tree("events/kehillah_study_torah_events.txt")["kehillah_study_torah.0001"]
+        offers = 0
+        for option in (dict((a, c) for a, _, c in v) for k, _, v in result if k == "option"):
+            asked = dict((a, c) for a, _, c in option["trigger"]).get("kehillah_study_reading_offered_trigger")
+            if asked == "yes":
+                offers += 1
+                self.assertEqual(option["kehillah_study_result_next_effect"], "yes")
+            elif ("is_ai", "=", "no") in option["trigger"]:
+                self.assertEqual(asked, "no", option["name"])
+        self.assertGreater(offers, 3)
+        follow = read("common/scripted_effects/kehillah_study_result_effects.txt").split("kehillah_study_result_follow_effect = {", 1)[1]
+        order = [follow.index("trigger_event = " + e) for e in ("kehillah_reading_read.0002", "kehillah_reading_read.0003",
+                                                               "kehillah_study_guidance.0001")]
+        self.assertEqual(order, sorted(order))
 
     def test_real_completion_prefers_authored_passages(self):
         event = tree("events/kehillah_study_torah_events.txt")["kehillah_study_torah.0001"]

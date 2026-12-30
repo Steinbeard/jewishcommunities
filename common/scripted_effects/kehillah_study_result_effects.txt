@@ -111,3 +111,80 @@ kehillah_study_result_acknowledge_effect = {
 		kehillah_study_torah_rewards_tt_effect = yes
 	}
 }
+
+# ---- 2026-12-29 (Daniel): one window at a time at the end of a course ----
+# The reading a book teaches is asked in the completion event itself (kehillah_study_torah.0001).
+# A scholar's life (kehillah_reading_read.0002) and a teacher's lesson (.0003) come after it, one
+# after the other, and only then what to read next. Reader scope throughout.
+#   kehillah_study_result_open        the course is being closed; offers are kept, not fired
+#   kehillah_study_reading_in_result  the book offers a reading (var:kehillah_read_offer)
+#   kehillah_study_scholar_in_result, kehillah_study_teacher_in_result  the two that wait
+#   kehillah_study_result_then        what follows them: 1 the next book, 2 the host's shelves
+kehillah_study_result_forget_offers_effect = {
+	remove_variable = kehillah_study_result_open
+	remove_variable = kehillah_study_reading_in_result
+	remove_variable = kehillah_study_scholar_in_result
+	remove_variable = kehillah_study_teacher_in_result
+	remove_variable = kehillah_study_result_then
+}
+
+kehillah_study_result_next_effect = {
+	hidden_effect = {
+		set_variable = { name = kehillah_study_result_then value = 1 }
+		kehillah_study_result_follow_effect = yes
+	}
+}
+
+# From an option of the completion event, and again as each waiting event closes.
+kehillah_study_result_follow_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_study_scholar_in_result
+			NOT = { has_trait = lifestyle_scholar }
+			NOT = { has_trait = kehillah_rabbi_trait }
+		}
+		remove_variable = kehillah_study_scholar_in_result
+		trigger_event = kehillah_reading_read.0002
+	}
+	else_if = {
+		limit = {
+			has_variable = kehillah_study_teacher_in_result
+			has_variable = kehillah_teach_offer
+			exists = var:kehillah_teach_teacher
+		}
+		remove_variable = kehillah_study_teacher_in_result
+		trigger_event = kehillah_reading_read.0003
+	}
+	else_if = {
+		limit = { var:kehillah_study_result_then ?= 2 }
+		kehillah_study_result_forget_offers_effect = yes
+		trigger_event = kehillah_learn_torah_journey.0001
+	}
+	else_if = {
+		limit = {
+			var:kehillah_study_result_then ?= 1
+			exists = scope:scheme
+			has_variable = kehillah_study_current_work_id
+		}
+		kehillah_study_result_forget_offers_effect = yes
+		if = {
+			limit = { kehillah_visit_teacher_sets_book_trigger = yes }
+			trigger_event = kehillah_learn_torah_journey.0031
+		}
+		else = { trigger_event = kehillah_study_guidance.0001 }
+	}
+	else = { kehillah_study_result_forget_offers_effect = yes }
+}
+
+# The reading the finished book offers, taken; and with it a tenet that favours it.
+kehillah_study_take_reading_effect = {
+	kehillah_reading_know_by_id_effect = { ID = var:kehillah_read_offer }
+	kehillah_reading_note_source_effect = { ID = var:kehillah_read_offer KIND = book SOURCE = var:kehillah_read_offer_work }
+	custom_tooltip = kehillah_reading_read_learn_tt
+}
+kehillah_study_take_reading_tenet_effect = {
+	kehillah_study_take_reading_effect = yes
+	if = { limit = { NOT = { knows_tenet = $TENET$ } } add_known_tenet = $TENET$ }
+	kehillah_minds_adopt_tenet_effect = { TENET = tenet:$TENET$ }
+	custom_tooltip = kehillah_reading_read_favour_tt
+}

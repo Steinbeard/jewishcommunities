@@ -101,7 +101,8 @@ class StudyAgents(unittest.TestCase):
         sch = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")
         self.assertIn("trigger_event = kehillah_study_torah.0001", sch)
         self.assertNotIn("trigger_event = kehillah_learn_torah_journey.0031", sch)
-        result = read("events/kehillah_study_torah_events.txt").split("kehillah_study_torah.0002 = {")[0]
+        # 2026-12-29: what follows the completion event (kehillah_study_result_follow_effect).
+        result = read("common/scripted_effects/kehillah_study_result_effects.txt")
         self.assertIn("kehillah_visit_teacher_sets_book_trigger = yes", result)
         self.assertIn("trigger_event = kehillah_learn_torah_journey.0031", result)
         self.assertIn("trigger_event = kehillah_study_guidance.0001", result)

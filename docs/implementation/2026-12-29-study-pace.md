@@ -40,7 +40,10 @@ puts the right ones on: when a course starts, then with the kept chance
 - **Events, letters and visit moments** move a course by the same share as before (their old days out of 160),
   not by flat days. `var:kehillah_study_credit` on the scheme adds them up, so together they cannot finish a book
   in under 21 days. When nothing is left to give, the option says so.
-- A course running in an old save takes the new length at its next daily or monthly check.
+- A course running in an old save takes the new length at its next daily or monthly check. A modifier that is
+  missing is put back at the same check.
+- **A game that is open when these files change needs a restart.** Seen 2026-12-29: it took the new base (180) but
+  not the "Learning" line, so a reader with 21 Learning was told five months.
 
 Writing a book is not changed. Computer readers follow the same curve, so they finish more books than before.
 

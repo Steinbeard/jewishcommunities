@@ -68,10 +68,12 @@ def effects():
         var = f"var:kehillah_pace_{kind}"
         real = [n for n, days in steps.items() if days]
         out.append(f"kehillah_study_pace_{kind}_off_effect = {{\n")
-        out.append(chain([(f"{var} = {n}", f"remove_scheme_modifier = kehillah_study_pace_{kind}_{n}") for n in real]))
+        out.append(chain([(f"{var} = {n}", f"if = {{ limit = {{ has_scheme_modifier = kehillah_study_pace_{kind}_{n} }} "
+                                           f"remove_scheme_modifier = kehillah_study_pace_{kind}_{n} }}") for n in real]))
         out.append("}\n")
         out.append(f"kehillah_study_pace_{kind}_on_effect = {{\n")
-        out.append(chain([(f"{var} = {n}", f"add_scheme_modifier = {{ type = kehillah_study_pace_{kind}_{n} }}") for n in real]))
+        out.append(chain([(f"{var} = {n}", f"if = {{ limit = {{ NOT = {{ has_scheme_modifier = kehillah_study_pace_{kind}_{n} }} }} "
+                                           f"add_scheme_modifier = {{ type = kehillah_study_pace_{kind}_{n} }} }}") for n in real]))
         out.append("}\n")
     return "".join(out)
 

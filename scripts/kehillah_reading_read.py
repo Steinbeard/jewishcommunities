@@ -18,6 +18,10 @@ is not yet open to him: the one he has gone deepest in across the core texts
 (kehillah_reading_strength_<m>). Same options as the Read event. One offer every few years
 (kehillah_teach_offer_cd).
 
+2026-12-29 (Daniel): at the end of a course the first of these is asked in the completion event
+(kehillah_study_torah.0001, whose options are written here between its GENERATED marks), and the
+other two follow it one at a time (kehillah_study_result_effects.txt).
+
 Generated into events/kehillah_reading_read_generated_events.txt; its effects, triggers,
 custom loc and loc go into the mastery-methods generated files with the rest.
 """
@@ -27,6 +31,9 @@ from kehillah_reading_traditions import FAVOURED_BY
 
 EVENTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "events", "kehillah_reading_read_generated_events.txt")
+RESULT = os.path.join(os.path.dirname(EVENTS), "kehillah_study_torah_events.txt")
+BEGIN = "\t# BEGIN GENERATED (scripts/kehillah_reading_read.py)\n"
+END = "\t# END GENERATED\n"
 
 
 def tenets_in_order():
@@ -131,7 +138,11 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
                 "\t\t\t\tlimit = { is_ai = no }",
                 "\t\t\t\tset_variable = { name = kehillah_teach_offer value = var:kehillah_teach_pick }",
                 "\t\t\t\tset_variable = { name = kehillah_teach_teacher value = scope:kehillah_teach_rebbe }",
-                "\t\t\t\ttrigger_event = { id = kehillah_reading_read.0003 days = 1 }",
+                "\t\t\t\tif = {",
+                "\t\t\t\t\tlimit = { has_variable = kehillah_study_result_open }",
+                "\t\t\t\t\tset_variable = kehillah_study_teacher_in_result",
+                "\t\t\t\t}",
+                "\t\t\t\telse = { trigger_event = { id = kehillah_reading_read.0003 days = 1 } }",
                 "\t\t\t}",
                 "\t\t\telse = {",
                 "\t\t\t\trandom = { chance = kehillah_read_ai_persuaded_chance kehillah_reading_know_by_id_effect = { ID = var:kehillah_teach_pick } }",
@@ -197,7 +208,8 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
            "\tleft_portrait = { character = root animation = thinking }",
            "\ttrigger = { NOT = { has_trait = lifestyle_scholar } NOT = { has_trait = kehillah_rabbi_trait } }",
            "\toption = { name = kehillah_reading_read.0002.a add_trait = lifestyle_scholar }",
-           "\toption = { name = kehillah_reading_read.0002.b }", "}", "",
+           "\toption = { name = kehillah_reading_read.0002.b }", "",
+           "\tafter = { kehillah_study_result_follow_effect = yes }", "}", "",
            "# Stage 4 (H): a course finished under his rebbe. Set by kehillah_reading_teacher_offer_effect:",
            "# var:kehillah_teach_offer (reading id) and var:kehillah_teach_teacher (the rebbe).",
            "kehillah_reading_read.0003 = {", "\ttype = character_event", "\ttitle = kehillah_reading_read.0003.t",
@@ -221,6 +233,40 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
            *tenet_options("kehillah_teach_offer", "teach"),
            "\toption = { name = kehillah_reading_read.0003.b }",
            "\toption = { name = kehillah_reading_read.0003.c }", "",
-           "\tafter = {", "\t\tremove_variable = kehillah_teach_offer", "\t\tremove_variable = kehillah_teach_teacher", "\t}", "}", ""]
+           "\tafter = {", "\t\tremove_variable = kehillah_teach_offer", "\t\tremove_variable = kehillah_teach_teacher",
+           "\t\tkehillah_study_result_follow_effect = yes", "\t}", "}", ""]
     with open(EVENTS, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(ev))
+    write_result_options(ids)
+
+
+def write_result_options(ids):
+    """The answers to the reading a finished book offers, in the completion event."""
+    def option(name, conditions, effect):
+        return (f"\toption = {{\n\t\tname = kehillah_reading_read.0001.{name}\n\t\ttrigger = {{\n"
+                + "".join(f"\t\t\t{c}\n" for c in ["kehillah_study_reading_offered_trigger = yes", *conditions])
+                + "\t\t}\n" + "".join(f"\t\t{e}\n" for e in [*effect, "kehillah_study_result_acknowledge_effect = yes",
+                                                              "kehillah_study_result_next_effect = yes"]) + "\t}\n")
+
+    allowed, opposed = "kehillah_read_offer_opposed_trigger = no", "kehillah_read_offer_opposed_trigger = yes"
+    out = option("a", [allowed], ["kehillah_study_take_reading_effect = yes"])
+    out += option("defy", [opposed], [
+        "custom_tooltip = kehillah_reading_read_learn_tt",
+        "kehillah_reading_defy_by_id_effect = { ID = var:kehillah_read_offer }",
+        "kehillah_reading_note_source_effect = { ID = var:kehillah_read_offer KIND = book SOURCE = var:kehillah_read_offer_work }"])
+    for tenet in tenets_in_order():
+        offered = [f"var:kehillah_read_offer = {ids[m]}" for m, ts in FAVOURED_BY.items() if tenet in ts]
+        offered = offered[0] if len(offered) == 1 else f"OR = {{ {' '.join(offered)} }}"
+        out += option(tenet, [allowed, offered, "is_playable_character = yes",
+                              f"NOT = {{ has_personal_tenet = {tenet} }}",
+                              f"NOT = {{ rite ?= {{ rite_has_tenet = {tenet} }} }}"],
+                      [f"kehillah_study_take_reading_tenet_effect = {{ TENET = {tenet} }}"])
+    out += option("b", [], [])
+    with open(RESULT, encoding="utf-8", newline="") as f:
+        text = f.read()
+    end = "\r\n" if "\r\n" in text else "\n"
+    text = text.replace("\r\n", "\n")
+    head, rest = text.split(BEGIN)
+    text = head + BEGIN + out + END + rest.split(END, 1)[1]
+    with open(RESULT, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("\n", end))
