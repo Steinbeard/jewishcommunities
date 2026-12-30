@@ -119,7 +119,9 @@ non-Hebrew capital culture:
 - **The decision.** The same decision gets AI weight +200 when a non-Hebrew Jew under the doctrine
   rules from a Hebrew-culture capital.
 - **Join the Jewish People** (`common/decisions/kehillah_peoplehood_decisions.txt`). This is for
-  any playable non-Hebrew Jew under the doctrine. It costs 50 piety.
+  any playable non-Hebrew Jew under the doctrine. It costs 50 piety (200 to found a
+  new people), 200 prestige and medium stress. The prestige and stress were added 2026-12-30
+  (Daniel), so that it weighs like Convert to Local Culture.
   - It picks the Jewish people closest to the character's own culture: the same language table
     hybrids use, so German gives Ashkenazi, Castilian Sephardi, Ge'ez Beta Israel and so on.
   - Failing that, it picks the local Jewish culture of their capital, then of where they are.
@@ -160,7 +162,7 @@ After a game update, re-copy each and keep the fenced blocks.
    Peoplehood**, with both parameter lines. Kabarism shows **Open Peoplehood**.
 2. **Join the Jewish People.**
    - Play a Haymanot ruler made Ethiopian. Reseed first if needed.
-   - The decision shows and costs 50 piety.
+   - The decision shows and costs 50 piety and 200 prestige, and its tooltip shows the stress.
    - Taking it makes the ruler Beta Israel, along with their young children.
 3. **Convert to Local Culture.** As a Jewish ruler of a Hebrew culture holding a non-Jewish
    capital, the decision costs three times the prestige, and its tooltip shows the piety loss and
