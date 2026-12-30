@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Communal taxes and study are merged modifiers, 2026-12-30, Daniel's request. One new xTiger report, a false one; not played; needs a restart.** One Communal Taxes modifier replaces the lines for each workplace, and six at most replace those for each book and reading. Skill totals are as before; study experience is now +3% in every lifestyle per level, was +5% in one. The rewards for writing a book come next. [Note, with six things to look at](docs/implementation/2026-12-30-merged-modifiers.md).
+
 **Goods by region and alerts for errands, 2026-12-30, Daniel's request. Not played; needs a restart.** A community's trader offers furs, amber, sugar, incense, spices, silk or gems where the land yields them, else wool, each with its own price and risk. Alerts show where letters and goods have to go and by when, and a message says when time has run out. [Note, with six things to look at](docs/implementation/2026-12-30-goods-and-errand-alerts.md).
 
 **Binyamin of Tudela is alive in 1178, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** He leads a small camp at Tudela, and his *Massa'ot* is still a finished book of 1173. History has him dead by 1175 at the latest; his later years are invented. [Note](docs/implementation/2026-12-13-historical-sefer-authors.md#binyamin-of-tudela-alive-in-1178-2026-12-30).

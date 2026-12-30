@@ -339,26 +339,49 @@ class EmploymentContracts(unittest.TestCase):
                 self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect + script)
             self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', body(budgets, 'kehillah_budget_pay_posts_effect'))
 
-    def test_communal_taxes_are_named_per_workplace_and_net_of_native_gold(self):
-        # 2026-12-08: one or two named lines per workplace, not power-of-two pieces.
+    def test_communal_taxes_are_one_scaled_modifier_naming_each_workplace(self):
+        # 2026-12-30: one modifier for all workplaces, net of officers' native gold.
+        from kehillah_workplace_ui import GROUPS
         values = read('common/script_values/kehillah_employment_values.txt')
-        effect = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')
-        clear = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_clear_income_effect')
-        loc = read('localization/english/kehillah_employment_l_english.yml')
-        self.assertNotIn('kehillah_employment_income_plus_', effect)
-        self.assertIn('remove_character_modifier = kehillah_employment_income_plus_1 ', clear)  # legacy saves
-        kahal = body(values, 'kehillah_employment_tax_kahal_net_value')
-        self.assertIn('kehillah_wp_kahal_gold_value', kahal)
-        self.assertIn('subtract = kehillah_employment_neeman_native_gold_value', kahal)
-        self.assertIn('kehillah_communal_tax_kahal_minus_cents_1', effect)
-        self.assertIn('kehillah_communal_tax_market_plus_gold_1', effect)
-        self.assertIn('kehillah_communal_tax_kahal_plus_cents_99', clear)
-        market_line = next(line for line in loc.splitlines() if line.startswith(' kehillah_communal_tax_market_plus_cents_1:'))
-        self.assertIn("Concept('kehillah_work_income', 'Communal taxes: Market')", market_line)
-        for amount in [-2.34,-.01,0,.01,.24,1.66,12.34]:
-            cents = round(abs(amount)*100)
-            whole, rest = min(cents // 100, gen.TAX_WHOLE_MAX), cents % 100
-            self.assertAlmostEqual(math.copysign(whole + rest/100, amount), amount, places=2)
+        effects = read('common/scripted_effects/kehillah_employment_effects.txt')
+        modifier = body(read('common/modifiers/kehillah_employment_modifiers.txt'), 'kehillah_communal_taxes_modifier')
+        self.assertIn('domicile_monthly_gold_add = 1', modifier)
+        self.assertIn('value = kehillah_communal_taxes_value', modifier)
+        total = body(values, 'kehillah_communal_taxes_value')
+        for key in GROUPS:
+            self.assertEqual(total.count(f'add = {{ value = kehillah_wp_{key}_gold_value '), 1)
+        self.assertEqual(total.count('subtract = { value = kehillah_employment_native_gold_value '), 1)
+        effect = body(effects, 'kehillah_employment_income_effect')
+        self.assertLess(effect.index('kehillah_employment_clear_income_effect'), effect.index('add_character_modifier'))
+        self.assertEqual(effects.count('add_character_modifier = kehillah_communal_tax'), 1)  # never a table modifier
+        # Older saves: the table modifiers come off, once for each leader.
+        legacy = body(effects, 'kehillah_employment_clear_legacy_income_effect')
+        self.assertIn('NOT = { has_variable = kehillah_taxes_merged }', legacy)
+        for old in ['kehillah_employment_income_plus_1', 'kehillah_communal_tax_kahal_minus_cents_1', 'kehillah_communal_tax_kahal_plus_cents_99']:
+            self.assertIn(f'remove_character_modifier = {old} ', legacy)
+
+    def test_study_rewards_are_merged_and_keep_their_skill_totals(self):
+        import re
+        import kehillah_reading_rewards as rewards
+        mods = read('common/modifiers/kehillah_track_reward_modifiers.txt')
+        values = read('common/script_values/kehillah_mastery_methods_generated_values.txt')
+        effects = read('common/scripted_effects/kehillah_mastery_methods_generated_effects.txt')
+        self.assertNotIn('add_character_modifier = kehillah_track_reward_', effects)
+        self.assertNotIn('add_character_modifier = { modifier = kehillah_track_reward_', effects)
+        # A second step gives exactly twice the first, so one scale can carry both.
+        for one, two in rewards.STAT_LEVELS.values():
+            self.assertEqual(one.keys(), two.keys())
+            for k in one:
+                self.assertAlmostEqual(float(two[k]), 2 * float(one[k]))
+        tracks = set(re.findall(r'(?m)^kehillah_track_reward_level_(\w+) = ', values))
+        counted = []
+        for boon in rewards.BOONS:
+            self.assertIn(f'value = kehillah_study_boon_{boon}_value', body(mods, f'kehillah_study_boon_{boon}_modifier'))
+            if boon != 'experience':
+                counted += re.findall(r'add = \{ value = kehillah_track_reward_level_(\w+) ', body(values, f'kehillah_study_boon_{boon}_value'))
+        self.assertEqual(sorted(counted), sorted(tracks))  # every track once
+        xp = re.findall(r'add = \{ value = kehillah_track_reward_xp_(\w+) ', body(values, 'kehillah_study_boon_experience_value'))
+        self.assertEqual(sorted(xp), sorted(tracks))
 
     def test_accounting_conservation_across_insolvency_and_population(self):
         for cash in [0,.001,.1,1,10,100]:
