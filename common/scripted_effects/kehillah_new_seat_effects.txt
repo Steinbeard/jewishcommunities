@@ -40,7 +40,12 @@ kehillah_new_seat_set_out_effect = {
 # Scope: the new leader; scope:cand_new_seat.
 kehillah_new_seat_await_arrival_effect = {
 	if = {
-		limit = { is_ai = no }
+		limit = {
+			is_ai = no
+			# Not twice: kehillah_cand_take_seat_effect comes here a second time for
+			# a claimant who had also stood for the seat (2026-12-30).
+			NOT = { var:kehillah_new_seat_met ?= scope:cand_new_seat }
+		}
 		set_variable = { name = kehillah_new_seat_arriving value = scope:cand_new_seat }
 		trigger_event = { id = kehillah_new_seat.0001 days = 3 }
 	}
@@ -77,6 +82,61 @@ kehillah_new_seat_pick_people_effect = {
 			}
 			order_by = learning
 			save_scope_as = kns_friend
+		}
+	}
+}
+
+# Root: the man who has just won scope:kds_seat (kehillah_dispute.0070). If he
+# is in the town and has two officers he meets them in that same window
+# (scope:kns_council), and the first Shabbat is all that follows. If not, the
+# arrival comes later as for anyone else.
+kehillah_new_seat_meet_at_once_effect = {
+	clear_saved_scope = kns_council
+	scope:kds_seat = { save_scope_as = cand_new_seat }
+	if = {
+		limit = {
+			is_ai = no
+			is_travelling = no
+			NOT = { exists = involved_activity }
+			location.county ?= scope:kds_seat.title_capital_county
+			any_councillor = {
+				count >= 2
+				kehillah_new_seat_officer_trigger = yes
+			}
+		}
+		save_scope_value_as = { name = kns_council value = 1 }
+		kehillah_new_seat_pick_people_effect = yes
+		scope:cand_new_seat = { save_scope_as = kcm_seat }
+		kehillah_coming_story_effect = yes
+		remove_variable = kehillah_new_seat_arriving
+		set_variable = { name = kehillah_new_seat_met value = scope:cand_new_seat days = 30 }
+		# Its text is a newcomer's.
+		if = {
+			limit = { NOT = { kehillah_new_seat_returned_trigger = yes } }
+			trigger_event = { id = kehillah_new_seat.0012 days = 6 }
+		}
+	}
+}
+
+# Root: a leader on his first Shabbat. David ben Hezekiah at Baghdad thinks of
+# his father's other office (scope:kns_father). His story then counts it as told
+# (story_kehillah_david_exile, phase 2).
+kehillah_new_seat_fathers_office_effect = {
+	clear_saved_scope = kns_father
+	if = {
+		limit = {
+			has_title = title:d_kehillah_baghdad
+			NOT = { kehillah_exilarch_exists_trigger = yes }
+			any_owned_story = {
+				type = story_kehillah_david_exile
+				var:kehillah_david_story_phase < 2
+			}
+		}
+		save_scope_value_as = { name = kns_father value = 1 }
+		kehillah_exilarch_find_host_effect = yes
+		random_owned_story = {
+			type = story_kehillah_david_exile
+			set_variable = { name = kehillah_david_story_phase value = 2 }
 		}
 	}
 }

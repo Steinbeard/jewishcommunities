@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Winning a seat: two windows, not seven, 2026-12-30, Daniel's request. Not played.** Who wins a seat by a dispute, or is given it by its leader, meets his officers in *The Seat Is Mine* and then has his first Shabbat; the repeated announcements are gone. For David at Baghdad the Shabbat also brings up his father's office. [What went where, and what to look at](docs/implementation/2026-12-30-winning-a-seat-fewer-windows.md).
+
 **A book's court topics where you look at your books, 2026-12-29, Daniel's request. No new xTiger reports, not played. In master since 2026-12-29.** The Learning window's Books tab and "Your study" in the Ledger's card now say what a book is "Cited at court on", each topic with its tooltip; books written in play have the line too, and a book no court cites has none. Open: a new book of law or responsa is cited on a whole order of the Mishnah besides its own topics, which the spec did not intend. [Note](docs/implementation/2026-12-29-court-topics-on-books.md).
 
 **Seek New Books always lists our Sofer, 2026-12-29, Daniel's request. No new xTiger reports, not yet seen in game.** Without a Sofer's Room, or with nobody in the post, "Commission a book from our Sofer" is greyed out and says which is missing; it used to be hidden. Worms has the room, but its Sofer post was empty in two saves: the one staffing pass at the start fills the trades and most other offices first. That order is unchanged. [Spec addendum](docs/spec/2026-12-11-sofer-suggestions.md).

@@ -9,6 +9,10 @@
 #   .0012  My first Shabbat there.
 #   .0013  Instead of the three: he led this community before, or lived in it.
 #
+# 2026-12-30: who won the seat on the spot, by a dispute or because the old
+# leader stepped down, meets his officers in kehillah_dispute.0070 and gets
+# only .0012 after it.
+#
 # scope:cand_new_seat is the seat. The text follows what the officers think
 # of him (kehillah_new_seat_pick_people_effect).
 # =====================================================================
@@ -206,6 +210,7 @@ kehillah_new_seat.0010 = {
 		kehillah_new_seat_pick_people_effect = yes
 		scope:cand_new_seat = { save_scope_as = kcm_seat }
 		kehillah_coming_story_effect = yes
+		set_variable = { name = kehillah_new_seat_met value = scope:cand_new_seat days = 30 }
 	}
 
 	option = {
@@ -440,6 +445,40 @@ kehillah_new_seat.0012 = {
 			}
 			desc = kehillah_new_seat.0012.desc_plain
 		}
+		# 2026-12-30: David at Baghdad, in place of kehillah_david_story.0003.
+		triggered_desc = {
+			trigger = { exists = scope:kns_father }
+			desc = {
+				desc = kehillah_new_seat.0012.desc_father
+				first_valid = {
+					triggered_desc = {
+						trigger = { NOT = { exists = scope:kehillah_exilarch_host } }
+						desc = kehillah_return_nobody
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_exilarch_host = { kehillah_return_regrets_trigger = { WHO = root } NOT = { kehillah_return_cold_trigger = { WHO = root } } } }
+						desc = kehillah_return_ruler_regrets
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_exilarch_host = { kehillah_return_believed_trigger = { WHO = root } kehillah_return_warm_trigger = { WHO = root } } }
+						desc = kehillah_return_ruler_won_over
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_exilarch_host = { kehillah_return_believed_trigger = { WHO = root } } }
+						desc = kehillah_return_ruler_charges
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_exilarch_host = { kehillah_return_warm_trigger = { WHO = root } } }
+						desc = kehillah_return_ruler_warm
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_exilarch_host = { kehillah_return_cold_trigger = { WHO = root } } }
+						desc = kehillah_return_ruler_cold
+					}
+					desc = kehillah_return_ruler_neutral
+				}
+			}
+		}
 	}
 	theme = faith
 	override_background = { reference = gdp_jewish_temple }
@@ -452,6 +491,10 @@ kehillah_new_seat.0012 = {
 		animation = personality_rational
 	}
 	lower_right_portrait = scope:kns_critic
+	lower_left_portrait = {
+		character = scope:kehillah_exilarch_host
+		trigger = { exists = scope:kns_father exists = scope:kehillah_exilarch_host }
+	}
 
 	# 2026-12-28: a scene at home. It waits while he is away (the first Shabbat came a day
 	# after he rode out on a job, the tester).
@@ -483,6 +526,14 @@ kehillah_new_seat.0012 = {
 
 	immediate = {
 		kehillah_new_seat_pick_people_effect = yes
+		hidden_effect = { kehillah_new_seat_fathers_office_effect = yes }
+	}
+
+	option = {
+		name = kehillah_new_seat.0012.d
+		trigger = { exists = scope:kns_father }
+		custom_tooltip = kehillah_david_story.0003.a.tt
+		trigger_event = kehillah_return.0001
 	}
 
 	option = {
@@ -515,6 +566,7 @@ kehillah_new_seat.0012 = {
 
 	option = {
 		name = kehillah_new_seat.0012.c
+		trigger = { NOT = { exists = scope:kns_father } }
 		add_stress = minor_stress_loss
 	}
 }
