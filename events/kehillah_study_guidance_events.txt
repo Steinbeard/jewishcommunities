@@ -3,6 +3,8 @@
 # The result hands over the completed scheme and its course snapshots.
 kehillah_study_guidance.0001 = {
 	type = character_event
+	# As large as the result window it follows (2026-12-29, Daniel).
+	window = big_event_window
 	title = kehillah_study_guidance_title
 	desc = {
 		first_valid = {
@@ -14,7 +16,32 @@ kehillah_study_guidance.0001 = {
 				}
 				desc = kehillah_study_guidance_failed_desc
 			}
+			triggered_desc = {
+				trigger = {
+					NOT = { has_variable = kehillah_study_forbidden_result }
+					var:kehillah_study_finished_kind ?= 1
+					kehillah_study_guidance_current_available_trigger = yes
+					kehillah_current_tracks_open_trigger = yes
+				}
+				desc = kehillah_study_guidance_read_desc
+			}
+			triggered_desc = {
+				trigger = {
+					NOT = { has_variable = kehillah_study_forbidden_result }
+					has_variable = kehillah_study_guidance_same_method
+				}
+				desc = kehillah_study_guidance_deeper_desc
+			}
 			desc = kehillah_study_guidance_desc
+		}
+		# The book it suggests: a commentary on this one, or one his rite expects him to know.
+		triggered_desc = {
+			trigger = { has_variable = kehillah_study_guidance_book has_variable = kehillah_study_guidance_commentary }
+			desc = kehillah_study_guidance_commentary_desc
+		}
+		triggered_desc = {
+			trigger = { has_variable = kehillah_study_guidance_book NOT = { has_variable = kehillah_study_guidance_commentary } }
+			desc = kehillah_study_guidance_authoritative_desc
 		}
 	}
 	theme = learning
@@ -56,7 +83,14 @@ kehillah_study_guidance.0001 = {
 		kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_guidance_same_method }
 	}
 	option = {
-		name = kehillah_study_guidance_advance
+		name = {
+			trigger = { var:kehillah_study_finished_kind ?= 1 }
+			text = kehillah_study_guidance_advance_read
+		}
+		name = {
+			trigger = { NOT = { var:kehillah_study_finished_kind ?= 1 } }
+			text = kehillah_study_guidance_advance
+		}
 		show_as_unavailable = {
 			kehillah_study_guidance_current_available_trigger = yes
 			NOT = { has_variable = kehillah_study_forbidden_result }

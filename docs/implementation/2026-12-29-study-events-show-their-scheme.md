@@ -66,3 +66,10 @@ no result window and keeps the separate events.
 
 To look at: a first reading of a book such as *Hovot ha-Levavot* by someone who does not know Devotion; the same
 with a teacher; and on a yeshiva visit, that the window after the answer still offers going home.
+
+Each of the eleven ways of reading has its own passage in the result window (`KehillahReadOfferPassage`), with the
+name linked to its glossary entry. The separate event uses the same passages.
+
+The events that follow the result window ("What Shall I Study Next?", a teacher's next book, a teacher's lesson and "A
+Scholar's Life") use `big_event_window`, so the size does not change between them. "What Shall I Study Next?" now says
+why going back to the book is worth it, and what the suggested book is.
