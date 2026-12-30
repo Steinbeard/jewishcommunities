@@ -1,4 +1,4 @@
-**Status:** the first build is in master since 2026-12-29 (built on the branch `bet-din-ways`), and Daniel played it that day. This note also describes the follow-up Daniel asked for: built and linted 2026-12-29 (no new xTiger reports), not played, in master since the same day (built on the branch `bet-din-half-study`).
+**Status:** the first build is in master since 2026-12-29 (built on the branch `bet-din-ways`), and Daniel played it that day. This note also describes the follow-up Daniel asked for: built and linted 2026-12-29 (no new xTiger reports), in master since the same day (built on the branch `bet-din-half-study`), and played by a tester that night (`docs/testing/2026-12-29-bet-din-playthrough.md`): every heading of the answers' hovers was missing, so no percentage showed. That is fixed since (see "After the play-test" at the end); the fix is linted, not seen in the game.
 
 # Three ways of arguing in the Bet Din
 
@@ -239,3 +239,12 @@ Eleven answers have a passage and are arrangements all the same: 4, 5, 16, 23, 4
 8. `error.log` during a sitting, with an answer hovered for some seconds: no new lines about variables not set.
 9. The wiki's Bet Din page (`docs/wiki/pages/bet-din.html`, "2. Choose a source") still describes the source screen. Change it when this is merged.
 10. The hover for a judge who has read nothing, for one who knows a matter only from a code (case 28, taxes), and for one whose code was written in play.
+
+## After the play-test (2026-12-29)
+
+The tester played two sittings and the Library on `16e0e744`. What it found, and what was done:
+
+- **Fixed, not seen in the game:** the headings of the answers' hovers (kind of argument, the three percentages, "If the court rules this way"). `custom_description_no_bullet = { text = X }` needs an entry X in `common/effect_localization`; `scripts/kehillah_din_headings.py` now writes one for each heading, and `scripts/test_kehillah_din_headings.py` fails when one is missing. Run it after the case generator.
+- **Guarded, not seen in the game:** 18 to 33 script errors at each verdict ("Failed to fetch variable for 'kehillah_din_panel_winner'"), from the book record's triggers and the line that stores the case's direction. Both now ask `exists = var:kehillah_din_panel_winner` first.
+- **Open, older than this build:** a later judge reads "No ruling has been proposed yet" after others have spoken, because `kehillah_bet_din_case<N>_direction` is set only when the votes are counted. With swaying, a later judge should be told what was argued before him and whether it persuaded.
+- **Open:** the verdict's hover leaves out the weak ruling's opinion loss, the prestige of an Innovative argument, the court's standing and court pressure; a guest judge's verdict names no style, book or sway; no hover says that persuading is not the same as winning the vote; AI judges seldom cite a book; the stress line reads as part of an unpersuasive ruling.
