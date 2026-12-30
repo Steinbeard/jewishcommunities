@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (41)
+## Whole files (42)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -15,6 +15,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/activities/activity_types/university_visit.txt` | 1 | `kehillah_activity_gate_overrides.py` |
 | `common/character_interactions/00_invite_agent_to_scheme.txt` | 28 | - |
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
+| `common/dynasty_house_mottos/00_mottos.txt` | 122 | `kehillah_house_words.py` |
 | `common/genes/06_genes_special_accessories_headgear.txt` | 108 | `kehillah_build_barbershop.py` |
 | `common/genes/07_genes_special_accessories_misc.txt` | 27 | `kehillah_build_barbershop.py` |
 | `common/lifestyle_perks/00_diplomacy_1_foreign_affairs_tree_perks.txt` | 8 | `kehillah_lifestyle_perk_overrides.py` |
@@ -52,7 +53,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_treasury_budget_change.gui` | 6 | `kehillah_budget.py` |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (195)
+## Single definitions (196)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -86,6 +87,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/decisions/kehillah_convert_to_local_culture_override.txt` | `common/decisions/10_culture_conversion_decisions.txt` | `convert_to_local_culture_decision` | - |
 | `common/decisions/kehillah_messianic_herald_decisions.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_proclaim_living_word_decision` | - |
 | `common/districts/kehillah_temple_district_overrides.txt` | `common/districts/holding_districts.txt` | `temple_holding_district` | - |
+| `common/dynasties/kehillah_vanilla_dynasty_overrides.txt` | `common/dynasties/06_gdp_dynasties.txt` | `ashkenazi_qalonimus` | - |
 | `common/event_backgrounds/kehillah_event_backgrounds.txt` | `common/event_backgrounds/01_event_backgrounds.txt` | `holy_site_jerusalem` | - |
 | `common/event_themes/kehillah_pilgrimage_theme.txt` | `common/event_themes/00_event_themes.txt` | `pilgrimage_destination` | - |
 | `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning`, `feast_activity` | - |
