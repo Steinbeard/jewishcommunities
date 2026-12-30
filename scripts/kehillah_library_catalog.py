@@ -2503,9 +2503,11 @@ def write_shelf_values(order, works):
     out += ["", "# ---- stable work mark, independent of rite and binding tier."]
     for index, f in numbered(order):
         out.append(f"kehillah_lib_spine_mark_{f} = {index}")
-    out += ["", "# ---- 1 when the scoped library title holds the work (scope: a library title)."]
+    out += ["", "# ---- 1 when the scoped library title holds the work (scope: a library title).",
+            "# A window asks this of the player's library even when there is none, every frame:",
+            "# without exists = this each question is an entry in error.log (2026-12-27)."]
     for f in order:
-        out += [f"kehillah_lib_held_{f} = {{", "\tvalue = 0", f"\tif = {{ limit = {{ {held(f)} }} value = 1 }}", "}"]
+        out += [f"kehillah_lib_held_{f} = {{", "\tvalue = 0", f"\tif = {{ limit = {{ exists = this {held(f)} }} value = 1 }}", "}"]
     out += [
         "",
         "# ---- shelf entries the scoped library holds, every genre (scope: a library",
@@ -2522,7 +2524,7 @@ def write_shelf_values(order, works):
         out += [
             f"kehillah_lib_sought_{f} = {{",
             "\tvalue = 0",
-            f"\tif = {{ limit = {{ {held(f, '', 'kehillah_library_commission_work')} }} value = 1 }}",
+            f"\tif = {{ limit = {{ exists = this {held(f, '', 'kehillah_library_commission_work')} }} value = 1 }}",
             "}",
         ]
     write(SHELF_VALUES, out)
