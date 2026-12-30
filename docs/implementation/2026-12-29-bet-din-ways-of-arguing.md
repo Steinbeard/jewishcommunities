@@ -1,4 +1,4 @@
-**Status:** the first build is in master since 2026-12-29 (built on the branch `bet-din-ways`), and Daniel played it that day. This note also describes the follow-up Daniel asked for: built and linted 2026-12-29 (no new xTiger reports), not played, on the branch `bet-din-half-study`, not in master.
+**Status:** the first build is in master since 2026-12-29 (built on the branch `bet-din-ways`), and Daniel played it that day. This note also describes the follow-up Daniel asked for: built and linted 2026-12-29 (no new xTiger reports), not played, in master since the same day (built on the branch `bet-din-half-study`).
 
 # Three ways of arguing in the Bet Din
 
