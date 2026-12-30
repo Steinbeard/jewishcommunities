@@ -45,13 +45,30 @@ kehillah_study_guidance.0001 = {
 		}
 	}
 	theme = learning
-	override_background = { reference = gdp_jewish_temple }
+	# The books in question, each with the library's card on hover (2026-12-30, Daniel).
+	widget = {
+		gui = "event_window_widget_kehillah_study_next"
+		container = "custom_widgets_container"
+	}
+	override_background = { reference = study }
 	left_portrait = { character = root animation = thinking }
 	immediate = {
 		kehillah_study_guidance_prepare_effect = yes
 		# 2026-12-28: what each costs, by its depth.
 		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_same_method PRICE = kst_price_same }
 		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_other_method PRICE = kst_price_other }
+		# The second book shown: the one suggested, or the one a merchant could be asked for.
+		if = {
+			limit = { has_variable = kehillah_study_guidance_book }
+			set_variable = { name = kehillah_study_guidance_shown_book value = var:kehillah_study_guidance_book }
+		}
+		else_if = {
+			limit = {
+				kehillah_study_guidance_request_available_trigger = yes
+				NAND = { has_variable = kehillah_study_guidance_other_method kehillah_study_guidance_visit_available_trigger = yes }
+			}
+			set_variable = { name = kehillah_study_guidance_shown_book value = var:kehillah_study_guidance_request }
+		}
 	}
 
 	option = {

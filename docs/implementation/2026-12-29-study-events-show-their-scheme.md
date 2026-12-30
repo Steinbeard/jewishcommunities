@@ -73,3 +73,7 @@ name linked to its glossary entry. The separate event uses the same passages.
 The events that follow the result window ("What Shall I Study Next?", a teacher's next book, a teacher's lesson and "A
 Scholar's Life") use `big_event_window`, so the size does not change between them. "What Shall I Study Next?" now says
 why going back to the book is worth it, and what the suggested book is.
+
+2026-12-30, Daniel; not played: "What Shall I Study Next?" shows its books above the choices, as the result window does:
+the one just studied and, under it, the one suggested, or the one a merchant could be asked for
+(`event_window_widget_kehillah_study_next`). It is also in the study now, like the result window before it.

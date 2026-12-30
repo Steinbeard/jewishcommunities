@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**The books in "What Shall I Study Next?", 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** The book just studied and the one suggested stand above the choices, each with its card on hover and a click to the Ledger. The event is now in the study. [Note](docs/implementation/2026-12-29-study-events-show-their-scheme.md).
+
 **The leader of Sura in 1066 is Rav Netanel, not Gaon Sherira, 2026-12-30, Daniel's request. Not played.** He is invented, and his old name read as the real Sherira Gaon of Pumbedita. Sura's leaders in 1066 and 1178 are now styled Rav until the vacant seat is filled; Sura's historical Geonim, and any later Gaon, keep the style after death. The name needs a new game. Look at: Sura's leader in 1066 and 1178 (Rav), Amram in 867 (Gaon), and Sura's past leaders in the title history (Gaon).
 
 **No "Completed" messages when a new leader's Quarter is rebuilt, 2026-12-30, Daniel's report. No xTiger problems beyond a known false positive, not played.** Taking over a community put up one message for every building the script restored. Buildings added by script (seeded, mended or rebuilt) are now silent; what you build yourself is still announced. This needed a copy of vanilla's `common/on_action/domicile_on_actions.txt`, because an on_action takes only one effect block.
