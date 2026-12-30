@@ -1,0 +1,169 @@
+﻿# The Bet Din argument flow, a prototype for three cases (2026-12-30).
+# docs/implementation/2026-12-30-bet-din-argument-flow.md. Scope, unless said otherwise: the head of the court.
+
+# Scope: the convener, as a case is drawn (scope:activity, scope:host). The mark is set only from the console
+# (kehillah_din_flow_debug.1), so no ordinary game passes. A player in the second or third seat keeps today's
+# screens, so his court does not enter the flow.
+kehillah_din_flow_on_trigger = {
+	has_global_variable = kehillah_din_flow_on
+	exists = scope:host
+	exists = scope:activity
+	scope:host = { is_ai = no }
+	scope:activity = {
+		var:kehillah_bet_din_judge2 ?= { is_ai = yes is_alive = yes }
+		var:kehillah_bet_din_judge3 ?= { is_ai = yes is_alive = yes }
+	}
+}
+
+# Does the judge in seat $SEAT$ stand with the head: from the start, or won over since?
+kehillah_din_flow_with_me_trigger = {
+	OR = {
+		var:kehillah_din_flow_won_$SEAT$ ?= 1
+		AND = {
+			has_variable = kehillah_din_flow_lean_$SEAT$
+			var:kehillah_din_flow_pos ?= var:kehillah_din_flow_lean_$SEAT$
+		}
+	}
+}
+# The party who must live with answer $POSITION$ has accepted it. False on the first screen, before anything is argued.
+kehillah_din_flow_accepted_trigger = {
+	var:kehillah_din_flow_accept ?= 1
+	var:kehillah_din_flow_pos ?= $POSITION$
+}
+kehillah_din_flow_answers_judge_trigger = {
+	OR = { var:kehillah_din_flow_aud ?= 2 var:kehillah_din_flow_aud ?= 3 }
+}
+# He puts his own answer aside for a colleague's.
+kehillah_din_flow_yielded_trigger = {
+	OR = { var:kehillah_din_flow_close ?= 7 var:kehillah_din_flow_close ?= 8 }
+}
+kehillah_din_flow_not_won_trigger = { NOT = { var:kehillah_din_flow_status ?= 2 } }
+kehillah_din_flow_majority_trigger = {
+	OR = { var:kehillah_din_flow_prospect ?= 2 var:kehillah_din_flow_prospect ?= 3 }
+}
+
+# ---- What his study of the chosen book opens. Each failure names its reason on the greyed button.
+kehillah_din_flow_can_rule_trigger = {
+	trigger_if = {
+		limit = { var:kehillah_din_flow_closed ?= 1 }
+		custom_tooltip = { text = kehillah_din_flow_why_pesak_closed_tt always = no }
+	}
+	trigger_else = {
+		custom_tooltip = {
+			text = kehillah_din_flow_why_no_pesak_tt
+			has_variable = kehillah_din_flow_pesak
+			OR = {
+				var:kehillah_din_flow_pesak >= kehillah_din_flow_technique_depth
+				AND = { var:kehillah_din_flow_code ?= 1 var:kehillah_din_flow_pesak >= 1 }
+			}
+		}
+	}
+}
+kehillah_din_flow_can_distinguish_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_no_distinction_tt NOT = { has_variable = kehillah_din_flow_no_distinction } }
+	custom_tooltip = { text = kehillah_din_flow_why_settled_tt NOT = { has_variable = kehillah_din_flow_settled } }
+	custom_tooltip = {
+		text = kehillah_din_flow_why_no_iyyun_tt
+		has_variable = kehillah_din_flow_iyyun
+		var:kehillah_din_flow_iyyun >= kehillah_din_flow_technique_depth
+	}
+}
+kehillah_din_flow_can_tell_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_no_party_tt NOT = { has_variable = kehillah_din_flow_no_party } }
+	custom_tooltip = {
+		text = kehillah_din_flow_why_no_aggadah_tt
+		has_variable = kehillah_din_flow_aggadah
+		var:kehillah_din_flow_aggadah >= kehillah_din_flow_technique_depth
+	}
+}
+
+# ---- What he can still do at the close.
+kehillah_din_flow_can_press_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_press_live_tt NOT = { var:kehillah_din_flow_doubt ?= 3 } }
+	kehillah_din_flow_party_worth_it_trigger = yes
+}
+# Comforting the party is of no use while the answer is about to be outvoted.
+kehillah_din_flow_party_worth_it_trigger = {
+	custom_tooltip = {
+		text = kehillah_din_flow_why_outvoted_tt
+		OR = {
+			kehillah_din_flow_answers_judge_trigger = yes
+			NOT = { var:kehillah_din_flow_prospect ?= 0 }
+		}
+	}
+}
+kehillah_din_flow_can_aside_trigger = {
+	custom_tooltip = {
+		text = kehillah_din_flow_why_favor_tt
+		OR = {
+			var:kehillah_din_flow_aud ?= 4
+			var:kehillah_din_flow_listener ?= { can_add_hook = { type = favor_hook target = root } }
+		}
+	}
+	kehillah_din_flow_party_worth_it_trigger = yes
+}
+kehillah_din_flow_can_walk_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_outvoted_tt NOT = { var:kehillah_din_flow_prospect ?= 0 } }
+	custom_tooltip = { text = kehillah_din_flow_why_accepted_tt NOT = { var:kehillah_din_flow_accept ?= 1 } }
+}
+# Money answers a colleague who asks whether they will live by it.
+kehillah_din_flow_gold_helps_trigger = {
+	kehillah_din_flow_answers_judge_trigger = yes
+	kehillah_din_flow_not_won_trigger = yes
+	var:kehillah_din_flow_doubt ?= 3
+}
+kehillah_din_flow_can_pay_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_ruled_tt NOT = { var:kehillah_din_flow_tech ?= 2 } }
+	custom_tooltip = { text = kehillah_din_flow_why_chest_tt kehillah_communal_funds_value >= kehillah_din_flow_gold_value }
+	custom_tooltip = {
+		text = kehillah_din_flow_why_accepted_tt
+		OR = { NOT = { var:kehillah_din_flow_accept ?= 1 } kehillah_din_flow_gold_helps_trigger = yes }
+	}
+	custom_tooltip = {
+		text = kehillah_din_flow_why_outvoted_tt
+		OR = { NOT = { var:kehillah_din_flow_prospect ?= 0 } kehillah_din_flow_gold_helps_trigger = yes }
+	}
+}
+
+# ---- His books. $BOOK$ is flag:work_x for a book of the catalogue, scope:kehillah_bk for one written in play.
+# kehillah_studied_works is only what he has met with; a book he has read through is mastered.
+kehillah_din_flow_has_read_trigger = { is_target_in_variable_list = { name = kehillah_mastered_works target = $BOOK$ } }
+kehillah_din_flow_teacher_knows_trigger = {
+	OR = {
+		any_relation = {
+			type = kehillah_rebbe
+			is_target_in_variable_list = { name = kehillah_mastered_works target = $BOOK$ }
+		}
+		AND = {
+			has_variable_list = kehillah_former_teachers
+			any_in_list = {
+				variable = kehillah_former_teachers
+				is_target_in_variable_list = { name = kehillah_mastered_works target = $BOOK$ }
+			}
+		}
+	}
+}
+kehillah_din_flow_own_book_trigger = { scope:kehillah_bk.var:kehillah_bk_author ?= root }
+kehillah_din_flow_catalogue_book_trigger = { always = no }	# nobody at this court wrote it
+kehillah_din_flow_pesak_open_trigger = { always = yes }		# Pesak is not closed for this book
+# The forms of a book written in play, by what they lend an argument. Reads scope:kehillah_bk.
+kehillah_din_flow_book_of_law_trigger = {
+	OR = {
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:law
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:responsa
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:minhag
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:scriptural_law
+	}
+}
+kehillah_din_flow_book_of_talmud_trigger = {
+	OR = {
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:talmud
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:yerushalmi
+	}
+}
+kehillah_din_flow_book_of_tales_trigger = {
+	OR = {
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:midrash
+		scope:kehillah_bk.var:kehillah_bk_form ?= flag:ethics
+	}
+}

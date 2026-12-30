@@ -1,0 +1,83 @@
+﻿# The Bet Din argument flow, a prototype for three cases (2026-12-30). Console only; for a test save: .2 and .3 change
+# the character and, for one book, the rite. docs/implementation/2026-12-30-bet-din-argument-flow.md
+namespace = kehillah_din_flow_debug
+
+# event kehillah_din_flow_debug.1: the next sittings that you head hear cases 32, 61 and 116, in the new flow. The
+# community's wait between sittings is lifted. If the flow cannot start (another player on the bench), the same three
+# cases come in today's screens.
+kehillah_din_flow_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_din_flow_on value = 1 }
+		clear_global_variable_list = kehillah_din_debug_only
+		add_to_global_variable_list = { name = kehillah_din_debug_only target = flag:kehillah_din_case32 }
+		add_to_global_variable_list = { name = kehillah_din_debug_only target = flag:kehillah_din_case61 }
+		add_to_global_variable_list = { name = kehillah_din_debug_only target = flag:kehillah_din_case116 }
+		if = {
+			limit = { exists = primary_title }
+			primary_title = { remove_variable = kehillah_bet_din_sat_recently }
+		}
+		kehillah_din_flow_clear_effect = yes
+		send_interface_toast = { title = kehillah_din_flow_debug_on left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW on: cases 32 61 116"
+	}
+}
+
+# event kehillah_din_flow_debug.2: a judge like Daniel's. Learning 31, Minhag Ashkenaz, Iyyun to the fifth depth on
+# Talmud Bavli Nezikin, Moed and Nashim, and Pesak closed. The Mishnah is read, not studied in depth: none of the three
+# volumes covers the first two answers of case 116.
+kehillah_din_flow_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { learning < 31 }
+			add_learning_skill = { value = 31 subtract = learning }
+		}
+		if = {
+			limit = { NOT = { rite ?= rite:minhag_ashkenaz } }
+			set_character_rite = rite:minhag_ashkenaz
+		}
+		if = {
+			limit = { is_target_in_variable_list = { name = kehillah_known_readings target = flag:pesak } }
+			remove_list_variable = { name = kehillah_known_readings target = flag:pesak }
+		}
+		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_nezikin }
+		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_moed }
+		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_nashim }
+		kehillah_din_flow_debug_read_effect = { WORK = work_mishnah }
+		send_interface_toast = { title = kehillah_din_flow_debug_iyyun left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW judge of Iyyun"
+	}
+}
+
+# event kehillah_din_flow_debug.3: adds a code of law (Halakhot Gedolot, Pesak to the third depth) and an obscure book
+# (the Tosefta, Iyyun to the third depth). Both cover the topics of all three cases. No book of the catalogue is Obscure
+# at the start in a Rabbanite rite, so the Tosefta's standing in your rite is lowered to it: use a test save.
+kehillah_din_flow_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_din_flow_debug_study_effect = { WORK = work_halakhot_gedolot READING = pesak DEPTH = 3 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_tosefta READING = iyyun DEPTH = 3 }
+		rite ?= {
+			set_variable = { name = kehillah_standing_work_tosefta value = 4 }
+			set_variable = { name = kehillah_reception_work_tosefta value = 40 }
+		}
+		send_interface_toast = { title = kehillah_din_flow_debug_books left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW code and obscure book"
+	}
+}
+
+# event kehillah_din_flow_debug.4: back to the ordinary Bet Din. What .2 and .3 gave stays.
+kehillah_din_flow_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_global_variable = kehillah_din_flow_on
+		clear_global_variable_list = kehillah_din_debug_only
+		send_interface_toast = { title = kehillah_din_flow_debug_off left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW off"
+	}
+}

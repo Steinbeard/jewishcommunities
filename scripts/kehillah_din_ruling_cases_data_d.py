@@ -306,6 +306,21 @@ CASES = [
                  flavor=f"{B} waits at the end of the lane while the bier passes beneath his rooms.",
                  # way: the plain rule: human dignity sets the ban aside
                  skill="learning", way="law", topic="impurity", plus=["just", "compassionate"], minus=["arrogant"],
+                 flow=dict(
+                     outcome=f"The bier went the short way, and {B} waited at the end of the lane.",
+                     rule="it is the kohen who steps away from the dead, and not the dead from the kohen",
+                     distinction="the lane is one matter and the house another, and he is asked for an hour and not for his home",
+                     tale="of a sage who rose from his own table to follow a stranger’s bier",
+                     doubts=dict(
+                         authority="Who rules that the living make way for the dead?",
+                         alike="Is a roof over a lane the same as a roof over a room?",
+                         live="You would trouble a man in his house, and he must greet us all tomorrow?"),
+                     main="live",
+                     party=dict(who="b", doubt="authority", winner="a",
+                                says="Who says I must leave my own house?",
+                                accept=f"{B} walked behind the bier as far as the gate.",
+                                grief=f"{B} resents being turned out.",
+                                effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The bier goes the short way, and {B} waits at the end of the lane while it passes beneath his rooms.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
@@ -314,6 +329,21 @@ CASES = [
                  flavor="The bier crosses the fair, between the stalls.",
                  # way: another road, and a word with the warden
                  skill="diplomacy", way="arrangement", topic="impurity", plus=["gregarious", "brave"], minus=["craven"],
+                 flow=dict(
+                     outcome="The bier crossed the crowded fair, and the dead man came late to his grave.",
+                     rule="where another road is open, no man is made to leave his house",
+                     distinction="a delay for the sake of the living is not the neglect that was forbidden",
+                     tale="of a poor man whose bier crossed a market, and the whole market stood",
+                     doubts=dict(
+                         authority="The dead are buried without delay. Who permits the longer road?",
+                         alike="We wait for a man’s sons to come. Is a fair the same as a son?",
+                         live="The whole fair will stare at him. Is that how we honor a stranger?"),
+                     main="alike",
+                     party=dict(who="a", doubt="live", winner="b",
+                                says="We will be carrying him past the pie-sellers until dusk.",
+                                accept=f"{A} said that the whole town’s patience had honored the stranger.",
+                                grief=f"{A} is ashamed of the delay.",
+                                effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man comes late to his grave.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
@@ -322,6 +352,21 @@ CASES = [
                  # neighbours: the house's floor over a shared lane
                  # way: a carpenter, paid by the community
                  skill="stewardship", way="arrangement", topic="neighbours", plus=["diligent", "patient"], minus=["impatient"],
+                 flow=dict(
+                     outcome="A carpenter opened the boards, and the bier went the short way under the open sky. The chest paid.",
+                     rule="what the town’s dead require, the town pays for",
+                     distinction="a roof that is opened for the hour is no roof for that hour",
+                     tale="of a king who broke his own wall so that a funeral need not turn aside",
+                     doubts=dict(
+                         authority="Who rules that the town pays for one man’s roof?",
+                         alike="Is a roof with a hole in it no longer a roof?",
+                         live="Every kohen with a house on a lane will be here by the holidays."),
+                     main="authority",
+                     party=dict(who="keeper", doubt="authority", winner="b",
+                                says="Who gave the court leave to pay carpenters?",
+                                accept="The keeper of the chest held the ladder.",
+                                grief="The keeper of the chest has kept the carpenter’s bill, and shows it to people.",
+                                effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_flow_keeper }")),
                  outcome=f"A carpenter opens the boards over the lane, and the bier goes the short way under the open sky. {B} stays at home.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],

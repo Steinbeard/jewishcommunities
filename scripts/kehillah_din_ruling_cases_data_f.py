@@ -54,6 +54,21 @@ CASES = [
                  flavor=f"{B} counts out forty pieces of silver.",
                  # damages: stolen goods in a buyer's hands (Bava Kamma 114b)
                  skill="learning", way="law", topic="damages", plus=["just", "honest"], minus=["greedy"],
+                 flow=dict(
+                     outcome=f"The scroll went home, and {B} counted out forty pieces of silver.",
+                     rule="what was taken by force goes back to its owner, and an honest buyer is repaid",
+                     distinction="a man may despair of what he lost, but a town that was robbed never let go",
+                     tale="of the man who kept a stranger’s purse by his fire until the stranger came for it",
+                     doubts=dict(
+                         authority="Who rules that a court may take a scroll out of an open ark?",
+                         alike="They gave it up for lost. Why is this different?",
+                         live="Whoever loses this will not forgive the court."),
+                     main="alike",
+                     party=dict(who="a", doubt="alike", winner="b",
+                                says="I paid honest silver at an open fair. Am I a thief?",
+                                accept=f"{A} carried the scroll to the door without being asked.",
+                                grief=f"{A} is shamed before the congregation.",
+                                effect="kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The scroll was stolen from {B}’s town, and the court sends it home. {B} counts out forty pieces of silver, and carries it to the door.",
                  # The gold is the price, repaid: without this line it reads as a gain with no loss (Daniel, 2026-12-29).
                  note="The synagogue loses the scroll, and is repaid the price it paid",
@@ -62,6 +77,21 @@ CASES = [
             dict(line="“They gave it up for lost. It stays in our ark.”",
                  flavor=f"{B} kisses the scroll, and leaves without it.",
                  skill="stewardship", way="law", topic="property", plus=["greedy", "stubborn"], minus=["just"],
+                 flow=dict(
+                     outcome=f"The scroll stayed in our ark. {B} kissed it, and left without it.",
+                     rule="once the owners have despaired of a thing, the honest buyer keeps it",
+                     distinction="a town that stopped searching has let the thing go, whatever it says now",
+                     tale="of the Ark in the wilderness, which was at home wherever it rested",
+                     doubts=dict(
+                         authority="Who says that what was robbed from a synagogue can be given up?",
+                         alike="A lost purse is one thing. Is a looted ark the same?",
+                         live="They will tell it in every town that we keep stolen scrolls."),
+                     main="alike",
+                     party=dict(who="b", doubt="live", winner="a",
+                                says="And what do I tell them at home?",
+                                accept=f"{B} blessed the ark it rests in before leaving.",
+                                grief=f"{B} left bitter, and that town will hear of it.",
+                                effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The court rules that the scroll was given up for lost, and it stays in our ark. {B} kisses it, and leaves without it.",
                  gain=[gain("greatness")],
                  cost=[resents(LB), piety("cost")]),
@@ -70,6 +100,21 @@ CASES = [
                  # scribal: both towns keep the scroll in use
                  # way: a sharing of the scroll by years; against its passage, which only asks that it be read
                  skill="diplomacy", way="arrangement", topic="scribal", plus=["trusting", "generous"], minus=["paranoid"],
+                 flow=dict(
+                     outcome="The scroll will be read here one year, and there the next, and the chest pays for the road.",
+                     rule="what two claim, and neither can be sent away from, they divide",
+                     distinction="parchment cannot be divided, but the reading of it can",
+                     tale="of two neighbors who shared one lamp, and found the light no smaller",
+                     doubts=dict(
+                         authority="Where have you read that a scroll is shared out by years?",
+                         alike="Partners divide what both of them own. Do both own this?",
+                         live="And when the year is out, who will let it leave?"),
+                     main="authority",
+                     party=dict(who="keeper", doubt="alike", winner="b",
+                                says="Do we pay the road for every claim that walks in?",
+                                accept="The keeper of the chest asked to ride with the scroll the first year.",
+                                grief="The keeper of the chest will complain of that road every year.",
+                                effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_flow_keeper }")),
                  outcome=f"The scroll will be read here one year, and there the next. {B} carries it home, and the chest pays for the road.",
                  gain=[gain("stability"), likes(LB)],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }", does(61, "road")]),

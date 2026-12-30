@@ -15,7 +15,8 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "common", "effect_localization", "kehillah_din_headings_generated_effect_localization.txt")
-SOURCES = ("common/scripted_effects/kehillah_din_*.txt", "common/scripted_effects/kehillah_bet_din*.txt", "events/kehillah_bet_din_*.txt")
+SOURCES = ("common/scripted_effects/kehillah_din_*.txt", "common/scripted_effects/kehillah_bet_din*.txt", "events/kehillah_bet_din_*.txt",
+           "events/kehillah_din_flow_events.txt")
 # Effects only: a custom_description in a trigger is looked up in common/trigger_localization.
 USE = re.compile(r"custom_description_no_bullet\s*=\s*\{\s*text\s*=\s*([A-Za-z0-9_$]+)")
 # What a scripted effect's parameters stand for in a heading's name.

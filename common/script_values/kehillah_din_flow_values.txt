@@ -1,0 +1,88 @@
+﻿# The Bet Din argument flow, a prototype for three cases (2026-12-30). Every number of its rules is here.
+# docs/implementation/2026-12-30-bet-din-argument-flow.md. Reached only from kehillah_din_flow_debug.1.
+
+# ---- The argument (the fourth screen). Points add up to the chance that the listener comes over.
+kehillah_din_flow_base_points = 10			# any argument from a book
+kehillah_din_flow_no_book_points = 5		# the same, resting on no book
+kehillah_din_flow_fit_points = 30			# the technique answers his doubt
+kehillah_din_flow_depth_points = 5			# each depth of the reading used, only where the technique answers his doubt
+kehillah_din_flow_personal_points = 10		# a book his teacher has mastered, or one he wrote
+kehillah_din_flow_surprise_obscure_points = 20	# an Obscure book that the listener has not read
+kehillah_din_flow_surprise_known_points = 10	# a Popular, Celebrated or Esteemed one that he has not read
+kehillah_din_flow_win_floor = 5
+kehillah_din_flow_win_ceiling = 90
+# Of the times he does not come over, how many (in 100) leave him wavering and not unmoved: the spread.
+kehillah_din_flow_waver_safe = 70			# an Authoritative or Foundational book, or one that he has read
+kehillah_din_flow_waver_known = 40			# Popular, Celebrated or Esteemed, or no book at all
+kehillah_din_flow_waver_obscure = 10		# Obscure
+# Standings (kehillah_library_standing_values.txt): 4 Obscure, 5 Popular, 6 Celebrated, 7 Esteemed, 8 Authoritative, 9 and up canon.
+kehillah_din_flow_standing_least = 4		# below this a book is not cited, as in every Bet Din case
+kehillah_din_flow_standing_everyone = 8
+kehillah_din_flow_technique_depth = 2		# how deeply a reading must be studied to open its technique
+kehillah_din_flow_own_book_depth = 3		# how deeply an author knows his own book
+# Half the points a Bet Din answer gives for Learning: 0 to 15.
+kehillah_din_flow_learning_points_value = {
+	value = kehillah_din_argument_learning_points_value
+	divide = 2
+	round = yes
+}
+
+# ---- The close (the fifth screen). The chance is the base and twice the skill's points (0 to 60).
+kehillah_din_flow_close_base_points = 10
+kehillah_din_flow_close_unmoved_points = -20	# he was not moved at all
+kehillah_din_flow_close_skill_factor = 2
+kehillah_din_flow_close_learning_points_value = { value = kehillah_din_argument_learning_points_value multiply = kehillah_din_flow_close_skill_factor round = yes }
+kehillah_din_flow_close_diplomacy_points_value = { value = kehillah_din_argument_diplomacy_points_value multiply = kehillah_din_flow_close_skill_factor round = yes }
+kehillah_din_flow_close_stewardship_points_value = { value = kehillah_din_argument_stewardship_points_value multiply = kehillah_din_flow_close_skill_factor round = yes }
+kehillah_din_flow_gold_value = { value = minor_gold_value }	# making it good to the party
+
+# ---- What is left behind. Relief is on the court's pressure, 0 to 100; a sound ruling relieves at least 10.
+kehillah_din_flow_relief_rule = 8
+kehillah_din_flow_relief_distinguish = -4
+kehillah_din_flow_relief_no_reasons = 4
+kehillah_din_flow_relief_time = -4			# pressing the point again, or writing down the reasons
+kehillah_din_flow_settled_years = 10
+kehillah_din_flow_idea_chance = 40			# a distinction that wins its listener
+# A book below Authoritative, when its listener comes over and the ruling carries, and when not.
+kehillah_din_flow_obscure_gain_prestige = 150
+kehillah_din_flow_obscure_loss_prestige = -100
+kehillah_din_flow_obscure_gain_reception = 10
+kehillah_din_flow_obscure_loss_reception = -10
+kehillah_din_flow_known_gain_prestige = 75
+kehillah_din_flow_known_loss_prestige = -50
+kehillah_din_flow_known_gain_reception = 5
+kehillah_din_flow_known_loss_reception = -5
+kehillah_din_flow_no_book_gain_prestige = 50
+kehillah_din_flow_no_book_loss_prestige = -50
+kehillah_din_flow_left_rule_prestige = -50	# he called it the rule, then yielded
+
+# ---- A book written in play has no depths of its own. Its form says which reading it serves: 1 for one who has read
+# it, more for its author. Reads scope:kehillah_bk.
+kehillah_din_flow_book_pesak_value = {
+	value = 0
+	if = {
+		limit = { kehillah_din_flow_book_of_law_trigger = yes }
+		value = 1
+		if = { limit = { kehillah_din_flow_own_book_trigger = yes } value = kehillah_din_flow_own_book_depth }
+	}
+}
+kehillah_din_flow_book_iyyun_value = {
+	value = 0
+	if = {
+		limit = { kehillah_din_flow_book_of_talmud_trigger = yes }
+		value = 1
+		if = { limit = { kehillah_din_flow_own_book_trigger = yes } value = kehillah_din_flow_own_book_depth }
+	}
+}
+kehillah_din_flow_book_aggadah_value = {
+	value = 0
+	if = {
+		limit = { kehillah_din_flow_book_of_tales_trigger = yes }
+		value = 1
+		if = { limit = { kehillah_din_flow_own_book_trigger = yes } value = kehillah_din_flow_own_book_depth }
+	}
+}
+kehillah_din_flow_book_code_value = {
+	value = 0
+	if = { limit = { kehillah_din_flow_book_of_law_trigger = yes } value = 1 }
+}
