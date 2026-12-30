@@ -71,6 +71,31 @@ class Fathers(unittest.TestCase):
                            "9000860": "9000861", "9000749": "9000854", "9000741": "kehillah_father_of_9000726"}.items():
             self.assertEqual(founder(key), first)
 
+    def test_the_ri_descends_from_rashi(self):
+        """Rashi, Yocheved, Hannah, the Ri; and Rabbenu Tam is Yocheved's son."""
+        def entry(key):
+            for path in fathers.HISTORY.glob("*.txt"):
+                text = path.read_text(encoding="utf-8-sig"); at = fathers.entry(text, key)
+                if at: return text[at[0]:at[1]]
+        line = ["9001123"]
+        while (mother := fathers.field(entry(line[-1]), "mother")) and len(line) < 3:
+            self.assertGreaterEqual(self.people[line[-1]][1] - self.people[mother][1], 18)
+            self.assertLessEqual(self.people[line[-1]][1] - self.people[mother][1], 45)
+            line.append(mother)
+        self.assertEqual(line, ["9001123", "kehillah_hannah_bat_meir", "9002005"])
+        self.assertEqual(fathers.field(entry("9002005"), "father"), "9000201")
+        self.assertEqual(fathers.field(entry("kehillah_sefer_author_rabbenu_tam"), "mother"), "9002005")
+        self.assertIn("give_nickname = nick_kehillah_rt_ri", entry("9001123"))
+        for uncle in ("rashbam", "rivam"):
+            body = entry(f"kehillah_{uncle}")
+            self.assertEqual((fathers.field(body, "father"), fathers.field(body, "mother")), ("9002009", "9002005"))
+            self.assertIn(f"give_nickname = nick_kehillah_rt_{uncle}", body)
+        solomon = entry("kehillah_shlomo_ben_meir")
+        self.assertEqual((fathers.field(solomon, "father"), fathers.field(solomon, "mother")), ("9002009", "9002005"))
+        born = [self.people[k][1] for k in ("kehillah_rashbam", "kehillah_rivam", "kehillah_shlomo_ben_meir", "kehillah_sefer_author_rabbenu_tam")]
+        self.assertEqual(born, sorted(born), "Rabbenu Tam is the youngest")
+        self.assertLess(self.people["kehillah_rivam"][2], self.people["9002009"][2], "Rivam died before his father")
+
     def test_no_son_is_listed_twice(self):
         sons = [r[0] for r in fathers.ATTESTED + fathers.KNOWN + fathers.MADE_UP] + list(fathers.parents())
         self.assertEqual(len(sons), len(set(sons)))
