@@ -1,4 +1,4 @@
-﻿# The Bet Din argument flow, a prototype for three cases (2026-12-30).
+﻿# The Bet Din case flow, a prototype for three cases (2026-12-30).
 # docs/implementation/2026-12-30-bet-din-argument-flow.md. Scope, unless said otherwise: the head of the court.
 
 # Scope: the convener, as a case is drawn (scope:activity, scope:host). The mark is set only from the console
@@ -25,104 +25,25 @@ kehillah_din_flow_with_me_trigger = {
 		}
 	}
 }
-# The party who must live with answer $POSITION$ has accepted it. False on the first screen, before anything is argued.
+# The one who loses by answer $POSITION$ accepts it: Aggadah on its topic does that from the first grade. On the first
+# screen, what would be; at the verdict, only where his study took effect (kehillah_din_flow_acts).
 kehillah_din_flow_accepted_trigger = {
-	var:kehillah_din_flow_accept ?= 1
-	var:kehillah_din_flow_pos ?= $POSITION$
+	has_variable = kehillah_din_flow_know_$POSITION$_aggadah
+	var:kehillah_din_flow_know_$POSITION$_aggadah >= 1
+	NOT = { var:kehillah_din_flow_acts ?= 0 }
 }
-kehillah_din_flow_answers_judge_trigger = {
-	OR = { var:kehillah_din_flow_aud ?= 2 var:kehillah_din_flow_aud ?= 3 }
-}
-# He puts his own answer aside for a colleague's.
-kehillah_din_flow_yielded_trigger = {
-	OR = { var:kehillah_din_flow_close ?= 7 var:kehillah_din_flow_close ?= 8 }
-}
-kehillah_din_flow_not_won_trigger = { NOT = { var:kehillah_din_flow_status ?= 2 } }
-kehillah_din_flow_majority_trigger = {
-	OR = { var:kehillah_din_flow_prospect ?= 2 var:kehillah_din_flow_prospect ?= 3 }
-}
+# What he did about a colleague who disagreed.
+kehillah_din_flow_yielded_trigger = { var:kehillah_din_flow_act ?= 4 }
 
-# ---- What his study of the chosen book opens. Each failure names its reason on the greyed button.
-kehillah_din_flow_can_rule_trigger = {
-	trigger_if = {
-		limit = { var:kehillah_din_flow_closed ?= 1 }
-		custom_tooltip = { text = kehillah_din_flow_why_pesak_closed_tt always = no }
-	}
-	trigger_else = {
-		custom_tooltip = {
-			text = kehillah_din_flow_why_no_pesak_tt
-			has_variable = kehillah_din_flow_pesak
-			OR = {
-				var:kehillah_din_flow_pesak >= kehillah_din_flow_technique_depth
-				AND = { var:kehillah_din_flow_code ?= 1 var:kehillah_din_flow_pesak >= 1 }
-			}
-		}
-	}
+# ---- What an arrangement costs. Each failure names its reason on the greyed button.
+kehillah_din_flow_can_pay_chest_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_chest_tt kehillah_communal_funds_value >= kehillah_din_flow_price_gold_value }
 }
-kehillah_din_flow_can_distinguish_trigger = {
-	custom_tooltip = { text = kehillah_din_flow_why_no_distinction_tt NOT = { has_variable = kehillah_din_flow_no_distinction } }
-	custom_tooltip = { text = kehillah_din_flow_why_settled_tt NOT = { has_variable = kehillah_din_flow_settled } }
-	custom_tooltip = {
-		text = kehillah_din_flow_why_no_iyyun_tt
-		has_variable = kehillah_din_flow_iyyun
-		var:kehillah_din_flow_iyyun >= kehillah_din_flow_technique_depth
-	}
+kehillah_din_flow_can_pay_purse_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_purse_tt gold >= kehillah_din_flow_price_gold_value }
 }
-kehillah_din_flow_can_tell_trigger = {
-	custom_tooltip = { text = kehillah_din_flow_why_no_party_tt NOT = { has_variable = kehillah_din_flow_no_party } }
-	custom_tooltip = {
-		text = kehillah_din_flow_why_no_aggadah_tt
-		has_variable = kehillah_din_flow_aggadah
-		var:kehillah_din_flow_aggadah >= kehillah_din_flow_technique_depth
-	}
-}
-
-# ---- What he can still do at the close.
-kehillah_din_flow_can_press_trigger = {
-	custom_tooltip = { text = kehillah_din_flow_why_press_live_tt NOT = { var:kehillah_din_flow_doubt ?= 3 } }
-	kehillah_din_flow_party_worth_it_trigger = yes
-}
-# Comforting the party is of no use while the answer is about to be outvoted.
-kehillah_din_flow_party_worth_it_trigger = {
-	custom_tooltip = {
-		text = kehillah_din_flow_why_outvoted_tt
-		OR = {
-			kehillah_din_flow_answers_judge_trigger = yes
-			NOT = { var:kehillah_din_flow_prospect ?= 0 }
-		}
-	}
-}
-kehillah_din_flow_can_aside_trigger = {
-	custom_tooltip = {
-		text = kehillah_din_flow_why_favor_tt
-		OR = {
-			var:kehillah_din_flow_aud ?= 4
-			var:kehillah_din_flow_listener ?= { can_add_hook = { type = favor_hook target = root } }
-		}
-	}
-	kehillah_din_flow_party_worth_it_trigger = yes
-}
-kehillah_din_flow_can_walk_trigger = {
-	custom_tooltip = { text = kehillah_din_flow_why_outvoted_tt NOT = { var:kehillah_din_flow_prospect ?= 0 } }
-	custom_tooltip = { text = kehillah_din_flow_why_accepted_tt NOT = { var:kehillah_din_flow_accept ?= 1 } }
-}
-# Money answers a colleague who asks whether they will live by it.
-kehillah_din_flow_gold_helps_trigger = {
-	kehillah_din_flow_answers_judge_trigger = yes
-	kehillah_din_flow_not_won_trigger = yes
-	var:kehillah_din_flow_doubt ?= 3
-}
-kehillah_din_flow_can_pay_trigger = {
-	custom_tooltip = { text = kehillah_din_flow_why_ruled_tt NOT = { var:kehillah_din_flow_tech ?= 2 } }
-	custom_tooltip = { text = kehillah_din_flow_why_chest_tt kehillah_communal_funds_value >= kehillah_din_flow_gold_value }
-	custom_tooltip = {
-		text = kehillah_din_flow_why_accepted_tt
-		OR = { NOT = { var:kehillah_din_flow_accept ?= 1 } kehillah_din_flow_gold_helps_trigger = yes }
-	}
-	custom_tooltip = {
-		text = kehillah_din_flow_why_outvoted_tt
-		OR = { NOT = { var:kehillah_din_flow_prospect ?= 0 } kehillah_din_flow_gold_helps_trigger = yes }
-	}
+kehillah_din_flow_can_pay_name_trigger = {
+	custom_tooltip = { text = kehillah_din_flow_why_name_tt prestige >= kehillah_din_flow_price_prestige }
 }
 
 # ---- His books. $BOOK$ is flag:work_x for a book of the catalogue, scope:kehillah_bk for one written in play.
@@ -145,7 +66,6 @@ kehillah_din_flow_teacher_knows_trigger = {
 }
 kehillah_din_flow_own_book_trigger = { scope:kehillah_bk.var:kehillah_bk_author ?= root }
 kehillah_din_flow_catalogue_book_trigger = { always = no }	# nobody at this court wrote it
-kehillah_din_flow_pesak_open_trigger = { always = yes }		# Pesak is not closed for this book
 # The forms of a book written in play, by what they lend an argument. Reads scope:kehillah_bk.
 kehillah_din_flow_book_of_law_trigger = {
 	OR = {

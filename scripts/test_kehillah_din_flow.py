@@ -1,4 +1,4 @@
-"""The Bet Din argument flow (2026-12-30): its case data, its generated files and its rules.
+"""The Bet Din case flow (2026-12-30): its case data, its generated files and its rules.
 
 docs/implementation/2026-12-30-bet-din-argument-flow.md. Nothing here runs the game: the numbers are worked out from
 the values file by a small model of the script (Rules), which the tests hold against the script's own text."""
@@ -16,6 +16,7 @@ VALUES = "common/script_values/kehillah_din_flow_values.txt"
 DEBUG = "events/kehillah_din_flow_debug_events.txt"
 DRAW = "common/scripted_effects/kehillah_bet_din_scripted_effects.txt"
 SCRIPT = [flow.EVENTS, flow.EFFECTS, SHARED, TRIGGERS, VALUES, DEBUG]
+COURT = "common/script_values/kehillah_court_values.txt"
 COMMENT = re.compile(r"#.*")
 
 
@@ -33,49 +34,59 @@ def body(text, name):
 
 
 class Rules:
-    """The argument's and the close's chances, as kehillah_din_flow_measure_effect and _measure_close_effect add them."""
-    N = {k: int(v) for k, v in re.findall(r"^kehillah_din_flow_(\w+) = (-?\d+)", code(VALUES), re.M)}
+    """The bench's chances and the ruling's strength, as kehillah_din_flow_measure_bench_effect and _strength_effect count them."""
+    N = {k: float(v) for k, v in re.findall(r"^kehillah_din_flow_(\w+) = (-?[\d.]+)", code(VALUES), re.M)}
 
     @classmethod
-    def argue(cls, learning, standing, depth=0, fits=False, personal=False, read=False):
+    def press(cls, learning, standing=None, grades=0, personal=False, read=False):
+        """won, held, soured. standing None: no book."""
         n = cls.N
-        win = n["base_points"] + learning + (n["fit_points"] + depth * n["depth_points"] if fits else 0) + (n["personal_points"] if personal else 0)
-        if not read and standing < n["standing_everyone"]:
-            win += n["surprise_obscure_points"] if standing <= n["standing_least"] else n["surprise_known_points"]
+        source, share = 0, n["soured_between"]
+        if standing is not None:
+            if read or standing >= n["standing_everyone"]:
+                source, share = n["source_known_points"], n["soured_known"]
+            elif standing > n["standing_least"]:
+                source = n["source_between_points"]
+            else:
+                source, share = n["source_obscure_points"], n["soured_obscure"]
+        win = n["base_points"] + learning + source + grades * n["depth_points"] + (n["personal_points"] if personal else 0)
         win = min(max(win, n["win_floor"]), n["win_ceiling"])
-        share = n["waver_safe"] if read or standing >= n["standing_everyone"] else n["waver_known"] if standing > n["standing_least"] else n["waver_obscure"]
-        waver = round((100 - win) * share / 100)
-        return win, waver, 100 - win - waver
+        soured = round((100 - win) * share / 100)
+        return win, 100 - win - soured, soured
+
+    @staticmethod
+    def step(votes, mine, known=False, soured=False):
+        return min(max({3: 4, 2: 3, 1: 1}[votes] + (known if mine else -1) - soured, 1), 5)
 
 
 class CaseData(unittest.TestCase):
     def test_three_cases_and_no_others(self):
         self.assertEqual([c["n"] for c in flow.flow_cases()], [32, 61, 116])
 
-    def test_colleagues_have_their_own_words_for_every_doubt(self):
-        words = [d for c in flow.flow_cases() for a in c["answers"] for d in a["flow"]["doubts"].values()]
-        self.assertEqual(len(words), 27)
-        self.assertEqual(len(set(words)), 27)
+    def test_nobody_says_the_same_thing_twice(self):
+        words = []
+        for c in flow.flow_cases():
+            for a in c["answers"]:
+                f = a["flow"]
+                words += f["agrees"] + f["objects"] + [f[x] for x in ("won", "held", "soured", "outcome")]
+                words += [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no", "label")]
+        self.assertEqual(len(words), 9 * 15)
+        self.assertEqual(len(set(words)), len(words))
+
+    def test_no_one_in_the_case_speaks_of_the_rules(self):
+        for c in flow.flow_cases():
+            for a in c["answers"]:
+                f = a["flow"]
+                said = f["agrees"] + f["objects"] + [f[x] for x in ("won", "held", "soured", "outcome")] + [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no")]
+                for line in said:
+                    self.assertIsNone(re.search(r"\b(Pesak|Iyyun|Aggadah|authority|depth|pressure|chance)\b", line, re.I), line)
 
     def test_a_missing_field_is_refused(self):
-        c = copy.deepcopy(flow.flow_cases()[1])
-        del c["answers"][0]["flow"]["tale"]
-        with self.assertRaises(AssertionError):
-            flow.check(c)
-
-    def test_an_answer_may_have_no_distinction_and_no_aggrieved_party(self):
-        c = copy.deepcopy(flow.flow_cases()[1])
-        c["answers"][0]["flow"]["distinction"] = None
-        c["answers"][0]["flow"]["party"] = None
-        flow.check(c)
-        self.assertTrue(any("no_distinction value = 1" in x for x in flow.facts(c["answers"][0])))
-        self.assertTrue(any("no_party value = 1" in x for x in flow.facts(c["answers"][0])))
-        texts = flow.case_texts(c)
-        self.assertNotIn("61_1_distinguish", texts)
-        built = "\n".join("\n".join(b(c)) for b in (flow.judgment, flow.doubt, flow.source, flow.argument, flow.close, flow.verdict))
-        named = set(re.findall(r"kehillah_din_flow_(61_\d_\w+)", built))
-        self.assertEqual(named - set(texts), set())
-        self.assertIn("kehillah_din_flow_distinguish_none", built)
+        for field in flow.FIELDS:
+            c = copy.deepcopy(flow.flow_cases()[1])
+            del c["answers"][0]["flow"][field]
+            with self.assertRaises(AssertionError):
+                flow.check(c)
 
     def test_the_other_cases_do_not_know_the_flow(self):
         for path in (ROOT / "events").glob("kehillah_bet_din*.txt"):
@@ -92,9 +103,9 @@ class Generated(unittest.TestCase):
             text = re.sub(r'"[^"\n]*"', "", code(path))
             self.assertEqual(text.count("{"), text.count("}"), path)
 
-    def test_six_screens_for_each_case(self):
+    def test_four_screens_for_each_case(self):
         ids = re.findall(r"^kehillah_din_flow\.(\d+) = \{", code(flow.EVENTS), re.M)
-        self.assertEqual(ids, [str(n * 10 + s) for n in (32, 61, 116) for s in range(1, 7)])
+        self.assertEqual(ids, [str(n * 10 + s) for n in (32, 61, 116) for s in range(1, 5)])
         self.assertEqual(set(re.findall(r"trigger_event = kehillah_din_flow\.(\d+)", code(flow.EVENTS) + code(flow.EFFECTS))), set(ids))
 
     def test_every_text_exists_and_is_used(self):
@@ -111,7 +122,7 @@ class Generated(unittest.TestCase):
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and not k.endswith(("_title_tt", "_none"))], [])
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_modifier(_desc)?$", k)], [])
 
     def test_every_heading_can_be_printed(self):
         written = headings.text()
@@ -128,6 +139,20 @@ class Generated(unittest.TestCase):
             called = re.findall(r"kehillah_din_flow_can_\w+_trigger", trigger)
             reasons = trigger + "".join(body(triggers, t) for t in called)
             self.assertIn("text = kehillah_din_flow_why_", reasons)
+
+    def test_never_more_than_four_buttons(self):
+        """The game hides a button beyond four. On the bench, one of the three arrangements belongs to his answer."""
+        for ev in re.split(r"^kehillah_din_flow\.", code(flow.EVENTS), flags=re.M)[1:]:
+            options = ev.count("\n\toption = {")
+            own = re.findall(r"trigger_if = \{ limit = \{ var:kehillah_din_flow_pos \?= (\d)", ev)
+            self.assertIn(own, ([], ["1", "2", "3"]))
+            self.assertLessEqual(options - (2 if own else 0), 4, ev[:4])
+
+    def test_headings_name_no_one_by_a_saved_scope(self):
+        """A heading cannot resolve kbd_judge2 and its like: 44,000 errors in the last play-test."""
+        texts = flow.loc_texts()
+        for key in set(re.findall(r"custom_description_no_bullet = \{ text = (kehillah_din_flow_\w+)", code(flow.EVENTS))):
+            self.assertNotIn("kbd_", texts[key], key)
 
 
 class Reach(unittest.TestCase):
@@ -162,33 +187,31 @@ class Script(unittest.TestCase):
         """Every kehillah_din_flow_ variable set on the head, with the parameters of the shared effects filled in."""
         text = code(SHARED) + code(flow.EFFECTS) + code(flow.EVENTS)
         names = set(re.findall(r"set_variable = \{\s*name = kehillah_din_flow_([\w$]+)", text))
-        fill = {"$SLOT$": list(flow.SLOTS), "$TECH$": ["none", *flow.TECHS], "$SEAT$": ["1", "2", "3"], "$SKILL$": ["learning", "diplomacy", "stewardship"]}
+        fill = {"$SLOT$": list(flow.SLOTS), "$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$SKILL$": ["diplomacy", "stewardship"]}
         for p, values in fill.items():
             names = {n.replace(p, v) for n in names for v in (values if p in n else [""])}
         self.assertFalse([n for n in names if "$" in n])
-        return {n for n in names if not n.startswith("settled_")}  # those are the community's
+        return names - {"on"}
 
     def test_every_variable_is_cleared_with_the_case(self):
         b = body(code(SHARED), "kehillah_din_flow_clear_effect")
         shelf = body(code(SHARED), "kehillah_din_flow_empty_shelf_effect")
         cleared = set(re.findall(r"remove_variable = kehillah_din_flow_(\w+)", b))
         cleared |= {x.replace("$SLOT$", s) for x in re.findall(r"remove_variable = kehillah_din_flow_([\w$]+)", shelf) for s in flow.SLOTS}
-        made = {n for n in self.variables() if n not in ("none_fit", "none_study", "none_capped")}
-        self.assertEqual(made - cleared, set())
+        self.assertEqual(self.variables() ^ cleared, set())
 
     def test_nothing_is_read_that_is_never_set(self):
         text = "".join(code(p) for p in SCRIPT)
         read = set(re.findall(r"(?<!local_)var:kehillah_din_flow_(\w+)(?![\w$])", text)) | set(re.findall(r"has_variable = kehillah_din_flow_(\w+)(?![\w$])", text))
         read |= {k for v in flow.loc_texts().values() for k in re.findall(r"Var\('kehillah_din_flow_(\w+)'\)", v)}
-        self.assertEqual({r for r in read if not r.startswith("settled_") and not r.endswith("_")} 
-                         - self.variables() - {"no_distinction", "no_party"}, set())  # none of the three cases lacks either
+        self.assertEqual({r for r in read if not r.endswith("_")} - self.variables() - {"on"}, set())
 
-    def test_the_argument_is_rolled_once_and_only_when_the_reply_opens(self):
+    def test_the_bench_is_rolled_once_and_only_when_the_verdict_opens(self):
         shared = code(SHARED)
         self.assertIn("NOT = { has_variable = kehillah_din_flow_status }", body(shared, "kehillah_din_flow_roll_effect"))
         self.assertEqual(shared.count("random_list = {"), 1)
         events = code(flow.EVENTS)
-        self.assertEqual(events.count("kehillah_din_flow_roll_effect = yes"), 3)
+        self.assertEqual(len(re.findall(r"kehillah_din_flow_case\d+_roll_effect = yes", events)), 3)
         self.assertNotIn("random", events)
 
     def test_every_book_the_court_can_cite_is_on_the_shelf(self):
@@ -200,8 +223,11 @@ class Script(unittest.TestCase):
             self.assertEqual(b.count("kehillah_din_flow_weigh_effect"), 47)
             for name in w:
                 self.assertIn(f"BOOK = flag:{name} ", b)
-        self.assertEqual(w["work_halakhot_gedolot"]["readings"], ["pesak"])
-        self.assertIn("iyyun", w["work_bavli_nezikin"]["readings"])
+        self.assertEqual(body(effects, "kehillah_din_flow_learn_effect").count("kehillah_din_flow_know_effect"), 47)
+        self.assertEqual(list(w["work_halakhot_gedolot"]), ["pesak"])
+        self.assertEqual(set(w["work_bavli_nezikin"]), set(flow.READINGS))
+        # Tradition works exactly as Pesak.
+        self.assertEqual(w["work_kitab_alkafi"]["pesak"], "kehillah_reading_work_kitab_alkafi_tradition_depth")
 
     def test_outcomes_are_todays_with_the_grudge_apart(self):
         for c in flow.flow_cases():
@@ -210,40 +236,60 @@ class Script(unittest.TestCase):
                 for line in a["gain"] + a["cost"]:
                     self.assertEqual(lines.count(line), 1, (c["n"], k, line))
 
+    def test_every_grade_of_every_reading_has_its_action(self):
+        b = body(code(SHARED), "kehillah_din_flow_aftermath_effect")
+        for r in ("pesak", "iyyun"):
+            self.assertEqual(re.findall(rf"kehillah_din_flow_{r}_effect = \{{ GRADE = (\d) \}}", b), ["1", "2", "3"])
+        self.assertIn("grade_aggadah >= 2", b)
+        self.assertIn("grade_aggadah >= 3", b)
+
+    def test_the_bet_din_pays_dayyanut(self):
+        for path in ("common/scripted_effects/kehillah_bet_din_scripted_effects.txt", "common/scripted_effects/kehillah_bet_din_benches_effects.txt"):
+            self.assertEqual(set(re.findall(r"track = (\w+)", code(path))), {"dayyanut"}, path)
+        self.assertRegex(code("common/traits/kehillah_traits.txt"), r"dayyanut = \{\s*30 = ")
+        self.assertIn("TRACK = dayyanut", code("common/scripted_effects/kehillah_scholar_effects.txt"))
+
 
 class Numbers(unittest.TestCase):
     LEARNING = 13  # Learning 31 gives 26 points, and half count (kehillah_din_flow_learning_points_value)
 
     def test_the_chances_add_up_to_a_hundred(self):
         for learning in range(0, 16):
-            for standing in range(4, 11):
-                for depth in range(0, 6):
-                    for fits in (False, True):
-                        for read in (False, True):
-                            c = Rules.argue(learning, standing, depth, fits, read=read)
-                            self.assertEqual(sum(c), 100)
-                            self.assertTrue(all(x >= 0 for x in c), c)
+            for standing in (None, *range(4, 11)):
+                for grades in range(0, 10):
+                    for read in (False, True):
+                        c = Rules.press(learning, standing, grades, read=read)
+                        self.assertEqual(sum(c), 100)
+                        self.assertTrue(all(x >= 0 for x in c), c)
 
-    def test_a_technique_that_fits_wins_far_more_surely(self):
-        self.assertEqual(Rules.argue(self.LEARNING, 8, 5, True), (78, 15, 7))
-        self.assertEqual(Rules.argue(self.LEARNING, 8, 5, False), (23, 54, 23))
+    def test_a_little_known_book_wins_more_often_and_fails_worse(self):
+        known, between, obscure = (Rules.press(self.LEARNING, s, 3) for s in (8, 6, 4))
+        self.assertEqual((known, between, obscure), ((53, 38, 9), (58, 25, 17), (68, 10, 22)))
+        self.assertTrue(known[0] < between[0] < obscure[0] and known[2] < between[2] < obscure[2])
+        self.assertEqual(Rules.press(self.LEARNING, 4, 3, read=True), known)  # not to one who has read it
 
-    def test_an_obscure_book_wins_more_often_and_fails_worse(self):
-        known, obscure = Rules.argue(self.LEARNING, 8), Rules.argue(self.LEARNING, 4)
-        self.assertGreater(obscure[0], known[0])
-        self.assertGreater(obscure[2], known[2])
-        self.assertLess(obscure[1], known[1])
-        # Not to a colleague who has read it.
-        self.assertEqual(Rules.argue(self.LEARNING, 4, read=True), known)
-
-    def test_the_stakes_follow_the_standing(self):
+    def test_each_grade_does_more_of_the_same(self):
         n = Rules.N
-        self.assertGreater(n["obscure_gain_prestige"], n["known_gain_prestige"])
-        self.assertLess(n["obscure_loss_prestige"], n["known_loss_prestige"])
-        self.assertGreater(n["obscure_gain_reception"], n["known_gain_reception"])
-        self.assertLess(n["obscure_loss_reception"], n["known_loss_reception"])
-        self.assertGreater(n["relief_rule"], 0)
-        self.assertLess(n["relief_distinguish"], 0)
+        for what in ("pesak_authority", "iyyun_xp"):
+            self.assertTrue(0 < n[f"{what}_1"] < n[f"{what}_2"] < n[f"{what}_3"])
+
+    def test_the_known_book_pays_the_ruling_and_the_little_known_one_the_judge(self):
+        n = Rules.N
+        self.assertEqual(Rules.step(2, True, known=True), Rules.step(2, True) + 1)
+        for what in ("gain_prestige", "gain_reception"):
+            self.assertGreater(n[f"obscure_{what}"], n[f"between_{what}"])
+        for what in ("loss_prestige", "loss_reception"):
+            self.assertLess(n[f"obscure_{what}"], n[f"between_{what}"])
+
+    def test_yielding_gives_no_strong_ruling_and_no_ruling_is_free_of_risk(self):
+        self.assertLess(Rules.step(3, False), 4)
+        n = Rules.N
+        self.assertLessEqual(n["arrange_base_points"] + 30 * n["arrange_skill_factor"], 65)
+
+    def test_authority_settles_more_at_each_tier(self):
+        v = [int(re.search(rf"^kehillah_court_relief_percent_{t} = (\d+)", code(COURT), re.M)[1]) for t in ("ignored", "heeded", "respected", "revered")]
+        self.assertEqual(v, sorted(set(v)))
+        self.assertIn("kehillah_court_relief_percent_value", body(code(COURT), "kehillah_court_relief_scale_value"))
 
 
 if __name__ == "__main__":
