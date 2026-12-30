@@ -15,6 +15,7 @@ class AuthorRewardTests(unittest.TestCase):
     def test_outputs_are_current(self):
         for path, lines in (("common/modifiers/kehillah_author_modifiers.txt", gen.modifiers()),
                             ("common/script_values/kehillah_author_values.txt", gen.values()),
+                            ("common/scripted_triggers/kehillah_author_generated_triggers.txt", gen.triggers()),
                             ("common/scripted_effects/kehillah_author_generated_effects.txt", gen.effects()),
                             ("localization/english/kehillah_author_generated_l_english.yml", gen.loc())):
             self.assertEqual(read(path).strip(), "\n".join(lines).strip(), path)
@@ -31,11 +32,22 @@ class AuthorRewardTests(unittest.TestCase):
         counted = {v for row in gen.GENRES.values() for v in row[4]}
         self.assertEqual(set(), {row[1] for row in sparks.FORMS.values()} - counted)
 
-    def test_only_his_own_books_count_and_the_count_comes_before_the_report(self):
+    def test_a_great_work_has_its_own_reward_and_every_other_book_counts(self):
         text = read("common/scripted_effects/kehillah_writing_effects.txt")
-        gate = r"has_variable = kehillah_writing_original \} "
-        self.assertEqual(1, len(re.findall(gate + "kehillah_author_note_book_effect = yes", text)))
-        self.assertEqual(1, len(re.findall(gate + "kehillah_author_refresh_effect = yes", text)))
+        self.assertEqual(1, text.count("limit = { kehillah_author_great_work_due_trigger = no } kehillah_author_note_book_effect = yes"))
+        self.assertEqual(1, text.count("kehillah_author_reward_effect = yes"))
+
+    def test_great_works_are_historical_works_that_can_be_written(self):
+        import kehillah_writing_sparks as sparks
+        self.assertEqual(10, len(gen.GREAT))
+        for work in gen.GREAT:
+            self.assertIn(f"work_{work}", gen.LANDMARK_FORMS)
+        self.assertEqual({f: ("parshanut" if row[1] == "poetry" else row[1]) for f, row in sparks.FORMS.items()}, gen.GENRE_OF_FORM)
+
+    def test_the_house_gets_less_than_the_author(self):
+        for work, (_, his, _, _, house, _, _) in gen.GREAT.items():
+            for key, value in house.items():
+                self.assertLess(value, his.get(key, 4), work)
 
 
 if __name__ == "__main__":

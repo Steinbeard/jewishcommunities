@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Ten great works give their author a modifier of his own, and his house a smaller one, 2026-12-30, Daniel's request. No real xTiger reports, not played; needs a restart.** Among them the Kuzari, the Mishneh Torah, the Guide and the Zohar. Every other historical work now counts toward Posek, Darshan or Philosopher as an illustrious book, which closes the gap named in the entry on authors below. A dynasty legacy earned by writing waits. [The ten, and what to look at](docs/implementation/2026-12-30-author-modifiers.md#the-ten-great-works).
+
 **Authors keep one modifier that grows with their books, 2026-12-30, Daniel's design. No real xTiger reports, not played; needs a restart.** *Posek*, *Darshan* and *Philosopher* join into one name as an author takes up new genres, scaled by how many books he wrote and how good they are. Historical great works don't count yet; their own modifiers and a dynasty legacy wait. [Note, with four things to look at](docs/implementation/2026-12-30-author-modifiers.md).
 
 **Communal taxes and study are merged modifiers, 2026-12-30, Daniel's request. One new xTiger report, a false one; not played; needs a restart.** One Communal Taxes modifier replaces the lines for each workplace, and six at most replace those for each book and reading. Skill totals are as before; study experience is now +3% in every lifestyle per level, was +5% in one. The rewards for writing a book come next. [Note, with six things to look at](docs/implementation/2026-12-30-merged-modifiers.md).
