@@ -1,0 +1,69 @@
+﻿# Minhag Sepharad and Minhag Ashkenaz founded in play (2026-12-30,
+# docs/implementation/2026-12-30-founding-the-minhagim.md).
+# Ashkenaz is kehillah_in_ashkenazi_region_trigger.
+
+# Scope: a character with a capital county. Spain, Portugal and the Maghreb.
+kehillah_in_sephardi_region_trigger = {
+	exists = capital_county
+	capital_county.de_jure_liege ?= {
+		has_variable = kehillah_minhag
+		OR = {
+			var:kehillah_minhag = flag:northern_sepharad
+			var:kehillah_minhag = flag:southern_sepharad
+			var:kehillah_minhag = flag:maghreb
+		}
+	}
+}
+
+# Scope: a county, before any community stands there.
+kehillah_ashkenaz_county_trigger = {
+	de_jure_liege ?= {
+		has_variable = kehillah_minhag
+		OR = {
+			var:kehillah_minhag = flag:western_ashkenaz
+			var:kehillah_minhag = flag:eastern_ashkenaz
+		}
+	}
+}
+
+# Scope: a character. Leads a Rabbinic community.
+kehillah_minhag_leader_trigger = {
+	is_ruler = yes
+	government_has_flag = government_is_kehillah
+	primary_title ?= { is_kehillah_title_trigger = yes }
+	faith = faith:rabbinic_faith
+}
+
+# Scope: a character; scope:kehillah_minhag_founder saved. He still keeps the
+# main rite, and no other player answers for him: a player is asked
+# (kehillah_minhag.0003, .0004).
+kehillah_minhag_may_take_trigger = {
+	faith = faith:rabbinic_faith
+	exists = rite
+	rite = faith.main_rite
+	NOT = { this = scope:kehillah_minhag_founder }
+	trigger_if = {
+		limit = { is_ai = no }
+		always = no
+	}
+	trigger_else_if = {
+		limit = { exists = court_owner }
+		OR = {
+			court_owner = { is_ai = yes }
+			court_owner = scope:kehillah_minhag_founder
+		}
+	}
+}
+
+# Any scope. Is the man himself still to come? Not in a game that began after
+# his time, nor once he would be dead.
+kehillah_hasdai_due_trigger = {
+	NOT = { has_global_variable = kehillah_hasdai_arrived }
+	game_start_date < 940.1.1
+	current_year <= 970
+}
+kehillah_gershom_due_trigger = {
+	NOT = { has_global_variable = kehillah_gershom_arrived }
+	game_start_date < 990.1.1
+	current_year <= 1028
+}

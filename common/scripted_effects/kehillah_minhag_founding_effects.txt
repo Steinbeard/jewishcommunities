@@ -1,0 +1,425 @@
+﻿# =====================================================================
+# MINHAG SEPHARAD AND MINHAG ASHKENAZ FOUNDED IN PLAY (2026-12-30, Daniel;
+# docs/implementation/2026-12-30-founding-the-minhagim.md).
+#
+# A start on or after 1000 has both from its first day
+# (kehillah_seed_minhag_*_effect). In an earlier one:
+#   - a player founds either by decision
+#     (common/decisions/kehillah_minhag_founding_decisions.txt), or
+#   - Sepharad forms between 940 and 960, with Hasdai ibn Shaprut, and
+#     Ashkenaz between 990 and 1000, with Rabbenu Gershom.
+# If a player was first, each man still comes in his own time and keeps the
+# rite that is there. Ashkenaz culture emerges before its rite
+# (kehillah_ashkenaz_emerges_effect, 950-1000), or together with it.
+# =====================================================================
+
+# Scope: none, yearly.
+kehillah_minhag_emergence_pulse_effect = {
+	if = {
+		limit = {
+			current_year >= 940
+			OR = {
+				NOT = { has_global_variable = kehillah_minhag_sepharad_founded }
+				kehillah_hasdai_due_trigger = yes
+			}
+		}
+		if = {
+			limit = { current_year >= 960 }
+			kehillah_minhag_sepharad_emerges_effect = yes
+		}
+		else = {
+			random = {
+				chance = 8
+				kehillah_minhag_sepharad_emerges_effect = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			current_year >= 990
+			OR = {
+				NOT = { has_global_variable = kehillah_minhag_ashkenaz_founded }
+				kehillah_gershom_due_trigger = yes
+			}
+		}
+		if = {
+			limit = { current_year >= 1000 }
+			kehillah_minhag_ashkenaz_emerges_effect = yes
+		}
+		else_if = {
+			limit = { has_global_variable = kehillah_ashkenaz_emerged }
+			random = {
+				chance = 15
+				kehillah_minhag_ashkenaz_emerges_effect = yes
+			}
+		}
+	}
+	# Provence keeps the custom of Sepharad from 1000 on (Daniel, 2026-12-28),
+	# once the Jews of northern France are no longer counted with it.
+	if = {
+		limit = {
+			game_start_date < 1000.1.1
+			current_year >= 1000
+			has_global_variable = kehillah_minhag_sepharad_founded
+			has_global_variable = kehillah_ashkenaz_emerged
+			NOT = { has_global_variable = kehillah_minhag_provence_joined }
+		}
+		set_global_variable = { name = kehillah_minhag_provence_joined value = yes }
+		every_living_character = {
+			limit = {
+				culture = culture:provenci
+				faith = faith:rabbinic_faith
+				exists = rite
+				rite = faith.main_rite
+				is_ai = yes
+				NOT = { court_owner ?= { is_ai = no } }
+			}
+			set_character_rite = rite:minhag_sepharad
+		}
+		every_county = {
+			limit = {
+				faith = faith:rabbinic_faith
+				culture = culture:provenci
+			}
+			set_county_rite = rite:minhag_sepharad
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: none. Saves scope:kehillah_minhag_host, the leader of the community
+# the founder comes to. With scope:kehillah_minhag_ai_only saved, a computer
+# leader, who then founds the rite himself.
+# ---------------------------------------------------------------------
+kehillah_minhag_pick_host_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			holder ?= {
+				primary_title = prev
+				kehillah_minhag_leader_trigger = yes
+				is_adult = yes
+				is_incapable = no
+				kehillah_in_$REGION$_region_trigger = yes
+				trigger_if = {
+					limit = { exists = scope:kehillah_minhag_ai_only }
+					is_ai = yes
+				}
+			}
+		}
+		order_by = kehillah_minhag_seat_order_value
+		position = 0
+		check_range_bounds = no
+		holder = { save_scope_as = kehillah_minhag_host }
+	}
+}
+
+kehillah_minhag_clear_scopes_effect = {
+	clear_saved_scope = kehillah_minhag_host
+	clear_saved_scope = kehillah_minhag_founder
+	clear_saved_scope = kehillah_minhag_person
+	clear_saved_scope = kehillah_minhag_ai_only
+	clear_saved_scope = kehillah_mother_title
+	clear_saved_scope = kehillah_mother_leader
+	clear_saved_scope = kehillah_founding_county
+}
+
+# ---------------------------------------------------------------------
+# Scope: none. Sepharad.
+# ---------------------------------------------------------------------
+kehillah_minhag_sepharad_emerges_effect = {
+	kehillah_minhag_clear_scopes_effect = yes
+	if = {
+		limit = { NOT = { kehillah_hasdai_due_trigger = yes } }
+		save_scope_value_as = { name = kehillah_minhag_ai_only value = yes }
+	}
+	kehillah_minhag_pick_host_effect = { REGION = sephardi }
+	if = {
+		limit = {
+			exists = scope:kehillah_minhag_host
+			kehillah_hasdai_due_trigger = yes
+		}
+		set_global_variable = { name = kehillah_hasdai_arrived value = yes }
+		create_character = {
+			name = "Hasdai"
+			gender_female_chance = 0
+			age = kehillah_hasdai_age_value
+			dynasty = dynasty:9000024
+			faith = faith:rabbinic_faith
+			culture = culture:sephardi
+			employer = scope:kehillah_minhag_host
+			random_traits = no
+			trait = education_diplomacy_4
+			trait = lifestyle_physician
+			trait = ambitious
+			trait = gregarious
+			trait = diligent
+			diplomacy = { 14 17 }
+			stewardship = { 9 12 }
+			intrigue = { 8 11 }
+			learning = { 11 14 }
+			save_scope_as = kehillah_minhag_person
+		}
+		kehillah_minhag_person_settles_effect = { KEY = sepharad PERSON = hasdai REGION = sephardi EVENT = 0004 }
+	}
+	else_if = {
+		limit = {
+			exists = scope:kehillah_minhag_host
+			NOT = { has_global_variable = kehillah_minhag_sepharad_founded }
+		}
+		scope:kehillah_minhag_host = { kehillah_found_minhag_sepharad_effect = yes }
+		kehillah_minhag_tell_players_effect = { KEY = sepharad REGION = sephardi EVENT = 0004 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: none. Ashkenaz. No community stands there in 867: if none has been
+# founded since, Gershom founds one, at Mainz if he can.
+# ---------------------------------------------------------------------
+kehillah_minhag_ashkenaz_emerges_effect = {
+	kehillah_minhag_clear_scopes_effect = yes
+	if = {
+		limit = { NOT = { kehillah_gershom_due_trigger = yes } }
+		save_scope_value_as = { name = kehillah_minhag_ai_only value = yes }
+	}
+	kehillah_minhag_pick_host_effect = { REGION = ashkenazi }
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_minhag_host }
+			kehillah_gershom_due_trigger = yes
+		}
+		random_county = {
+			limit = {
+				kehillah_ashkenaz_county_trigger = yes
+				kehillah_founding_site_base_trigger = yes
+			}
+			weight = {
+				base = 1
+				modifier = {
+					add = 100000
+					this = title:c_mainz
+				}
+			}
+			save_scope_as = kehillah_founding_county
+		}
+	}
+	if = {
+		limit = {
+			kehillah_gershom_due_trigger = yes
+			OR = {
+				exists = scope:kehillah_minhag_host
+				exists = scope:kehillah_founding_county
+			}
+		}
+		set_global_variable = { name = kehillah_gershom_arrived value = yes }
+		if = {
+			limit = { exists = scope:kehillah_minhag_host }
+			scope:kehillah_minhag_host.capital_province = { save_scope_as = kehillah_minhag_place }
+		}
+		else = {
+			scope:kehillah_founding_county.title_province = { save_scope_as = kehillah_minhag_place }
+		}
+		create_character = {
+			name = "Gershom"
+			gender_female_chance = 0
+			age = kehillah_gershom_age_value
+			dynasty = generate
+			faith = faith:rabbinic_faith
+			culture = culture:ashkenazi
+			location = scope:kehillah_minhag_place
+			random_traits = no
+			trait = education_learning_4
+			trait = kehillah_rabbi_trait
+			trait = ambitious
+			trait = diligent
+			trait = just
+			diplomacy = { 8 11 }
+			stewardship = { 7 10 }
+			learning = { 16 19 }
+			save_scope_as = kehillah_minhag_person
+		}
+		scope:kehillah_minhag_person = {
+			add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = 100 }
+			add_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value = 60 }
+		}
+		if = {
+			limit = { exists = scope:kehillah_minhag_host }
+			scope:kehillah_minhag_host = { add_courtier = scope:kehillah_minhag_person }
+		}
+		else = {
+			scope:kehillah_minhag_person = { kehillah_found_with_founder_effect = yes }
+		}
+		kehillah_minhag_person_settles_effect = { KEY = ashkenaz PERSON = gershom REGION = ashkenazi EVENT = 0003 }
+	}
+	else_if = {
+		limit = {
+			exists = scope:kehillah_minhag_host
+			NOT = { has_global_variable = kehillah_minhag_ashkenaz_founded }
+		}
+		scope:kehillah_minhag_host = { kehillah_found_minhag_ashkenaz_effect = yes }
+		kehillah_minhag_tell_players_effect = { KEY = ashkenaz REGION = ashkenazi EVENT = 0003 }
+	}
+}
+
+# Scope: none; scope:kehillah_minhag_person has just come. He founds the rite,
+# or keeps it if a player founded it before him.
+kehillah_minhag_person_settles_effect = {
+	scope:kehillah_minhag_person = {
+		# He is not a generated newcomer who takes the custom of the place.
+		add_character_flag = kehillah_local_rite_seen
+		add_character_flag = kehillah_culture_custom_seen
+	}
+	if = {
+		limit = { has_global_variable = kehillah_minhag_$KEY$_founded }
+		scope:kehillah_minhag_person = { set_character_rite = rite:minhag_$KEY$ }
+		every_player = {
+			limit = {
+				kehillah_minhag_leader_trigger = yes
+				kehillah_in_$REGION$_region_trigger = yes
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_office
+				title = kehillah_news_$PERSON$_comes_t
+				desc = kehillah_news_$PERSON$_comes_d
+				left_icon = scope:kehillah_minhag_person
+			}
+		}
+	}
+	else = {
+		scope:kehillah_minhag_person = { kehillah_found_minhag_$KEY$_effect = yes }
+		kehillah_minhag_tell_players_effect = { KEY = $KEY$ REGION = $REGION$ EVENT = $EVENT$ }
+	}
+	debug_log = "KEHILLAH_MINHAG: $PERSON$ has come"
+}
+
+# Scope: any; scope:kehillah_minhag_founder saved. A player who leads a
+# community in the region is asked whether it takes the rite; every other
+# Rabbinic player hears of it.
+kehillah_minhag_tell_players_effect = {
+	every_player = {
+		limit = {
+			faith = faith:rabbinic_faith
+			NOT = { this = scope:kehillah_minhag_founder }
+		}
+		if = {
+			limit = {
+				kehillah_minhag_leader_trigger = yes
+				kehillah_in_$REGION$_region_trigger = yes
+			}
+			trigger_event = kehillah_minhag.$EVENT$
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_news_office
+				title = kehillah_news_minhag_$KEY$_t
+				desc = kehillah_news_minhag_$KEY$_d
+				left_icon = scope:kehillah_minhag_founder
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# The founding. Scope: the founder.
+# ---------------------------------------------------------------------
+kehillah_found_minhag_sepharad_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_minhag_sepharad_founded } }
+		save_scope_as = kehillah_minhag_founder
+		create_rite_from_type = { type = minhag_sepharad convert = yes }
+		set_global_variable = { name = kehillah_minhag_sepharad_founded value = yes }
+		kehillah_reading_update_new_rites_effect = yes
+		every_living_character = {
+			limit = {
+				kehillah_minhag_may_take_trigger = yes
+				OR = {
+					culture = culture:sephardi
+					culture = culture:maaravi
+					AND = {
+						kehillah_minhag_leader_trigger = yes
+						kehillah_in_sephardi_region_trigger = yes
+					}
+					court_owner ?= {
+						kehillah_minhag_leader_trigger = yes
+						kehillah_in_sephardi_region_trigger = yes
+					}
+				}
+			}
+			set_character_rite = rite:minhag_sepharad
+		}
+		every_county = {
+			limit = {
+				faith = faith:rabbinic_faith
+				OR = {
+					culture = culture:sephardi
+					culture = culture:maaravi
+				}
+			}
+			set_county_rite = rite:minhag_sepharad
+		}
+		debug_log = "KEHILLAH_MINHAG: Minhag Sepharad is founded"
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_found_minhag_ashkenaz_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_minhag_ashkenaz_founded } }
+		save_scope_as = kehillah_minhag_founder
+		# The people before the custom.
+		if = {
+			limit = { NOT = { has_global_variable = kehillah_ashkenaz_emerged } }
+			kehillah_ashkenaz_emerges_effect = yes
+			# On the road, he and his household were missed: it goes by place.
+			if = {
+				limit = {
+					OR = {
+						culture = culture:italki
+						culture = culture:provenci
+					}
+				}
+				set_culture = culture:ashkenazi
+			}
+		}
+		create_rite_from_type = { type = minhag_ashkenaz convert = yes }
+		set_global_variable = { name = kehillah_minhag_ashkenaz_founded value = yes }
+		kehillah_reading_update_new_rites_effect = yes
+		rite:minhag_ashkenaz = { add_rite_culture = culture:ashkenazi }
+		rite:rabbinism ?= { remove_rite_culture = culture:ashkenazi }
+		# Gershom's ban on second wives binds Ashkenaz only: the base game's
+		# event, which would lay it on every Rabbinic Jew, is not wanted now.
+		kehillah_rites_rule_on_marriage_effect = yes
+		every_living_character = {
+			limit = {
+				kehillah_minhag_may_take_trigger = yes
+				OR = {
+					culture = culture:ashkenazi
+					kehillah_ashkenazi_kehillah_member_trigger = yes
+				}
+			}
+			set_character_rite = rite:minhag_ashkenaz
+		}
+		every_county = {
+			limit = {
+				faith = faith:rabbinic_faith
+				culture = culture:ashkenazi
+			}
+			set_county_rite = rite:minhag_ashkenaz
+		}
+		debug_log = "KEHILLAH_MINHAG: Minhag Ashkenaz is founded"
+		debug_log_scopes = yes
+	}
+}
+
+# Scope: a player leader. He and those of his court who shared his rite take it.
+kehillah_minhag_community_takes_effect = {
+	every_courtier = {
+		limit = {
+			faith = root.faith
+			exists = rite
+			rite = root.rite
+		}
+		set_character_rite = rite:minhag_$KEY$
+	}
+	set_character_rite = rite:minhag_$KEY$
+}
