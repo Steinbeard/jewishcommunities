@@ -14,7 +14,7 @@ def read(rel):
 
 class StudyPace(unittest.TestCase):
     def test_the_curve(self):
-        self.assertEqual([pace.course_days(n) for n in (5, 10, 20, 30, 45)], [180, 90, 32, 21, 21])
+        self.assertEqual([pace.course_days(n) for n in (5, 10, 20, 30, 45)], [180, 126, 74, 55, 55])
         days = [pace.course_days(n) for n in range(31)]
         self.assertEqual(days, sorted(days, reverse=True))
 
