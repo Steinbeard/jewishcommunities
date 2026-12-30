@@ -18,9 +18,8 @@ DRAW = "common/scripted_effects/kehillah_bet_din_scripted_effects.txt"
 SCRIPT = [flow.EVENTS, flow.EFFECTS, flow.GUIS, flow.VALUES, SHARED, TRIGGERS, VALUES, DEBUG]
 PICKER = "gui/kehillah_din_flow_picker.gui"
 WINDOW = f"gui/event_windows/{flow.WINDOW}.gui"
-SLOT = "gui/event_window_widgets/event_window_widget_kehillah_din_flow_source.gui"
 PANEL = "gui/kehillah_din_flow_bench_panel.gui"
-GUI = [PICKER, WINDOW, SLOT, PANEL]
+GUI = [PICKER, WINDOW, PANEL]
 COURT = "common/script_values/kehillah_court_values.txt"
 COMMENT = re.compile(r"#.*")
 
@@ -43,7 +42,7 @@ class Rules:
     N = {k: float(v) for k, v in re.findall(r"^kehillah_din_flow_(\w+) = (-?[\d.]+)", code(VALUES), re.M)}
 
     @classmethod
-    def press(cls, learning, standing=None, grades=0, personal=False, read=False):
+    def press(cls, learning, standing=None, grades=0, personal=False, read=False, broad=False):
         """won, held, soured. standing None: no book."""
         n = cls.N
         source, share = 0, n["soured_between"]
@@ -54,7 +53,7 @@ class Rules:
                 source = n["source_between_points"]
             else:
                 source, share = n["source_obscure_points"], n["soured_obscure"]
-        win = n["base_points"] + learning + source + grades * n["depth_points"] + (n["personal_points"] if personal else 0)
+        win = n["base_points"] + learning + source + grades * n["depth_points_broad" if broad else "depth_points"] + (n["personal_points"] if personal else 0)
         win = min(max(win, n["win_floor"]), n["win_ceiling"])
         soured = round((100 - win) * share / 100)
         return win, 100 - win - soured, soured
@@ -62,6 +61,13 @@ class Rules:
     @staticmethod
     def step(votes, mine, known=False, soured=False):
         return min(max({3: 4, 2: 3, 1: 1}[votes] + (known if mine else -1) - soured, 1), 5)
+
+    @classmethod
+    def score(cls, step, case):
+        """What a ruling adds to the docket: its strength, moved by one for the case that carried it."""
+        n = cls.N
+        case = n["score_compelling"] if case >= n["band_compelling"] else n["score_weak"] if case < n["band_fair"] else 0
+        return min(max(step - 2 + case, -1), 3)
 
 
 class CaseData(unittest.TestCase):
@@ -127,7 +133,7 @@ class Generated(unittest.TestCase):
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|bears)_\d+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+)_\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
 
     def test_every_heading_can_be_printed(self):
         written = headings.text()
@@ -201,7 +207,7 @@ class Script(unittest.TestCase):
         cleared = set(re.findall(r"remove_variable = kehillah_din_flow_(\w+)", body(text, "kehillah_din_flow_colleague_clear_effect")))
         for part in ("kehillah_din_flow_colleague_open_effect", "kehillah_din_flow_colleague_book_effect"):
             self.assertEqual(set(re.findall(r"set_variable = \{ ?\s*name = kehillah_din_flow_(\w+)", body(text, part))) - cleared, set())
-        return {n for n in cleared if n == "best" or n.startswith("try")}
+        return {n for n in cleared if n in ("best", "seat") or n.startswith("try")}
 
     def test_every_variable_is_cleared_with_the_case(self):
         b = body(code(SHARED), "kehillah_din_flow_clear_effect")
@@ -267,16 +273,18 @@ class Script(unittest.TestCase):
         self.assertIn("NOT = { var:kehillah_din_flow_bears_$ANSWER$ ?= 1 }", choose)
         self.assertIn("kehillah_din_flow_put_down_effect = yes", choose)
 
-    def test_the_picker_is_on_the_first_screen_only(self):
+    def test_the_window_knows_its_screen_and_the_list_opens_on_the_first_only(self):
         for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
-            first = re.match(r"kehillah_din_flow\.\d+1 =", ev) is not None
-            self.assertEqual("event_window_widget_kehillah_din_flow_source" in ev, first, ev[:24])
+            number = re.match(r"kehillah_din_flow\.\d+(\d) =", ev)[1]
+            self.assertEqual(re.findall(r"name = kehillah_din_flow_screen value = (\d)", ev), [number], ev[:24])
             self.assertIn(f"window = {flow.WINDOW}\n", ev)
+        books = flow.read(PICKER).split("type kehillah_din_flow_book_list")[1]
+        self.assertIn("Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' )", books[:600])
 
     def test_the_window_reads_only_what_the_script_sets(self):
         text = "\n".join(re.sub(r"###.*", "", flow.read(p)) for p in GUI)
         read = set(re.findall(r"Var\( 'kehillah_din_flow_(\w+)' \)", text))
-        self.assertEqual(read - self.variables(), set())
+        self.assertEqual(read - self.variables() - {"seat"}, set())  # which colleague he is, kept on him
         self.assertIn("GetList( 'kehillah_din_flow_shelf' )", text)
 
     def test_the_panel_and_the_chance_read_one_number(self):
@@ -295,15 +303,40 @@ class Script(unittest.TestCase):
             for i in range(4):
                 for a in range(4):
                     self.assertIn(f"kehillah_din_flow_depths_{p * 100 + i * 10 + a}", texts)
-        for bits in range(1, 8):
-            self.assertIn(f"kehillah_din_flow_bears_{bits}", texts)
+                    self.assertIn(f"kehillah_din_flow_reads_{p * 100 + i * 10 + a}", texts)
+                    self.assertIn(f"kehillah_din_flow_acts_{p * 100 + i * 10 + a}", texts)
+        for c in flow.flow_cases():
+            for bits in range(1, 8):
+                self.assertIn(f"kehillah_din_flow_topics_{c['n']}_{bits}", texts)
+            for k in (1, 2, 3):
+                for seat in (2, 3):
+                    self.assertIn(f"kehillah_din_flow_says_{c['n']}_{k}_{seat}", texts)
+        for what, last in (("band", range(1, 5)), ("style", range(9)), ("style_why", range(9)), ("bench", range(4)), ("rests", range(2)), ("capped", range(3))):
+            for i in last:
+                self.assertIn(f"kehillah_din_flow_{what}_{i}", texts)
 
-    def test_the_bench_says_what_each_colleague_would_rule(self):
+    def test_every_answer_has_both_levels_of_its_hover(self):
+        picker = flow.read(PICKER)
+        tip = picker.split("type kehillah_din_flow_answer_tooltip")[1].split("\n\ttype ")[0]
+        self.assertIn('tooltip = "EVENT_TOOLTIP_SHORTCUT"', tip)  # the second level is the option's own
+        texts = flow.loc_texts()
+        for k in range(1, 5):
+            self.assertIn(f'text = "kehillah_din_flow_tip_{k}"', picker)
+            self.assertIn(f"kehillah_din_flow_tip_{k}", texts)
+
+    def test_a_broad_book_counts_for_less(self):
+        self.assertLess(Rules.N["depth_points_broad"], Rules.N["depth_points"])
+        self.assertEqual(sum(flow.is_broad(b) for b in flow.works()), 15)
+        self.assertFalse(flow.is_broad("work_bavli_nezikin"))
+        self.assertTrue(flow.is_broad("work_mishnah"))
+
+    def test_the_bench_gives_only_the_objections(self):
+        self.assertFalse([k for k in flow.loc_texts() if "_leans_" in k])
         for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
             if re.match(r"kehillah_din_flow\.\d+2 =", ev):
                 for seat in (2, 3):
-                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_leans_{seat}\b", ev)), 3)
-                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_agrees_{seat}\b", ev)), 3)
+                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_objects_{seat}\b", ev)), 3)
+                    self.assertNotIn(f"_agrees_{seat}", ev)
 
     def test_outcomes_are_todays_with_the_grudge_apart(self):
         for c in flow.flow_cases():
@@ -361,6 +394,12 @@ class Numbers(unittest.TestCase):
         self.assertLess(Rules.step(3, False), 4)
         n = Rules.N
         self.assertLessEqual(n["arrange_base_points"] + 30 * n["arrange_skill_factor"], 65)
+
+    def test_no_ruling_leaves_the_dockets_scale(self):
+        """kehillah_bet_din_case_score_*: -1 to 3 a case, so -3 to 9 for a docket of three."""
+        scores = {Rules.score(step, case) for step in range(1, 6) for case in range(0, 101)}
+        self.assertEqual(scores, {-1, 0, 1, 2, 3})
+        self.assertEqual((Rules.score(3, 77), Rules.score(2, 25), Rules.score(5, 77), Rules.score(2, 52)), (2, -1, 3, 0))  # as played, 2026-12-30
 
     def test_authority_settles_more_at_each_tier(self):
         v = [int(re.search(rf"^kehillah_court_relief_percent_{t} = (\d+)", code(COURT), re.M)[1]) for t in ("ignored", "heeded", "respected", "revered")]

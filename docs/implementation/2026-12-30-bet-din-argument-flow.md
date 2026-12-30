@@ -1,8 +1,8 @@
 # The Bet Din case flow: what the judge has studied, a prototype for three cases
 
-**Status: rebuilt 2026-12-30, then given a book picker and the panel of the bench the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
+**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
 
-The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot above the answers, and the readings that act are the ones you have studied **in that book**.
+The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot at the right, and the readings that act are the ones you have studied **in that book**.
 
 ## How to play it
 
@@ -13,11 +13,11 @@ Use a **test save**: the commands change what your character has read and more. 
 
 | Command | The judge |
 |---|---|
-| `event kehillah_din_flow_debug.2` | Deep Iyyun and nothing else: Learning 31, Minhag Ashkenaz, Iyyun III on every topic |
-| `event kehillah_din_flow_debug.5` | All three readings at different depths (table below), Learning 20 |
-| `event kehillah_din_flow_debug.6` | Lightly read: Learning 10, the Mishnah read but not studied, Pesak I on Talmud Bavli Nezikin |
+| `event kehillah_din_flow_debug.2` | Deep Iyyun and nothing else: Minhag Ashkenaz, Iyyun III on every topic |
+| `event kehillah_din_flow_debug.5` | All three readings at different depths (table below) |
+| `event kehillah_din_flow_debug.6` | Lightly read: the Mishnah read but not studied, Pesak I on Talmud Bavli Nezikin |
 
-   Each of these makes the character forget every other book. Skip them to play your own judge.
+   Each also moves the character's own Learning toward 31, 20 or 10. His own Learning has a floor of 0, and what traits, his office and a yeshiva add stays, so the starting judge of Worms cannot go below 26. The new number shows only after a day has passed. Each of these makes the character forget every other book. Skip them to play your own judge.
 
 3. `event kehillah_din_flow_debug.3` adds a little-known book, the Tosefta, to any of them. It is lowered to Obscure in your rite, because no book is Obscure at the start in a Rabbanite rite.
 4. The court's authority: `.7` Ignored (15), `.8` Heeded (40), `.9` Respected (60), `.10` Revered (85).
@@ -35,20 +35,22 @@ What `.5` knows, one book each:
 
 ## The screens
 
-1. **Judgment.** The case, a slot for the book you cite, and three answers.
-   - The empty slot is a dashed square with a grey book. A click opens the list of every book you have read that covers at least one of the three answers. Each row gives the book's picture, name, kind and standing, what you have studied in it, and which answers it covers.
-   - A click on a row puts the book in the slot. The answers that it covers turn gold. A click on the filled slot opens the list again; the cross, or *Cite no book*, empties it.
-   - Each answer's hover says what citing the book there will do: your readings in it, *For the ruling*, *For you*, and what it is worth against a colleague. With an empty slot it says that you cite no book, that none of your readings acts, and how many books you have read that cover this.
-   - If you give an answer that the book in the slot does not cover, you cite no book. The hover says so first.
-2. **Bench**, only if a colleague disagrees. What each colleague would rule, how the vote stands, his objection, and four buttons: argue it out, an arrangement, stand by your answer, yield.
-3. **Verdict.** What happened, told; its button lists everything the ruling did.
+All three are one large window, the size of an activity's own events (1390 by 750). The case and the answers are on the left, the people in the middle, the book you cite at the top right, and under it the bench.
 
-**The Bench**, a panel beside the window on all three screens, made from the Synod's (*Where They Stand*). Its sides are the three answers, each in its own color, with the judges who stand with it. The bar on top has one cell for each vote, and the line under it names the answer that has a majority.
+1. **Judgment.** The case and three answers. Each answer has its topic under it and a color, which its side on the bench has too.
+   - **Your Source**: the empty slot is a dashed square with a grey book. A click opens *Books You Can Cite*, over the portraits: every book you have read that covers a topic of this case. A row gives the book's name, what you have studied in it, and which of the case's topics it covers, *closely* or *broadly*. Its hover says what each reading you have studied will do, and what the book itself gives: *For the ruling*, *For you*, and what it is worth against a colleague. *About this book* on that hover opens the Library's card.
+   - A click on a row puts the book in the slot, with one line each for the ruling and for you. The answers that it covers turn gold and say so beside a small book: "Impurity: your book covers it closely". The cross, or *Cite no book*, empties the slot.
+   - An answer's hover is short: what happens, whether your book covers it and what of your study acts, and which colleagues agree. *Details* on it opens the full list.
+   - If you give an answer that the book in the slot does not cover, you cite no book.
+2. **Bench**, only if a colleague disagrees. Only his objection, and four buttons, each with its chance or its result under it: argue it out, an arrangement, stand by your answer, yield.
+3. **Verdict.** What happened, and what your study did, as a list. The button says what the ruling adds to the docket, and its hover why.
+
+**The Bench** has a bar with one cell for each vote, the answer that has a majority, and a side for each answer with the judges who stand with it.
 
 - The two colleagues are on it from the start of the case. That is honest: the script settles what each of them would rule when the case is drawn, before you choose anything.
-- You are under *Not decided yet* until you answer. After the bench screen, a colleague who came over has moved, and so have you if you yielded.
-- The number on a judge is the strength of his case; its hover lists what it is made of. Yours changes as soon as you put a book in the slot.
-- It stands beside the event window because the activity window, where the Synod has its panel, is not on screen while a case's events are open.
+- You are under *Undecided* until you answer. After the bench screen, a colleague who came over has moved, and so have you if you yielded.
+- Each judge's case has a strength and a style: "Strong · Searching". Its hover names the book he argues from, says what he thinks if he agrees with you, and lists what the number is made of.
+- At the foot is the docket, as the activity window shows it, and what this ruling added.
 
 ## The rules
 
@@ -78,7 +80,15 @@ Your depth in each reading, in the book you cite. Another book you have studied 
 
 ### The bench
 
-**The strength of a judge's case** (`kehillah_din_flow_case_value`, one value for all three judges) = 15, plus half your Learning points (0 to 15), plus the sitting's preparation bonus or lay judge's penalty as elsewhere, plus the source, plus 10 for your teacher's book or your own, plus 5 for each grade of each reading in the book he cites. A colleague argues from the book he has read that does most for him on the topic of his answer, by the same rules. Only you prepare a sitting.
+**The strength of a judge's case** (`kehillah_din_flow_case_value`, one value for all three judges) = 15, plus half your Learning points (0 to 15), plus the sitting's preparation bonus or lay judge's penalty as elsewhere, plus the source, plus 10 for your teacher's book or your own, plus 5 for each grade of each reading in the book he cites (4 in a *broad* book). A colleague argues from the book he has read that does most for him on the topic of his answer, by the same rules. Only you prepare a sitting.
+
+A *broad* book covers nearly every matter: the Mishnah, the Tosefta, the great codes, 15 of the 46 that can be cited. The Library already marks them, and the ordinary flow already relies on them less. An order of the Talmud is not one of them.
+
+| Strength | Weak | Fair | Strong | Compelling |
+|---|---|---|---|---|
+| The case is worth | under 30 | 30 | 50 | 70 |
+
+The style comes from the readings studied in the book he cites, by the names of a ruling's style (below). A case that cites no book is *Common sense*; one that cites a book and has studied none of its readings is *Plain*.
 
 **Argue it out** = 40, plus the strength of your case, less the strength of the colleague's. Never under 5% or over 90%. The panel and the chance read the same two numbers. Before the panel, the chance was the strength of your case alone; a colleague at 40 leaves it as it was, a weaker one is easier to convince and a stronger one harder.
 
@@ -106,6 +116,16 @@ If both colleagues disagree, the one in the second seat argues and is the only o
 ### The strength of the ruling
 
 Three votes strong, two sound, a three-way split weak. One step stronger for a well-known book, if the ruling is yours. One step weaker if you were outvoted or yielded, and one if a colleague was put off. So outvoted is narrow, and yielding gives a sound ruling at best.
+
+### The docket
+
+The docket's score runs from -3 to 9 over three cases, as in an ordinary sitting: failing below -1, then adequate, strong from 3, landmark from 5.
+
+| The ruling | Weak | Narrow | Sound | Strong | Excellent |
+|---|---|---|---|---|---|
+| Adds | -1 | 0 | +1 | +2 | +3 |
+
+This was already so in the flow, through `kehillah_din_ruling_close_effect`, but nothing showed it and the strength of the cases did not count. Now the strongest case among the judges whose own answer won moves it by one: +1 if it is compelling, -1 if it is weak. A colleague who was won over does not count, because his case was for another answer. One ruling never adds more than 3 or less than -1, so the scale is the same.
 
 ### Authority
 
@@ -164,8 +184,9 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 - By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt` (the numbers), `common/modifiers/kehillah_din_name_modifiers.txt`, `events/kehillah_din_flow_debug_events.txt`.
 - Case texts: `flow=dict(...)` on the nine answers in `scripts/kehillah_din_ruling_cases_data_d.py`, `_e.py` and `_f.py`.
 - Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
-- The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, gold ground), `gui/event_window_widgets/event_window_widget_kehillah_din_flow_source.gui`, and the window `gui/event_windows/kehillah_din_flow_event.gui`, a taller copy of the game's `character_event` window. Compare that copy with the game's after an update.
-- The panel of the bench: `gui/kehillah_din_flow_bench_panel.gui`. It reuses the types of `gui/activity_window_widgets/kehillah_sitting_sides_widget.gui`, in which a delegate's number, its hover and the list's item are now blocks that can be replaced; the Synod's own panel is the same as before.
+- The window by hand: `gui/event_windows/kehillah_din_flow_event.gui`, after the game's `big_event_window.gui`. Compare the two after an update.
+- The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, the hover of a book, the answer buttons and their hover).
+- The bench by hand: `gui/kehillah_din_flow_bench_panel.gui`. It looks like the Synod's panel but shares nothing with it; that file is again as it was before the flow.
 - The empty slot's picture: `scripts/kehillah_din_source_slot_art.py`.
 - Tests: `scripts/test_kehillah_din_flow.py`.
 
@@ -175,6 +196,9 @@ Found in a test game, 1.21.2:
 
 - **An option's hover is built anew each time you point at it.** After a click in the picker, the next hover reads the new variables, so the hovers need nothing special.
 - **The interface reads player variables live.** The slot, the list and the gold under the answers change at once. The gold is a widget behind each option button in our own event window; the game's window has no place for it.
+- **A hover inside the hover works on an option.** The button's hover is our own widget, and a line in it has `tooltip = "EVENT_TOOLTIP_SHORTCUT"`, the text the game gives an option. The option is still known there. Point at the button until the hover stays, then at *Details*.
+- The place of a button in its list (`GetIndexInDataModel`) is not known inside its hover, so each of the four buttons has its own hover widget.
+- A click while a hover that has stayed open covers something only closes the hover. The slot therefore has no hover while the list is open.
 - A person's name on an option button opens that person's card instead of the button's hover. Names on buttons therefore use `GetFirstNameNoTooltip`.
 
 - The book is `kehillah_din_flow_book` on the player, set by a scripted GUI. It can change only while he has not answered, and only to a book on the list. It is cleared when a case is drawn and when it ends, with the list.
@@ -183,7 +207,6 @@ Found in a test game, 1.21.2:
 ## What to look at when it is played
 
 - Whether 40 is the right even match: with a good book against a weak colleague the chance is soon 90%.
-- Whether an answer's hover on the first screen is too long with all three readings.
-- Whether the bench text fits its box when both colleagues object.
-- Whether a greyed arrangement gives its reason, and whether only one arrangement shows.
+- Whether a compelling case is too easy: Learning 26, a prepared sitting, a well-known book and six grades of study give 77.
+- In the refugees' case all three answers have one topic, so every book that covers one covers all.
 - Whether the four narrower squares in the domain view fit their text, and whether the standing text beside them is cut off.

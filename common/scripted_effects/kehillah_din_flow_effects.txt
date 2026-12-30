@@ -21,10 +21,16 @@
 #   side_1, _2, _3, _none   lists: the judges who stand with each answer, and the head before he has answered;
 #                  side_count_*, cell_* and lead for the bar over them. The points of each judge's case are on himself
 #   my_case, his_case   the two cases set against each other when he argues it out
+#   screen         1 Judgment, 2 Bench, 3 Verdict: what the window shows (gui/event_windows/kehillah_din_flow_event.gui)
+#   broad          whether that book is one of the catalogue's Broad ones; depth_worth, what a depth in it is worth in a case
+#   other          the answer the colleague who argues with him would give
 #   act            at the bench: 0 nobody disagreed, 1 pressed, 2 arrangement, 3 stood firm, 4 yielded
 #   status         2 the colleague came over, 1 he did not, 0 he was put off
 #   step_*         how strong the ruling would be, 1 weak to 5 excellent
 #   final, mine, carried    the ruling; it is his own answer; and a majority stood behind it
+#   carrier        the judge with the strongest case among those whose own answer became the ruling; carry_points, that case
+#   score          what this ruling adds to the docket: score_ruling for its strength, score_case for the case behind it;
+#                  score_total, the docket after it
 #   acts           1 where his study took effect, 0 where it did not
 #
 # Kept after the case, on the judge: kehillah_din_name_<pesak, iyyun, aggadah, obscure>, the tallies of his name, and
@@ -48,7 +54,12 @@ kehillah_din_flow_draw_effect = {
 		kehillah_din_flow_forget_case_effect = { CASE = 116 }
 	}
 	scope:host = { kehillah_din_flow_clear_effect = yes }
-	scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 0 } }
+	scope:activity = {
+		set_variable = { name = kehillah_bet_din_case_drawn value = 0 }
+		# The count of votes sets both again before it reads them, but the game works out an answer's hover without that.
+		set_variable = { name = kehillah_din_panel_winning_persuaded value = 0 }
+		set_variable = { name = kehillah_din_panel_winning_exc value = 0 }
+	}
 	kehillah_din_flow_draw_list_effect = yes
 	if = {
 		limit = { scope:activity.var:kehillah_bet_din_case_drawn = 0 }
@@ -141,6 +152,16 @@ kehillah_din_flow_clear_effect = {
 	remove_variable = kehillah_din_flow_cell_2
 	remove_variable = kehillah_din_flow_cell_3
 	remove_variable = kehillah_din_flow_lead
+	remove_variable = kehillah_din_flow_screen
+	remove_variable = kehillah_din_flow_broad
+	remove_variable = kehillah_din_flow_depth_worth
+	remove_variable = kehillah_din_flow_other
+	remove_variable = kehillah_din_flow_score_ruling
+	remove_variable = kehillah_din_flow_score_case
+	remove_variable = kehillah_din_flow_score
+	remove_variable = kehillah_din_flow_score_total
+	remove_variable = kehillah_din_flow_carrier
+	remove_variable = kehillah_din_flow_carry_points
 	clear_variable_list = kehillah_din_flow_shelf
 	clear_variable_list = kehillah_din_flow_on_1
 	clear_variable_list = kehillah_din_flow_on_2
@@ -203,6 +224,11 @@ kehillah_din_flow_take_up_effect = {
 		kehillah_din_flow_put_down_effect = yes
 		set_variable = { name = kehillah_din_flow_book value = $BOOK$ }
 		set_variable = { name = kehillah_din_flow_st value = $ST$ }
+		set_variable = { name = kehillah_din_flow_broad value = $BROAD$ }
+		if = {
+			limit = { var:kehillah_din_flow_broad = 1 }
+			set_variable = { name = kehillah_din_flow_depth_worth value = kehillah_din_flow_depth_points_broad }
+		}
 		if = {
 			limit = { var:kehillah_din_flow_st >= kehillah_din_flow_standing_everyone }
 			set_variable = { name = kehillah_din_flow_legit value = 1 }
@@ -242,6 +268,8 @@ kehillah_din_flow_take_up_answer_effect = {
 kehillah_din_flow_put_down_effect = {
 	remove_variable = kehillah_din_flow_book
 	remove_variable = kehillah_din_flow_st
+	set_variable = { name = kehillah_din_flow_broad value = 0 }
+	set_variable = { name = kehillah_din_flow_depth_worth value = kehillah_din_flow_depth_points }
 	set_variable = { name = kehillah_din_flow_teacher value = 0 }
 	set_variable = { name = kehillah_din_flow_own value = 0 }
 	set_variable = { name = kehillah_din_flow_legit value = 0 }
@@ -289,6 +317,11 @@ kehillah_din_flow_choose_effect = {
 }
 kehillah_din_flow_speaker_effect = {
 	set_variable = { name = kehillah_din_flow_speaker value = $SEAT$ }
+	set_variable = { name = kehillah_din_flow_other value = 0 }
+	if = {
+		limit = { has_variable = kehillah_din_flow_lean_$SEAT$ }
+		set_variable = { name = kehillah_din_flow_other value = var:kehillah_din_flow_lean_$SEAT$ }
+	}
 	if = {
 		limit = { exists = involved_activity.var:kehillah_bet_din_judge$SEAT$ }
 		set_variable = { name = kehillah_din_flow_listener value = involved_activity.var:kehillah_bet_din_judge$SEAT$ }
@@ -368,12 +401,20 @@ kehillah_din_flow_colleague_open_effect = {
 	set_variable = { name = kehillah_din_flow_points_iyyun value = 0 }
 	set_variable = { name = kehillah_din_flow_points_aggadah value = 0 }
 	set_variable = { name = kehillah_din_flow_best value = 0 }
+	set_variable = { name = kehillah_din_flow_seat value = $SEAT$ }
+	remove_variable = kehillah_din_flow_book
 	save_temporary_scope_as = kehillah_din_flow_reader
 }
 kehillah_din_flow_colleague_book_effect = {
 	set_variable = { name = kehillah_din_flow_try_pesak value = { value = $PESAK$ min = 0 max = kehillah_din_flow_grade_cap multiply = kehillah_din_flow_depth_points } }
 	set_variable = { name = kehillah_din_flow_try_iyyun value = { value = $IYYUN$ min = 0 max = kehillah_din_flow_grade_cap multiply = kehillah_din_flow_depth_points } }
 	set_variable = { name = kehillah_din_flow_try_aggadah value = { value = $AGGADAH$ min = 0 max = kehillah_din_flow_grade_cap multiply = kehillah_din_flow_depth_points } }
+	if = {
+		limit = { $BROAD$ = 1 }
+		kehillah_din_flow_colleague_broad_effect = { READING = pesak }
+		kehillah_din_flow_colleague_broad_effect = { READING = iyyun }
+		kehillah_din_flow_colleague_broad_effect = { READING = aggadah }
+	}
 	set_variable = { name = kehillah_din_flow_try_personal value = 0 }
 	if = {
 		limit = { OR = { kehillah_din_flow_teacher_knows_trigger = { BOOK = $BOOK$ } $OWN$ = yes } }
@@ -404,6 +445,7 @@ kehillah_din_flow_colleague_book_effect = {
 	if = {
 		limit = { has_variable = kehillah_din_flow_try var:kehillah_din_flow_try > var:kehillah_din_flow_best }
 		set_variable = { name = kehillah_din_flow_best value = var:kehillah_din_flow_try }
+		set_variable = { name = kehillah_din_flow_book value = $BOOK$ }
 		set_variable = { name = kehillah_din_flow_source_kind value = var:kehillah_din_flow_try_kind }
 		set_variable = { name = kehillah_din_flow_source_points value = var:kehillah_din_flow_try_source }
 		set_variable = { name = kehillah_din_flow_personal value = var:kehillah_din_flow_try_personal }
@@ -412,7 +454,14 @@ kehillah_din_flow_colleague_book_effect = {
 		set_variable = { name = kehillah_din_flow_points_aggadah value = var:kehillah_din_flow_try_aggadah }
 	}
 }
+# A depth in a broad book is worth less, as in every case of the Bet Din.
+kehillah_din_flow_colleague_broad_effect = {
+	change_variable = { name = kehillah_din_flow_try_$READING$ multiply = kehillah_din_flow_depth_points_broad }
+	change_variable = { name = kehillah_din_flow_try_$READING$ divide = kehillah_din_flow_depth_points }
+}
 kehillah_din_flow_colleague_clear_effect = {
+	remove_variable = kehillah_din_flow_seat
+	remove_variable = kehillah_din_flow_book
 	remove_variable = kehillah_din_flow_source_points
 	remove_variable = kehillah_din_flow_personal
 	remove_variable = kehillah_din_flow_source_kind
@@ -580,7 +629,7 @@ kehillah_din_flow_measure_bench_effect = {
 kehillah_din_flow_measure_reading_effect = {
 	set_variable = {
 		name = kehillah_din_flow_points_$READING$
-		value = { value = var:kehillah_din_flow_grade_$READING$ multiply = kehillah_din_flow_depth_points }
+		value = { value = var:kehillah_din_flow_grade_$READING$ multiply = var:kehillah_din_flow_depth_worth }
 	}
 }
 kehillah_din_flow_measure_arrange_effect = {
@@ -674,6 +723,7 @@ kehillah_din_flow_vote_effect = {
 	# The court's authority as it is now sets how much this ruling settles; the ruling may then move it.
 	set_variable = { name = kehillah_din_flow_relief_percent value = kehillah_court_relief_percent_value }
 	kehillah_din_ruling_close_effect = { CASE = $CASE$ }
+	kehillah_din_flow_score_effect = yes
 	set_variable = { name = kehillah_din_flow_relief value = 0 }
 	if = {
 		limit = { exists = involved_activity.var:kehillah_court_case_relief }
@@ -756,6 +806,55 @@ kehillah_din_flow_strength_effect = {
 			can_set_relation_friend_trigger = { CHARACTER = var:kehillah_din_flow_loser }
 		}
 		set_variable = { name = kehillah_din_flow_friend value = 1 }
+	}
+}
+
+# What this ruling adds to the docket's score. kehillah_din_ruling_close_effect has counted its strength, as for every case
+# (-1 weak to 3 excellent); the case behind it moves that by one: up for a compelling case, down for a weak one. No case
+# adds more than 3 or less than -1, so a docket of three still runs from -3 to 9.
+kehillah_din_flow_score_effect = {
+	set_variable = { name = kehillah_din_flow_carry_points value = 0 }
+	if = {
+		limit = { var:kehillah_din_flow_mine ?= 1 }
+		set_variable = { name = kehillah_din_flow_carrier value = this }
+		set_variable = { name = kehillah_din_flow_carry_points value = kehillah_din_flow_case_value }
+	}
+	kehillah_din_flow_carrier_effect = { SEAT = 2 }
+	kehillah_din_flow_carrier_effect = { SEAT = 3 }
+	set_variable = { name = kehillah_din_flow_score_ruling value = kehillah_din_flow_score_ruling_value }
+	set_variable = { name = kehillah_din_flow_score_case value = kehillah_din_flow_score_case_value }
+	set_variable = {
+		name = kehillah_din_flow_score
+		value = {
+			value = var:kehillah_din_flow_score_ruling
+			add = var:kehillah_din_flow_score_case
+			min = kehillah_bet_din_case_score_poor
+			max = kehillah_bet_din_case_score_excellent
+		}
+	}
+	set_variable = { name = kehillah_din_flow_score_total value = 0 }
+	if = {
+		limit = { exists = involved_activity.var:kehillah_bet_din_session_score }
+		involved_activity = {
+			change_variable = { name = kehillah_bet_din_session_score add = root.var:kehillah_din_flow_score }
+			change_variable = { name = kehillah_bet_din_session_score subtract = root.var:kehillah_din_flow_score_ruling }
+		}
+		set_variable = { name = kehillah_din_flow_score_total value = involved_activity.var:kehillah_bet_din_session_score }
+	}
+}
+kehillah_din_flow_carrier_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_din_flow_final # Unset while the game works out an option's hover.
+			var:kehillah_din_flow_lean_$SEAT$ ?= var:kehillah_din_flow_final
+			exists = involved_activity.var:kehillah_bet_din_judge$SEAT$
+		}
+		set_local_variable = { name = kehillah_din_flow_case value = involved_activity.var:kehillah_bet_din_judge$SEAT$.kehillah_din_flow_case_value }
+		if = {
+			limit = { local_var:kehillah_din_flow_case > var:kehillah_din_flow_carry_points }
+			set_variable = { name = kehillah_din_flow_carrier value = involved_activity.var:kehillah_bet_din_judge$SEAT$ }
+			set_variable = { name = kehillah_din_flow_carry_points value = local_var:kehillah_din_flow_case }
+		}
 	}
 }
 

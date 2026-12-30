@@ -1,118 +1,176 @@
-﻿### The Bet Din's book picker (2026-12-30): the slot, the list and the gold ground under the answers, for the first screen of the
-### case flow (gui/event_windows/kehillah_din_flow_event.gui). A book is a flag, or a title for one written in play, whose
-### flag name reads "-". The choice is a variable on the player, set by the scripted GUIs kehillah_din_flow_pick_<book>;
-### the open list is the GUI variable kehillah_din_flow_list. Row values: common/script_values/
-### kehillah_din_flow_generated_values.txt.
+﻿### The Bet Din's book picker (2026-12-30): the slot at the top right of the case flow's window, the list that opens over the
+### portraits, and the answers themselves (gui/event_windows/kehillah_din_flow_event.gui). A book is a flag, or a title for
+### one written in play, whose flag name reads "-". The choice is a variable on the player, set by the scripted GUIs
+### kehillah_din_flow_pick_<book>; the open list is the GUI variable kehillah_din_flow_list. What a row says is put together in
+### the texts kehillah_din_flow_face_*, from common/script_values/kehillah_din_flow_generated_values.txt.
 types KehillahDinFlowPicker {
-	### A book: its picture, name, kind and standing, and the judge's readings in it. Scope: the book.
+	### A book in the slot or in the list: its picture, its name, what he has studied in it, which topics of the case it
+	### covers. Scope: the book.
 	type kehillah_din_flow_book_face = widget {
-		size = { 440 84 }
+		size = { 332 84 }
 		alwaystransparent = yes
 		icon = {
-			parentanchor = left|vcenter
-			position = { 8 0 }
-			size = { 68 68 }
+			position = { 6 8 }
+			size = { 64 64 }
 			texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
 			framesize = { 128 128 }
 			frame = "[FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Scope.GetFlagName ) ) )]"
 			alwaystransparent = yes
 		}
 		text_single = {
-			position = { 84 7 }
-			max_width = 350
+			position = { 78 6 }
+			max_width = 250
+			fontsize_min = 12
 			align = left|nobaseline
+			text = "kehillah_din_flow_face_name"
+			alwaystransparent = yes
 			default_format = "#high"
 			using = Font_Size_Medium
-			text = "[Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) )]"
+		}
+		text_single = {
+			position = { 78 31 }
+			max_width = 250
+			fontsize_min = 12
+			align = left|nobaseline
+			text = "kehillah_din_flow_face_depths"
 			alwaystransparent = yes
 		}
 		text_single = {
-			position = { 84 32 }
-			max_width = 350
+			position = { 78 54 }
+			max_width = 250
+			fontsize_min = 12
 			align = left|nobaseline
-			text = "[Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEDGER_DOT' ), Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) ) ) )]"
+			text = "kehillah_din_flow_face_covers"
 			alwaystransparent = yes
-		}
-		text_single = {
-			position = { 84 55 }
-			max_width = 350
-			align = left|nobaseline
-			text = "[Localize( Concatenate( 'kehillah_din_flow_depths_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_din_flow_depths_', Scope.GetFlagName ) ) ) ) ) )]"
-			alwaystransparent = yes
+			default_format = "#color_yellow"
 		}
 	}
 
-	### The Library's card of a book, on hover. No library is open here, so no other owner's view of it.
-	type kehillah_din_flow_book_tooltip = kehillah_library_work_tooltip {
+	### A book's hover: what it would do for the ruling. The Library's card of it opens from there.
+	type kehillah_din_flow_book_tooltip = widget {
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 16 12 }
+			spacing = 8
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 430
+				align = left
+				text = "kehillah_din_flow_face_all"
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				text_single = {
+					align = left|nobaseline
+					text = "kehillah_din_flow_face_card"
+					tooltipwidget = { kehillah_din_flow_book_card = {} }
+				}
+				expand = {}
+			}
+		}
+	}
+	### No library is open here, so no other owner's view of it.
+	type kehillah_din_flow_book_card = kehillah_library_work_tooltip {
 		blockoverride "owner_line" {}
-		blockoverride "rank_value" {
-			text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
-		}
+		blockoverride "rank_value" { text = "kehillah_din_flow_face_standing" }
 	}
 
-	### The slot above the answers.
+	### The slot: a dashed square and what it is for, or the book and what it gives. A click opens the list, until he answers.
 	type kehillah_din_flow_slot = widget {
-		size = { 490 88 }
+		size = { 340 172 }
+		background = { using = Background_Area_ExtraDark }
+		background = { using = Background_Area_Border_Solid alpha = 0.8 }
+		text_single = {
+			position = { 12 6 }
+			max_width = 240
+			fontsize_min = 12
+			align = left|nobaseline
+			text = "kehillah_din_flow_slot_title"
+			alwaystransparent = yes
+			default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
+			using = Font_Type_Flavor
+			fontsize = 19
+		}
 
-		### Empty: a dashed square, and what it is for.
 		button = {
 			visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_din_flow_book' ).IsSet )]"
-			size = { 490 88 }
-			enabled = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' )]"
+			position = { 4 34 }
+			size = { 332 134 }
+			enabled = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' ) )]"
 			onclick = "[GetVariableSystem.Toggle( 'kehillah_din_flow_list' )]"
 			tooltip = "kehillah_din_flow_slot_tt"
+			tooltip_visible = "[Not( GetVariableSystem.Exists( 'kehillah_din_flow_list' ) )]" # It would cover the list.
 			using = tooltip_ws
-			background = { using = Background_Area_ExtraDark alpha = 0.6 }
 			icon = {
-				parentanchor = left|vcenter
-				position = { 6 0 }
-				size = { 76 76 }
+				position = { 8 20 }
+				size = { 92 92 }
 				texture = "gfx/interface/icons/kehillah_library/kehillah_din_source_empty.dds"
 				alwaystransparent = yes
 			}
 			text_single = {
-				position = { 94 14 }
-				max_width = 386
+				position = { 114 34 }
+				max_width = 210
 				align = left|nobaseline
 				default_format = "#high"
 				using = Font_Size_Medium
-				text = "[SelectLocalization( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' ), 'kehillah_din_flow_slot_empty', 'kehillah_din_flow_slot_none' )]"
+				text = "[Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' ), Localize( 'kehillah_din_flow_slot_empty' ), Localize( 'kehillah_din_flow_slot_none' ) ), Localize( 'kehillah_din_flow_slot_nothing' ) )]"
 				alwaystransparent = yes
 			}
 			text_multi = {
-				position = { 94 38 }
-				size = { 386 44 }
+				position = { 114 60 }
+				size = { 210 60 }
 				align = left|nobaseline
 				default_format = "#weak"
-				text = "[SelectLocalization( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' ), 'kehillah_din_flow_slot_empty_why', 'kehillah_din_flow_slot_none_why' )]"
+				text = "[Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_shelf_count' ).GetValue, '(CFixedPoint)0' ), Localize( 'kehillah_din_flow_slot_empty_why' ), Localize( 'kehillah_din_flow_slot_none_why' ) ), Localize( 'kehillah_din_flow_slot_nothing_why' ) )]"
 				alwaystransparent = yes
 			}
 		}
 
-		### Filled: the book. A click opens the list again; the cross empties the slot.
 		button = {
 			visible = "[GetPlayer.MakeScope.Var( 'kehillah_din_flow_book' ).IsSet]"
 			datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_din_flow_book' )]"
-			size = { 490 88 }
+			position = { 4 34 }
+			size = { 332 134 }
 			onclick = "[GetVariableSystem.Toggle( 'kehillah_din_flow_list' )]"
 			tooltipwidget = { kehillah_din_flow_book_tooltip = {} }
+			tooltip_visible = "[Not( GetVariableSystem.Exists( 'kehillah_din_flow_list' ) )]" # It would cover the list.
 			using = tooltip_ws
-			background = { using = Background_Area_ExtraDark alpha = 0.85 }
-			kehillah_din_flow_book_face = { parentanchor = left|vcenter }
-			button_close = {
-				parentanchor = top|right
-				position = { -6 6 }
-				size = { 26 26 }
-				onclick = "[GetScriptedGui( 'kehillah_din_flow_pick_none' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				tooltip = "kehillah_din_flow_slot_clear_tt"
+			kehillah_din_flow_book_face = {}
+			text_single = {
+				position = { 10 84 }
+				max_width = 314
+				fontsize_min = 12
+				align = left|nobaseline
+				text = "kehillah_din_flow_face_ruling"
+				alwaystransparent = yes
 			}
+			text_single = {
+				position = { 10 107 }
+				max_width = 314
+				fontsize_min = 12
+				align = left|nobaseline
+				text = "kehillah_din_flow_face_you"
+				alwaystransparent = yes
+			}
+		}
+		button_close = {
+			visible = "[And( GetPlayer.MakeScope.Var( 'kehillah_din_flow_book' ).IsSet, EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ) )]"
+			parentanchor = top|right
+			position = { -8 6 }
+			size = { 26 26 }
+			onclick = "[GetScriptedGui( 'kehillah_din_flow_pick_none' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			tooltip = "kehillah_din_flow_slot_clear_tt"
 		}
 	}
 
 	### The list, after the Books tab of the Learning window.
 	type kehillah_din_flow_book_list = widget {
-		visible = "[And( GetVariableSystem.Exists( 'kehillah_din_flow_list' ), Not( GetPlayer.MakeScope.Var( 'kehillah_din_flow_pos' ).IsSet ) )]"
-		size = { 556 560 }
+		visible = "[And( GetVariableSystem.Exists( 'kehillah_din_flow_list' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ) )]"
+		size = { 384 640 }
 		alwaystransparent = no
 		filter_mouse = all
 		### Solid: people stand behind it.
@@ -129,7 +187,7 @@ types KehillahDinFlowPicker {
 			margin = { 14 10 }
 			spacing = 6
 			widget = {
-				size = { 528 46 }
+				size = { 356 48 }
 				text_single = {
 					position = { 4 0 }
 					align = left|nobaseline
@@ -139,7 +197,7 @@ types KehillahDinFlowPicker {
 				}
 				text_single = {
 					position = { 4 25 }
-					max_width = 490
+					max_width = 350
 					align = left|nobaseline
 					default_format = "#weak"
 					text = "kehillah_din_flow_list_why"
@@ -154,14 +212,14 @@ types KehillahDinFlowPicker {
 				layoutpolicy_horizontal = expanding
 				layoutpolicy_vertical = expanding
 				blockoverride "scrollbox_background_fade" {}
-				blockoverride "scrollbox_margins" { margin = { 6 6 } }
+				blockoverride "scrollbox_margins" { margin = { 4 6 } }
 				blockoverride "scrollbox_content" {
 					vbox = {
 						spacing = 5
 						datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_din_flow_shelf' )]"
 						item = {
 							button = {
-								size = { 510 108 }
+								size = { 332 84 }
 								onclick = "[GetScriptedGui( Concatenate( 'kehillah_din_flow_pick_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk_shown', Scope.Title.MakeScope ).End )]"
 								onclick = "[GetVariableSystem.Clear( 'kehillah_din_flow_list' )]"
 								tooltipwidget = { kehillah_din_flow_book_tooltip = {} }
@@ -169,18 +227,9 @@ types KehillahDinFlowPicker {
 								background = { using = Background_Area_ExtraDark alpha = 0.85 }
 								kehillah_din_flow_gold_ground = {
 									visible = "[EqualTo_int32( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_din_flow_cited_', Scope.GetFlagName ) ) ), '(int32)1' )]"
-									size = { 100% 100% }
 									alpha = 0.5
 								}
-								kehillah_din_flow_book_face = { position = { 0 2 } }
-								text_single = {
-									position = { 84 80 }
-									max_width = 416
-									align = left|nobaseline
-									default_format = "#color_yellow"
-									text = "[Localize( Concatenate( 'kehillah_din_flow_bears_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_din_flow_bears_', Scope.GetFlagName ) ) ) ) ) )]"
-									alwaystransparent = yes
-								}
+								kehillah_din_flow_book_face = {}
 							}
 						}
 					}
@@ -200,7 +249,226 @@ types KehillahDinFlowPicker {
 	type kehillah_din_flow_gold_ground = icon {
 		size = { 100% 100% }
 		texture = "gfx/interface/colors/white.dds"
-		color = { 0.72 0.5 0.14 0.55 }
+		color = { 0.72 0.5 0.14 0.5 }
 		alwaystransparent = yes
+	}
+
+	### The colour of an answer: on its button, on its side of the panel and in the bar. The three are used nowhere else.
+	type kehillah_din_flow_colour_1 = icon {
+		texture = "gfx/interface/colors/white.dds"
+		color = { 0.25 0.45 0.66 1 }
+		alwaystransparent = yes
+	}
+	type kehillah_din_flow_colour_2 = icon {
+		texture = "gfx/interface/colors/white.dds"
+		color = { 0.55 0.34 0.6 1 }
+		alwaystransparent = yes
+	}
+	type kehillah_din_flow_colour_3 = icon {
+		texture = "gfx/interface/colors/white.dds"
+		color = { 0.2 0.55 0.48 1 }
+		alwaystransparent = yes
+	}
+
+	### An answer's hover. First what it does, in a few lines; the game's own list of effects opens from the word Details.
+	type kehillah_din_flow_answer_tooltip = widget {
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 16 12 }
+			spacing = 8
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 430
+				align = left
+				block "tip" {}
+			}
+			text_single = {
+				visible = "[Not( EventOption.IsValid )]"
+				layoutpolicy_horizontal = expanding
+				align = left|nobaseline
+				text = "kehillah_din_flow_cannot_pay"
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				text_single = {
+					align = left|nobaseline
+					text = "kehillah_din_flow_details"
+					tooltip = "EVENT_TOOLTIP_SHORTCUT"
+					using = tooltip_ws
+				}
+				expand = {}
+			}
+		}
+	}
+	type kehillah_din_flow_answer_hover = hbox {
+		block "which" {}
+		block "answer_tooltip" {}
+		using = tooltip_ws
+		tooltip_offset = { -10 0 }
+	}
+
+	### An answer: the game's event button, taller, with the answer's colour and topic. A book on it means that the book in the
+	### slot covers its topic. On the bench the second line says what the choice is worth instead.
+	type kehillah_din_flow_answer = button_event_standard {
+		name = "event_option_button"
+		size = { 572 56 }
+		enabled = "[EventOption.IsValid]"
+		default_clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+		onclick = "[EventOption.Select]"
+		clicksound = "[EventOption.GetClickSound]"
+		button_event_shortcut = {}
+		button_event_preview = {}
+		onmousehierarchyenter = "[EventOption.OnEnter]"
+		onmousehierarchyleave = "[EventOption.OnLeave]"
+
+		background = { using = Background_Area_ExtraDark alpha = 0.6 }
+		kehillah_din_flow_gold_ground = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			alpha = 0.55
+		}
+		kehillah_din_flow_colour_1 = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ) )]"
+			size = { 8 100% }
+		}
+		kehillah_din_flow_gold_ground = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			alpha = 0.55
+		}
+		kehillah_din_flow_colour_2 = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ) )]"
+			size = { 8 100% }
+		}
+		kehillah_din_flow_gold_ground = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			alpha = 0.55
+		}
+		kehillah_din_flow_colour_3 = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ) )]"
+			size = { 8 100% }
+		}
+		kehillah_din_flow_answer_hover = {
+			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' )]" }
+			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = { blockoverride "tip" { text = "kehillah_din_flow_tip_1" } } } }
+		}
+		kehillah_din_flow_answer_hover = {
+			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' )]" }
+			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = { blockoverride "tip" { text = "kehillah_din_flow_tip_2" } } } }
+		}
+		kehillah_din_flow_answer_hover = {
+			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' )]" }
+			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = { blockoverride "tip" { text = "kehillah_din_flow_tip_3" } } } }
+		}
+		kehillah_din_flow_answer_hover = {
+			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)3' )]" }
+			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = { blockoverride "tip" { text = "kehillah_din_flow_tip_4" } } } }
+		}
+
+		text_single = {
+			position = { 22 6 }
+			max_width = 536
+			fontsize_min = 13
+			align = left|nobaseline
+			default_format = "#high"
+			text = "[EventOption.GetText]"
+			alwaystransparent = yes
+		}
+		icon = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 20 29 }
+			size = { 24 24 }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+			framesize = { 128 128 }
+			frame = 1
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_1' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 48 31 }
+			max_width = 510
+			align = left|nobaseline
+			text = "kehillah_din_flow_marked_1"
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)0' ), GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).IsSet ), Not( And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_1' ).GetValue, '(CFixedPoint)1' ) ) ) )]"
+			position = { 22 31 }
+			max_width = 536
+			align = left|nobaseline
+			default_format = "#weak"
+			text = "kehillah_din_flow_answer_1"
+			alwaystransparent = yes
+		}
+		icon = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 20 29 }
+			size = { 24 24 }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+			framesize = { 128 128 }
+			frame = 1
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_2' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 48 31 }
+			max_width = 510
+			align = left|nobaseline
+			text = "kehillah_din_flow_marked_2"
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ), GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).IsSet ), Not( And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_2' ).GetValue, '(CFixedPoint)1' ) ) ) )]"
+			position = { 22 31 }
+			max_width = 536
+			align = left|nobaseline
+			default_format = "#weak"
+			text = "kehillah_din_flow_answer_2"
+			alwaystransparent = yes
+		}
+		icon = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 20 29 }
+			size = { 24 24 }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+			framesize = { 128 128 }
+			frame = 1
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' ), And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_3' ).GetValue, '(CFixedPoint)1' ) ) )]"
+			position = { 48 31 }
+			max_width = 510
+			align = left|nobaseline
+			text = "kehillah_din_flow_marked_3"
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' ), GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).IsSet ), Not( And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)1' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_bears_3' ).GetValue, '(CFixedPoint)1' ) ) ) )]"
+			position = { 22 31 }
+			max_width = 536
+			align = left|nobaseline
+			default_format = "#weak"
+			text = "kehillah_din_flow_answer_3"
+			alwaystransparent = yes
+		}
+		text_single = {
+			visible = "[And( EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)3' ), GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).IsSet )]"
+			position = { 22 31 }
+			max_width = 536
+			align = left|nobaseline
+			default_format = "#weak"
+			text = "kehillah_din_flow_answer_4"
+			alwaystransparent = yes
+		}
+		# He cannot pay for it.
+		widget = {
+			visible = "[Not( EventOption.IsValid )]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			background = { using = Background_Area_ExtraDark alpha = 0.65 }
+		}
 	}
 }

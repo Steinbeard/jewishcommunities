@@ -35,6 +35,7 @@ kehillah_din_flow_source_between_points = 15	# Popular, Celebrated or Esteemed, 
 kehillah_din_flow_source_obscure_points = 25	# Obscure, new to him
 kehillah_din_flow_personal_points = 10			# a book his teacher has mastered, or one he wrote
 kehillah_din_flow_depth_points = 5				# each grade of each reading in the book he cites
+kehillah_din_flow_depth_points_broad = 4		# in a broad book, as kehillah_din_cite_reliability_per_depth_broad
 kehillah_din_flow_win_floor = 5
 kehillah_din_flow_win_ceiling = 90
 # Of the times he does not come over, how many (in 100) put him off: the ruling is a step weaker. The spread.
@@ -45,48 +46,145 @@ kehillah_din_flow_soured_obscure = 70
 # its hover, and what the chance is made of. Before a case has begun he has none of the variables.
 kehillah_din_flow_case_value = {
 	value = 0
-	add = { value = kehillah_din_flow_base_points desc = kehillah_din_flow_case_base }
-	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning }
+	add = { value = kehillah_din_flow_base_points desc = kehillah_din_flow_case_base format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	# The head alone prepares a sitting.
 	if = {
 		limit = { has_variable = kehillah_din_flow_ready }
-		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared }
+		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
 	if = {
 		limit = { has_variable = kehillah_bet_din_lay_seat }
-		add = { value = kehillah_bet_din_lay_judge_penalty_value desc = kehillah_din_flow_case_lay }
+		add = { value = kehillah_bet_din_lay_judge_penalty_value desc = kehillah_din_flow_case_lay format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_source_kind has_variable = kehillah_din_flow_source_points }
 		if = {
 			limit = { var:kehillah_din_flow_source_kind = 1 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_known }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_known format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 		}
 		else_if = {
 			limit = { var:kehillah_din_flow_source_kind = 2 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_between }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_between format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 		}
 		else_if = {
 			limit = { var:kehillah_din_flow_source_kind = 3 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_obscure }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_obscure format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 		}
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_personal var:kehillah_din_flow_personal > 0 }
-		add = { value = var:kehillah_din_flow_personal desc = kehillah_din_flow_case_personal }
+		add = { value = var:kehillah_din_flow_personal desc = kehillah_din_flow_case_personal format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_pesak var:kehillah_din_flow_points_pesak > 0 }
-		add = { value = var:kehillah_din_flow_points_pesak desc = kehillah_din_flow_case_pesak }
+		add = { value = var:kehillah_din_flow_points_pesak desc = kehillah_din_flow_case_pesak format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_iyyun var:kehillah_din_flow_points_iyyun > 0 }
-		add = { value = var:kehillah_din_flow_points_iyyun desc = kehillah_din_flow_case_iyyun }
+		add = { value = var:kehillah_din_flow_points_iyyun desc = kehillah_din_flow_case_iyyun format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_aggadah var:kehillah_din_flow_points_aggadah > 0 }
-		add = { value = var:kehillah_din_flow_points_aggadah desc = kehillah_din_flow_case_aggadah }
+		add = { value = var:kehillah_din_flow_points_aggadah desc = kehillah_din_flow_case_aggadah format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
 	}
+}
+# How strong that is, in a word (kehillah_din_flow_band_<n>): 1 weak, 2 fair, 3 strong, 4 compelling.
+kehillah_din_flow_band_fair = 30
+kehillah_din_flow_band_strong = 50
+kehillah_din_flow_band_compelling = 70
+kehillah_din_flow_case_band_value = {
+	value = 1
+	if = { limit = { kehillah_din_flow_case_value >= kehillah_din_flow_band_fair } add = 1 }
+	if = { limit = { kehillah_din_flow_case_value >= kehillah_din_flow_band_strong } add = 1 }
+	if = { limit = { kehillah_din_flow_case_value >= kehillah_din_flow_band_compelling } add = 1 }
+}
+# How it is argued (kehillah_din_flow_style_<n>): 0 from no book, 1 to 7 by the readings in the book he cites, as a ruling
+# is called (1 Pesak, 2 Iyyun, 4 Aggadah, added up), 8 from a book of which he has studied no reading.
+kehillah_din_flow_case_style_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_din_flow_source_kind var:kehillah_din_flow_source_kind > 0 }
+		if = { limit = { has_variable = kehillah_din_flow_points_pesak var:kehillah_din_flow_points_pesak > 0 } add = 1 }
+		if = { limit = { has_variable = kehillah_din_flow_points_iyyun var:kehillah_din_flow_points_iyyun > 0 } add = 2 }
+		if = { limit = { has_variable = kehillah_din_flow_points_aggadah var:kehillah_din_flow_points_aggadah > 0 } add = 4 }
+		if = {
+			limit = {
+				NOR = {
+					AND = { has_variable = kehillah_din_flow_points_pesak var:kehillah_din_flow_points_pesak > 0 }
+					AND = { has_variable = kehillah_din_flow_points_iyyun var:kehillah_din_flow_points_iyyun > 0 }
+					AND = { has_variable = kehillah_din_flow_points_aggadah var:kehillah_din_flow_points_aggadah > 0 }
+				}
+			}
+			add = 8
+		}
+	}
+}
+# What a ruling adds to the docket's score. Scope: the head. By its strength, as in every case of the Bet Din:
+kehillah_din_flow_score_ruling_value = {
+	value = kehillah_bet_din_case_score_poor
+	if = { limit = { var:kehillah_din_flow_step ?= 2 } value = kehillah_bet_din_case_score_narrow }
+	else_if = { limit = { var:kehillah_din_flow_step ?= 3 } value = kehillah_bet_din_case_score_good }
+	else_if = { limit = { var:kehillah_din_flow_step ?= 4 } value = kehillah_bet_din_case_score_great }
+	else_if = { limit = { var:kehillah_din_flow_step ?= 5 } value = kehillah_bet_din_case_score_excellent }
+}
+# and by the strongest case among the judges whose own answer it was.
+kehillah_din_flow_score_compelling = 1
+kehillah_din_flow_score_weak = -1
+kehillah_din_flow_score_case_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_din_flow_carry_points }
+		if = { limit = { var:kehillah_din_flow_carry_points >= kehillah_din_flow_band_compelling } add = kehillah_din_flow_score_compelling }
+		else_if = { limit = { var:kehillah_din_flow_carry_points < kehillah_din_flow_band_fair } add = kehillah_din_flow_score_weak }
+	}
+}
+kehillah_din_flow_carry_band_value = {
+	value = 1
+	if = {
+		limit = { has_variable = kehillah_din_flow_carry_points }
+		if = { limit = { var:kehillah_din_flow_carry_points >= kehillah_din_flow_band_fair } add = 1 }
+		if = { limit = { var:kehillah_din_flow_carry_points >= kehillah_din_flow_band_strong } add = 1 }
+		if = { limit = { var:kehillah_din_flow_carry_points >= kehillah_din_flow_band_compelling } add = 1 }
+	}
+}
+kehillah_din_flow_rests_value = { value = 0 if = { limit = { has_variable = kehillah_din_flow_book } add = 1 } }
+# What the window's texts are chosen by. Scope: the head. His three readings in the book in the slot, one digit each.
+kehillah_din_flow_grades_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_din_flow_grade_pesak } add = { value = var:kehillah_din_flow_grade_pesak multiply = 100 } }
+	if = { limit = { has_variable = kehillah_din_flow_grade_iyyun } add = { value = var:kehillah_din_flow_grade_iyyun multiply = 10 } }
+	if = { limit = { has_variable = kehillah_din_flow_grade_aggadah } add = var:kehillah_din_flow_grade_aggadah }
+}
+kehillah_din_flow_cover_1_value = {	# answer 1: 0 no book in the slot, 1 a book that does not cover it, 2 one that does
+	value = 0
+	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
+	if = { limit = { var:kehillah_din_flow_bears_1 ?= 1 } add = 1 }
+}
+kehillah_din_flow_agree_1_value = {	# answer 1: which colleagues lean to it, 1 for the second seat and 2 for the third
+	value = 0
+	if = { limit = { var:kehillah_din_flow_lean_2 ?= 1 } add = 1 }
+	if = { limit = { var:kehillah_din_flow_lean_3 ?= 1 } add = 2 }
+}
+kehillah_din_flow_cover_2_value = {	# answer 2: 0 no book in the slot, 1 a book that does not cover it, 2 one that does
+	value = 0
+	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
+	if = { limit = { var:kehillah_din_flow_bears_2 ?= 1 } add = 1 }
+}
+kehillah_din_flow_agree_2_value = {	# answer 2: which colleagues lean to it, 1 for the second seat and 2 for the third
+	value = 0
+	if = { limit = { var:kehillah_din_flow_lean_2 ?= 2 } add = 1 }
+	if = { limit = { var:kehillah_din_flow_lean_3 ?= 2 } add = 2 }
+}
+kehillah_din_flow_cover_3_value = {	# answer 3: 0 no book in the slot, 1 a book that does not cover it, 2 one that does
+	value = 0
+	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
+	if = { limit = { var:kehillah_din_flow_bears_3 ?= 1 } add = 1 }
+}
+kehillah_din_flow_agree_3_value = {	# answer 3: which colleagues lean to it, 1 for the second seat and 2 for the third
+	value = 0
+	if = { limit = { var:kehillah_din_flow_lean_2 ?= 3 } add = 1 }
+	if = { limit = { var:kehillah_din_flow_lean_3 ?= 3 } add = 2 }
 }
 kehillah_din_flow_votes_to_2_value = { value = var:kehillah_din_flow_side_count_1 add = var:kehillah_din_flow_side_count_2 }
 kehillah_din_flow_votes_to_3_value = { value = var:kehillah_din_flow_side_count_1 add = var:kehillah_din_flow_side_count_2 add = var:kehillah_din_flow_side_count_3 }
@@ -135,5 +233,25 @@ kehillah_din_flow_book_aggadah_value = {
 		limit = { kehillah_din_flow_book_of_tales_trigger = yes }
 		value = 1
 		if = { limit = { kehillah_din_flow_own_book_trigger = yes } value = kehillah_din_flow_own_book_depth }
+	}
+}
+
+# Whether the ruling's strength and the case behind it come to more (1) or less (2) than one ruling may add: the verdict says so.
+kehillah_din_flow_capped_value = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = kehillah_din_flow_score_ruling
+			has_variable = kehillah_din_flow_score_case
+			has_variable = kehillah_din_flow_score
+		}
+		if = {
+			limit = { var:kehillah_din_flow_score_case > 0 var:kehillah_din_flow_score = var:kehillah_din_flow_score_ruling }
+			value = 1
+		}
+		else_if = {
+			limit = { var:kehillah_din_flow_score_case < 0 var:kehillah_din_flow_score = var:kehillah_din_flow_score_ruling }
+			value = 2
+		}
 	}
 }
