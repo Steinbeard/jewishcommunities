@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Forced converts and the Jews, 2026-12-29, Daniel's request. No xTiger reports on the change, not played.** A Jew forced into Islam and the Jews now regard each other 40 better, as if the convert's rite had Jewish Syncretism. Converts to Christianity had this already, as Conversos. [Note](docs/implementation/2026-12-06-apostasy.md).
+
 **One window at a time when a book is finished, 2026-12-29, Daniel's request. No new xTiger reports, not played; needs a restart.** A book that teaches a way of reading asks about it in the result window itself, and a teacher's lesson or "A Scholar's Life" waits its turn. [Note](docs/implementation/2026-12-29-study-events-show-their-scheme.md).
 
 **Three ways of arguing in the Bet Din, 2026-12-29, Daniel's request. In master since 2026-12-29. No new xTiger reports, not played.** Each answer is argued from settled law, from another reading of the text, or as a practical arrangement. Pesak and codes carry the first, Iyyun and Aggadah the second, and Stewardship or Diplomacy, counted twice, the third, which cites no book. An answer's hover shows its real chance, every point that feeds it, and what the judge has not studied. [What a player sees, the numbers, the 120 answers, and what to test](docs/implementation/2026-12-29-bet-din-ways-of-arguing.md).
