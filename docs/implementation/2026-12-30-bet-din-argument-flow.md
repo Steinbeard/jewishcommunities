@@ -103,7 +103,7 @@ Three votes strong, two sound, a three-way split weak. One step stronger for a w
 
 This is one shared value, `kehillah_court_relief_scale_value`, so **ordinary sittings and off-screen courts use it too**. The authority before the ruling counts. The flat extra relief of a landmark sitting is not multiplied. The charter's limit is unchanged: 49 in the lord's courts, 74 with royal appeal or arbitration.
 
-It is shown on the opening screen (*The Court Is Seated*), on the closing screen, and in the domain view as a small tag under the members' square, with a hover.
+It is shown on the opening screen (*The Court Is Seated*), on the closing screen, and in the domain view as a fourth square, Court, between Pressure and Danger, with a hover (the four squares are 62 px wide).
 
 ### The judge's name
 
@@ -142,7 +142,7 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 ## Placeholders and spoofs
 
 - Dayyanut's bonuses: monthly prestige 0.2, 0.3 and 0.5, and same-faith opinion +5 at 65 and at 100. Nothing reads the track yet.
-- Its icon is a copy of Talmudics'.
+- Dayyanut's icon is the base game's scales, resized. Its bonuses are a first real set, not balanced: same-faith opinion +5 and 5% less stress at 30; the same again with courtier and guest opinion +5 at 65; Diplomacy +1, Stewardship +1 and prestige +0.5 a month at 100.
 - The effects of the four names, and three rulings as the number needed.
 - While the flow is on, the charter's limit on authority is lifted for every court.
 - The Tosefta's standing in `.3`, and the study given by `.2`, `.5` and `.6`. The flow itself reads real study data.
@@ -159,4 +159,4 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 - Whether an answer's hover on the first screen is too long with all three readings.
 - Whether the bench text fits its box when both colleagues object.
 - Whether a greyed arrangement gives its reason, and whether only one arrangement shows.
-- Whether the authority tag's word fits beside its icon in the domain view.
+- Whether the four narrower squares in the domain view fit their text, and whether the standing text beside them is cut off.
