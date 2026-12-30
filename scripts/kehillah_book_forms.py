@@ -294,9 +294,9 @@ def level_text(level):
 # hover is a rule line by the book's kind in your rite, then two summary lines the GUI builds from
 # kehillah_book_rw_<e|r>_<stat>_<work> (kehillah_reading_rewards.SUMMARY). Each reading's own
 # ladder is in its track tooltip (kehillah_track_ladder_<reading id>_<max depth>).
-RULE = {0: "Each level gives lasting XP in its skill.",
-        1: "Each level gives lasting XP; the last gives more.",
-        2: "Each level gives lasting XP; the last two give more."}
+RULE = {0: "Each level gives lasting lifestyle XP.",
+        1: "Each level gives lasting lifestyle XP; the last gives more.",
+        2: "Each level gives lasting lifestyle XP; the last two give more."}
 
 
 def ladder_loc(methods):
@@ -322,8 +322,7 @@ def ladder_loc(methods):
     return out
 
 
-STAT_WORD_XP = {"learning": "Learning XP", "stewardship": "Stewardship XP", "diplomacy": "Diplomacy XP",
-                "intrigue": "Intrigue XP"}
+STAT_WORD_XP = dict.fromkeys(("learning", "stewardship", "diplomacy", "intrigue"), "lifestyle XP")
 
 
 def step_icons(key, track_readings):
@@ -468,7 +467,7 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name, c
             ' KEHILLAH_RW_XP_OPEN:0 " (+"', ' KEHILLAH_RW_XP_CLOSE:0 "% XP)"',
             *[f' KEHILLAH_RW_I_{g}:0 "@{i}! +"' for g, _f, _x, i, _w in GROUPS],
             *[f' KEHILLAH_RW_W_{g}:0 "{"%" if not x else ""} {w}"' for g, _f, x, _i, w in GROUPS],
-            *[f' KEHILLAH_RW_XPW_{g}:0 "% {w} XP"' for g, _f, x, _i, w in GROUPS if x]]
+            *[f' KEHILLAH_RW_XPW_{g}:0 "% lifestyle XP"' for g, _f, x, _i, w in GROUPS if x]]
     loc += ladder_loc(methods)
     for key in order:
         # 2026-12-21: what a judge may cite it on (scripts/kehillah_din_topics.py).

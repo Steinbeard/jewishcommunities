@@ -1,107 +1,12 @@
 ﻿# =====================================================================
-# THE EXILARCH'S RETURN (2026-12-28). Three requests, each with its reasons
-# shown before it is sent:
-#   kehillah_return_ask_keys_interaction   the head of the former seat is
-#                                          asked to hand the community over
+# THE EXILARCH'S RETURN (2026-12-28). Two requests, each with its reasons
+# shown before it is sent. A third, to the head of the former seat, is Claim
+# the Leadership since 2026-12-30 (kehillah_seat_claim_interactions.txt).
 #   kehillah_return_ask_head_interaction   an academy head is asked to speak
 #                                          for the claimant
 #   kehillah_return_petition_interaction   the ruler is asked for the office
 # What they do: common/scripted_effects/kehillah_exilarch_return_effects.txt.
 # =====================================================================
-
-kehillah_return_ask_keys_interaction = {
-	icon = heir
-	category = interaction_category_diplomacy
-	common_interaction = yes
-	use_diplomatic_range = no
-	popup_on_receive = yes
-	can_send_despite_rejection = yes
-	desc = kehillah_return_ask_keys_interaction_desc
-	notification_text = kehillah_return_ask_keys_interaction_notification
-	ai_min_reply_days = 2
-	ai_max_reply_days = 5
-
-	is_shown = {
-		NOT = { scope:actor = scope:recipient }
-		scope:recipient.primary_title ?= {
-			is_kehillah_title_trigger = yes
-			kehillah_exilarch_former_seat_trigger = yes
-		}
-		scope:actor = {
-			has_government = landless_adventurer_government
-			kehillah_davidic_prince_trigger = yes
-			NOT = { kehillah_exilarch_exists_trigger = yes }
-			kehillah_has_seat_claim_trigger = { SEAT = scope:recipient.primary_title }
-		}
-	}
-	is_valid_showing_failures_only = {
-		scope:actor = {
-			is_at_war = no
-			custom_tooltip = {
-				text = kehillah_dispute_in_town_tt
-				location.county ?= scope:recipient.primary_title.title_capital_county
-			}
-		}
-		custom_tooltip = {
-			text = kehillah_dispute_already_tt
-			scope:recipient.primary_title = { NOT = { has_variable = kehillah_dispute_claimant } }
-		}
-	}
-	cooldown_against_recipient = { years = 2 }
-
-	send_option = {
-		is_valid = { scope:recipient = { is_ai = yes } }
-		flag = post
-		localization = kehillah_return_ask_keys_post
-		current_description = kehillah_return_ask_keys_post_desc
-	}
-	send_options_exclusive = no
-
-	ai_accept = {
-		base = -40	# a number: a script value here is refused at load (tester, 2026-12-28)
-		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
-		modifier = { NOT = { kehillah_return_keys_heads_value = 0 } add = kehillah_return_keys_heads_value desc = kehillah_return_accept_heads_for }
-		modifier = { scope:post ?= yes add = kehillah_return_keys_post desc = kehillah_return_accept_post }
-		modifier = { add = -25 desc = kehillah_return_accept_ambitious scope:recipient = { has_trait = ambitious } }
-		modifier = { add = -15 desc = kehillah_return_accept_arrogant scope:recipient = { has_trait = arrogant } }
-		modifier = { add = -15 desc = kehillah_return_accept_greedy_seat scope:recipient = { has_trait = greedy } }
-		modifier = { add = -10 desc = kehillah_return_accept_stubborn scope:recipient = { has_trait = stubborn } }
-		modifier = { add = 20 desc = kehillah_return_accept_content scope:recipient = { has_trait = content } }
-		modifier = { add = 20 desc = kehillah_return_accept_humble scope:recipient = { has_trait = humble } }
-		modifier = { add = 10 desc = kehillah_return_accept_just scope:recipient = { has_trait = just } }
-	}
-
-	on_accept = {
-		custom_tooltip = kehillah_return_ask_keys_accepted_tt
-		hidden_effect = {
-			scope:actor = {
-				set_variable = { name = kehillah_return_keys value = scope:recipient.primary_title years = 1 }
-				if = {
-					limit = { scope:post ?= yes }
-					set_variable = { name = kehillah_return_post value = scope:recipient years = 1 }
-				}
-				trigger_event = { id = kehillah_return.0030 days = 1 }
-			}
-		}
-	}
-	on_decline = {
-		custom_tooltip = kehillah_return_ask_keys_declined_tt
-		scope:recipient = { add_opinion = { target = scope:actor modifier = kehillah_exilarch_asked_keys_opinion } }
-		hidden_effect = {
-			scope:actor = {
-				send_interface_message = {
-					type = msg_kehillah_news_office_bad
-					title = kehillah_return_keys_refused_t
-					desc = kehillah_return_keys_refused_d
-					left_icon = scope:recipient
-				}
-				kehillah_return_head_writes_effect = { HEAD = scope:recipient }
-			}
-		}
-	}
-
-	ai_will_do = { base = 0 }
-}
 
 kehillah_return_ask_head_interaction = {
 	icon = scroll_scales

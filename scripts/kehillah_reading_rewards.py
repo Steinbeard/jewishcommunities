@@ -141,6 +141,11 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
 #   5 or 4 (Divine, Prophetic): two (+1 then +2); 3 (Foundational): one (+1); 2 (Authoritative): none.
 # The state code is XP tier * 10 + flat level: 10, 20, 30, 21, 22, 31, 32. The max depth follows
 # the book's standing in the reader's rite, so every code exists for every track.
+# 2026-12-30 (Daniel): the lasting reward is no longer one modifier per book and reading. BOONS
+# below adds every track into one modifier per gift, scaled, with the books named in its breakdown.
+# The per-track modifiers stay defined for two things only: the study-result window shows what this
+# level gave (kehillah_study_completion.py), and older saves shed them once
+# (kehillah_track_reward_merge_save_effect). Nothing grants them.
 # The family totals above stay generated so old saves can shed their modifiers.
 TRACK_MODIFIERS = os.path.join(ROOT, "common", "modifiers", "kehillah_track_reward_modifiers.txt")
 SKILL = {"learning": "Learning", "stewardship": "Stewardship", "diplomacy": "Diplomacy"}
@@ -152,7 +157,8 @@ XP_SKILL = {"pshat": "learning", "remez": "learning", "iyyun": "learning", "phil
             "midrash": "learning", "pesak": "stewardship", "tradition": "stewardship",
             "aggadah": "diplomacy", "devotion": "diplomacy",
             "esoteric": "intrigue", "mysticism": "intrigue"}
-XP_STEP = 5
+# Percent, in every lifestyle: 5 in one skill before the books shared one modifier (2026-12-30).
+XP_STEP = 3
 STAT_LEVELS = {s: [{s: 1}, {s: 2}] for s in SKILL}
 STAT_LEVELS["piety"] = [{"monthly_piety_gain_mult": "0.05"}, {"monthly_piety_gain_mult": "0.1"}]
 STAT_LEVELS["mystic"] = [{"stress_loss_mult": "0.1", "intrigue": 1}, {"stress_loss_mult": "0.2", "intrigue": 2}]
@@ -163,6 +169,36 @@ MOD_ICON = {"learning": "learning_positive", "stewardship": "stewardship_positiv
             "diplomacy": "diplomacy_positive", "piety": "piety_positive", "mystic": "intrigue_positive",
             "intrigue": "intrigue_positive"}
 CODES = (10, 20, 30, 21, 22, 31, 32)
+
+# READING_STAT's gifts, then the XP: (name, what its scale line says).
+BOONS = {"learning": ("Deep Study: Learning", "Each step toward mastery that teaches Learning"),
+         "stewardship": ("Deep Study: Stewardship", "Each step toward mastery that teaches Stewardship"),
+         "diplomacy": ("Deep Study: Diplomacy", "Each step toward mastery that teaches Diplomacy"),
+         "piety": ("Deep Study: Piety", "Each step toward mastery in Midrash"),
+         "mystic": ("Deep Study: Hidden Things", "Each step toward mastery in the hidden readings"),
+         "experience": ("Habits of Study", "Each level of study")}
+
+
+def write_boons(parts, mods, values, effects, loc):
+    """One scaled modifier per gift. PARTS: gift -> [(value name, the track's name)]."""
+    mods += ["", "# What a reader keeps from all his books, added up (2026-12-30). These are the ones granted."]
+    values += ["", "# Character scope: the steps that count for each lasting gift, book by book."]
+    effects += ["", "# Reader scope: measure his lasting gifts again. A scale is read when the modifier is given,",
+                "# so each is taken off first. Run after every step of depth.", "kehillah_track_reward_update_effect = {"]
+    for boon, (name, line) in BOONS.items():
+        mod, value = f"kehillah_study_boon_{boon}_modifier", f"kehillah_study_boon_{boon}_value"
+        body = {"monthly_lifestyle_xp_gain_mult": f"{XP_STEP / 100:g}"} if boon == "experience" else STAT_LEVELS[boon][0]
+        mods += [f"{mod} = {{", f"\ticon = {MOD_ICON['learning' if boon == 'experience' else boon]}",
+                 *[f"\t{k} = {v}" for k, v in body.items()],
+                 "\tscale = {", f"\t\tvalue = {value}", f"\t\tdesc = kehillah_study_boon_{boon}_scale_desc",
+                 "\t\tdisplay_mode = scaled", "\t}", "}"]
+        values += [f"{value} = {{", "\tvalue = 0",
+                   *[f"\tif = {{ limit = {{ {v} > 0 }} add = {{ value = {v} desc = {track} }} }}" for v, track in parts[boon]], "}"]
+        effects += [f"\tif = {{ limit = {{ has_character_modifier = {mod} }} remove_character_modifier = {mod} }}",
+                    f"\tif = {{ limit = {{ {value} > 0 }} add_character_modifier = {mod} }}"]
+        loc += [f' {mod}:0 "{name}"', f' {mod}_desc:0 "What stays with a reader after years with the same books."',
+                f' kehillah_study_boon_{boon}_scale_desc:0 "\\t#weak {line}#!"']
+    effects += ["}"]
 
 # The card's summary: one number per stat and book, earned so far and the most it can give.
 # (key, unit after the number, words) -- in the order the card lists them.
@@ -200,11 +236,13 @@ def write_track_rewards(profiles, values, effects, loc):
     from kehillah_reading_traditions import SHORT_NAME
     values += ["", "# Character scope: a book's depth tracks and their rewards (2026-12-15, per book, every level).",
                "# kind: how many last levels pay the flat reward (2, 1, 0); xpcap: the levels below them."]
-    effects += ["", "# Reader scope: set each depth track's own reward modifier (2026-12-15, per book).",
-                "# Run after every step of depth, through kehillah_reading_family_modifiers_update_effect.",
-                "kehillah_track_reward_update_effect = {"]
+    boon_parts = {b: [] for b in BOONS}
+    effects += ["", "# Character scope, once per save made before 2026-12-30: the modifiers books gave one by one",
+                "# make way for the merged ones (kehillah_sefer_migrate_save_effect).",
+                "kehillah_track_reward_merge_save_effect = {"]
     mods = ["﻿# GENERATED by scripts/kehillah_reading_rewards.py -- edit the generator, not this file.",
-            "# Each depth track's lasting reward (docs/spec/2026-12-14-study-rework.md, \"E2 revised\").", ""]
+            "# The per-track ones are for display and for old saves; the merged ones are at the end",
+            "# (docs/implementation/2026-12-30-merged-modifiers.md).", ""]
     for key, profile in profiles.items():
         mx = f"kehillah_reading_{key}_max_depth"
         kind, xpcap = f"kehillah_track_reward_kind_{key}", f"kehillah_track_reward_xpcap_{key}"
@@ -230,18 +268,13 @@ def write_track_rewards(profiles, values, effects, loc):
             for k, expr in summary_parts(m, kind, xpcap, kind):
                 total.setdefault(k, []).append(expr)
             names = {c: f"kehillah_track_reward_{key}_{m}_{c}" for c in CODES}
-            effects += [f"\t# {key} {m}"]
-            for i, c in enumerate(CODES):
-                others = [n for d, n in names.items() if d != c]
-                effects += [f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {code} = {c} }}",
-                            f"\t\tif = {{ limit = {{ NOT = {{ has_character_modifier = {names[c]} }} }} add_character_modifier = {{ modifier = {names[c]} }} }}",
-                            *[f"\t\tif = {{ limit = {{ has_character_modifier = {o} }} remove_character_modifier = {o} }}" for o in others],
-                            "\t}"]
-            effects += ["\telse = {", *[f"\t\tif = {{ limit = {{ has_character_modifier = {n} }} remove_character_modifier = {n} }}" for n in names.values()], "\t}"]
+            effects += [f"\tif = {{ limit = {{ has_character_modifier = {n} }} remove_character_modifier = {n} }}" for n in names.values()]
+            boon_parts[READING_STAT[m]].append((level, names[10]))
+            boon_parts["experience"].append((xp, names[10]))
             stat = READING_STAT[m]
             for c in CODES:
                 tier, flat = divmod(c, 10)
-                body = {f"monthly_{XP_SKILL[m]}_lifestyle_xp_gain_mult": f"{tier * XP_STEP / 100:g}"}
+                body = {"monthly_lifestyle_xp_gain_mult": f"{tier * XP_STEP / 100:g}"}
                 if flat:
                     body.update(STAT_LEVELS[stat][flat - 1])
                 mods += [f"{names[c]} = {{", f"\ticon = {MOD_ICON[stat if flat else XP_SKILL[m]]}",
@@ -249,7 +282,8 @@ def write_track_rewards(profiles, values, effects, loc):
                 loc += [f' {names[c]}:0 "$kehillah_lib_name_{key}$: {SHORT_NAME[m]}"',
                         f' {names[c]}_desc:0 "Years of study in $kehillah_lib_name_{key}$, read as {SHORT_NAME[m]}."']
         values += summary_values(key, earned, total)
-    effects += ["}"]
+    effects += ["\tkehillah_track_reward_update_effect = yes", "}"]
+    write_boons(boon_parts, mods, values, effects, loc)
     with open(TRACK_MODIFIERS, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(mods) + "\n")
 

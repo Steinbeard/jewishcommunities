@@ -43,6 +43,15 @@ kehillah_study_guidance.0001 = {
 			trigger = { has_variable = kehillah_study_guidance_book NOT = { has_variable = kehillah_study_guidance_commentary } }
 			desc = kehillah_study_guidance_authoritative_desc
 		}
+		# He was working through this library, and has come to the end of it.
+		triggered_desc = {
+			trigger = { var:kehillah_study_through_done ?= 1 }
+			desc = kehillah_study_through_done_read_desc
+		}
+		triggered_desc = {
+			trigger = { var:kehillah_study_through_done ?= 2 }
+			desc = kehillah_study_through_done_aside_desc
+		}
 	}
 	theme = learning
 	# The books in question, each with the library's card on hover (2026-12-30, Daniel).
@@ -54,6 +63,11 @@ kehillah_study_guidance.0001 = {
 	left_portrait = { character = root animation = thinking }
 	immediate = {
 		kehillah_study_guidance_prepare_effect = yes
+		# The first book, if he chooses to work through the library.
+		if = {
+			limit = { kehillah_study_through_place_trigger = yes }
+			kehillah_study_through_pick_effect = yes
+		}
 		# 2026-12-28: what each costs, by its depth.
 		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_same_method PRICE = kst_price_same }
 		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_other_method PRICE = kst_price_other }
@@ -177,6 +191,20 @@ kehillah_study_guidance.0001 = {
 		}
 	}
 	option = {
+		name = kehillah_study_through_option
+		trigger = {
+			kehillah_study_through_place_trigger = yes
+			has_variable = kehillah_study_through_next
+			has_variable = kehillah_study_library
+			exists = scope:kehillah_study_torah_library
+		}
+		custom_tooltip = kehillah_study_through_option_tt
+		hidden_effect = {
+			set_variable = { name = kehillah_study_through value = var:kehillah_study_library }
+			trigger_event = kehillah_study_guidance.0011
+		}
+	}
+	option = {
 		name = kehillah_study_guidance_teacher
 		trigger = {
 			kehillah_study_guidance_visit_available_trigger = yes
@@ -221,7 +249,65 @@ kehillah_study_guidance.0001 = {
 		trigger = { kehillah_on_book_visit_trigger = no }
 		kehillah_study_guidance_close_course_effect = yes
 	}
-	after = { kehillah_study_guidance_clear_effect = yes }
+	after = {
+		kehillah_study_guidance_clear_effect = yes
+		remove_variable = kehillah_study_through_done
+		# He chose something else: nothing of it is kept.
+		if = {
+			limit = { NOT = { has_variable = kehillah_study_through } }
+			kehillah_study_through_end_effect = yes
+		}
+	}
+}
+
+# Working through a library (kehillah_study_through_effects.txt): a book is finished and nothing needs
+# deciding. A message, then whatever waits for him (a scholar's life, a teacher's lesson), then .0011.
+kehillah_study_guidance.0010 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_study_through_report_effect = yes
+		remove_variable = kehillah_study_learned_method
+		remove_variable = kehillah_spark_no_place
+		set_variable = { name = kehillah_study_result_then value = 1 }
+		kehillah_study_result_follow_effect = yes
+	}
+}
+
+# He takes up the next book, or is asked, if there is none.
+kehillah_study_guidance.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { any_scheme = { type = kehillah_study_torah } } }
+			kehillah_study_through_end_effect = yes
+		}
+		else = {
+			# The book may have left the library since it was picked.
+			if = {
+				limit = {
+					NAND = {
+						has_variable = kehillah_study_through_next
+						has_variable = kehillah_study_library
+						var:kehillah_study_library = {
+							is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_study_through_next }
+						}
+					}
+				}
+				remove_variable = kehillah_study_through_told
+				kehillah_study_through_pick_effect = yes
+			}
+			if = {
+				limit = { has_variable = kehillah_study_through_next }
+				kehillah_study_through_open_effect = yes
+			}
+			else = {
+				kehillah_study_through_finish_effect = yes
+				trigger_event = kehillah_study_guidance.0001
+			}
+		}
+	}
 }
 
 kehillah_study_guidance.0002 = {

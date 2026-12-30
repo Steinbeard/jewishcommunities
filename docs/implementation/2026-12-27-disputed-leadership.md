@@ -1,5 +1,7 @@
 ﻿**Status:** SOURCE BUILT 2026-12-27, not checked with xTiger and not played. Replaces the design (not the script facts) of [a contest for a seat](../spec/2026-12-26-contest-for-a-seat.md), and the instant handover of [community claims](../spec/2026-11-16-community-claims-and-exilarch-recognition.md).
 
+**2026-12-30:** how a claimant opens it has changed: see [Claim the Leadership](2026-12-30-claim-the-leadership.md).
+
 # Disputing the leadership of a community
 
 Daniel's decisions, 27 December 2026: ordinary succession never involves the ruler; he comes in only when one of the two men goes to him; the head is told and can resist; an ousted head stays with a claim.

@@ -55,6 +55,15 @@ While one runs, the page can still be played, but it gives no Prestige, Piety or
 
 Not changed: a household still costs minor gold, once in three years for each community. Eldad's and Petahiah's stories keep their rewards.
 
+**Changed 2026-12-30, Daniel's request (too cheap). Not played.**
+
+| Price | Was | Is |
+|---|---|---|
+| A household | `minor_gold_value`: 10 gold for nearly every camp, because it follows income | `major_gold_laamps_value` x 2.5: 60 in the tribal era, then 75, 95, 135. One good recruit in the base game's tavern costs about 50 to 75 |
+| Provisions | 0.02 a point: 500 for 10 gold | 0.04 a point: 500 for 20, 15 for a guest they know, 26 after a lost argument |
+
+The town's own supply merchant (base game) still asks 0.02 a point, 30% less in a city. The rest of the visit was looked at and left: wool wins or loses 15 on 40, letters pay 15, and the table and the synagogue give minor rewards behind the base game's cooldowns.
+
 ## 3. The greeting
 
 `kehillah_visit_know_visitor_effect` finds out once in a visit who the visitor is and saves `scope:kehillah_visit_greet`. The first that holds:

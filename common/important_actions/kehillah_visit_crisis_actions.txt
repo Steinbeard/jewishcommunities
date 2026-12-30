@@ -1,0 +1,34 @@
+﻿# A community in danger near an adventurer or a merchant, or his home (2026-12-30, Daniel).
+# On the way, a click moves the map to the town. In the town, it opens the decision to visit it.
+# docs/implementation/2026-12-30-visitors-in-a-crisis.md
+action_kehillah_visit_crisis_away = {
+	type = alert
+	icon = action_dangerous_faction_targeting_me
+	priority = 300
+	combine_into_one = yes
+	check_create_action = {
+		kehillah_visit_crisis_alert_effect = { HERE = no TYPE = action_kehillah_visit_crisis_away }
+	}
+	effect = {
+		if = {
+			limit = { exists = scope:recipient.domicile.domicile_location }
+			pan_camera_to_province = scope:recipient.domicile.domicile_location
+		}
+	}
+}
+action_kehillah_visit_crisis_here = {
+	type = alert
+	icon = action_dangerous_faction_targeting_me
+	priority = 400
+	combine_into_one = yes
+	check_create_action = {
+		kehillah_visit_crisis_alert_effect = { HERE = yes TYPE = action_kehillah_visit_crisis_here }
+	}
+	effect = {
+		if = {
+			limit = { kehillah_visit_merchant_trigger = yes }
+			decision:gdp_visit_holding_decision = { open_view_data = decision_detail }
+		}
+		else = { decision:visit_local_settlement_decision = { open_view_data = decision_detail } }
+	}
+}

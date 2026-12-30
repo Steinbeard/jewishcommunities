@@ -41,7 +41,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/hud_notification_templates.gui` | 23 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/shared/popups.gui` | 1 | - |
-| `gui/window_character.gui` | 217 | - |
+| `gui/window_character.gui` | 228 | - |
 | `gui/window_county_view.gui` | 887 | - |
 | `gui/window_decisions.gui` | 32 | - |
 | `gui/window_domicile.gui` | 468 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
@@ -51,7 +51,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (193)
+## Single definitions (195)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -119,6 +119,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_triggers/kehillah_is_playable_character_override.txt` | `common/scripted_triggers/00_available_for_events_triggers.txt` | `is_playable_character` | - |
 | `common/scripted_triggers/kehillah_marriage_interfaith_override.txt` | `common/scripted_triggers/00_marriage_triggers.txt` | `can_marry_character_trigger`, `marriage_interaction_valid_target_trigger` | - |
 | `common/scripted_triggers/kehillah_mass_conversion_override.txt` | `common/scripted_triggers/pam_scripted_triggers.txt` | `pam_mass_rite_conversion_requirements_trigger` | - |
+| `common/scripted_triggers/kehillah_merchant_visit_override.txt` | `common/scripted_triggers/gdp_visit_holding_triggers.txt` | `visit_holding_decision_all_options_exhausted_trigger` | - |
 | `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger`, `portrait_wear_armor_trigger`, `portrait_religious_head_ruler_trigger`, `portrait_religious_head_no_poverty_trigger` | - |
 | `common/scripted_triggers/kehillah_trade_goods_events_override.txt` | `common/scripted_triggers/gdp_merchant_triggers.txt` | `gdp_tgf_eligible_trigger` | - |
 | `common/scripted_triggers/zz_kehillah_passive_rite_learning_override.txt` | `common/scripted_triggers/passive_rite_learning_triggers.txt` | `passive_rite_learning_doctrine_is_learnable_trigger` | - |
@@ -142,6 +143,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400`, `bp3_journey.2100` | `kehillah_build_kosher_overrides.py` |
 | `events/dlc/ep3/kehillah_camp_followers_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.1001` | - |
 | `events/dlc/ep3/kehillah_kosher_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.5020` | `kehillah_build_kosher_overrides.py` |
+| `events/kehillah_merchant_visit_hub_override.txt` | `events/dlc/gdp/gdp_visit_holding_decision_event.txt` | `gdp_visit_holding_decision_event.1000` | - |
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
 | `events/lifestyles/kehillah_learning_theology_events.txt` | `events/lifestyles/scholarship_lifestyle/learning_theology_events.txt` | `learning_theology.3003`, `learning_theology.3051` | `kehillah_build_kosher_overrides.py` |
 | `events/trait_specific_events/kehillah_dream_events.txt` | `events/trait_specific_events/trait_specific_ongoing_events.txt` | `trait_specific_ongoing.2010` | `kehillah_build_kosher_overrides.py` |

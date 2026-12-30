@@ -225,6 +225,7 @@ RAW_LEADERS = {
 9001221 = {
 	name = "Zakkai"
 	dynasty = 9000064
+	father = kehillah_mosul_hodaya
 	rite = "rabbinism"
 	culture = "bavlim"
 	diplomacy = 10

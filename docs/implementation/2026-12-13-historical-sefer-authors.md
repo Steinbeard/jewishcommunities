@@ -38,3 +38,14 @@ At Daniel's request. **Built and checked in source; not yet seen in the game.** 
 Lifespans are marked ESTIMATED in the history file where no source gives them: the three Samaritans, Jeshua, al-Basir's birth, Solomon bar Samson, ha-Kallir (disputed over centuries) and Gikatilla's death. Eleazar's birth is given as anywhere from 1160 to 1176; the file uses 1160. Personality traits are authored.
 
 Ahai of Shabha is not the Aha who led Sura in 756 (`9000720`). The spelling is Jehiel throughout, as for the Anav family. Being linked also gives these men the existing pull towards writing their own book when they are alive. A new game is needed.
+
+## Binyamin of Tudela, alive in 1178 (2026-12-30)
+
+**Status: built at Daniel's request. Unit tests pass, no new xTiger reports. Not played.** He was dead by the 1178 start (1 July 1173), as most sources have it. Daniel wants him alive, with his book finished.
+
+- He now dies in 1195, an invented date, and starts 1178 at 48 with 100 gold and a camp of his own at Tudela, `d_kehillah_binyamin`, "Binyamin's Company". It is set up as Petahiah's is, without a story or a start-screen card.
+- *Massa'ot Binyamin* stays a book of 1173. The library marks it as written before the game begins, so he can't get the idea for it again.
+- The base game makes a Benjamin of Tudela of its own, but only between 1150 and 1156, so a 1178 game has one.
+- History takes effect in a new game only.
+
+To look at: a new 1178 game, Binyamin at Tudela with his camp; the author's link on his book in the Ledger opens the living man.

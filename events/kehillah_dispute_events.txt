@@ -9,6 +9,7 @@
 #          in a dispute), and the grave steps: to the lord, or giving it up.
 #   .0007  either, a player: to the lord, are you sure?
 #   .0008  either, a player: the other man went to the lord.
+#   .0009  a player who asked for the seat is refused (2026-12-30).
 #   .0010  the claimant's turn.
 #   .0020  the head's answer.
 #   .0030  the claimant is offered money or a post to withdraw.
@@ -392,6 +393,96 @@ kehillah_dispute.0008 = {
 		}
 	}
 	option = { name = kehillah_dispute.0008.c }
+}
+
+# ---------------------------------------------------------------------
+# .0009 -- The leader will not give up his seat
+# (kehillah_press_community_claim_interaction). Root = the man who asked;
+# scope:kds_seat and scope:kds_head.
+# ---------------------------------------------------------------------
+kehillah_dispute.0009 = {
+	type = character_event
+	title = kehillah_dispute.0009.t
+	desc = {
+		desc = kehillah_dispute.0009.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					kehillah_claims_as_exilarch_trigger = { SEAT = scope:kds_seat }
+					scope:kds_head = { kehillah_return_believed_trigger = { WHO = root } }
+				}
+				desc = kehillah_dispute.0009.desc_charges
+			}
+			triggered_desc = {
+				trigger = { scope:kds_head = { opinion = { target = root value >= 20 } } }
+				desc = kehillah_dispute.0009.desc_warm
+			}
+			triggered_desc = {
+				trigger = { scope:kds_head = { opinion = { target = root value <= -20 } } }
+				desc = kehillah_dispute.0009.desc_cold
+			}
+			desc = kehillah_dispute.0009.desc_plain
+		}
+	}
+	theme = realm
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = {
+		character = root
+		animation = disappointed
+	}
+	right_portrait = {
+		character = scope:kds_head
+		animation = dismissal
+	}
+	trigger = {
+		is_ai = no
+		scope:kds_head = { is_alive = yes }
+		scope:kds_seat = { holder ?= scope:kds_head }
+	}
+
+	# To the community.
+	option = {
+		name = kehillah_dispute.0009.a
+		trigger = {
+			NOT = { kehillah_seat_barred_trigger = { SEAT = scope:kds_seat } }
+			NOT = { has_variable = kehillah_dispute_seat }
+			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_claimant } }
+			prestige >= scope:kds_seat.kehillah_dispute_press_cost_value
+		}
+		show_as_unavailable = {
+			NOT = { kehillah_seat_barred_trigger = { SEAT = scope:kds_seat } }
+			prestige < scope:kds_seat.kehillah_dispute_press_cost_value
+		}
+		add_prestige = {
+			value = scope:kds_seat.kehillah_dispute_press_cost_value
+			multiply = -1
+		}
+		custom_tooltip = kehillah_dispute.0009.a.tt
+		hidden_effect = { kehillah_dispute_open_effect = yes }
+	}
+	# Not now.
+	option = {
+		name = kehillah_dispute.0009.b
+		custom_tooltip = kehillah_dispute.0009.b.tt
+		hidden_effect = { kehillah_return_head_writes_effect = { HEAD = scope:kds_head } }
+	}
+	# Never. Not for a son of David at an old seat of the Exilarchs: his whole
+	# return hangs on this claim.
+	option = {
+		name = kehillah_dispute.0009.c
+		trigger = { NOT = { kehillah_claims_as_exilarch_trigger = { SEAT = scope:kds_seat } } }
+		custom_tooltip = kehillah_dispute.0009.c.tt
+		hidden_effect = {
+			scope:kds_seat = { save_scope_as = kehillah_claims_seat }
+			kehillah_seat_claims_drop_effect = yes
+			if = {
+				limit = { var:kehillah_means_to_press ?= scope:kds_seat }
+				remove_variable = kehillah_means_to_press
+			}
+		}
+		scope:kds_head = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+		add_piety = minor_piety_gain
+	}
 }
 
 # ---------------------------------------------------------------------

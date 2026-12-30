@@ -1,0 +1,78 @@
+﻿# Console only (2026-12-30): event kehillah_minhag_debug.N
+#   .1  Minhag Sepharad emerges now, with Hasdai
+#   .2  Minhag Ashkenaz emerges now, with Gershom
+#   .3  report to debug.log
+#   .4  make me able to take the decisions, save for the yeshiva
+namespace = kehillah_minhag_debug
+
+kehillah_minhag_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_minhag_sepharad_emerges_effect = yes
+		trigger_event = kehillah_minhag_debug.3
+	}
+}
+kehillah_minhag_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_minhag_ashkenaz_emerges_effect = yes
+		trigger_event = kehillah_minhag_debug.3
+	}
+}
+kehillah_minhag_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_ashkenaz_emerged }
+			debug_log = "minhag_debug: Ashkenaz culture has emerged"
+		}
+		if = {
+			limit = { has_global_variable = kehillah_minhag_sepharad_founded }
+			debug_log = "minhag_debug: Minhag Sepharad is founded; leaders who keep it:"
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { holder ?= { rite = rite:minhag_sepharad } }
+				holder = { debug_log_scopes = yes }
+			}
+		}
+		if = {
+			limit = { has_global_variable = kehillah_minhag_ashkenaz_founded }
+			debug_log = "minhag_debug: Minhag Ashkenaz is founded; leaders who keep it:"
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { holder ?= { rite = rite:minhag_ashkenaz } }
+				holder = { debug_log_scopes = yes }
+			}
+			if = {
+				limit = { rite:rabbinism ?= { rite_has_doctrine = doctrine_polygamy } }
+				debug_log = "minhag_debug: the main rite still permits a second wife"
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_minhag_person }
+			debug_log = "minhag_debug: the man who came:"
+			scope:kehillah_minhag_person = { debug_log_scopes = yes }
+		}
+		debug_log = "minhag_debug: end"
+	}
+}
+kehillah_minhag_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		add_piety = 1000
+		add_prestige = 1000
+		add_learning_skill = 15
+		if = {
+			limit = { NOT = { has_trait = kehillah_rabbi_trait } }
+			add_trait = kehillah_rabbi_trait
+		}
+	}
+}

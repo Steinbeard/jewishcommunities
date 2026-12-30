@@ -1,0 +1,225 @@
+﻿# KEHILLAH OVERRIDE of one vanilla event (CK3 1.21,
+# events/dlc/gdp/gdp_visit_holding_decision_event.txt): the hub of a merchant's Visit Holding.
+# It is vanilla's text plus id_override_priority and the option marked "Jewish Communities"
+# (Daniel, 2026-12-30). Compare it with vanilla after each CK3 patch.
+# docs/implementation/2026-12-30-merchants-visit-the-quarter.md
+
+namespace = gdp_visit_holding_decision_event
+
+gdp_visit_holding_decision_event.1000 = {
+	type = character_event
+	id_override_priority = 10 # Jewish Communities: outrank vanilla (0)
+	title = gdp_visit_holding_decision_event.1000.t
+	window = visit_settlement_window
+	desc = gdp_visit_holding_decision_event.1000.desc
+
+	theme = merchant
+	override_sound = { reference = "event:/SFX/Events/Themes/sfx_event_theme_type_generic" }
+	override_background = { reference = courtyard }
+
+	center_portrait = {
+		character = root
+		animation = deliberation
+	}
+	immediate = {
+		suzerain = { save_scope_as = patron }
+		#For loc purposes
+		if = {
+			limit = {
+				NOT = { exists = scope:visiting_location }
+			}
+			location = { save_scope_as = visiting_location }
+		}
+		visit_holding_ensure_visiting_associate_effect = yes
+		gdp_merchant_legacy_4_visit_entrepot_effect = yes
+	}
+	#Visit Craftsmen Guilds
+	option = {
+		name = gdp_visit_holding_decision_event.1000.a
+		reason = craftsmen_guild
+		trigger = {
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.guilds.inaccessible.tt
+				visit_holding_guilds_blocked_trigger = no
+			}
+		}
+		show_as_unavailable = { always = yes }
+		custom_tooltip = gdp_visit_holding_decision_event.1000.a.tt
+		visit_holding_mark_hub_area_visited_effect = yes
+		trigger_event = gdp_visit_holding_decision_event.1110
+	}
+	#Visit Holder: Patron
+	option = {
+		name = gdp_visit_holding_decision_event.1000.b
+		reason = patron
+		trigger = {
+			NOT = {
+				location = {
+					holding_is_church = yes
+				}
+			}
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.patron.no_patron.tt
+				is_landless_merchant = yes
+				suzerain = {
+					NOT = { this = root }
+					is_ai = yes
+				}
+			}
+			custom_tooltip = {
+				text = gdp_guards_were_summoned.tt
+				NOT = { has_variable = 1200_guards_summoned }
+			}
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.patron.inaccessible.tt
+				visit_holding_patron_blocked_trigger = no
+			}
+		}
+		custom_tooltip = gdp_visit_holding_decision_event.1000.b.tt
+		visit_holding_mark_hub_area_visited_effect = yes
+		trigger_event = gdp_visit_holding_decision_event.1200
+	}
+	#Visit Market
+	option = {
+		name = gdp_visit_holding_decision_event.1000.c
+		trigger = {
+			location = { is_coastal = no }
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.market.inaccessible.tt
+				visit_holding_market_dock_blocked_trigger = no
+			}
+		}
+		show_as_unavailable = {
+			location = { is_coastal = no }
+		}
+		reason = marketplace
+		custom_tooltip = gdp_visit_holding_decision_event.1000.c.tt
+		visit_holding_mark_hub_area_visited_effect = yes
+		trigger_event = gdp_visit_holding_decision_event.1300
+	}
+	#Visit Holy Site: Visit the local Holy Site
+	option = {
+		name = gdp_visit_holding_decision_event.1000.f
+		trigger = {
+			location = {
+				OR = {
+					has_holding_type = church_holding
+					has_holding_type = temple_citadel_holding
+				}
+			}
+
+			# What about critically failing?
+			custom_tooltip = {
+				text = gdp_visit_holding_caught_stealing.tt
+				NOT = { has_variable = 1500_caught_stealing }
+			}
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.worship.inaccessible.tt
+				visit_holding_worship_blocked_trigger = no
+			}
+		}
+		show_as_unavailable = {
+			location = {
+				OR = {
+					has_holding_type = church_holding
+					has_holding_type = temple_citadel_holding
+				}
+			}
+		}
+		reason = church_holding
+		#Actual transition event
+		custom_tooltip = gdp_visit_holding_decision_event.1000.f.tt
+		visit_holding_mark_hub_area_visited_effect = yes
+		trigger_event = gdp_visit_holding_decision_event.1500
+	}
+	#Visit Docks
+	option = {
+		name = gdp_visit_holding_decision_event.1000.e
+		trigger = {
+			location = { is_coastal = yes }
+			custom_tooltip = {
+				text = gdp_visit_holding_decision_event.1000.docks.inaccessible.tt
+				visit_holding_market_dock_blocked_trigger = no
+			}
+		}
+		show_as_unavailable = {
+			location = { is_coastal = yes }
+		}
+		reason = docks
+		custom_tooltip = gdp_visit_holding_decision_event.1000.e.tt
+		visit_holding_mark_hub_area_visited_effect = yes
+		trigger_event = gdp_visit_holding_decision_event.1400
+	}
+	# Jewish Communities: the quarter, where there is one, for a Jewish merchant
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { exists = scope:kehillah_visit_quarter_seen }
+						desc = kehillah_visit.0001.entry_second
+					}
+					desc = kehillah_visit.0001.entry
+				}
+			}
+		}
+		trigger = { kehillah_adventurer_community_visit_available_trigger = yes }
+		custom_tooltip = kehillah_visit.0001.entry.tt
+		hidden_effect = {
+			visit_holding_mark_hub_area_visited_effect = yes
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_visit_title_here_trigger = { VISITOR = root } }
+				save_scope_as = kehillah_visit_title
+			}
+			# The quarter's pages call a companion by the adventurers' name for him.
+			scope:visiting_associate ?= { save_scope_as = visiting_partner }
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	#Leave/Opt out
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					# Been everywhere, done everything
+					triggered_desc = {
+						trigger = { visit_holding_decision_all_options_exhausted_trigger = yes }
+						desc = gdp_visit_holding_decision_event.1000.d.exhausted
+					}
+					# Been nowhere at all, turning on the spot
+					triggered_desc = {
+						trigger = {
+							NOT = { has_variable = gdp_visit_holding_been_to_area }
+						}
+						desc = gdp_visit_holding_decision_event.1000.d.changed_mind
+					}
+					# Fallback
+					desc = gdp_visit_holding_decision_event.1000.d
+				}
+			}
+		}
+		flavor = {
+			first_valid = {
+				# Not been anywhere
+				triggered_desc = {
+					trigger = {
+						NOT = { has_variable = gdp_visit_holding_been_to_area }
+					}
+					desc = gdp_visit_holding_decision_event.1000.d.changed_mind.tt
+				}
+				# Fallback
+				desc = gdp_visit_holding_decision_event.1000.d.tt
+			}
+		}
+		#Clean up variables
+		visit_holding_clean_up_variables_effect = yes
+		scope:market_first_recruit ?= { visit_holding_clean_up_variables_effect = yes }
+		scope:market_second_recruit ?= {visit_holding_clean_up_variables_effect = yes }
+		scope:market_third_recruit ?= {visit_holding_clean_up_variables_effect = yes }
+		if = {
+			limit = { scope:negotiator ?= { has_character_flag = gdp_1200_temp_negotiator } }
+			scope:negotiator = { silent_disappearance_effect = yes }
+		}
+	}
+}

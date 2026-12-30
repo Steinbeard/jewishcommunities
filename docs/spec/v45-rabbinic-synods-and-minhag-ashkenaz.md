@@ -10,6 +10,10 @@ compat level, synod binding unit, the herem no-op). **Supersedes** the doctrine 
 P7). Their research on how 1.20 rites work still stands. Leaves v5's ordinary Bet Din unchanged
 otherwise.
 
+**2026-12-30:** a synod no longer founds Minhag Ashkenaz. It exists from the start of a game that
+begins after 1000, and is founded in play in an earlier one
+([note](../implementation/2026-12-30-founding-the-minhagim.md)).
+
 ## Decisions (Daniel, 2026-10-18)
 
 1. **The synod founds Ashkenaz.** Vanilla `rabbinism` stays the general Rabbinic rite (Sepharad,

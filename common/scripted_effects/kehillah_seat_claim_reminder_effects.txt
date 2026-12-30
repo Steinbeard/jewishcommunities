@@ -1,0 +1,61 @@
+﻿# The reminders of kehillah_seat_claim_actions.txt (2026-12-30). Only effects
+# the interface may run: nothing here changes the game.
+
+# Root = the player. $TYPE$ is the reminder; $HERE$ = yes for the communities
+# of the town he is in, no for the others. A community found in two of the
+# lists makes one reminder.
+kehillah_claim_reminder_effect = {
+	if = {
+		limit = { has_variable_list = kehillah_community_claims }
+		every_in_list = {
+			variable = kehillah_community_claims
+			kehillah_claim_reminder_seat_effect = { TYPE = $TYPE$ HERE = $HERE$ }
+		}
+	}
+	if = {
+		limit = { has_variable_list = kehillah_weak_community_claims }
+		every_in_list = {
+			variable = kehillah_weak_community_claims
+			kehillah_claim_reminder_seat_effect = { TYPE = $TYPE$ HERE = $HERE$ }
+		}
+	}
+	every_claim = {
+		explicit = yes
+		pressed = all
+		limit = { is_kehillah_title_trigger = yes }
+		kehillah_claim_reminder_seat_effect = { TYPE = $TYPE$ HERE = $HERE$ }
+	}
+}
+
+# Scope: a community title. Not where its leader refused in the last two
+# years: the claimant has answered that, and can still dispute it from the
+# leader's menu.
+kehillah_claim_reminder_seat_effect = {
+	if = {
+		limit = {
+			exists = holder
+			exists = title_capital_county
+			NOT = { holder = root }
+			NOT = { has_variable = kehillah_dispute_claimant }
+			save_temporary_scope_as = kehillah_reminder_seat
+			holder = { primary_title ?= scope:kehillah_reminder_seat }
+			root = {
+				NOT = { kehillah_seat_asked_trigger = { SEAT = scope:kehillah_reminder_seat } }
+			}
+			trigger_if = {
+				limit = { always = $HERE$ }
+				root.location.county ?= title_capital_county
+			}
+			trigger_else = {
+				NOT = { root.location.county ?= title_capital_county }
+			}
+		}
+		holder = {
+			try_create_important_action = {
+				important_action_type = $TYPE$
+				actor = root
+				recipient = this
+			}
+		}
+	}
+}

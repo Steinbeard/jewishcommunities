@@ -5,8 +5,15 @@
 
 # What a family asks for the road: gifts to the community, provisions for
 # the journey.
+# 2026-12-30 (Daniel: too cheap): minor_gold_value follows income, and a camp has almost
+# none, so a family of three or four cost 10 gold. Now what the tavern asks for one good
+# recruit, by era: 60 (tribal), 75, 95, 135.
 kehillah_visit_family_cost_value = {
-	value = minor_gold_value
+	value = major_gold_laamps_value
+	multiply = 2.5
+	divide = 5
+	ceiling = yes
+	multiply = 5
 }
 
 # A community cannot spare a family every season. After one has gone with a
@@ -32,11 +39,13 @@ kehillah_visit_bargain_test_value = {
 	multiply = 0.5
 	add = 4
 }
-# Provisions from the quarter's stalls. Vanilla asks 0.02 gold for each missing point.
+# Provisions from the quarter's stalls. Vanilla's town merchant asks 0.02 gold for each
+# missing point; the quarter asks twice that since 2026-12-30 (Daniel: 500 for 10 gold was
+# too strong). 500 cost 20, 15 for a guest they know, 26 after a lost argument.
 kehillah_visit_supplies_price_value = {
 	value = domicile.max_provisions
 	subtract = domicile.provisions
-	multiply = 0.02
+	multiply = 0.04
 	round = yes
 	min = 1
 }
@@ -52,15 +61,65 @@ kehillah_visit_supplies_dear_value = {
 	round = yes
 	min = 1
 }
-# Goods bought in one community and sold in another.
-kehillah_visit_goods_cost_value = 40
+# Goods bought in one community and sold in another. kehillah_visit_pick_ware_effect chooses
+# which (scope:kehillah_visit_ware); each has its own price and its own risk (2026-12-30).
+# docs/implementation/2026-12-30-goods-and-errand-alerts.md
+# A camp pays 40 gold for wool, 60 for the middle goods, 100 for silk and gems. A trading
+# company buys a whole lot: half a year's income, at least 100, and as much more for the rest.
+kehillah_visit_ware_cost_value = {
+	value = 40
+	if = {
+		limit = { kehillah_visit_merchant_trigger = yes }
+		value = medium_gold_value
+		min = 100
+	}
+	if = {
+		limit = { kehillah_visit_ware_dear_trigger = yes }
+		multiply = 2.5
+	}
+	else_if = {
+		limit = { NOT = { scope:kehillah_visit_ware ?= flag:kvw_wool } }
+		multiply = 1.5
+	}
+	round = yes
+}
+# What there is to win or lose: a quarter of the price of wool, half of that of silk and gems.
+kehillah_visit_ware_gain_value = {
+	value = kehillah_visit_ware_cost_value
+	if = {
+		limit = { kehillah_visit_ware_dear_trigger = yes }
+		multiply = 0.5
+	}
+	else_if = {
+		limit = { scope:kehillah_visit_ware ?= flag:kvw_wool }
+		multiply = 0.25
+	}
+	else = { multiply = 0.375 }
+	round = yes
+}
+# At the sale. Paid and gain were kept when he bought (a company's income changes on the way).
+# Without them the goods are wool from an older save: 40 gold, and 15 to win or lose.
+kehillah_visit_goods_paid_value = {
+	value = 40
+	if = {
+		limit = { has_variable = kehillah_visit_goods_paid }
+		value = var:kehillah_visit_goods_paid
+	}
+}
+kehillah_visit_goods_margin_value = {
+	value = minor_gold_laamps_value
+	if = {
+		limit = { has_variable = kehillah_visit_goods_gain }
+		value = var:kehillah_visit_goods_gain
+	}
+}
 kehillah_visit_goods_good_price_value = {
-	value = kehillah_visit_goods_cost_value
-	add = minor_gold_laamps_value
+	value = kehillah_visit_goods_paid_value
+	add = kehillah_visit_goods_margin_value
 }
 kehillah_visit_goods_poor_price_value = {
-	value = kehillah_visit_goods_cost_value
-	subtract = minor_gold_laamps_value
+	value = kehillah_visit_goods_paid_value
+	subtract = kehillah_visit_goods_margin_value
 	min = 1
 }
 kehillah_visit_cloth_thanks_value = { value = minor_gold_laamps_value }
@@ -72,3 +131,14 @@ kehillah_visit_loved_opinion_value = 50
 kehillah_visit_hated_opinion_value = -40
 kehillah_visit_greeted_years_value = 3
 kehillah_visit_learned_value = 16
+
+# --- A visitor's help in a crisis (2026-12-30), docs/implementation/2026-12-30-visitors-in-a-crisis.md
+# The two races run to 100. A leader's own action is worth 6, 12 or 20.
+kehillah_visit_crisis_small_points = 6
+kehillah_visit_crisis_medium_points = 12
+kehillah_visit_crisis_large_points = 20
+# A merchant's money, for the watch before a host comes, and against the host.
+kehillah_visit_crisis_gift_value = { value = minor_gold_value min = 40 round = yes }
+kehillah_visit_crisis_stores_value = { value = medium_gold_value min = 75 round = yes }
+# Support from a community that he helped to save, if he seeks to lead it.
+kehillah_visit_saved_support_value = 10

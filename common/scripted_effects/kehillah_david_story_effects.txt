@@ -34,3 +34,42 @@ kehillah_david_story_begin_effect = {
   create_story = story_kehillah_david_exile
  }
 }
+
+# Scope: David, Exilarch and leader of Baghdad. The reward for his story, shown
+# in kehillah_exilarch.0031. Safe to call twice. Nothing if he declined it.
+kehillah_david_story_reward_effect = {
+ if = {
+  limit = {
+   this = character:9001102
+   has_title = title:d_kehillah_baghdad
+   kehillah_exilarch_confirmed_trigger = yes
+   NOT = { has_variable = kehillah_david_story_declined }
+   NOT = { has_character_modifier = kehillah_david_restorer_modifier }
+  }
+  custom_tooltip = kehillah_david_story_completed_tt
+  add_character_modifier = { modifier = kehillah_david_restorer_modifier }
+ }
+}
+
+# Scope: David. The same with a message, when the large window did not give it:
+# it never came, or the story was finished before there was a reward.
+kehillah_david_story_late_reward_effect = {
+ if = {
+  limit = {
+   has_variable = kehillah_david_story_finished
+   NOT = { has_variable = kehillah_david_story_declined }
+   NOT = { has_variable = kehillah_exilarch_installing }
+   NOT = { has_character_modifier = kehillah_david_restorer_modifier }
+   has_title = title:d_kehillah_baghdad
+   kehillah_exilarch_confirmed_trigger = yes
+  }
+  save_temporary_scope_as = kehillah_david_restorer
+  send_interface_message = {
+   type = msg_kehillah_news_office
+   title = kehillah_david_story_completed_t
+   desc = kehillah_david_story_completed_d
+   left_icon = scope:kehillah_david_restorer
+   kehillah_david_story_reward_effect = yes
+  }
+ }
+}

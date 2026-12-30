@@ -30,9 +30,12 @@ class FirstRead(unittest.TestCase):
         self.assertEqual(ev.count('text = kehillah_study_way_open_tt is_ai = no kehillah_current_tracks_open_trigger = yes kehillah_current_reading_allows_'), 11)
         self.assertNotIn('trigger = { is_ai = no kehillah_current_reading_allows_', ev)
         read = ev[ev.index('name = kehillah_study_torah.0002.read'):ev.index('name = kehillah_study_torah.0002.never_mind')]
-        for need in ('kehillah_current_tracks_open_trigger = no', 'kehillah_current_first_read_trigger = yes',
-                     'multiply = kehillah_study_first_read_head_start', 'kehillah_study_chavrusa_candidate'):
+        for need in ('kehillah_current_tracks_open_trigger = no', 'kehillah_study_first_read_start_effect = yes',
+                     'kehillah_study_chavrusa_candidate'):
             self.assertIn(need, read)
+        start = block(source('common/scripted_effects/kehillah_study_through_effects.txt'), 'kehillah_study_first_read_start_effect')
+        for need in ('kehillah_current_first_read_trigger = yes', 'multiply = kehillah_study_first_read_head_start'):
+            self.assertIn(need, start)
         trig = source('common/scripted_triggers/kehillah_mastery_methods_triggers.txt')
         tracks = block(trig, 'kehillah_current_tracks_open_trigger')
         self.assertIn('kehillah_current_reading_core_trigger = yes', tracks)

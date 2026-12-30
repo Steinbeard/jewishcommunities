@@ -1,0 +1,67 @@
+﻿# =====================================================================
+# WHAT A VISITOR CAN DO IN A CRISIS (2026-12-30, Daniel).
+# docs/implementation/2026-12-30-visitors-in-a-crisis.md
+# =====================================================================
+
+# Scope: a community's title. $STAGE$ = unrest: the town is being stirred up. host: armed men come.
+kehillah_visit_title_unrest_trigger = {
+	var:kehillah_crisis_situation ?= { kehillah_crisis_race_running_trigger = yes }
+}
+kehillah_visit_title_host_trigger = {
+	var:kehillah_crisis_situation ?= { kehillah_crisis_armed_race_running_trigger = yes }
+}
+
+# Scope: the visitor, with scope:kehillah_visit_title.
+kehillah_visit_unrest_trigger = { scope:kehillah_visit_title = { kehillah_visit_title_unrest_trigger = yes } }
+kehillah_visit_host_trigger = { scope:kehillah_visit_title = { kehillah_visit_title_host_trigger = yes } }
+kehillah_visit_crisis_trigger = {
+	OR = {
+		kehillah_visit_unrest_trigger = yes
+		kehillah_visit_host_trigger = yes
+	}
+}
+# He has something to deliver in a crisis: the market is offered, and prayer gives way to it, so
+# that the street never has more than four choices.
+kehillah_visit_street_is_full_trigger = {
+	kehillah_visit_crisis_trigger = yes
+	kehillah_visit_carries_for_here_trigger = yes
+}
+kehillah_visit_host_at_gates_trigger = {
+	kehillah_visit_host_trigger = yes
+	scope:kehillah_visit_title.var:kehillah_mob_threat ?= { has_character_flag = kehillah_mob_at_gates }
+}
+
+# Scope: a community's title. $VISITOR$ has not helped at this stage of its crisis.
+kehillah_visit_can_still_help_trigger = {
+	OR = {
+		AND = {
+			kehillah_visit_title_unrest_trigger = yes
+			var:kehillah_crisis_situation ?= { NOT = { is_target_in_variable_list = { name = kehillah_visit_helped_unrest target = $VISITOR$ } } }
+		}
+		AND = {
+			kehillah_visit_title_host_trigger = yes
+			var:kehillah_crisis_situation ?= { NOT = { is_target_in_variable_list = { name = kehillah_visit_helped_host target = $VISITOR$ } } }
+		}
+	}
+}
+
+# Scope: a traveller. $TITLE$: a community's title. He is near its quarter, or it is his home.
+kehillah_visit_crisis_concerns_trigger = {
+	kehillah_home_traveller_trigger = yes
+	exists = $TITLE$.holder.domicile.domicile_location
+	OR = {
+		kehillah_home_is_home_trigger = { TITLE = $TITLE$ }
+		location ?= {
+			squared_distance = {
+				target = $TITLE$.holder.domicile.domicile_location
+				value <= squared_distance_medium
+			}
+		}
+	}
+}
+
+# Scope: a character. He helped the community of $TITLE$ in a crisis that it came through.
+kehillah_visit_saved_community_trigger = {
+	save_temporary_scope_as = kehillah_visit_saver
+	$TITLE$ = { is_target_in_variable_list = { name = kehillah_visit_saved_by target = scope:kehillah_visit_saver } }
+}

@@ -44,7 +44,7 @@ class QuarterTest(unittest.TestCase):
 
     def test_rolls_have_both_outcomes(self):
         loc = read("localization/english/kehillah_visit_community_l_english.yml")
-        rolls = re.findall(r"KEY = (\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
+        rolls = re.findall(r"KEY = (kehillah_visit\.\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
         self.assertGreaterEqual(len(rolls), 9)
         for key, win, lose in rolls:
             self.assertIn(f"\n{win} = {{", self.effects)
@@ -57,6 +57,29 @@ class QuarterTest(unittest.TestCase):
         tavern = square.split("#Tribal Holding Option: Visit the local tavern", 1)[1].split("# Jewish Communities, 2026-12-27", 1)[0]
         self.assertNotIn("kehillah", tavern)
         self.assertIn("trigger_event = ep3_laamp_decision_event.1030", tavern)
+
+    def test_merchants_have_their_own_way_in_and_out(self):
+        hub = read("events/kehillah_merchant_visit_hub_override.txt")
+        self.assertIn("trigger_event = kehillah_visit.0001", hub)
+        self.assertIn("id_override_priority", hub)
+        back = self.effects.split("kehillah_visit_return_to_settlement_effect = {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("trigger_event = gdp_visit_holding_decision_event.1000", back)
+        household = self.event("0006").split("name = kehillah_visit.0001.b\n", 1)[1].split("\n\t}", 1)[0]
+        self.assertEqual(household.count("kehillah_visit_merchant_trigger = no"), 2)
+
+    def test_every_good_has_a_name_and_is_kept(self):
+        loc = read("localization/english/kehillah_visit_community_l_english.yml")
+        pick = self.effects.split("kehillah_visit_pick_ware_effect = {", 1)[1].split("\n}\n", 1)[0]
+        note = self.effects.split("kehillah_visit_note_ware_effect = {", 1)[1].split("\n}\n", 1)[0]
+        goods = set(re.findall(r"flag:(kvw_\w+)", pick))
+        self.assertEqual(len(goods), 8)
+        for good in goods:
+            self.assertIn(f" kvware_{good}:0 ", loc)
+            self.assertIn(f"value = flag:{good} }}", note)
+
+    def test_every_errand_ends(self):
+        self.assertIn("id = kehillah_visit.0011 days = 1096", self.effects)
+        self.assertIn("kehillah_visit_letters_years_value = 3\n", read("common/script_values/kehillah_visit_values.txt"))
 
 
 if __name__ == "__main__":

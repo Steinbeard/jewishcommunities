@@ -257,16 +257,31 @@ kehillah_study_torah = {
 			}
 			# 2026-11-11: a new course may raise a new objection (reviews).
 			remove_variable = kehillah_review_objection_seen
-			trigger_event = kehillah_study_torah.0001
+			# 2026-12-30: working through a library, he goes on without a window unless there is something
+			# to decide (kehillah_study_through_effects.txt).
+			kehillah_study_through_check_effect = yes
+			if = {
+				limit = { NOT = { has_variable = kehillah_study_through_quiet } }
+				trigger_event = kehillah_study_torah.0001
+			}
 		}
 		reset_scheme_progress = yes
 		remove_variable = kehillah_study_credit
+		# After the reset, which would undo the start of the next book.
+		scope:owner = {
+			if = {
+				limit = { has_variable = kehillah_study_through_quiet }
+				remove_variable = kehillah_study_through_quiet
+				trigger_event = kehillah_study_guidance.0010
+			}
+		}
 	}
 
 	# 2026-11-15: marks this scheme for the scheme panel override
 	# (gui/kehillah_scheme_widget.gui), which cannot read the scheme's type key.
 	on_start = {
 		set_variable = kehillah_is_study_scheme
+		scheme_owner = { kehillah_study_through_drop_effect = yes }
 		kehillah_study_add_agent_slots_effect = yes
 		kehillah_study_set_pace_effect = yes
 	}
