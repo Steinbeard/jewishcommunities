@@ -33,7 +33,7 @@ CASES = [
             dict(line="“She is a widow. Let her marry.”",
                  flavor=f"The court accepts the boatman’s word. {A} marries again before the month is out.",
                  # way: departs from the rule for water whose shores cannot be seen
-                 skill="learning", way="reading", topic="divorce", plus=["compassionate", "brave"], minus=["craven"],
+                 skill="stewardship", way="reading", topic="divorce", plus=["compassionate", "brave"], minus=["craven"],
                  outcome=f"The court declares {A} a widow.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case2_remarry_effect = yes"],
@@ -51,7 +51,7 @@ CASES = [
                  flavor=f"{A} may not remarry here. If she marries elsewhere, the court will not part them.",
                  # marriage: what stands once she has married again (Yevamot 121b), not whether he is dead
                  # way: the plain rule: she may not marry, but is not taken from the man she married
-                 skill="learning", way="law", topic="marriage", plus=["forgiving", "patient"], minus=["zealous"],
+                 skill="diplomacy", way="law", topic="marriage", plus=["forgiving", "patient"], minus=["zealous"],
                  outcome=f"The court forbids {A} to remarry here, but will not part her from a husband she marries elsewhere.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_case2_comes_home_effect = yes"],
@@ -93,7 +93,7 @@ CASES = [
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“If it helps him, it is no sorcery. Let him wear it.”",
                  flavor="The amulet stays at the boy’s neck.",
-                 skill="learning", way="law", topic="sorcery", plus=["compassionate", "trusting"], minus=["zealous"],
+                 skill="diplomacy", way="law", topic="sorcery", plus=["compassionate", "trusting"], minus=["zealous"],
                  outcome=f"The court rules that what helps the boy is no sorcery. The amulet stays at [kbd_son.GetFirstName]’s neck, and {B} leaves the court angry.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }",
@@ -125,7 +125,7 @@ CASES = [
             dict(line="“A life is a life. Pay it.”",
                  flavor="The chest pays half, which is twice the usual price. Every household is taxed for the other half. The agent is handed the full price.",
                  # way: sets the usual limit aside for a life
-                 skill="learning", way="reading", topic="captives", plus=["compassionate", "generous"], minus=["greedy"],
+                 skill="diplomacy", way="reading", topic="captives", plus=["compassionate", "generous"], minus=["greedy"],
                  outcome="The court pays what the captors ask: half from the chest, and half from a tax on every household. The agent is handed the full price for [kbd_captive.GetFirstName].",
                  gain=["kehillah_din_case7_captive_effect = { ODDS = high HOME = 85 LOST = 15 }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = medium }",
@@ -177,7 +177,7 @@ CASES = [
                  flavor="Both swear before the Ark, and the coins are counted out in two piles.",
                  # oaths: each swears before they divide it (Bava Metzia 2a)
                  # way: applies the oath over a shared cloak to a purse that nobody holds
-                 skill="learning", way="reading", topic="oaths", plus=["trusting", "forgiving"], minus=["paranoid"],
+                 skill="diplomacy", way="reading", topic="oaths", plus=["trusting", "forgiving"], minus=["paranoid"],
                  outcome=f"{A} and {B} each swear before the Ark that the purse is theirs, and the coins are counted out in two piles. One of them has sworn falsely.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_case13_share_effect = yes"],
@@ -192,7 +192,7 @@ CASES = [
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“Neither has proven it. Let it wait for Elijah.”",
                  flavor="The purse is sealed and put in the chest, and stays there.",
-                 skill="learning", way="law", topic="property", plus=["patient", "stubborn"], minus=["impatient"],
+                 skill="stewardship", way="law", topic="property", plus=["patient", "stubborn"], minus=["impatient"],
                  outcome=f"Neither {A} nor {B} has proven the purse theirs. It is sealed and put in the chest until Elijah comes.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -217,7 +217,7 @@ CASES = [
             dict(line="“It was here first. It stays.”",
                  flavor="The neighbors may move if they wish. None do, and before the year is out there is sickness in their families.",
                  # way: reads being there first as a right, against the plain distance
-                 skill="learning", way="reading", topic="neighbours", plus=["greedy", "callous"], minus=["compassionate"],
+                 skill="stewardship", way="reading", topic="neighbours", plus=["greedy", "callous"], minus=["compassionate"],
                  outcome=f"The court rules that the tannery was here first, and it stays. {B} and the neighbors may move if they wish.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_case33_illness_effect = yes",
@@ -278,7 +278,7 @@ CASES = [
             dict(line="“He reads as we have always read.”",
                  flavor="The rabbi stays, and winces every Sabbath.",
                  # way: departs from it for an old man
-                 skill="learning", way="reading", topic="prayer", plus=["compassionate", "content"], minus=["zealous"],
+                 skill="diplomacy", way="reading", topic="prayer", plus=["compassionate", "content"], minus=["zealous"],
                  outcome=f"The court rules for [kbd_reader.GetFirstName], as {B} asked. He reads as the community always has, and the rabbi winces every Sabbath.",
                  gain=["kehillah_din_case44_reader_grateful_effect = yes",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],

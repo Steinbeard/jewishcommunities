@@ -53,12 +53,13 @@ def load_cases():
             assert a["skill"] in LETTER, (c["n"], a["skill"])
             assert a.get("topic") in TOPIC_ORDERS, (c["n"], a.get("topic"))
             assert a.get("way") in WAYS, (c["n"], a.get("way"))
-            # Settled law and another reading are argued with Learning, an arrangement never.
-            assert (a["skill"] == "learning") == (a["way"] != "arrangement"), (c["n"], a["way"], a["skill"])
+            # An arrangement counts its skill several times, and Learning is what the texts are for.
+            assert a["way"] != "arrangement" or a["skill"] != "learning", c["n"]
             # Another reading needs a volume of the Talmud: a topic known only from codes has none.
             assert a["way"] != "reading" or TOPIC_ORDERS[a["topic"]], (c["n"], a["topic"])
             for t in a.get("plus", []) + a.get("minus", []):
                 assert t in TRAITS, (c["n"], t)
+        assert {a["skill"] for a in c["answers"]} == set(LETTER), f"case {c['n']}: not one answer for each skill"
         assert len({a["way"] for a in c["answers"]}) > 1, f"case {c['n']}: every answer is argued the same way"
     return cases
 
@@ -154,7 +155,7 @@ def answer_options(c, seat):
         if a["way"] == "arrangement":
             lines.append(f"\t\tkehillah_din_arrangement_preview_{LETTER[a['skill']]}_effect = yes")
         else:
-            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {pos} }}")
+            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         lines += outcome_preview(c, pos, seat)
@@ -237,7 +238,7 @@ def recast_immediate(body, c, k):
     # 2026-12-29: what his study adds to each answer, for the options' tooltips and for an AI judge's choice.
     # Hidden: the tooltip of an immediate block is built before the block runs.
     lines += ["\t\thidden_effect = {", "\t\t\tkehillah_din_study_open_effect = yes"]
-    lines += [f"\t\t\tkehillah_din_study_answer_effect = {{ ANSWER = {p} TOPIC = {a['topic']} SLOT = {WAYS[a['way']]} }}"
+    lines += [f"\t\t\tkehillah_din_study_answer_effect = {{ ANSWER = {p} TOPIC = {a['topic']} SLOT = {WAYS[a['way']]} LETTER = {letter(a)} }}"
               for p, a in enumerate(c["answers"], 1) if WAYS[a["way"]]]
     lines += ["\t\t\tkehillah_din_study_close_effect = yes", "\t\t}"]
     if lines:

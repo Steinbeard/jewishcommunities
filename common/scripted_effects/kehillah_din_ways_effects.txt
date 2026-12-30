@@ -5,12 +5,14 @@
 # Each answer of the forty cases is argued in one way (the `way` field in
 # scripts/kehillah_din_ruling_cases_data*.py), kept on the activity as
 # kehillah_din_argument_way from the answer until the next one:
-#   law          the law is settled. Learning, and his study for the ruling
-#                (Pesak, or a code): the source slot `grounded`.
-#   reading      the text can be read another way. Learning, and his
+#   law          the law is settled. The answer's skill, and his study for
+#                the ruling (Pesak, or a code): the source slot `grounded`.
+#   reading      the text can be read another way. The answer's skill, and his
 #                analytic study (Iyyun or Aggadah): the slot `innovative`.
 #   arrangement  a compromise or a payment that rests on no text.
 #                Stewardship or Diplomacy, counted several times; no book.
+# Each case has one answer for each skill (2026-12-29, Daniel: too many of the
+# checks were Learning ones). The way decides only which study counts.
 # The 77 older cases have no way: kehillah_din_choose_argument_effect
 # clears it, and everything here that asks for one does nothing for them.
 # =====================================================================
@@ -76,7 +78,8 @@ kehillah_din_study_close_effect = {
 	remove_variable = kehillah_din_cite_innovative_standing
 }
 
-# Scope: a judge. $SLOT$ is the source that carries the answer's way. Leaves on him, for answer $ANSWER$:
+# Scope: a judge. $SLOT$ is the source that carries the answer's way, $LETTER$ its skill (a Diplomacy, b Learning,
+# c Stewardship). Leaves on him, for answer $ANSWER$:
 #   kehillah_din_ans_<answer>_studied   he can cite a book in that way, with some depth in it. An AI judge leans to
 #                                       such an answer (kehillah_din_ai_study_weight)
 # and for a player everything the answer's hover shows (kehillah_din_study_lines_effect).
@@ -97,7 +100,7 @@ kehillah_din_study_answer_effect = {
 		}
 		if = {
 			limit = { is_ai = no }
-			kehillah_din_study_lines_effect = { ANSWER = $ANSWER$ SLOT = $SLOT$ }
+			kehillah_din_study_lines_effect = { ANSWER = $ANSWER$ SLOT = $SLOT$ LETTER = $LETTER$ }
 		}
 	}
 }
@@ -120,7 +123,7 @@ kehillah_din_study_clear_effect = {
 # feeds it. The same steps as kehillah_din_prepare_argument_citations_effect: his argument within its limits, then
 # the source, then the limits again.
 kehillah_din_study_lines_effect = {
-	set_variable = { name = kehillah_din_ans_$ANSWER$_chance value = kehillah_din_argument_b_chance_value days = 60 }
+	set_variable = { name = kehillah_din_ans_$ANSWER$_chance value = kehillah_din_argument_$LETTER$_chance_value days = 60 }
 	set_variable = { name = kehillah_din_ans_$ANSWER$_exc value = 0 days = 60 }
 	set_variable = { name = kehillah_din_ans_$ANSWER$_depth value = var:kehillah_din_show_$SLOT$_depth days = 60 }
 	if = {
@@ -244,7 +247,7 @@ kehillah_din_answer_preview_effect = {
 				0 = {
 					desc = kehillah_din_outcome_held
 					modifier = { add = { value = var:kehillah_din_ans_$ANSWER$_chance subtract = var:kehillah_din_ans_$ANSWER$_exc min = 0 } }
-					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ }
+					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
 				}
 				0 = {
 					desc = kehillah_din_outcome_failed
@@ -261,7 +264,7 @@ kehillah_din_answer_preview_effect = {
 				0 = {
 					desc = kehillah_din_outcome_held
 					modifier = { add = var:kehillah_din_ans_$ANSWER$_chance }
-					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ }
+					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
 				}
 				0 = {
 					desc = kehillah_din_outcome_failed
@@ -273,13 +276,13 @@ kehillah_din_answer_preview_effect = {
 	}
 }
 kehillah_din_answer_factors_effect = {
-	# A judge whose own argument is held at the least chance starts from that, not from his Learning.
+	# A judge whose own argument is held at the least chance starts from that, not from his skill.
 	if = {
-		limit = { kehillah_din_argument_b_uncapped_value < kehillah_din_argument_chance_floor }
+		limit = { kehillah_din_argument_$LETTER$_uncapped_value < kehillah_din_argument_chance_floor }
 		custom_tooltip = kehillah_din_f_start_floor_tt
 	}
 	else = {
-		if = { limit = { kehillah_din_argument_learning_points_value > 0 } custom_tooltip = kehillah_din_f_learning_tt }
+		if = { limit = { kehillah_din_argument_$SKILL$_points_value > 0 } custom_tooltip = kehillah_din_f_$SKILL$_tt }
 		if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
 	}
 	if = {

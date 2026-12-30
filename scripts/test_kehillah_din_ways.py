@@ -35,11 +35,10 @@ class Ways(unittest.TestCase):
             ways = [a["way"] for a in c["answers"]]
             self.assertEqual(set(ways) - {"law", "reading", "arrangement"}, set(), c["n"])
             self.assertGreaterEqual(len(set(ways)), 2, c["n"])
+            self.assertEqual({a["skill"] for a in c["answers"]}, {"learning", "diplomacy", "stewardship"}, c["n"])
             for a in c["answers"]:
                 if a["way"] == "arrangement":
                     self.assertIn(a["skill"], ("diplomacy", "stewardship"), c["n"])
-                else:
-                    self.assertEqual(a["skill"], "learning", c["n"])
                 if a["way"] == "reading":  # only a volume of the Talmud can be read another way
                     self.assertTrue(TOPIC_ORDERS[a["topic"]], c["n"])
 
@@ -53,7 +52,7 @@ class Ways(unittest.TestCase):
                     # The way is cleared by the first effect and set by the second.
                     self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(f"kehillah_din_argue_way_effect = {{ WAY = {a['way']} }}"), where)
                     # What kind of argument, how likely, what it does.
-                    odds = "_arrangement_preview_" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {p} }}"
+                    odds = "_arrangement_preview_" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ CASE = {c['n']} ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
                     order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p}\n", odds, "kehillah_din_if_ruled_")]
                     self.assertEqual(order, sorted(order), where)
                     self.assertEqual("kehillah_din_ai_study_weight" in body, a["way"] != "arrangement", where)

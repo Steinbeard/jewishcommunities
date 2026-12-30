@@ -105,7 +105,7 @@ CASES = [
                        "kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“The sale stands. The money pays for the new synagogue.”",
                  flavor="Next week the horses move in.",
-                 skill="learning", way="law", topic="synagogue", plus=["greedy", "cynical"], minus=["zealous"],
+                 skill="stewardship", way="law", topic="synagogue", plus=["greedy", "cynical"], minus=["zealous"],
                  outcome="The sale stands, and the money pays for the new synagogue. The next week " + CARTER + "’s horses move into the old one, and " + B + " tells everyone that it is a disgrace.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_group_effect = { TEXT = c47_community LIMIT = kehillah_din_group_all_trigger }",
@@ -154,7 +154,7 @@ CASES = [
             dict(line="“Whatever jar still has its seal whole is drunk. The rest are sold.”",
                  flavor="Each jar is turned in the light, one by one.",
                  # way: reasons that a whole seal proves the jar
-                 skill="learning", way="reading", topic="gentile_wine", plus=["trusting", "content"], minus=["paranoid"],
+                 skill="diplomacy", way="reading", topic="gentile_wine", plus=["trusting", "content"], minus=["paranoid"],
                  outcome="Each jar is turned in the light, one by one. The sealed jars are drunk at the festival and the rest are sold. " + B + " will not touch a cup of it.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
@@ -186,7 +186,7 @@ CASES = [
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“A ban lasts thirty days, and theirs was never renewed. He leads.”",
                  flavor=A + " leads the festival prayers.",
-                 skill="learning", way="law", topic="cherem", plus=["forgiving", "trusting"], minus=["vengeful"],
+                 skill="diplomacy", way="law", topic="cherem", plus=["forgiving", "trusting"], minus=["vengeful"],
                  outcome=A + " leads the festival prayers, and " + TOWN + " hears that this court took no notice of its ban.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_prestige_effect = { SIZE = minor }"],
@@ -262,7 +262,7 @@ CASES = [
             dict(line="“" + B + " refused this court twice. " + A + " keeps what the lord gave " + A_HIM + ".”",
                  flavor=A + " keeps the cart and horses.",
                  # procedure: a man who will not answer a summons
-                 skill="learning", way="law", topic="procedure", plus=["just", "impatient"], minus=["forgiving"],
+                 skill="stewardship", way="law", topic="procedure", plus=["just", "impatient"], minus=["forgiving"],
                  outcome=A + " keeps the cart and horses that " + LORD + " gave " + A_HIM + ", and the town learns that debts here are paid.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_earnings_effect = { SIZE = minor }"],
@@ -294,7 +294,7 @@ CASES = [
             dict(line="“He has lived as a Jew for two years. He is one. Let them marry.”",
                  flavor="The wedding goes ahead.",
                  # way: reads two years of living as a Jew as proof
-                 skill="learning", way="reading", topic="converts", plus=["trusting", "compassionate"], minus=["paranoid"],
+                 skill="diplomacy", way="reading", topic="converts", plus=["trusting", "compassionate"], minus=["paranoid"],
                  outcome="The court holds that " + A + " is a Jew, and " + A + " and " + DINAH + " marry at once. " + B + " does not come to the wedding.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -302,7 +302,7 @@ CASES = [
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line="“Without three judges, nothing was done. Let him immerse again, before us.”",
                  flavor=A + " goes to the mikvah before this court, and marries after.",
-                 skill="learning", way="law", topic="converts", plus=["patient", "diligent"], minus=["trusting"],
+                 skill="stewardship", way="law", topic="converts", plus=["patient", "diligent"], minus=["trusting"],
                  outcome=A + " immerses again before this court, and marries " + DINAH + " with no doubt left. Everyone saw that "
                          + A + "’s word was not enough.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",

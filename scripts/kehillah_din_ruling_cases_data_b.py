@@ -61,7 +61,7 @@ CASES = [
                        "kehillah_din_cost_strict_effect = yes"]),
             dict(line="“A needle in the gizzard. It is forbidden.”",
                  flavor="The goose is sold to a gentile for a third of its worth.",
-                 skill="learning", way="law", topic="kashrut", plus=["zealous", "paranoid"], minus=["trusting"],
+                 skill="diplomacy", way="law", topic="kashrut", plus=["zealous", "paranoid"], minus=["trusting"],
                  outcome=f"The goose is forbidden, and {A} sells it to a gentile for a third of its worth. "
                          f"{B}, the slaughterer, is satisfied.",
                  gain=["kehillah_din_gain_strict_effect = yes",
@@ -107,7 +107,7 @@ CASES = [
             dict(line=f"“It was full this morning. It stays open, and {A} measures it each night.”",
                  flavor="A notched rod hangs by the pool.",
                  # way: reasons that a pool full in the morning was full in the night
-                 skill="learning", way="reading", topic="niddah", plus=["trusting", "content"], minus=["paranoid"],
+                 skill="diplomacy", way="reading", topic="niddah", plus=["trusting", "content"], minus=["paranoid"],
                  outcome=f"The mikvah stays open. A notched rod hangs by the pool, and {A} measures the water each night.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
@@ -156,7 +156,7 @@ CASES = [
             dict(line=f"“It is enough for all three. {A} inherits, and feeds his sisters from it.”",
                  flavor=f"The girls stay in the house, at {A}’s table.",
                  # way: reads the estate as large enough for the son to inherit
-                 skill="learning", way="reading", topic="inheritance", plus=["trusting", "content"], minus=["paranoid"],
+                 skill="diplomacy", way="reading", topic="inheritance", plus=["trusting", "content"], minus=["paranoid"],
                  outcome=f"{A} inherits, and {GIRL1} and {GIRL2} stay in the house at their brother’s table. "
                          f"Their uncle {B} says that they will go hungry before the year is out.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
@@ -201,7 +201,7 @@ CASES = [
                  flavor=f"{B} pays the forty and the interest.",
                  # witnesses: a signed deed binds whoever signed it
                  # way: reads the second deed as binding, against the plain ban on interest
-                 skill="learning", way="reading", topic="witnesses", plus=["diligent", "stubborn"], minus=["compassionate"],
+                 skill="stewardship", way="reading", topic="witnesses", plus=["diligent", "stubborn"], minus=["compassionate"],
                  outcome=f"{B} pays the forty and the interest, as the lord’s deed says. Every lender in the quarter "
                          "hears that deeds signed here are kept.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }",
@@ -262,7 +262,7 @@ CASES = [
                  flavor="Every other share rises.",
                  # kingdom: whether the lord's letter binds the community
                  # way: the law of the kingdom is the law
-                 skill="learning", way="law", topic="kingdom", plus=["ambitious", "gregarious"], minus=["just"],
+                 skill="diplomacy", way="law", topic="kingdom", plus=["ambitious", "gregarious"], minus=["just"],
                  outcome=f"{LORD}’s letter stands, and {A} pays nothing. Every other share rises, "
                          f"as {B} warned.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -315,7 +315,7 @@ CASES = [
             dict(line="“No stall of ours stands open on the Sabbath.”",
                  flavor=f"The stall is shut on the Sabbath, and {PARTNER} looks for another partner.",
                  # way: the plain rule: no work and no gain on the Sabbath
-                 skill="learning", way="law", topic="shabbat", plus=["zealous", "stubborn"], minus=["cynical"],
+                 skill="diplomacy", way="law", topic="shabbat", plus=["zealous", "stubborn"], minus=["cynical"],
                  outcome=f"{A}’s stall is shut on the Sabbath, as {B} asked, and {PARTNER} looks for another partner.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],

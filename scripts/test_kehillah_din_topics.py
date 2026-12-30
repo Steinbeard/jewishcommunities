@@ -66,7 +66,7 @@ class DinTopics(unittest.TestCase):
             measured = [(str(i), a["topic"], WAYS[a["way"]]) for i, a in enumerate(c["answers"], 1) if WAYS[a["way"]]]
             for k in (1, 2, 3):
                 event = re.search(rf"^kehillah_bet_din\.{c['base']}{k} = \{{.*?^\}}", events, re.M | re.S)[0]
-                self.assertEqual(re.findall(r"kehillah_din_study_answer_effect = \{ ANSWER = (\d) TOPIC = (\w+) SLOT = (\w+) \}", event), measured, (c["n"], k))
+                self.assertEqual(re.findall(r"kehillah_din_study_answer_effect = \{ ANSWER = (\d) TOPIC = (\w+) SLOT = (\w+) LETTER = \w \}", event), measured, (c["n"], k))
                 for p in (1, 2, 3):
                     self.assertEqual(event.count(f"custom_tooltip = kehillah_din_rests_{c['n']}_{p}\n"), 1, (c["n"], k, p))
             pick = re.search(rf"^kehillah_din_case_{c['n']}_pick_effect = .*", effects, re.M)[0]

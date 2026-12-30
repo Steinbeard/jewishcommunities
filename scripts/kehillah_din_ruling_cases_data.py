@@ -13,7 +13,9 @@ Fields of a case:
   answers    three, in the doc's order (= positions 1, 2, 3):
     line     the option: the judge's words, in quotes in the doc
     flavor   the doc's sentence after it: what will happen
-    skill    diplomacy, learning or stewardship
+    skill    diplomacy, learning or stewardship: what the judge argues it with, one answer of each in a case
+    way      law, reading or arrangement (2026-12-29): what kind of argument it is, and so which study counts for it.
+             docs/implementation/2026-12-29-bet-din-ways-of-arguing.md
     topic    what the answer rests on, one of the TOPICS of kehillah_din_topics.py (2026-12-29): a judge who
              gives it cites books on this topic. The case's own topics are the union of its answers'. Choose it
              by the substance of the answer, and by the tractate of its passage (kehillah_din_ruling_quotes.py):
@@ -64,7 +66,7 @@ CASES = [
             dict(line="“The donor’s word stands. Ask the households.”",
                  flavor="The beadle goes from door to door, and the traveler waits in the cold until one opens.",
                  # way: the plain rule: the fund is for the poor of the town
-                 skill="learning", way="law", topic="charity", plus=["gregarious", "just"], minus=["shy", "compassionate"],
+                 skill="diplomacy", way="law", topic="charity", plus=["gregarious", "just"], minus=["shy", "compassionate"],
                  outcome="The fund stays closed. The beadle knocks from door to door, and [kbd_litigant_a.GetFirstName] waits in the cold until one opens.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
