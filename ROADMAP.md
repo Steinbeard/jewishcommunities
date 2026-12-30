@@ -1,7 +1,5 @@
 ﻿# Roadmap
 
-**Binyamin of Tudela is alive in 1178, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** He leads a small camp at Tudela, and his *Massa'ot* is still a finished book of 1173. History has him dead by 1175 at the latest; his later years are invented. [Note](docs/implementation/2026-12-13-historical-sefer-authors.md#binyamin-of-tudela-alive-in-1178-2026-12-30).
-
 **Jewish merchants visit the quarter, 2026-12-30, Daniel's request. No new xTiger reports on our files, not played; needs a restart.** A Jewish trading company can call at a community from Visit Holding: the greeting, the leader's table, the synagogue, letters, and wool in larger lots. No provisions and no households. [Note, with six things to look at](docs/implementation/2026-12-30-merchants-visit-the-quarter.md).
 
 **Visiting a community costs more, 2026-12-30, Daniel's request. Not played.** A household for the camp costs 75 gold in 1066, was 10; provisions in the quarter cost twice the town's price. [The prices](docs/implementation/2026-12-27-visit-greetings-and-home-offer.md#2-rewards).
