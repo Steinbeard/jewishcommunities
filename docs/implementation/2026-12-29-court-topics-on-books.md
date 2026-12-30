@@ -1,6 +1,6 @@
 # The court topics of a book, where you look at your books
 
-**Status:** built and linted 2026-12-29 at Daniel's request ("we should show covered topics in the reading and details UIs"). Not played. On branch `court-topics-ui`, not in master.
+**Status:** built and linted 2026-12-29 at Daniel's request ("we should show covered topics in the reading and details UIs"). Not played. In master since 2026-12-29.
 
 A judge's study of a book counts for an answer only if the book covers the answer's topic ([answers rest on topics](2026-12-29-bet-din-answer-topics-and-sway.md)). Until now only the hover on a book's reward icons said which topics those are, and for a book written in play nothing did.
 
