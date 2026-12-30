@@ -132,7 +132,10 @@ class StudyAgents(unittest.TestCase):
         self.assertIn("has_variable = kehillah_visit_host_chavruta", agents)
         ev = read("events/kehillah_learn_torah_journey_events.txt")
         e32 = ev[ev.index("kehillah_learn_torah_journey.0032 = {"):]
-        self.assertIn("kehillah_study_clear_teacher_slot_effect = yes", e32)
+        # 2026-12-29: shared with the monthly check of a yeshiva term
+        self.assertIn("kehillah_visit_seat_teacher_effect = yes", e32)
+        seat = eff[eff.index("kehillah_visit_seat_teacher_effect = {"):]
+        self.assertIn("kehillah_study_clear_teacher_slot_effect = yes", seat[:seat.index("\n}")])
         self.assertNotIn("kehillah_study_clear_agent_slots_effect", e32)
         e30 = ev[ev.index("kehillah_learn_torah_journey.0030 = {"):ev.index("kehillah_learn_torah_journey.0031 = {")]
         self.assertIn("set_variable = kehillah_visit_host_chavruta", e30)

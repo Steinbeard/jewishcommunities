@@ -35,7 +35,7 @@ class YeshivaEntry(unittest.TestCase):
     def test_weak_terms_send_you_home(self):
         term = source('common/scripted_effects/kehillah_yeshiva_term_effects.txt')
         check = block(term, 'kehillah_yeshiva_term_end_check_effect')
-        self.assertLess(check.index('kehillah_yeshiva_judge_term_effect = yes'), check.index('kehillah_yeshiva_player_ready_trigger'))
+        self.assertLess(check.index('kehillah_yeshiva_judge_term_effect = yes'), check.index('kehillah_yeshiva_weak_terms_limit'))
         self.assertIn('trigger_event = kehillah_yeshiva.0331', check)
         self.assertIn('kehillah_yeshiva_lamdan_effect = yes', block(term, 'kehillah_yeshiva_sent_home_effect'))
         self.assertIn('kehillah_yeshiva_mark_term_start_effect = yes', block(term, 'kehillah_yeshiva_join_term_effect'))
