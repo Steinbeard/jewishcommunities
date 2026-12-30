@@ -40,3 +40,25 @@ Daniel asked whether the community that receives this help sees anything. It did
 - **Where it is kept:** the lists kehillah_crisis_helpers_favor, _gave, _spoke and _prayed, and the variables kehillah_crisis_helpers_gold, _points and _lord, on the community's title. They are emptied at the next crisis.
 - **Not covered:** help sent after the crisis (*Word from [Kehillah]*). Gifts that go through a mutual-aid appeal already send a message; a direct gift, shelter and a fast still do not. A leader who dies within the week takes the report with him.
 - **How to check:** on the player's community, `event kehillah_crisis_debug.1` opens a warning, then `event kehillah_crisis_debug.30` shows the event with invented helpers.
+
+## 2026-12-29, second addendum: one report afterwards, and help that differs before and after
+
+**Status:** built; xTiger reports nothing on the changed files; the open game reloaded every event. **Not played.** Supersedes steps 1 to 3 of the Sequence above, and "Not covered" in the first addendum.
+
+Daniel: "we need to combine the two resolution events for a nearby community ... the options are seemingly the same as at the beginning ... The ways to help should be distinct." They were: money, prayer and a third choice, both times. After an attack a neighbour read *The Kehillah of X Is Attacked* on the seventh day and *Word from X* on the eighth. Both offered money.
+
+| | What a player reads | Ways to help |
+|---|---|---|
+| **Before** | *News from X* (kehillah_crisis_network.0001) | Money for guards: gold, small push toward Spared. The Shtadlan to their ruler: moderate push if his Diplomacy is medium or better, else small. A lord's favor, where one is owed. A fast: Piety and their thanks only |
+| **Broken into** | *The Kehillah of X Is Attacked* (kehillah_grave_news.0001), the only report, on the ninth day | Money to their appeal (straight to them when none is open). A captive's ransom. Those who fled may come and live with us. Or the prayer for the dead |
+| **Held, or paid off** | *Word from X* (kehillah_crisis_network.0002) | Money for lost earnings, or for the empty chest. Or thanks |
+| **Driven out without an attack** | *Word from X*; the edict's own news passes these players over | Money toward settling elsewhere |
+| **The danger passed** | a line in the feed, as before | nobody needs help |
+
+- **A neighbour always gets the report of an attack**, whatever other grave news he had lately, because he was called on for help. The limits for everyone else in range are unchanged.
+- **Shelter is real now.** "Open our community to displaced households" moved nobody and cost Stability. The new choice calls in the people who fled the attack (kehillah_pogrom_refugees_effect), whichever community they were making for, on the terms of *Refugees* (kehillah_refugee.0001). It shows only when somebody fled (severity 40 or more).
+- **Gone:** the second fast and the opinion for giving thanks. Computer leaders lost the fast and the empty shelter too, so more of them send money or nothing.
+- **Messages to a player who was helped:** a gift outside an appeal (kehillah_crisis_gift_came), and his people being taken in elsewhere (kehillah_shelter_given), from either event.
+- **Large windows** (big_event_window): both neighbours' reports, and the leader's own *The Danger Passes / The Quarter Holds / The Quarter Is Breached* (kehillah_crisis_chronicle.0001), *A Seal from the Court* (kehillah_crisis.0202), *An Account of What Befell Us* (.0090) and *The Kehillah Is Failing* (kehillah_crisis_recovery.0200). The breach now shows the leader of the host, and the account shows the ruler. Scenes with a small choice stay small.
+- **Choices that are the agent's, not Daniel's:** the Shtadlan's push (12 or 6 of 100, was 3), the fast's (0, was 2), and which windows are large.
+- **How to check** (test save): `event kehillah_grave_news_debug.0011` (money), `.0017` (people who fled), `event kehillah_crisis_debug.31` (paid off), `.32` (driven out), `.33` (the message for a gift), and `event kehillah_crisis_network.0001` in a real warning nearby.

@@ -133,7 +133,15 @@ kehillah_crisis_neighbourhood_resolution_effect = {
 	primary_title = {
 		save_scope_as = kehillah_network_crisis_title
 		if = {
-			limit = { exists = holder.domicile.domicile_location }
+			# 2026-12-29: nobody needs help where nothing happened; that the danger passed is a
+			# line in the feed (kehillah_spared_news_effect).
+			limit = {
+				exists = holder.domicile.domicile_location
+				OR = {
+					NOT = { var:kehillah_crisis_outcome ?= 1 }
+					var:kehillah_crisis_response ?= 4
+				}
+			}
 			holder.domicile.domicile_location = { save_scope_as = kehillah_network_crisis_location }
 			every_in_global_list = {
 				variable = kehillah_registered_communities
@@ -144,6 +152,13 @@ kehillah_crisis_neighbourhood_resolution_effect = {
 						is_alive = yes
 						government_has_flag = government_is_kehillah
 						NOT = { kehillah_trouble_crisis_active_trigger = yes }
+						# 2026-12-29 (Daniel): a player who is about to read of the attack answers it
+						# there (kehillah_grave_news.0001): one event, not two.
+						NAND = {
+							is_ai = no
+							var:kehillah_attack_news_for ?= scope:kehillah_network_crisis_title
+							scope:kehillah_network_crisis_title = { var:kehillah_crisis_outcome ?= 4 }
+						}
 						exists = domicile.domicile_location
 						domicile.domicile_location = {
 							squared_distance = {
@@ -169,4 +184,58 @@ kehillah_crisis_neighbourhood_resolution_effect = {
 	# 2026-11-20, mutual aid v2: a struck quarter asks the communities in
 	# reach for rebuilding, an expelled one for help to resettle.
 	kehillah_aid_crisis_need_effect = yes
+}
+
+# Scope: a leader who helps before the attack (kehillah_crisis_network.0001). What the help does to
+# the danger, shown and done. Nothing once the host is marching. SIZE: small or moderate.
+kehillah_crisis_neighbour_push_effect = {
+	if = {
+		limit = { scope:kehillah_network_crisis_title.var:kehillah_crisis_stage ?= 1 }
+		custom_tooltip = kehillah_crisis_network.0001.push_$SIZE$
+		hidden_effect = {
+			scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = $POINTS$ } }
+		}
+	}
+}
+
+# Scope: a Kehillah leader (2026-12-29). A gift from his chest straight to the leader $LEADER$, outside
+# any appeal. A player who receives it is told; a gift to an appeal has its own message
+# (kehillah_aid_deliver_effect).
+kehillah_crisis_direct_gift_effect = {
+	kehillah_pay_communal_funds_effect = { TARGET = $LEADER$ AMOUNT = $AMOUNT$ }
+	add_piety = medium_piety_gain
+	$LEADER$ = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+	hidden_effect = {
+		save_scope_as = kehillah_net_giver
+		primary_title = { save_scope_as = kehillah_net_giver_seat }
+		save_scope_value_as = { name = kehillah_net_gift value = $AMOUNT$ }
+		$LEADER$ = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_crisis_gift_came_t
+					desc = kehillah_crisis_gift_came_d
+					left_icon = scope:kehillah_net_giver
+				}
+			}
+		}
+	}
+}
+
+# Scope: the leader of a community driven out without an attack, just before the edict. The players near
+# it get the neighbours' event a day later (kehillah_crisis_network.0002), so the edict's own news
+# (kehillah_grave_news.0005) passes them over.
+kehillah_crisis_neighbours_hear_once_effect = {
+	save_scope_as = kehillah_hear_leader
+	primary_title = { save_scope_as = kehillah_hear_title }
+	every_player = {
+		limit = {
+			NOT = { this = scope:kehillah_hear_leader }
+			government_has_flag = government_is_kehillah
+			NOT = { kehillah_trouble_crisis_active_trigger = yes }
+			kehillah_crisis_neighbour_of_trigger = { TITLE = scope:kehillah_hear_title }
+		}
+		add_character_flag = { flag = kehillah_news_skip days = 1 }
+	}
 }

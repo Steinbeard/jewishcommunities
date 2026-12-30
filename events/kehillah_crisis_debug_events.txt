@@ -365,3 +365,72 @@ kehillah_crisis_debug.30 = {
   trigger_event = kehillah_crisis_network.0003
  }
 }
+
+# 2026-12-29, console-only, for a player: another community bought its attackers off (kehillah_crisis_network.0002).
+kehillah_crisis_debug.31 = {
+ type = character_event hidden = yes
+ trigger = { government_has_flag = government_is_kehillah is_ai = no }
+ immediate = {
+  random_in_global_list = {
+   variable = kehillah_registered_communities
+   limit = { NOT = { has_variable = kehillah_crisis_stage } holder ?= { is_ai = yes in_diplomatic_range = root } }
+   save_scope_as = kehillah_debug_near
+   set_variable = { name = kehillah_crisis_stage value = 4 days = 2 }
+   set_variable = { name = kehillah_crisis_outcome value = 3 days = 30 }
+  }
+  if = {
+   limit = { exists = scope:kehillah_debug_near }
+   set_variable = { name = kehillah_network_crisis_title value = scope:kehillah_debug_near }
+   set_variable = { name = kehillah_network_crisis_epoch value = 0 }
+   if = { limit = { scope:kehillah_debug_near = { has_variable = kehillah_crisis_epoch } } set_variable = { name = kehillah_network_crisis_epoch value = scope:kehillah_debug_near.var:kehillah_crisis_epoch } }
+   trigger_event = kehillah_crisis_network.0002
+  }
+  else = { debug_log = "kehillah_crisis_debug.31: no other community in range" }
+ }
+}
+
+# 2026-12-29, console-only, for a player: another community is driven out without an attack (kehillah_crisis_network.0002).
+kehillah_crisis_debug.32 = {
+ type = character_event hidden = yes
+ trigger = { government_has_flag = government_is_kehillah is_ai = no }
+ immediate = {
+  random_in_global_list = {
+   variable = kehillah_registered_communities
+   limit = { NOT = { has_variable = kehillah_crisis_stage } holder ?= { is_ai = yes in_diplomatic_range = root } }
+   save_scope_as = kehillah_debug_near
+   set_variable = { name = kehillah_crisis_stage value = 4 days = 2 }
+   set_variable = { name = kehillah_crisis_outcome value = 1 days = 30 }
+   set_variable = { name = kehillah_crisis_response value = 4 days = 30 }
+   holder.domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_debug_their_lord }
+   if = { limit = { exists = scope:kehillah_debug_their_lord } set_variable = { name = kehillah_crisis_ruler value = scope:kehillah_debug_their_lord } }
+  }
+  if = {
+   limit = { exists = scope:kehillah_debug_near }
+   set_variable = { name = kehillah_network_crisis_title value = scope:kehillah_debug_near }
+   set_variable = { name = kehillah_network_crisis_epoch value = 0 }
+   if = { limit = { scope:kehillah_debug_near = { has_variable = kehillah_crisis_epoch } } set_variable = { name = kehillah_network_crisis_epoch value = scope:kehillah_debug_near.var:kehillah_crisis_epoch } }
+   trigger_event = kehillah_crisis_network.0002
+  }
+  else = { debug_log = "kehillah_crisis_debug.32: no other community in range" }
+ }
+}
+
+# 2026-12-29, console-only, for a player: the line in the feed when another community sends a gift outside
+# an appeal (kehillah_crisis_direct_gift_effect). It pays real gold from that community.
+kehillah_crisis_debug.33 = {
+ type = character_event hidden = yes
+ trigger = { government_has_flag = government_is_kehillah is_ai = no }
+ immediate = {
+  save_scope_as = kehillah_debug_me
+  random_in_global_list = {
+   variable = kehillah_registered_communities
+   limit = { holder ?= { is_ai = yes kehillah_communal_funds_value >= minor_gold_value } }
+   holder = { trigger_event = kehillah_crisis_debug.34 }
+  }
+ }
+}
+kehillah_crisis_debug.34 = {
+ type = character_event hidden = yes
+ trigger = { exists = scope:kehillah_debug_me }
+ immediate = { kehillah_crisis_direct_gift_effect = { LEADER = scope:kehillah_debug_me AMOUNT = minor_gold_value } }
+}

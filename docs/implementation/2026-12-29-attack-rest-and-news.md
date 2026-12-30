@@ -82,3 +82,7 @@ Daniel approved both after the run above ("It feels weird having Fustat expelled
 - `kehillah_town_edict_allowed_trigger`: a computer ruler may send a prominent community (Greatness 700 or more) away only if he is Hostile. This covers the lord's request, the answer to a crisis and the failed messiah. A player ruler is not limited, and a town taken in a holy war keeps its own rule.
 
 Not loaded or played. To check in the next long run: invitations and foundings per decade, and that no prominent community is expelled by a ruler who is not Hostile except after a holy war.
+
+## Addendum, 2026-12-29: the news is also the neighbours' report
+
+The news of an attack comes on the ninth day, not the seventh, and a neighbour always gets it. It has replaced *Word from X* for a struck quarter, and can take in those who fled: see [neighbouring community crisis aid](../spec/2026-11-12-neighbouring-community-crisis-aid.md), second addendum.

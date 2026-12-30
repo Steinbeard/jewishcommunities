@@ -41,6 +41,8 @@ kehillah_crisis_network.0001 = {
 			save_scope_as = kehillah_network_crisis_title
 			holder = { save_scope_as = kehillah_network_crisis_leader }
 		}
+		cp:councillor_chancellor ?= { save_scope_as = kehillah_net_shtadlan }
+		scope:kehillah_network_crisis_leader.domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_net_their_lord }
 		# 2026-12-24 (contracts stage 2): does the lord there owe us a favor?
 		save_scope_as = kehillah_network_us
 		scope:kehillah_network_crisis_leader.domicile.domicile_location.county.holder ?= {
@@ -65,29 +67,40 @@ kehillah_crisis_network.0001 = {
 		add_piety = medium_piety_gain
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
 		kehillah_crisis_neighbour_helped_effect = { KIND = gave GOLD = minor_gold_value POINTS = 5 }
-		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 5 } }
+		kehillah_crisis_neighbour_push_effect = { SIZE = small POINTS = 5 }
 		ai_chance = { base = 40 modifier = { add = 40 has_trait = compassionate } modifier = { add = 25 has_trait = generous } modifier = { add = -30 has_trait = greedy } }
 	}
 	option = {
 		name = kehillah_crisis_network.0001.b
 		add_piety = minor_piety_gain
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_prayer_opinion } }
-		kehillah_crisis_neighbour_helped_effect = { KIND = prayed GOLD = 0 POINTS = 2 }
-		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 2 } }
+		# 2026-12-29: a fast comforts them and us. It no longer holds off a crowd.
+		kehillah_crisis_neighbour_helped_effect = { KIND = prayed GOLD = 0 POINTS = 0 }
 		ai_chance = { base = 35 modifier = { add = 35 has_trait = zealous } modifier = { add = 25 has_trait = compassionate } }
 	}
 	option = {
 		name = kehillah_crisis_network.0001.c
+		flavor = kehillah_crisis_network.0001.c.flavor
 		# 2026-12-27: it was offered with the post empty.
 		# 2026-12-29: nor once the host is marching, when it did nothing.
 		trigger = {
 			kehillah_has_shtadlan_trigger = yes
+			exists = scope:kehillah_net_shtadlan
+			exists = scope:kehillah_net_their_lord
 			scope:kehillah_network_crisis_title.var:kehillah_crisis_stage ?= 1
 		}
 		add_prestige = minor_prestige_loss
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
-		kehillah_crisis_neighbour_helped_effect = { KIND = spoke GOLD = 0 POINTS = 3 }
-		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 3 } }
+		# 2026-12-29: a good speaker does far more than money; it was 3 whoever went.
+		if = {
+			limit = { scope:kehillah_net_shtadlan ?= { diplomacy >= medium_skill_rating } }
+			kehillah_crisis_neighbour_helped_effect = { KIND = spoke GOLD = 0 POINTS = kehillah_crisis_ev_medium }
+			kehillah_crisis_neighbour_push_effect = { SIZE = moderate POINTS = kehillah_crisis_ev_medium }
+		}
+		else = {
+			kehillah_crisis_neighbour_helped_effect = { KIND = spoke GOLD = 0 POINTS = kehillah_crisis_ev_small }
+			kehillah_crisis_neighbour_push_effect = { SIZE = small POINTS = kehillah_crisis_ev_small }
+		}
 		ai_chance = { base = 15 modifier = { add = 30 diplomacy >= 12 } }
 	}
 	# The lord there owes us a favor. It is spent on somebody else's quarter.
@@ -109,24 +122,37 @@ kehillah_crisis_network.0001 = {
 	option = { name = kehillah_crisis_network.0001.d ai_chance = { base = 10 modifier = { add = 35 has_trait = greedy } } }
 }
 
-# The later report follows the ruler's settlement, not merely the clash.  A
-# community therefore learns whether its neighbour was spared, struck, or
-# ordered out before deciding what form solidarity should take.
+# The later report follows the ruler's settlement, not merely the clash.
+# 2026-12-29 (Daniel): one report for each ending, and only help that is of use after it. A player
+# reads of a quarter that was broken into in kehillah_grave_news.0001, with the ways to help there; the
+# struck options here are the computer leaders'. Nothing is sent where the danger simply passed.
+#   held or paid off   money straight to their chest, or thanks
+#   driven out         money toward settling again (their appeal, or straight to them), or nothing
 kehillah_crisis_network.0002 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_crisis_network.0002.t
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 } desc = kehillah_crisis_network.0002.desc_expelled }
+			triggered_desc = {
+				trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 exists = scope:kehillah_network_ruler }
+				desc = kehillah_crisis_network.0002.desc_expelled
+			}
 			triggered_desc = { trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome ?= 4 } desc = kehillah_crisis_network.0002.desc_struck }
 			triggered_desc = { trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome ?= 3 } desc = kehillah_crisis_network.0002.desc_paid }
-			triggered_desc = { trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome ?= 2 } desc = kehillah_crisis_network.0002.desc_held }
-			desc = kehillah_crisis_network.0002.desc_spared
+			desc = kehillah_crisis_network.0002.desc_held
 		}
 	}
 	theme = diplomacy
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_network_crisis_leader animation = worry }
+	lower_right_portrait = {
+		trigger = {
+			scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
+			exists = scope:kehillah_network_ruler
+		}
+		character = scope:kehillah_network_ruler
+	}
 	trigger = {
 		has_variable = kehillah_network_crisis_title
 		has_variable = kehillah_network_crisis_epoch
@@ -144,6 +170,7 @@ kehillah_crisis_network.0002 = {
 	immediate = {
 		var:kehillah_network_crisis_title = {
 			save_scope_as = kehillah_network_crisis_title
+			var:kehillah_crisis_ruler ?= { save_scope_as = kehillah_network_ruler }
 			holder = {
 				save_scope_as = kehillah_network_crisis_leader
 				# 2026-11-20, mutual aid v2: a struck or expelled community's
@@ -157,17 +184,22 @@ kehillah_crisis_network.0002 = {
 			}
 		}
 	}
-	# --- Spared, held or bought off -------------------------------------
+	# --- Held or bought off: the walls stand, the chest is empty --------
 	option = {
-		name = kehillah_crisis_network.0002.a_safe
+		name = {
+			trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome ?= 3 }
+			text = kehillah_crisis_network.0002.a_paid
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome ?= 3 } }
+			text = kehillah_crisis_network.0002.a_held
+		}
 		trigger = {
 			scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome < 4
 			NOT = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 }
 			kehillah_communal_funds_value >= minor_gold_value
 		}
-		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_network_crisis_leader AMOUNT = minor_gold_value }
-		add_piety = medium_piety_gain
-		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+		kehillah_crisis_direct_gift_effect = { LEADER = scope:kehillah_network_crisis_leader AMOUNT = minor_gold_value }
 		ai_chance = { base = 55 modifier = { add = 30 has_trait = compassionate } modifier = { add = -30 has_trait = greedy } }
 	}
 	option = {
@@ -177,80 +209,80 @@ kehillah_crisis_network.0002 = {
 			NOT = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 }
 		}
 		add_piety = minor_piety_gain
-		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_prayer_opinion } }
-		ai_chance = { base = 30 modifier = { add = 25 has_trait = zealous } }
+		ai_chance = { base = 45 modifier = { add = 25 has_trait = zealous } }
 	}
-	# --- Struck or expelled: gold, through the mutual-aid need ----------
+	# --- Driven out, a player: through their appeal, as in kehillah_grave_news.0001 ---
+	option = {
+		name = kehillah_crisis_network.0002.a_expelled
+		trigger = {
+			is_ai = no
+			exists = scope:kehillah_aid_need
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
+			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_aid_need }
+		}
+		show_as_unavailable = {
+			is_ai = no
+			exists = scope:kehillah_aid_need
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
+		}
+		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_aid_need }
+	}
+	# --- Struck or driven out, a computer leader ------------------------
 	option = {
 		name = kehillah_crisis_network.0002.a_struck
 		trigger = {
+			is_ai = yes
 			OR = {
 				scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome = 4
 				scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
 			}
 			exists = scope:kehillah_aid_need
 			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
-			# A player whose map holds the appeal answers it there.
-			NOT = { kehillah_ap_has_pin_trigger = { NEED = scope:kehillah_aid_need } }
 			kehillah_communal_funds_value >= kehillah_aid_usual_gift_value
 		}
 		kehillah_aid_give_effect = { NEED = scope:kehillah_aid_need AMOUNT = kehillah_aid_usual_gift_value }
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
 		ai_chance = { base = 55 modifier = { add = 45 has_trait = compassionate } modifier = { add = 25 has_trait = generous } modifier = { add = -40 has_trait = greedy } }
 	}
-	# The same, when no need could be opened (the community already had one
-	# open, or this community cannot answer it): a direct gift.
+	# The same for anyone, when no appeal is open: straight to them.
 	option = {
-		name = kehillah_crisis_network.0002.a_struck
+		name = {
+			trigger = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 }
+			text = kehillah_crisis_network.0002.a_expelled
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4 } }
+			text = kehillah_crisis_network.0002.a_struck
+		}
 		trigger = {
 			OR = {
 				scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome = 4
 				scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
 			}
-			NOT = {
-				AND = {
+			trigger_if = {
+				limit = { is_ai = no }
+				NOT = { exists = scope:kehillah_aid_need }
+			}
+			trigger_else = {
+				NAND = {
 					exists = scope:kehillah_aid_need
 					kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
 				}
 			}
 			kehillah_communal_funds_value >= medium_gold_value
 		}
-		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_network_crisis_leader AMOUNT = medium_gold_value }
-		add_piety = medium_piety_gain
-		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+		kehillah_crisis_direct_gift_effect = { LEADER = scope:kehillah_network_crisis_leader AMOUNT = medium_gold_value }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_recovery_progress_effect = { POINTS = 12 } }
 		ai_chance = { base = 55 modifier = { add = 45 has_trait = compassionate } modifier = { add = 25 has_trait = generous } modifier = { add = -40 has_trait = greedy } }
 	}
 	option = {
-		name = kehillah_crisis_network.0002.b_struck
-		trigger = {
-			OR = {
-				scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome = 4
-				scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
-			}
-		}
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = -5 }
-		add_prestige = minor_prestige_gain
-		add_piety = minor_piety_gain
-		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
-		scope:kehillah_network_crisis_title = { kehillah_crisis_recovery_progress_effect = { POINTS = 10 } }
-		ai_chance = { base = 30 modifier = { add = 45 has_trait = compassionate } modifier = { add = 20 has_trait = generous } }
-	}
-	option = {
-		name = kehillah_crisis_network.0002.c_struck
-		trigger = {
-			OR = {
-				scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome = 4
-				scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
-			}
-		}
-		add_piety = minor_piety_gain
-		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_prayer_opinion } }
-		scope:kehillah_network_crisis_title = { kehillah_crisis_recovery_progress_effect = { POINTS = 4 } }
-		ai_chance = { base = 10 modifier = { add = 30 has_trait = zealous } }
-	}
-	option = {
 		name = kehillah_crisis_network.0002.d
+		trigger = {
+			OR = {
+				scope:kehillah_network_crisis_title.var:kehillah_crisis_outcome = 4
+				scope:kehillah_network_crisis_title.var:kehillah_crisis_response ?= 4
+			}
+		}
 		# Saying no to an appeal this community was expected to answer.
 		if = {
 			limit = {
@@ -261,7 +293,7 @@ kehillah_crisis_network.0002 = {
 			}
 			kehillah_aid_refuse_effect = { NEED = scope:kehillah_aid_need }
 		}
-		ai_chance = { base = 15 modifier = { add = 35 has_trait = greedy } }
+		ai_chance = { base = 30 modifier = { add = 35 has_trait = greedy } }
 	}
 }
 

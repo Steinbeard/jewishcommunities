@@ -93,6 +93,23 @@ kehillah_refugees_take_in_effect = {
 			# Section 10: sheltered, they can't be asked to leave for 5 years.
 			set_variable = { name = kehillah_sheltered_refugee value = yes years = 5 }
 		}
+		# 2026-12-29 (Daniel): a player whose people they are is told who took them in.
+		save_scope_as = kehillah_shelter_giver
+		primary_title = { save_scope_as = kehillah_shelter_seat }
+		var:kehillah_refugees_from_title.holder ?= {
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { this = scope:kehillah_shelter_giver }
+				}
+				send_interface_message = {
+					type = msg_kehillah_community_news_good
+					title = kehillah_shelter_given_t
+					desc = kehillah_shelter_given_d
+					left_icon = scope:kehillah_shelter_giver
+				}
+			}
+		}
 	}
 	# So many mouths, and no work for them yet. The Tamchui feeds them.
 	if = {
@@ -227,5 +244,29 @@ kehillah_refugee_pick_one_effect = {
 			NOT = { is_in_list = kehillah_refugee_band }
 		}
 		add_to_list = kehillah_refugee_band
+	}
+}
+
+# Scope: a Kehillah leader who asks a band to come to him (kehillah_grave_news.0001). $HAVEN$ is the
+# leader they were making for; the band becomes ours, and the letter to him lapses
+# (kehillah_refugee.0001 asks for kehillah_refugees_from). If they were coming here anyway, nothing moves.
+kehillah_refugees_call_here_effect = {
+	if = {
+		limit = { NOT = { this = $HAVEN$ } }
+		save_scope_as = kehillah_refugee_caller
+		$HAVEN$ = {
+			every_in_list = {
+				variable = kehillah_refugees
+				limit = { kehillah_refugee_band_free_trigger = { HAVEN = $HAVEN$ } }
+				scope:kehillah_refugee_caller = { add_to_variable_list = { name = kehillah_refugees target = prev } }
+			}
+		}
+		set_variable = { name = kehillah_refugees_from value = $HAVEN$.var:kehillah_refugees_from }
+		set_variable = { name = kehillah_refugees_from_title value = $HAVEN$.var:kehillah_refugees_from_title }
+		if = {
+			limit = { $HAVEN$ = { has_variable = kehillah_refugees_families } }
+			set_variable = { name = kehillah_refugees_families value = $HAVEN$.var:kehillah_refugees_families }
+		}
+		$HAVEN$ = { kehillah_refugees_clear_effect = yes }
 	}
 }

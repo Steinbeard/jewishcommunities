@@ -10,6 +10,7 @@ namespace = kehillah_grave_news
 
 kehillah_grave_news.0001 = {
 	type = character_event
+	window = big_event_window
 	title = kehillah_grave_news.0001.t
 	desc = {
 		# Who came, and why.
@@ -139,6 +140,10 @@ kehillah_grave_news.0001 = {
 			trigger = { exists = scope:kehillah_news_captive exists = scope:kehillah_news_jailer }
 			desc = kehillah_attack_news.need_ransom
 		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_refugee_speaker }
+			desc = kehillah_attack_news.need_shelter
+		}
 	}
 	theme = dread
 	left_portrait = { character = scope:kehillah_news_leader animation = grief }
@@ -150,6 +155,10 @@ kehillah_grave_news.0001 = {
 	lower_right_portrait = {
 		trigger = { exists = scope:kehillah_news_captive }
 		character = scope:kehillah_news_captive
+	}
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_refugee_speaker }
+		character = scope:kehillah_refugee_speaker
 	}
 	trigger = {
 		is_ai = no
@@ -177,6 +186,92 @@ kehillah_grave_news.0001 = {
 			save_scope_as = kehillah_news_captive
 			imprisoner ?= { save_scope_as = kehillah_news_jailer }
 		}
+		# 2026-12-29: those who fled (kehillah_pogrom_refugees_effect) are making for one community. They
+		# reach it ten days after the attack at the earliest, so they can still be asked here. Not by a
+		# community in danger itself, nor one that already waits for others.
+		clear_saved_scope = kehillah_news_haven
+		clear_saved_scope = kehillah_refugee_speaker
+		if = {
+			limit = {
+				primary_title = { NOT = { has_variable = kehillah_mob_threat } }
+				trigger_if = {
+					limit = { has_variable = kehillah_refugees_from }
+					var:kehillah_refugees_from_title ?= scope:kehillah_news_title
+				}
+			}
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					exists = holder
+					holder = {
+						has_variable = kehillah_refugees_from
+						var:kehillah_refugees_from_title ?= scope:kehillah_news_title
+					}
+				}
+				holder = { save_scope_as = kehillah_news_haven }
+			}
+			if = {
+				limit = { exists = scope:kehillah_news_haven }
+				scope:kehillah_news_haven = {
+					random_in_list = {
+						variable = kehillah_refugees
+						limit = { kehillah_refugee_band_free_trigger = { HAVEN = scope:kehillah_news_haven } }
+						save_scope_as = kehillah_refugee_speaker
+					}
+				}
+			}
+		}
+	}
+	# Help, by the ways that exist: the community's own appeal, and a captive's ransom (mutual aid).
+	option = {
+		name = kehillah_grave_news.0001.b
+		trigger = {
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader }
+			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_leader }
+		}
+		show_as_unavailable = { kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader } }
+		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_leader }
+	}
+	option = {
+		name = kehillah_grave_news.0001.c
+		trigger = {
+			exists = scope:kehillah_news_captive
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
+			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_captive }
+		}
+		show_as_unavailable = {
+			exists = scope:kehillah_news_captive
+			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
+		}
+		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_captive }
+	}
+	# 2026-12-29: a neighbour, when they have no appeal open: straight to them.
+	option = {
+		name = kehillah_grave_news.0001.b
+		trigger = {
+			scope:kehillah_news_leader = { NOT = { kehillah_has_open_aid_need_trigger = yes } }
+			kehillah_crisis_neighbour_of_trigger = { TITLE = scope:kehillah_news_title }
+			kehillah_communal_funds_value >= medium_gold_value
+		}
+		kehillah_crisis_direct_gift_effect = { LEADER = scope:kehillah_news_leader AMOUNT = medium_gold_value }
+		scope:kehillah_news_title = { kehillah_crisis_recovery_progress_effect = { POINTS = 12 } }
+	}
+	# 2026-12-29: real people, who then live here. "Open our community to displaced households"
+	# (kehillah_crisis_network.0002) moved nobody.
+	option = {
+		name = kehillah_grave_news.0001.e
+		trigger = {
+			exists = scope:kehillah_news_haven
+			exists = scope:kehillah_refugee_speaker
+		}
+		hidden_effect = { kehillah_refugees_call_here_effect = { HAVEN = scope:kehillah_news_haven } }
+		kehillah_refugees_take_in_effect = yes
+		scope:kehillah_news_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
+		scope:kehillah_news_title = { kehillah_crisis_recovery_progress_effect = { POINTS = 10 } }
+		custom_tooltip = kehillah_aid_refugees_appeal_tt
+		# The rest runs in its own event: opening our appeal saves scope:kehillah_aid_need, and in an
+		# option its tooltip would do so every frame, under the other options.
+		hidden_effect = { trigger_event = kehillah_grave_news.0007 }
 	}
 	option = {
 		name = {
@@ -202,28 +297,18 @@ kehillah_grave_news.0001 = {
 			text = kehillah_grave_news.0006.a
 		}
 	}
-	# Help, by the ways that exist: the community's own appeal, and a captive's ransom (mutual aid).
-	option = {
-		name = kehillah_grave_news.0001.b
-		trigger = {
-			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader }
-			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_leader }
-		}
-		show_as_unavailable = { kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_leader } }
-		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_leader }
-	}
-	option = {
-		name = kehillah_grave_news.0001.c
-		trigger = {
-			exists = scope:kehillah_news_captive
-			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
-			kehillah_aid_can_send_now_trigger = { NEED = scope:kehillah_news_captive }
-		}
-		show_as_unavailable = {
-			exists = scope:kehillah_news_captive
-			kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_news_captive }
-		}
-		kehillah_aid_send_from_chest_effect = { NEED = scope:kehillah_news_captive }
+}
+
+# Hidden: those whom .0001 took in are given work, and our own appeal to help house them opens, as when
+# they come to the gate (kehillah_refugee.0001).
+kehillah_grave_news.0007 = {
+	type = character_event
+	hidden = yes
+	trigger = { has_variable = kehillah_refugees_from }
+	immediate = {
+		kehillah_arrival_refugee_work_effect = yes
+		kehillah_aid_refugees_taken_in_effect = yes
+		kehillah_refugees_clear_effect = yes
 	}
 }
 

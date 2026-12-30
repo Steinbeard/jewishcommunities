@@ -228,11 +228,17 @@ kehillah_attack_news_effect = {
 kehillah_attack_news_tell_effect = {
 	if = {
 		limit = {
-			in_diplomatic_range = scope:kehillah_news_leader
-			NOT = { has_character_flag = kehillah_grave_news_told }
-			trigger_if = {
-				limit = { exists = scope:kehillah_news_realm }
-				NOT = { is_target_in_variable_list = { name = kehillah_attack_news_realms target = scope:kehillah_news_realm } }
+			OR = {
+				# 2026-12-29: a neighbour was called on for help, and is asked again here. He always gets it.
+				kehillah_crisis_neighbour_of_trigger = { TITLE = scope:kehillah_news_title }
+				AND = {
+					in_diplomatic_range = scope:kehillah_news_leader
+					NOT = { has_character_flag = kehillah_grave_news_told }
+					trigger_if = {
+						limit = { exists = scope:kehillah_news_realm }
+						NOT = { is_target_in_variable_list = { name = kehillah_attack_news_realms target = scope:kehillah_news_realm } }
+					}
+				}
 			}
 		}
 		add_character_flag = { flag = kehillah_grave_news_told days = 60 }
@@ -240,7 +246,10 @@ kehillah_attack_news_tell_effect = {
 			limit = { exists = scope:kehillah_news_realm }
 			add_to_variable_list = { name = kehillah_attack_news_realms target = scope:kehillah_news_realm years = 1 }
 		}
-		trigger_event = { id = kehillah_grave_news.0001 days = 7 }
+		# 2026-12-29: nine days, not seven. The ruler answers on the seventh and the appeal opens then, and
+		# this is now also the neighbours' report (kehillah_crisis_neighbourhood_resolution_effect).
+		set_variable = { name = kehillah_attack_news_for value = scope:kehillah_news_title days = 60 }
+		trigger_event = { id = kehillah_grave_news.0001 days = 9 }
 	}
 	else = {
 		send_interface_message = {
