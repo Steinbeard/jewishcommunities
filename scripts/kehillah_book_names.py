@@ -118,7 +118,7 @@ def effects(chain, one_of, forms):
            "\t\t\t\tremove_variable = kehillah_title_phrase_of", "\t\t\t}", "\t\t}", "\t}", "}",
            "# One time in three an opening that suits this kind of book, else any. If he is known by his initials, half the",
            "# openings go before those: \"Hiddushei ha-Rashba\" (var:kehillah_title_pattern_of, a flag of the name).", "kehillah_title_draw_pattern_effect = {",
-           *(f"\tif = {{ limit = {{ has_nickname = nick_kehillah_{n} NOT = {{ has_variable = kehillah_rt }} }} set_variable = {{ name = kehillah_rt value = flag:rt_{n} }} }}" for n in ("rashi", "rambam")),
+           *(f"\tif = {{ limit = {{ has_nickname = nick_kehillah_{nick} NOT = {{ has_variable = kehillah_rt }} }} set_variable = {{ name = kehillah_rt value = flag:rt_{n} }} }}" for nick, n in (("rashi", "rashi"), ("rambam", "rambam"), ("rt_ri", "ri"))),
            "\tif = {", "\t\tlimit = { has_variable = kehillah_rt }",
            "\t\trandom = { chance = 50 set_variable = { name = kehillah_title_pattern_of value = var:kehillah_rt } }", "\t}",
            "\tif = {", "\t\tlimit = { has_variable = kehillah_title_pattern_of }", "\t\tkehillah_title_draw_acronym_effect = yes", "\t}", "\telse = { kehillah_title_draw_name_effect = yes }", "}",

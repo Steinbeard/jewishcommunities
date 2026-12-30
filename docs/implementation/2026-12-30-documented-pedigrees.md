@@ -51,3 +51,20 @@ Tudela, Rabbenu Tam (son of Meir of Ramerupt, who was here already), Saadia Gaon
 3. 1178: Binyamin's full name reads well with "ben Yonah" after "of Tudela".
 4. 867: Hilai of Sura's line goes back to Mari.
 5. The history of the Great Sanhedrin: Gamaliel VI back to Hillel.
+
+## The Ri and Rashi (2026-12-30)
+
+**Status: built at Daniel's request; needs a new game. Not played.** Daniel saw that the Ri of 1178 had no tie to Rashi.
+Only fathers had been filled in, and his descent runs through women.
+
+- **Yitzhak of Dampierre, the Ri,** has a mother, Hannah (`kehillah_hannah_bat_meir`), daughter of Meir ben Shmuel and
+  Rashi's daughter Yocheved. So he is Rashi's great-grandson and Rabbenu Tam's nephew. The descent is attested. Her name
+  is the one the encyclopedias give; I found no older source for it. Her dates (1090-1150), traits and wedding (1108) are estimated.
+- **Rabbenu Tam** is now Yocheved's son; he had only his father. Meir and Yocheved are married, in 1078 (estimated).
+- **He is called the Ri** from the start, by the nickname the [names of initials](2026-12-28-names-of-initials.md) already
+  have. He keeps it when a book of his is Celebrated, and new books of his may be called by it.
+- **Left out:** Rashbam and Rivam, the other brothers, are not in the history files.
+
+Sources: [Isaac ben Samuel](https://en.wikipedia.org/wiki/Isaac_ben_Samuel),
+[Rashi's daughters](https://en.wikipedia.org/wiki/Rashi%27s_daughters),
+[Sefaria on the Ri](https://www.sefaria.org.il/topics/isaac-ben-samuel-of-dampierre).
