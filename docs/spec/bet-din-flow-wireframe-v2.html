@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bet Din flow, second wireframe</title>
+<meta name="claude:search" content="A clickable wireframe of a rabbinic court sitting for a strategy game mod. You pick one of five judges with different bookshelves and hear three cases. Each case goes step by step: your judgment, whose doubt you answer, the book you rest on, how you argue from it, and how you close. The verdict is told as a short story, and the town gives you a name at the end.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column, one short screen at a time, like an event window. */
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --ink:#1b2430; --muted:#5d6876; --line:#cfd5dc;
+  --accent:#234a7d; --accent-ink:#ffffff; --good:#2d6a4f; --warn:#8a5a12;
+  --display:"Frank Ruhl Libre",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12171d; --panel:#1b222b; --ink:#e6eaef; --muted:#9aa6b4; --line:#33404d;
+  --accent:#8fb4e6; --accent-ink:#0f1620; --good:#7fcfa6; --warn:#e0b25c; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#12171d; --panel:#1b222b; --ink:#e6eaef; --muted:#9aa6b4; --line:#33404d;
+  --accent:#8fb4e6; --accent-ink:#0f1620; --good:#7fcfa6; --warn:#e0b25c; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding:20px 16px 48px}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.3rem;margin:0;text-wrap:balance}
+h3{font-size:.95rem;margin:0;font-weight:600}
+h1:focus,h2:focus{outline:none}
+p{margin:0}
+.note{color:var(--muted);font-size:.9rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-size:.9rem;color:var(--muted)}
+.bar b{color:var(--ink)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:row;gap:4px;font-size:.75rem;color:var(--muted)}
+.steps li{flex:1;border-top:3px solid var(--line);padding-top:4px;min-width:0}
+.steps li.done{border-top-color:var(--muted)}
+.steps li.now{border-top-color:var(--accent);color:var(--ink);font-weight:600}
+.choices{display:flex;flex-direction:column;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;width:100%}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:not-allowed;color:var(--muted);background:transparent;border-style:dashed}
+button .t{font-weight:600}
+button .s{font-size:.88rem;color:var(--muted)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);align-items:center}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted);align-items:center}
+.speech{border-left:3px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:2px}
+.speech.with{border-left-color:var(--good)}
+.speech .who{font-weight:600}
+.speech .q{font-style:italic}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);font-style:normal}
+.tag.good{color:var(--good);border-color:var(--good)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+button:disabled .tag{color:var(--muted);border-color:var(--line)}
+.story{font-family:var(--display);font-size:1.12rem;line-height:1.55}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+summary{cursor:pointer;font-weight:600}
+details>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* A design mock-up. The cases and answers follow the mod's cases 61, 116 and 32.
+   The leanings, doubts, arguments, outcomes and the books' standings are invented. */
+
+/* ---------- Data ---------- */
+const LADDER = ["Rejected","Contested","Obscure","Popular","Celebrated","Esteemed","Authoritative","Foundational"];
+const DEPTH = ["only read","studied","deep"];
+const READINGS = {pesak:"Pesak", iyyun:"Iyyun", aggadah:"Aggadah"};
+const SKILL = ["Slight","Good"];
+const ALL = ["theft","burial","charity"];
+const GATHER_NEEDS = 4;
+
+/* A book: st = place on the ladder; pesak/iyyun/aggadah = depth 0 to 2; own = "teacher" or "self". */
+const JUDGES = [
+  {id:"code", name:"The man of the code", rite:"Minhag Sepharad", blurb:"One code of law, known through and through.",
+   skills:{learning:1,diplomacy:0,stewardship:1},
+   shelf:[
+     {id:"rif", name:"the Rif's Halakhot", st:6, topics:ALL, pesak:2},
+     {id:"talmud", name:"the Talmud", st:7, topics:ALL},
+     {id:"teacher", name:"your teacher's rulings", said:"my teacher's rulings", st:2, topics:["theft","charity"], pesak:2, own:"teacher"}
+   ]},
+  {id:"close", name:"The close reader", rite:"Minhag Ashkenaz", blurb:"Years of Iyyun. His rite does not rule from the Talmud directly.",
+   skills:{learning:1,diplomacy:0,stewardship:0}, noTalmudPesak:true,
+   shelf:[
+     {id:"talmud", name:"the Talmud", st:7, topics:ALL, iyyun:2},
+     {id:"gedolot", name:"Halakhot Gedolot", st:6, topics:ALL},
+     {id:"novellae", name:"your own novellae", said:"my own novellae", st:2, topics:["theft","burial"], iyyun:2, own:"self"}
+   ]},
+  {id:"teller", name:"The storyteller", rite:"Minhag Italy", blurb:"He knows the sayings and stories, and how a room listens.",
+   skills:{learning:1,diplomacy:1,stewardship:0},
+   shelf:[
+     {id:"talmud", name:"the Talmud", st:7, topics:ALL, aggadah:2},
+     {id:"tanhuma", name:"Midrash Tanhuma", st:4, topics:["burial","charity"], aggadah:1},
+     {id:"nissim", name:"Rav Nissim's book of tales", st:3, topics:["theft","charity"]},
+     {id:"east", name:"a book of tales from the East", st:2, topics:["theft","burial"], aggadah:1}
+   ]},
+  {id:"elder", name:"The elder", rite:"Minhag Ashkenaz", blurb:"Little study. A good head for people and accounts.",
+   skills:{learning:0,diplomacy:1,stewardship:1}, noTalmudPesak:true,
+   shelf:[
+     {id:"talmud", name:"the Talmud", st:7, topics:ALL},
+     {id:"customs", name:"the town's book of customs", st:3, topics:["burial","charity"]}
+   ]},
+  {id:"wide", name:"The wide reader", rite:"Minhag Mizrah", blurb:"He has read everything once, and some things nobody else has.",
+   skills:{learning:1,diplomacy:0,stewardship:0},
+   shelf:[
+     {id:"talmud", name:"the Talmud", st:7, topics:ALL},
+     {id:"rif", name:"the Rif's Halakhot", st:4, topics:["theft","charity"]},
+     {id:"gedolot", name:"Halakhot Gedolot", st:5, topics:["theft","burial"]},
+     {id:"yerushalmi", name:"the Jerusalem Talmud", st:2, topics:ALL, iyyun:1},
+     {id:"maasim", name:"Sefer ha-Ma'asim", st:2, topics:["theft"]},
+     {id:"semahot", name:"Tractate Semahot", st:2, topics:["burial"]},
+     {id:"sheiltot", name:"the She'iltot", st:3, topics:["charity"]},
+     {id:"sira", name:"the Book of Ben Sira", st:1, topics:["burial","charity"]},
+     {id:"anan", name:"Anan's Book of Commandments", st:0, topics:ALL}
+   ]}
+];
+
+/* The three kinds of doubt. */
+const DOUBT = {
+  authority:"On whose authority?",
+  alike:"Is this case like the others?",
+  live:"Will they live by it?"
+};
+
+/* Each answer: rule/iyyun follow "that"; tale follows "told"; party = who must live with it. */
+const CASES = [
+  {title:"The Missing Torah Scroll", topic:"theft", topicName:"stolen goods",
+   text:"Micha has come from a town whose synagogue was looted four years ago. Before our ark was opened he described a scroll with a mended tear beside the Song of the Sea. We unrolled ours, and there it was. Gimpel bought that scroll at a fair, in good faith, for forty pieces of the synagogue's silver.",
+   ask:"Whose scroll is it?",
+   bench:[
+     {who:"the Dayyan", leans:1, res:"alike", says:"They gave it up for lost. Why is this different?"},
+     {who:"our guest", leans:2, res:"live", says:"Whoever loses this will not forgive the court."}
+   ],
+   answers:[
+     {line:"It was stolen from them. It goes home, for the price we paid.",
+      outcome:"The scroll went home, and Micha counted out forty pieces of silver.", winner:"Micha",
+      rule:"what was taken by force goes back to its owner, and an honest buyer is repaid",
+      iyyun:"a man may despair of what he lost, but a town that was robbed never let go",
+      tale:"of the man who kept a stranger's purse by his fire until the stranger came for it",
+      party:{who:"Gimpel", res:"alike", says:"I paid honest silver at an open fair. Am I a thief?", accept:"Gimpel carried the scroll to the door himself.", grief:"Gimpel is shamed before the congregation."}},
+     {line:"They gave it up for lost. It stays in our ark.",
+      outcome:"The scroll stayed in our ark. Micha kissed it, and left without it.", winner:"Gimpel",
+      rule:"once the owners have despaired of a thing, the honest buyer keeps it",
+      iyyun:"a town that stopped searching has let the thing go, whatever it says now",
+      tale:"of the Ark in the wilderness, which was at home wherever it rested",
+      party:{who:"Micha", res:"live", says:"And what do I tell them at home?", accept:"Micha blessed the ark it rests in before he left.", grief:"Micha leaves bitter, and his town will hear of it."}},
+     {line:"It is read here one year, and there the next.", chest:1,
+      outcome:"The scroll will be read here one year, and there the next, and the chest pays for the road.", winner:"Micha",
+      rule:"what two claim, and neither can be sent away from, they divide",
+      iyyun:"parchment cannot be divided, but the reading of it can",
+      tale:"of two neighbors who shared one lamp, and found the light no smaller",
+      party:{who:"the keeper of the chest", res:"alike", says:"Do we pay the road for every claim that walks in?", accept:"The keeper of the chest asked to ride with the scroll the first year.", grief:"The keeper of the chest will complain of that road every year."}}
+   ]},
+  {title:"The Funeral Under the Priest's Window", topic:"burial", topicName:"burial",
+   text:"A poor stranger died last night, with no family in the town. The burial society must carry him to the cemetery outside the walls. The only short way runs under the house of Anan, a kohen, whose upper floor reaches across the lane. If the body passes under his roof, he may not stay there. The long way goes through the gentile market, and this is the day of the fair.",
+   ask:"Which way does the body go?",
+   bench:[
+     {who:"the Dayyan", leans:1, res:"live", says:"You would trouble an old man's house, and he must greet us all tomorrow?"},
+     {who:"our guest", leans:2, res:"alike", says:"Is a roof over a lane the same as a roof over a room?"}
+   ],
+   answers:[
+     {line:"The short way. Anan leaves his house for the hour.",
+      outcome:"The bier went the short way, and Anan waited at the end of the lane.", winner:"the burial society",
+      rule:"it is the kohen who steps away from the dead, and not the dead from the kohen",
+      iyyun:"the lane is one matter and the house another, and he is asked for an hour and not for his home",
+      tale:"of a sage who rose from his own table to follow a stranger's bier",
+      party:{who:"Anan", res:"authority", says:"Who says I must leave my own house?", accept:"Anan walked behind the bier as far as the gate.", grief:"Anan resents being turned out."}},
+     {line:"The long way, and the court asks the market's warden to let it pass.",
+      outcome:"The bier crossed the crowded fair, and the dead man came late to his grave.", winner:"Anan",
+      rule:"where another road is open, no man is made to leave his house",
+      iyyun:"a delay for the sake of the living is not the neglect that was forbidden",
+      tale:"of a poor man whose bier crossed a market, and the whole market stood",
+      party:{who:"the burial society", res:"live", says:"We will be carrying him past the pie-sellers until dusk.", accept:"The burial society said the stranger had been honored by the whole town's patience.", grief:"The burial society is shamed by the delay."}},
+     {line:"Take up the boards over the lane, and the community pays to lay them again.", chest:1,
+      outcome:"A carpenter opened the boards, and the bier went the short way under the open sky. The chest paid.", winner:"Anan",
+      rule:"what the town's dead require, the town pays for",
+      iyyun:"a roof that is opened for the hour is no roof for that hour",
+      tale:"of a king who broke his own wall so that a funeral need not turn aside",
+      party:{who:"the keeper of the chest", res:"authority", says:"Who gave the court leave to pay carpenters?", accept:"The keeper of the chest held the ladder.", grief:"The keeper of the chest has kept the carpenter's bill, and shows it to people."}}
+   ]},
+  {title:"The Community That Refuses Its Refugees", topic:"charity", topicName:"charity",
+   text:"Shifra is at the gate with six families. Their town burned nine days ago. Baruch, who keeps the community's flour, has counted the sacks twice. There is enough until Passover for those who live here, and only until Purim if the families come in. The gate shuts at dark.",
+   ask:"Who comes in?",
+   bench:[
+     {who:"the Dayyan", leans:1, res:"authority", says:"Our own poor come first. Who rules otherwise?"},
+     {who:"our guest", leans:1, res:"live", says:"By Purim the town will turn on them."}
+   ],
+   answers:[
+     {line:"Open the gate. We will all eat less.", chest:1,
+      outcome:"Six families slept in the synagogue that night, and it will be a hungry winter for everyone.", winner:"Shifra",
+      rule:"those who flee for their lives are the poor of whatever town they reach",
+      iyyun:"our own poor come first when both can wait, and these cannot wait until morning",
+      tale:"of Abraham's tent, which stood open on every side",
+      party:{who:"Baruch", res:"live", says:"I counted twice. Whose child do I give short measure?", accept:"Baruch measured out the first loaves himself.", grief:"Baruch is bitter over the flour."}},
+     {line:"Our own poor eat first. Give them bread, and shut the gate.",
+      outcome:"Shifra was handed two loaves for each family, and the gate shut at dark.", winner:"Baruch",
+      rule:"the poor of your own town come before the poor of another",
+      iyyun:"bread for tonight is owed to anyone who asks, and a winter's keep only to your own",
+      tale:"of a well that was drunk dry in one night, and served nobody after",
+      party:{who:"Shifra", res:"authority", says:"Show me where it is written that you may shut it.", accept:"Shifra took the bread, and asked the name of the next town.", grief:"Shifra said nothing. Those who watched the families walk away are ashamed."}},
+     {line:"Whoever has a bed and a loaf to spare takes in a family.",
+      outcome:"The court forced nobody. The benches were asked, one household at a time, and four families found a roof.", winner:"Shifra",
+      rule:"each household may be asked by its means, and none may be named for refusing",
+      iyyun:"a tax is taken from all alike, but shelter is given one door at a time",
+      tale:"of the widow with one handful of flour, who fed a guest from it",
+      party:{who:"Baruch", res:"authority", says:"You cannot order a man to open his door.", accept:"Baruch was the first to stand up and name his own house.", grief:"Baruch says the court asked for what it had no right to ask."}}
+   ]}
+];
+
+/* ---------- State ---------- */
+function fresh(){
+  return {screen:"pick", judge:null, c:0, answer:null, aud:null, book:null, tech:null, status:0,
+          waiting:10, chest:3, shift:{}, asideShut:{}, log:[]};
+}
+let S = fresh();
+const app = document.getElementById("app");
+
+/* ---------- Small helpers ---------- */
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const tag = (text, kind) => `<span class="tag ${kind||""}">${text}</span>`;
+function btn(title, sub, fn, opts={}){
+  const b=el("button", opts.cls||""); b.type="button";
+  b.append(el("span","t",title)); if(sub) b.append(el("span","s",sub));
+  if(opts.disabled) b.disabled=true; else b.addEventListener("click",fn);
+  return b;
+}
+function panel(title, ...kids){ const p=el("div","panel"); if(title) p.append(el("h2",null,title)); kids.forEach(k=>p.append(k)); return p; }
+function choices(list){ const d=el("div","choices"); list.forEach(b=>d.append(b)); return d; }
+function go(patch){
+  Object.assign(S,patch); render(); window.scrollTo(0,0);
+  const h=app.querySelector("h1,h2"); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); }
+}
+const judge = () => JUDGES.find(j=>j.id===S.judge);
+const kase = () => CASES[S.c];
+const answer = () => kase().answers[S.answer];
+const theBook = () => judge().shelf.find(b=>b.id===S.book);
+const said = b => b.said || b.name;
+const standing = b => b.st===0 ? 0 : Math.max(1, Math.min(7, b.st+(S.shift[b.id]||0)));
+const depthOf = b => Math.max(b.pesak||0, b.iyyun||0, b.aggadah||0);
+const citable = b => b.topics.includes(kase().topic) && standing(b)>0;
+const onTopic = () => judge().shelf.filter(citable);
+const listener = () => S.aud==="party" ? answer().party : kase().bench[S.aud];
+const littleKnown = b => standing(b)<=2;
+
+/* ---------- The rules: no dice anywhere ---------- */
+/* What a listener does: 2 = won over, 1 = wavers, 0 = unmoved. */
+const ANSWERS = {plain:[], rule:["authority"], letter:["authority"], distinguish:["alike"], turn:["authority","alike"], tale:["live"], legend:["live"], gather:["authority"]};
+function reading(tech){ return {rule:"pesak",letter:"pesak",distinguish:"iyyun",turn:"iyyun",tale:"aggadah",legend:"aggadah"}[tech]; }
+function weigh(tech, b){
+  const res=listener().res;
+  if(tech==="none") return res==="live" ? 1 : 0;
+  let w = ANSWERS[tech].includes(res) ? 2 : (tech==="turn" ? 0 : 1);
+  if(tech==="gather") return w;                         // books read together vouch for each other
+  if(b.own==="self" && res==="authority") return 0;     // no one is his own authority
+  const st=standing(b), r=reading(tech), d = r ? (b[r]||0) : depthOf(b);
+  if(st===1) w-=1;                                      // contested: always held against it
+  else if(st===2 && d<2) w-=1;                          // obscure: only deep study carries it
+  else if((st===3||st===4) && res==="authority") w-=1;  // liked, but not an authority
+  return Math.max(0,w);
+}
+/* The vote, given which bench members (by index) were won over. */
+function vote(won){
+  const c=kase(), against=c.bench.filter((b,i)=>b.leans!==S.answer && !won.includes(i));
+  if(against.length===0) return {state:"one voice", ruling:S.answer};
+  if(against.length===1) return {state:"carried", ruling:S.answer};
+  if(against[0].leans===against[1].leans) return {state:"outvoted", ruling:against[0].leans};
+  return {state:"divided", ruling:S.answer};
+}
+const majority = v => v.state==="one voice" || v.state==="carried";
+const wonNow = status => (S.aud!=="party" && S.aud!==null && status===2) ? [S.aud] : [];
+const VOTE_WORDS = {
+  "one voice":"The whole bench is with you.",
+  carried:"You have two votes of three.",
+  divided:"The bench is split three ways. As head your answer would stand, but as a divided ruling that settles little.",
+  outvoted:"Both colleagues are against you. As it stands you will be outvoted."
+};
+
+/* ---------- Shared pieces ---------- */
+const STEPS=["Judgment","Doubt","Source","Argument","Close","Verdict"];
+function header(step){
+  const bar=el("div","bar",`<span><b>${judge().name}</b>, ${judge().rite}</span><span>Case <b>${S.c+1}</b> of 3</span><span><b>${S.waiting}</b> waiting in the town</span><span>Chest: <b>${S.chest}</b> ${S.chest===1?"purse":"purses"}</span>`);
+  const ol=el("ol","steps");
+  STEPS.forEach((s,i)=>{ const li=el("li", i===step?"now":i<step?"done":"", s); if(i===step) li.setAttribute("aria-current","step"); ol.append(li); });
+  app.append(bar, ol);
+}
+function readingsText(b){
+  const r=Object.keys(READINGS).filter(k=>b[k]).map(k=>`${READINGS[k]}, ${DEPTH[b[k]]}`);
+  return r.length ? r.join("; ") : "Only read";
+}
+function standTag(b){ const st=standing(b); return tag(LADDER[st], st>=5?"good":st<=2?"warn":""); }
+const ownText = b => b.own==="teacher" ? " "+tag("Your teacher's") : b.own==="self" ? " "+tag("Written by you") : "";
+const skillText = j => `Learning: ${SKILL[j.skills.learning]}. Diplomacy: ${SKILL[j.skills.diplomacy]}. Stewardship: ${SKILL[j.skills.stewardship]}.`;
+function speech(who, quote, extra, good){
+  const d=el("div","speech"+(good?" with":""));
+  d.append(el("div","who",cap(who))); d.append(el("div","q",`“${quote}”`)); if(extra) d.append(el("div",null,extra));
+  return d;
+}
+
+/* ---------- First screen ---------- */
+function screenPick(){
+  app.append(el("h1",null,"A sitting of the Bet Din"));
+  app.append(el("p","note","Three judges, three cases. You preside. Nothing is rolled: before you choose an argument, the screen tells you how your listener would take it. What stays open is what you want, and what you will pay for it."));
+  app.append(panel("Who presides?", choices(JUDGES.map(j=>{
+    const books=j.shelf.map(b=>`${cap(b.name)} ${tag(LADDER[b.st], b.st>=5?"good":b.st<=2?"warn":"")} ${readingsText(b).toLowerCase()}`).join("<br>");
+    const b=btn(`${j.name} ${tag(j.rite)}`, j.blurb, ()=>go(Object.assign(fresh(),{screen:"case",judge:j.id})));
+    b.append(el("span","s",books)); b.append(el("span","s",skillText(j)));
+    return b;
+  }))));
+  app.append(helpPanel());
+  const n=panel("Designer's notes");
+  n.append(el("h3",null,"The flow"));
+  const f=el("ol");
+  ["Judgment: you hear the case and say what you would rule.",
+   "Doubt: those who disagree speak, and you choose whose doubt to answer.",
+   "Source: you choose the book you rest on, or none.",
+   "Argument: you choose how to argue from it. Your study of that book sets what you can do.",
+   "Close: your listener replies, and you use a skill, stand firm or yield. Then the verdict is told."].forEach(t=>f.append(el("li",null,t)));
+  n.append(f); n.append(el("h3",null,"The three weakest points"));
+  const w=el("ul");
+  ["Five choices a case is a lot. Over forty cases, some players will want a way to rule quickly. Giving no reasons is one, but it may not be enough.",
+   "Once a player knows which reading answers which doubt, winning the vote is matching. The choice then rests on side effects, so those must matter in the real game.",
+   "Every answer needs a rule, a distinction, a tale and a person who must live with it. For forty cases that is several hundred short lines to write."].forEach(t=>w.append(el("li",null,t)));
+  n.append(w);
+  n.append(el("p","note","The cases follow the mod's own. The doubts, arguments, outcomes and the books' standings are invented for this test."));
+  app.append(n);
+}
+function helpPanel(){
+  const d=el("details","panel"); d.append(el("summary",null,"How arguments and books work"));
+  const u=el("ul");
+  ["Any book you have read on the topic can be cited. A plain citation gives a listener pause, and a skill at the close can then win him.",
+   "Studied readings win a listener outright when they fit his doubt. <b>Pesak</b> answers “On whose authority?”, <b>Iyyun</b> answers “Is this case like the others?”, and <b>Aggadah</b> answers “Will they live by it?”",
+   "Deep study opens a second, bolder way to use each reading.",
+   `Wide reading is a technique too: with ${GATHER_NEEDS} books on one topic, you can gather them.`,
+   "Esteemed, Authoritative and Foundational books are accepted by everyone. Popular and Celebrated books are liked, but they are weak against “On whose authority?”",
+   "Obscure books are held at a distance unless you know them deeply. Contested books always are. If your listener is won and the ruling carries, such a book rises. Otherwise it sinks. A Rejected book cannot be cited."
+  ].forEach(t=>u.append(el("li",null,t)));
+  d.append(u); return d;
+}
+function shelfPanel(){
+  const d=el("details","panel"); d.append(el("summary",null,"Your shelf and skills"));
+  const u=el("ul"); judge().shelf.forEach(b=>u.append(el("li",null,`${cap(b.name)} ${standTag(b)}${ownText(b)}<br><span class="note">${readingsText(b)}</span>`)));
+  d.append(u); d.append(el("p","note",skillText(judge()))); return d;
+}
+
+/* ---------- 1. Judgment ---------- */
+function screenCase(){
+  const c=kase(); header(0);
+  app.append(panel(c.title, el("p",null,c.text)));
+  app.append(panel(c.ask, choices(c.answers.map((a,i)=>
+    btn(`“${a.line}”`, a.chest?"Costs the chest a purse.":"", ()=>go({screen:"doubt",answer:i,aud:null,book:null,tech:null,status:0}))))));
+  app.append(shelfPanel());
+}
+
+/* ---------- 2. Doubt ---------- */
+function screenDoubt(){
+  const c=kase(), a=answer(), v=vote([]); header(1);
+  const p=panel(`You say: “${a.line}”`);
+  c.bench.forEach(b=>{
+    if(b.leans===S.answer) p.append(speech(b.who,"So I would rule too.",tag("With you","good"),true));
+    else p.append(speech(b.who,b.says,`${tag(DOUBT[b.res],"warn")} <span class="note">Would rule: ${c.answers[b.leans].line}</span>`));
+  });
+  p.append(speech(a.party.who,a.party.says,`${tag(DOUBT[a.party.res],"warn")} <span class="note">Has no vote, but must live with the ruling.</span>`));
+  p.append(el("p",null,VOTE_WORDS[v.state]));
+  app.append(p);
+  const list=[];
+  c.bench.forEach((b,i)=>{ if(b.leans!==S.answer){
+    const nv=vote([i]);
+    list.push(btn(`Answer ${b.who}`, nv.state==="one voice"?"Won over, the court speaks with one voice.":"Won over, this vote gives you the majority.", ()=>go({screen:"source",aud:i})));
+  }});
+  list.push(btn(`Answer ${a.party.who}`, "Won over, there is no grudge. It brings no vote.", ()=>go({screen:"source",aud:"party"})));
+  list.push(btn("Give your ruling, and no reasons", "Nobody is persuaded, but the court has time for one more waiting case.", ()=>{ S.tech="curt"; S.aud=null; resolve("stand"); }));
+  app.append(panel("Whose doubt do you answer?", choices(list)));
+  app.append(btn("Think again about the judgment",null,()=>go({screen:"case",answer:null}),{cls:"quiet"}));
+}
+
+/* ---------- 3. Source ---------- */
+function listenerPanel(){ const l=listener(); return panel(null, speech(l.who,l.says,tag(DOUBT[l.res],"warn"))); }
+function bookNote(b){
+  const st=standing(b), res=listener().res;
+  if(b.own==="self" && res==="authority") return "You cannot be your own authority. This will not move anyone who asks for one.";
+  const stake=" If your listener is won and the ruling carries, the book rises and you are remembered for it. If not, both lose by it.";
+  if(st===1) return "Many here distrust it, however well you know it."+stake;
+  if(st===2) return (depthOf(b)===2?"Few here know it, but you know it well enough to speak for it.":"Few here know it, and you cannot fully speak for it.")+stake;
+  if(st<=4) return res==="authority" ? "People like this book, but it is weak against a doubt about authority." : "People here know it and like it.";
+  return "Nobody here will question the book.";
+}
+function screenSource(){
+  header(2); app.append(listenerPanel());
+  const list=judge().shelf.map(b=>{
+    const title=`${cap(b.name)} ${standTag(b)}${ownText(b)}`;
+    if(!b.topics.includes(kase().topic)) return btn(title, `It says nothing on ${kase().topicName}.`, null, {disabled:true});
+    if(standing(b)===0) return btn(title, "Your rite rejects this book. It cannot be cited in court.", null, {disabled:true});
+    const x=btn(title, `<b>${readingsText(b)}.</b> ${bookNote(b)}`, ()=>go({screen:"argue",book:b.id}));
+    return x;
+  });
+  const nw=weigh("none",null);
+  list.push(btn("Rest on no book", `Speak from your own sense of the matter. ${nw?"It would give "+listener().who+" pause.":"It would not move "+listener().who+"."} If you win your listener in the end and the ruling carries, the credit is all yours. If not, so is the blame.`,
+    ()=>go({screen:"close",book:null,tech:"none",status:nw})));
+  app.append(panel("What do you rest on?", choices(list)));
+  app.append(btn("Answer someone else",null,()=>go({screen:"doubt",aud:null}),{cls:"quiet"}));
+}
+
+/* ---------- 4. Argument ---------- */
+const TECH = {
+  plain:{name:"Cite it plainly", does:()=>"“It is written.” It costs nothing and adds nothing."},
+  rule:{name:"Lay down the rule", does:a=>`Rule that ${a.rule}. If you have a majority, it becomes the rule here and two similar cases fall away. You cannot then ease it with money.`},
+  letter:{name:"Write it for other towns", does:a=>`Rule that ${a.rule}, and send it out. If you have a majority, two communities in need follow it. If not, your name suffers abroad. You cannot then ease it with money.`},
+  distinguish:{name:"Draw a distinction", does:a=>`Show that ${a.iyyun}. It leaves you an idea for a book, but so careful a hearing takes time: one waiting case goes unheard.`},
+  turn:{name:"Turn his own proof", does:a=>`Take your colleague's proof and make it show that ${a.iyyun}. It also answers a doubt about authority. He will not enjoy it, and you cannot take him aside again this sitting.`},
+  tale:{name:"Tell it so they can bear it", does:a=>`Tell ${a.tale}. ${cap(a.party.who)} will accept the ruling too. The winner's thanks are fainter.`},
+  legend:{name:"Tell a tale the town will repeat", does:a=>`Tell ${a.tale}, and leave no doubt whom you mean. If you have a majority, your name travels with it and you are inspired to write. ${cap(a.party.who)} becomes a byword.`},
+  gather:{name:"Gather the books", does:a=>`Set all you have read side by side: they agree that ${a.rule}. Little-known books are trusted in such company. It takes so long that one waiting case goes unheard.`}
+};
+function screenArgue(){
+  const b=theBook(), j=judge(), a=answer(), l=listener(); header(3); app.append(listenerPanel());
+  const list=[];
+  const add = t => {
+    const w=weigh(t,b), mark = w===2?tag("Wins your listener","good"):w===1?tag("Gives pause"):tag("Does not move your listener","warn");
+    const r=reading(t);
+    list.push(btn(`${TECH[t].name} ${r?tag(READINGS[r]):""}`, `${TECH[t].does(a)}<br>${mark}`, ()=>go({screen:"close",tech:t,status:w})));
+  };
+  const no = (t,why) => list.push(btn(`${TECH[t].name} ${reading(t)?tag(READINGS[reading(t)]):""}`, why, null, {disabled:true}));
+  add("plain");
+  [["pesak","rule","letter"],["iyyun","distinguish","turn"],["aggadah","tale","legend"]].forEach(([r,first,second])=>{
+    const d=b[r]||0;
+    if(r==="pesak" && j.noTalmudPesak && b.id==="talmud"){ no(first,`${j.rite} does not rule from the Talmud directly, only through a code of law.`); return; }
+    if(d===0){ no(first,`You have not studied this book for ${READINGS[r]}.`); return; }
+    add(first);
+    if(d<2) no(second,`Needs deep ${READINGS[r]} in this book.`);
+    else if(S.aud==="party" && second==="turn") no(second,`${cap(l.who)} has brought no proof to turn.`);
+    else if(S.aud==="party" && second==="legend") no(second,`You cannot win ${l.who} and make a byword of the same person.`);
+    else add(second);
+  });
+  const n=onTopic().length;
+  if(n>=GATHER_NEEDS) add("gather"); else no("gather",`Needs ${GATHER_NEEDS} books you can cite on ${kase().topicName}. You have ${n}.`);
+  app.append(panel(`How do you argue from ${b.name}?`, choices(list)));
+  app.append(btn("Take up another book",null,()=>go({screen:"source",book:null}),{cls:"quiet"}));
+}
+
+/* ---------- 5. Reply and close ---------- */
+function reply(){
+  const l=listener(), b=theBook(), p=S.aud==="party";
+  if(S.status===2) return p ? {authority:"Then it is not only your word. I will do it.",alike:"I see the difference. I had not seen it before.",live:"I can live with that. I did not think I could."}[l.res]
+                            : {authority:"Then it does not rest on you alone. I am with you.",alike:"I had not seen the difference. I see it now.",live:"If you say it to them that way, they may live by it. I am with you."}[l.res];
+  if(S.status===1){
+    if(b && S.tech!=="gather" && standing(b)<=2) return "I have not worked with this book. What you draw from it is good, but I am not sure of it.";
+    return {authority:"It is something. Is it enough to rule on?",alike:"Perhaps. I am not certain it touches this case.",live:"It may be right. They will still have to live next door to each other."}[l.res];
+  }
+  if(!b) return "That is your opinion. I asked for more than that.";
+  if(b.own==="self" && l.res==="authority") return "You bring your own book as your witness?";
+  if(S.tech==="turn") return "You have beaten my argument. You have not answered my worry.";
+  return "I will not rest a ruling on that book.";
+}
+function closers(){
+  const j=judge(), l=listener(), a=answer(), isParty=S.aud==="party", waver=S.status===1, v=vote(wonNow(S.status)), out=[];
+  const partyOk = S.tech==="tale" || (isParty && S.status===2);
+  const ruled = S.tech==="rule" || S.tech==="letter";
+  // Comforting the loser is pointless while your answer is about to be outvoted.
+  const lost = v.state==="outvoted" ? "You are about to be outvoted, so your answer will not be the ruling." : null;
+  const add=(id,skill,title,sub,why)=>out.push({id,title:`${title} ${skill?tag(skill):""}`,sub,why});
+  // Learning
+  if(j.skills.learning<1) add("press","Learning",waver?"Press the point again":"Write down your reasons","","Your Learning is slight.");
+  else if(waver) add("press","Learning","Press the point again",`${cap(l.who)} is won over. It takes time: one waiting case goes unheard.`, (isParty&&lost) || (l.res==="live"?`${cap(l.who)} doubts the people, not the proof. More proof will not help.`:null));
+  else add("write","Learning","Write down your reasons","You keep an idea for a book. It takes time: one waiting case goes unheard.",null);
+  // Diplomacy
+  if(j.skills.diplomacy<1) add("aside","Diplomacy",waver?`Take ${l.who} aside`:`Walk ${a.party.who} home`,"","Your Diplomacy is slight.");
+  else if(waver) add("aside","Diplomacy",`Take ${l.who} aside`, isParty?`${cap(l.who)} is won over. ${cap(a.winner)} notices whom you favored.`:`${cap(l.who)} is won over. You owe a favor, so you cannot do this with the same colleague again this sitting.`, isParty ? lost : (S.asideShut[S.aud]||null));
+  else add("walk","Diplomacy",`Walk ${a.party.who} home`,`There is no grudge. ${cap(a.winner)} notices whom you favored.`, lost || (partyOk?`${cap(a.party.who)} has already accepted it.`:null));
+  // Stewardship
+  const helpsColleague = !isParty && waver && l.res==="live";
+  let why=null;
+  if(j.skills.stewardship<1) why="Your Stewardship is slight.";
+  else if(lost && !helpsColleague) why=lost;
+  else if(ruled) why="You have called it the rule. You cannot ease it with money now.";
+  else if(S.chest-(a.chest||0)<1) why="The chest cannot pay for it.";
+  else if(partyOk && !helpsColleague) why=`${cap(a.party.who)} has already accepted it.`;
+  add("gold","Stewardship",`Make it good to ${a.party.who}`,`It costs the chest a purse, and there is no grudge.${helpsColleague?" That also answers "+l.who+", who is won over.":""}`,why);
+  // Always open
+  add("stand",null,"Stand on what you have said","The vote is taken as it is. You spend nothing and owe nothing.",null);
+  if(!majority(v)) [...new Set(kase().bench.filter((b,i)=>b.leans!==S.answer && !wonNow(S.status).includes(i)).map(b=>b.leans))].forEach(r=>{
+    const who=kase().bench.filter(b=>b.leans===r).map(b=>b.who).join(" and ");
+    add("yield"+r,null,`Yield to ${who}`,`The ruling becomes: “${kase().answers[r].line}” It carries, and they are grateful.${ruled?" You spoke of a rule and then left it, so your name suffers.":""}`,null);
+  });
+  return out;
+}
+function screenClose(){
+  header(4); const l=listener(), v=vote(wonNow(S.status));
+  const words=S.status===2?tag("Won over","good"):S.status===1?tag("Wavering"):tag("Unmoved","warn");
+  app.append(panel(null, el("p","story",argued()), speech(l.who,reply(),words,S.status===2), el("p",null,VOTE_WORDS[v.state])));
+  app.append(panel("How do you close?", choices(closers().map(o=>btn(o.title, o.why||o.sub, ()=>resolve(o.id), {disabled:!!o.why})))));
+}
+
+/* ---------- 6. Verdict ---------- */
+function argued(){
+  const a=answer(), b=theBook(), l=S.aud===null?null:listener();
+  switch(S.tech){
+    case "curt": return "I gave my answer, and no reasons.";
+    case "none": return `I rested on no book. I told ${l.who} what seemed right to me.`;
+    case "plain": return `I answered ${l.who} from ${said(b)}. It is written there, and I added nothing of my own.`;
+    case "rule": return `I answered ${l.who} from ${said(b)}, and laid down that ${a.rule}.`;
+    case "letter": return `I answered ${l.who} from ${said(b)}, and wrote for other towns to read that ${a.rule}.`;
+    case "distinguish": return `I showed ${l.who} from ${said(b)} that ${a.iyyun}.`;
+    case "turn": return `I took up the proof of ${l.who}, and showed from ${said(b)} that ${a.iyyun}.`;
+    case "tale": return `I answered ${l.who} from ${said(b)}, and told ${a.tale}.`;
+    case "legend": return `I told ${a.tale}, from ${said(b)}, and everyone knew whom I meant.`;
+    case "gather": return `I set the books side by side, with ${said(b)} on top, and they agreed that ${a.rule}.`;
+  }
+  return "";
+}
+function resolve(close){
+  const c=kase(), a=answer(), b=theBook(), l=S.aud===null?null:listener(), isParty=S.aud==="party";
+  const lines=[argued()], effects=[], yielded=close.startsWith("yield");
+  let status=S.status, partyOk=S.tech==="tale";
+  if(close==="press"||close==="aside") status=2;
+  if(close==="gold" && !isParty && status===1 && l.res==="live") status=2;
+  if(isParty && status===2) partyOk=true;
+  if(close==="walk"||close==="gold") partyOk=true;
+
+  // The vote
+  const won=wonNow(status);
+  let v=vote(won);
+  if(yielded){ const r=Number(close.slice(5)); v={state:c.bench.every(x=>x.leans===r)?"one voice":"carried", ruling:r}; }
+  const mine=v.ruling===S.answer, carried=mine && majority(v), final=c.answers[v.ruling];
+
+  // The story
+  let after="";
+  if(S.aud!==null && !yielded){
+    const how={press:"I pressed the point again. ",aside:"We spoke alone for a while. ",gold:"I found the money to make it good. ",walk:`I walked ${a.party.who} home afterwards. `}[close]||"";
+    const later = close==="walk" || (close==="gold" && !(won.length && S.status===1));  // told after the outcome
+    if(won.length) lines.push(`${later?"":how}${cap(l.who)} came over to me.`);
+    else if(!isParty) lines.push(status===1?`${cap(l.who)} wavered, but did not come over.`:`${cap(l.who)} was not moved.`);
+    else if(how && !later) lines.push(how.trim());
+    if(later) after=how.trim();
+  }
+  if(yielded) lines.push("I could not carry the bench, so I put my own answer aside.");
+  else if(v.state==="divided") lines.push("The court was divided three ways, and the ruling stood on my word alone.");
+  else if(v.state==="outvoted") lines.push("They outvoted me, two to one.");
+  else if(v.state==="one voice") lines.push("The court spoke with one voice.");
+  else lines.push("It carried, two to one.");
+  lines.push(final.outcome);
+  if(after) lines.push(after);
+  if(mine && partyOk) lines.push(final.party.accept);
+  if(!yielded && !mine) lines.push("I had my dissent written down.");
+
+  // What changed: waiting cases
+  let cleared = {"one voice":2,carried:1,outvoted:1,divided:0}[v.state];
+  if(S.tech==="rule" && carried) cleared+=2;
+  if(S.tech==="curt") cleared+=1;
+  if(S.tech==="gather"||S.tech==="distinguish") cleared-=1;
+  if(close==="press"||close==="write") cleared-=1;
+  cleared=Math.max(0,Math.min(S.waiting,cleared));
+  S.waiting-=cleared;
+  effects.push(cleared===0?"No waiting case was cleared.":`${cleared} waiting ${cleared===1?"case was":"cases were"} cleared.`);
+  // The chest
+  let spend=final.chest||0; if(close==="gold") spend+=1;
+  if(spend){
+    if(spend>S.chest) effects.push("The chest could not cover it. The community had to borrow.");
+    else effects.push(`The chest paid ${spend===1?"a purse":"two purses"}.`);
+    S.chest=Math.max(0,S.chest-spend);
+  }
+  // The people
+  if(!(mine && partyOk)) effects.push(final.party.grief);
+  if(mine && S.tech==="tale") effects.push(`${cap(final.winner)}: fainter thanks.`);
+  if(close==="walk"||(close==="aside"&&isParty)) effects.push(`${cap(a.winner)} noticed whom you favored.`);
+  if(yielded) effects.push(`${cap(c.bench.filter(x=>x.leans===v.ruling).map(x=>x.who).join(" and "))}: grateful to you.`);
+  if(v.state==="one voice") effects.push("One voice: nobody will take this to another town's court.");
+  if(v.state==="divided") effects.push("A divided ruling: the losing side may take it to another town's court.");
+  if(close==="aside" && !isParty){ S.asideShut[S.aud]=`You already owe ${l.who} a favor.`; effects.push(`You owe ${l.who} a favor.`); }
+  if(S.tech==="turn"){ S.asideShut[S.aud]=`${cap(l.who)} is still sore from your last argument.`; effects.push(`${cap(l.who)} did not enjoy being answered with his own proof.`); }
+  // The argument
+  if(S.tech==="rule") effects.push(carried?`It is now the rule here on ${c.topicName}, and you will be held to it.`:"Without a majority behind it, no rule was set.");
+  if(S.tech==="letter") effects.push(carried?"Two communities in need wrote back to say they follow your ruling.":"Your letter went out, and the court did not stand behind it. Your name suffers abroad.");
+  if(yielded && S.tech==="rule") effects.push("You left the rule you had just laid down. Your name suffers.");
+  if(S.tech==="distinguish") effects.push("You keep an idea for a book.");
+  if(close==="write") effects.push("Your written reasons gave you an idea for a book.");
+  if(S.tech==="legend") effects.push(carried?"The tale is repeated with your name on it, and you are inspired to write.":"The tale was told, but the ruling did not carry, and nobody repeats it.");
+  if(S.tech==="legend" && mine && !partyOk) effects.push(`${cap(a.party.who)} has become a byword.`);
+  // The source
+  const landed=carried && status===2;
+  if(S.tech==="none") effects.push(landed?"You carried it with no book at all. Your name grows.":"You rested on no book, and people remark on it.");
+  let introduced=false;
+  if(b && littleKnown(b)){
+    const before=standing(b), after=Math.max(1,Math.min(7,before+(landed?1:-1)));
+    S.shift[b.id]=(S.shift[b.id]||0)+(after-before);
+    if(landed){ introduced=true; effects.push(`${cap(b.name)}: from ${LADDER[before]} to ${LADDER[after]}. ${b.own==="teacher"?"Your teacher's name is spoken here.":b.own==="self"?"People ask for copies of your work.":"You are remembered for bringing it."}`); }
+    else effects.push(`${cap(b.name)}: ${after<before?`from ${LADDER[before]} to ${LADDER[after]}`:`still ${LADDER[after]}`}. Your name suffers a little with it.`);
+  }
+  S.log.push({title:c.title, line:final.line, tech:S.tech, close:yielded?"yield":close, state:v.state, mine, introduced, book:b?b.name:null, lines, effects});
+  go({screen:"verdict"});
+}
+function screenVerdict(){
+  const r=S.log[S.log.length-1]; header(5);
+  const u=el("ul"); r.effects.forEach(e=>u.append(el("li",null,e)));
+  app.append(panel(r.title, el("p","story",r.lines.join(" ")), el("h3",null,"What changed"), u));
+  const last=S.c===CASES.length-1;
+  app.append(btn(last?"Close the sitting":"Hear the next case",null,()=>go(last?{screen:"end"}:{screen:"case",c:S.c+1,answer:null,aud:null,book:null,tech:null,status:0}),{cls:"primary"}));
+}
+
+/* ---------- Closing screen ---------- */
+const STYLE={plain:"plain",rule:"rule",letter:"rule",distinguish:"iyyun",turn:"iyyun",tale:"aggadah",legend:"aggadah",gather:"gather",none:"own",curt:"curt"};
+const NAMES={
+  plain:"a sound judge, who says what is written and does not pretend to more",
+  rule:"the one who settles things, and whose word stays settled",
+  iyyun:"an uprooter of mountains, who finds the difference nobody saw",
+  aggadah:"a peacemaker, whose rulings people can repeat to their children",
+  gather:"a walking library, who never comes to court with only one book",
+  own:"a judge who trusts his own sense, for better or worse",
+  curt:"a judge of few words, whom nobody dares to ask why"
+};
+const TECH_PAST={plain:"cited plainly",rule:"laid down as a rule",letter:"written for other towns",distinguish:"argued by a distinction",turn:"argued from a colleague's own proof",tale:"told as a story",legend:"told as a tale the town repeats",gather:"argued from many books",none:"argued from no book",curt:"given without reasons"};
+function screenEnd(){
+  app.append(el("h1",null,"The sitting closes"));
+  const count={}; S.log.forEach(r=>{ const k=STYLE[r.tech]; count[k]=(count[k]||0)+1; });
+  const top=Object.entries(count).sort((x,y)=>y[1]-x[1])[0];
+  const parts=[top[1]>=2 ? `The town takes you for ${NAMES[top[0]]}.` : "You argued each case in a different way, and the town has no single name for you yet."];
+  const n = k => S.log.filter(r=>r.close===k).length;
+  if(n("yield")>=2) parts.push("Your colleagues say you know how to give way.");
+  else if(n("gold")>=2) parts.push("They also say that with you on the bench, someone always finds the money.");
+  else if(n("aside")+n("walk")>=2) parts.push("They also say that your real court is held in the lane outside.");
+  else if(n("press")+n("write")>=2) parts.push("They also say that you never leave an argument unfinished.");
+  if(S.log.some(r=>r.introduced)) parts.push("And there is a book spoken of here that nobody knew before you opened it.");
+  if(S.log.filter(r=>r.state==="divided"||r.state==="outvoted").length>=2) parts.push("But the bench seldom stands behind you, and people have noticed.");
+  parts.push(S.waiting<=3?"The town's quarrels are nearly all heard.":S.waiting>=7?"Outside the door, the line is as long as it was this morning.":"There are still people waiting outside the door.");
+  const u=el("ul");
+  S.log.forEach(r=>u.append(el("li",null,`<b>${r.title}:</b> “${r.line}” ${r.close==="yield"?"You yielded":cap({"one voice":"one voice",carried:"carried two to one",divided:"a divided ruling",outvoted:"you were outvoted"}[r.state])}. Your own answer was ${TECH_PAST[r.tech]}${r.book?`, from ${r.book}`:""}.`)));
+  u.append(el("li",null,`<b>${S.waiting}</b> cases still wait in the town (there were 10).`));
+  u.append(el("li",null,`<b>${S.chest}</b> ${S.chest===1?"purse is":"purses are"} left in the chest (there were 3).`));
+  app.append(panel(null, el("p","story",parts.join(" ")), u));
+  app.append(btn("Sit again with the same judge",null,()=>go(Object.assign(fresh(),{screen:"case",judge:S.judge})),{cls:"primary"}));
+  app.append(btn("Choose another judge",null,()=>go(fresh())));
+}
+
+/* ---------- Start ---------- */
+function render(){
+  app.replaceChildren();
+  ({pick:screenPick,"case":screenCase,doubt:screenDoubt,source:screenSource,argue:screenArgue,close:screenClose,verdict:screenVerdict,end:screenEnd})[S.screen]();
+}
+render();
+</script>
+</body>
+</html>
