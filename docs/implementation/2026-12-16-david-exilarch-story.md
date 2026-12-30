@@ -15,3 +15,18 @@ The existing Press Community Claim interaction handles the Baghdad transfer and 
 ## Live validation
 
 Pending: a Terra-controlled isolated boot could not safely expose the game window for input; xTiger MCP tools were unavailable. [Attempt log](../testing/2026-12-16-david-exilarch-live-playtest-log.md). Boot the 1066 David bookmark in an isolated Terra-controlled CK3. Confirm one introduction and backfill on a pre-existing save, no event for other characters, arrival choices and displayed effects, the existing claim interaction, the Baghdad milestone after the seat transfer, and the existing restoration decision. Verify that an unconfirmed or non-Baghdad Exilarch does not finish the story, confirmed Baghdad does, the finale fires once, and death ends it. Save/reload at each stage, check the story visualization and the debug/error logs against the boot baseline. `event kehillah_david_story_debug.1` logs the titles, confirmation, completion and phase; `.2` previews the introduction on a disposable player-David save. Neither probe grants titles.
+
+## The window and the reward (2026-12-30)
+
+**Status: built 2026-12-30 at Daniel's request. Six unit tests pass and xTiger reports nothing on the touched files. Not played.**
+
+Daniel: the story says it has three phases, but not what they are or what happens in each, and finishing it should give a unique character modifier. The window had a bar "Milestones", 0 to 3, which never showed 3, because the story closes at that moment.
+
+- **The steps.** The bar is gone. The window's text (`custom_string_key`, `KehillahDavidStorySteps`) lists the three steps: come to Baghdad, lead its community, be made Exilarch. Finished steps are ticked, and the one he is at says what to do. It goes by what he holds, so if he loses Baghdad the second step is open again.
+- **The reward.** `kehillah_david_restorer_modifier`, *Restorer of the Exilarchate*: +3 Diplomacy, +1 Prestige a month, +10 opinion among Jews, for life, also if he loses the office. It is shown in *An Exilarch in Baghdad* (`kehillah_exilarch.0031`), and the window names it from the start.
+- **When that window did not give it** (it never came, or he was Exilarch before there was a reward), he gets it with a message: from the story's monthly check, or from the yearly one.
+- **Declined:** a David who chose to stay in Granada gets nothing. This is marked from now on (`kehillah_david_story_declined`); an older save where he declined and became Exilarch anyway gets the reward.
+
+Not Daniel's: the three numbers, the name, and that nothing is given for the single steps.
+
+To look at: the story window at each of the three steps (does the text fit, does the leader's name open his window, does the reward's name show its effects on hover); the reward in the large window; the message at the new year in a save where he is already Exilarch.

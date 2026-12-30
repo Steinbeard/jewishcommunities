@@ -50,4 +50,30 @@ class DavidStoryTests(unittest.TestCase):
             for key in re.findall(r"(?m)^\s*(?:title|desc|name|custom_tooltip) = (\w+[\w.]*)", body):
                 self.assertRegex(loc, rf"(?m)^ {re.escape(key)}:0 ")
 
+    def test_window_explains_the_steps_and_the_reward(self):
+        cycle = read("common/story_cycles/kehillah_david_story_cycle.txt")
+        loc = read("localization/english/kehillah_david_story_l_english.yml")
+        custom = read("common/customizable_localization/kehillah_david_story_custom_loc.txt")
+        self.assertIn('custom_string_key = "KEHILLAH_DAVID_STORY_STEPS"', cycle)
+        self.assertRegex(loc, r"(?m)^ KEHILLAH_DAVID_STORY_STEPS:0 .*KehillahDavidStorySteps")
+        keys = re.findall(r"localization_key = (\w+)", custom)
+        self.assertEqual(len(keys), 3)
+        for key in keys:
+            self.assertRegex(loc, rf"(?m)^ {key}:0 .*\$kehillah_david_story_reward_line\$")
+
+    def test_finishing_gives_the_reward_once_and_never_after_declining(self):
+        effect = read("common/scripted_effects/kehillah_david_story_effects.txt")
+        modifiers = read("common/modifiers/kehillah_david_story_modifiers.txt")
+        name = "kehillah_david_restorer_modifier"
+        self.assertIn(f"{name} = {{", modifiers)
+        reward = effect.split("kehillah_david_story_reward_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertIn(f"NOT = {{ has_character_modifier = {name} }}", reward)
+        self.assertIn("NOT = { has_variable = kehillah_david_story_declined }", reward)
+        self.assertIn(f"add_character_modifier = {{ modifier = {name} }}", reward)
+        self.assertIn("name = kehillah_david_story_declined", read("events/kehillah_david_story_events.txt"))
+        restored = read("events/kehillah_exilarch_events.txt").split("\nkehillah_exilarch.0031 = {", 1)[1].split("\n}", 1)[0]
+        self.assertIn("kehillah_david_story_reward_effect = yes", restored)
+        for path in ("common/story_cycles/kehillah_david_story_cycle.txt", "common/on_action/kehillah_david_story_on_actions.txt"):
+            self.assertIn("kehillah_david_story_late_reward_effect = yes", read(path))
+
 if __name__ == "__main__": unittest.main()
