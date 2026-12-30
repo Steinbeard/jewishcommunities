@@ -430,6 +430,83 @@ kehillah_visit_find_agents_effect = {
 	}
 }
 
+# Scope: the visitor, after kehillah_visit_find_agents_effect. The house's
+# teacher takes the teacher's seat, and a toast says who. Your chavruta keeps
+# his seat if he came along; otherwise it is empty for the visit (2026-12-22,
+# Daniel: "my chavruta from home didn't travel with me!"), and
+# kehillah_visit_leave_effect seats him again at home. Leaves scope:scheme.
+kehillah_visit_seat_teacher_effect = {
+	clear_saved_scope = kehillah_visit_absent_chavruta_slot
+	random_scheme = {
+		type = kehillah_study_torah
+		save_scope_as = scheme
+		kehillah_study_clear_teacher_slot_effect = yes
+		random_scheme_agent_slot = {
+			limit = {
+				is_agent_slot_type = kehillah_agent_chavruta
+				is_filled = yes
+				slot_character = { NOT = { location = scope:kehillah_visit_reader.location } }
+			}
+			save_scope_as = kehillah_visit_absent_chavruta_slot
+		}
+		if = {
+			limit = { exists = scope:kehillah_visit_absent_chavruta_slot }
+			hidden_effect = {
+				remove_agent_slot = scope:kehillah_visit_absent_chavruta_slot
+				add_agent_slot = kehillah_agent_chavruta
+			}
+		}
+	}
+	set_variable = kehillah_visit_agents
+	if = {
+		limit = { exists = scope:kehillah_visit_teacher }
+		hidden_effect = {
+			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }
+		}
+	}
+	if = {
+		limit = { exists = scope:scheme }
+		kehillah_study_sync_agents_effect = yes
+		if = {
+			limit = {
+				is_ai = no
+				exists = scope:kehillah_visit_teacher
+				var:kehillah_study_teacher_agent ?= scope:kehillah_visit_teacher
+			}
+			send_interface_message = {
+				type = msg_kehillah_yeshiva_arrival
+				title = kehillah_learn_torah_journey.0032.t
+				desc = kehillah_learn_torah_journey.0032.desc
+				left_icon = scope:kehillah_visit_teacher
+			}
+		}
+	}
+}
+
+# 2026-12-29 (Daniel: "why is the rosh yeshiva not automatically joining my
+# learning scheme as a teacher?"). Scope: a player student, each month of his
+# term. If he reads from the yeshiva's library and no teacher there is in his
+# course's seat, the rosh takes it: one who was away when the student came, a
+# new rosh, or a stay begun before this was built.
+kehillah_yeshiva_seat_rosh_effect = {
+	if = {
+		limit = { kehillah_visit_teacher_unseated_trigger = yes }
+		clear_saved_scope = kehillah_rosh_yeshiva
+		clear_saved_scope = kehillah_visit_teacher
+		kehillah_visit_find_agents_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_visit_teacher
+				scope:kehillah_visit_teacher = {
+					location = scope:kehillah_visit_reader.location
+					kehillah_study_teacher_may_sit_trigger = { READER = scope:kehillah_visit_reader }
+				}
+			}
+			kehillah_visit_seat_teacher_effect = yes
+		}
+	}
+}
+
 # Scope: the visitor, as the visit ends (the activity's on_complete and
 # on_invalidated). The visit's shorter phases, its library and the agents it
 # assigned go. A saved home reading resumes. An unfinished visit reading

@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (38)
+## Whole files (39)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -39,6 +39,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/frontend_bookmarks.gui` | 10 | `kehillah_bookmark_contrast.py` |
 | `gui/hud_notification_templates.gui` | 23 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
+| `gui/shared/popups.gui` | 1 | - |
 | `gui/window_character.gui` | 217 | - |
 | `gui/window_county_view.gui` | 887 | - |
 | `gui/window_decisions.gui` | 32 | - |
