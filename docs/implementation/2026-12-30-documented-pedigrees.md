@@ -67,9 +67,12 @@ Only fathers had been filled in, and his descent runs through women.
   those names. Both are dead by 1178, so they are seen in the family tree only. Dates are approximate: some give Rashbam's
   death as about 1174. Their traits are invented.
 - **Meir** now dies in 1135, not 1120, since Rivam died before him.
-- **Left out:** Solomon the grammarian, a fourth brother.
+- **Solomon the grammarian** is the fourth brother (`kehillah_shlomo_ben_meir`, 1096-1134, dates estimated). Wikipedia has him
+  born after 1104, but Rabbenu Tam calls himself the youngest, so the Jewish Encyclopedia makes Solomon the third of the four.
+  He died young. He has no name of initials, since his would be Rashbam as well.
 
 Sources: [Isaac ben Samuel](https://en.wikipedia.org/wiki/Isaac_ben_Samuel),
 [Rashi's daughters](https://en.wikipedia.org/wiki/Rashi%27s_daughters),
 [Sefaria on the Ri](https://www.sefaria.org.il/topics/isaac-ben-samuel-of-dampierre),
-[Rashbam](https://en.wikipedia.org/wiki/Rashbam), [Rivam](https://en.wikipedia.org/wiki/Rivam).
+[Rashbam](https://en.wikipedia.org/wiki/Rashbam), [Rivam](https://en.wikipedia.org/wiki/Rivam),
+[Solomon ben Meir](https://www.jewishencyclopedia.com/articles/13876-solomon-ben-meir).
