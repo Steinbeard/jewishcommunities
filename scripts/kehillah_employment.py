@@ -730,10 +730,13 @@ effect = {
         # is not filled under him. (The generated file was patched to match;
         # this script was not re-run.)
         gaon_gate = ' NOT = {{ kehillah_is_gaon_trigger = yes }}'.format() if k == 'rosh_yeshiva' else ''
-        ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes{gaon_gate} }}
+        staffing = f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes{gaon_gate} }}
  kehillah_employment_fill_vacancy_effect = {{ POSITION = {pos} HELD_VACANCY = kehillah_employment_{k}_held_vacancy }}
 }}
 '''
+        # 2026-12-29 (Daniel): the Sofer before the trades. Workers run out before
+        # the end of this list, and without a Sofer a community cannot copy books.
+        ai = staffing + ai if k == 'sofer' else ai + staffing
         scripted_gui += block(f'kehillah_employment_{k}_visible', f'scope = character\nis_shown = {{ kehillah_employment_enabled_trigger = yes kehillah_employment_{k}_built_trigger = yes }}')
         scripted_gui += block(f'kehillah_employment_{k}_unbuilt', f'scope = character\nis_shown = {{ NOT = {{ kehillah_employment_{k}_built_trigger = yes }} }}')
         custom += block('KehillahEmployment' + k.title() + 'State', f'''type = character
