@@ -114,6 +114,7 @@ kehillah_visit_recruit_guard_household_effect = {
 # Return without clearing the native visit state; the native exit cleans it up.
 kehillah_visit_return_to_settlement_effect = {
 	hidden_effect = {
+		clear_saved_scope = kehillah_visit_deed
 		remove_variable ?= return_from_location
 		set_variable = { name = return_from_location value = flag:kehillah_quarter }
 		save_scope_value_as = { name = kehillah_visit_quarter_seen value = yes }
@@ -145,10 +146,15 @@ kehillah_visit_arrive_effect = {
 		limit = { NOT = { exists = scope:visiting_location } }
 		location = { save_scope_as = visiting_location }
 	}
+	kehillah_visit_crisis_people_effect = yes
 	kehillah_visit_know_visitor_effect = yes
 }
 kehillah_visit_back_to_quarter_effect = {
-	hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_inside value = yes }
+		# The street has told him once what came of his help in a crisis.
+		clear_saved_scope = kehillah_visit_deed
+	}
 	custom_tooltip = kehillah_visit_back_to_quarter_tt
 	trigger_event = kehillah_visit.0001
 }
@@ -678,6 +684,10 @@ kehillah_visit_know_visitor_effect = {
 				scope:kti_tie ?= flag:fellow
 			}
 			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_fellow }
+		}
+		else_if = {
+			limit = { kehillah_visit_saved_community_trigger = { TITLE = scope:kehillah_visit_title } }
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_saved }
 		}
 		else_if = {
 			limit = {

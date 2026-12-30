@@ -44,7 +44,7 @@ class QuarterTest(unittest.TestCase):
 
     def test_rolls_have_both_outcomes(self):
         loc = read("localization/english/kehillah_visit_community_l_english.yml")
-        rolls = re.findall(r"KEY = (\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
+        rolls = re.findall(r"KEY = (kehillah_visit\.\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
         self.assertGreaterEqual(len(rolls), 9)
         for key, win, lose in rolls:
             self.assertIn(f"\n{win} = {{", self.effects)

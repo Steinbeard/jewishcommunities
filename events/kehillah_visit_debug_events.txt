@@ -9,6 +9,8 @@
 #   .7  the market there: cloth sold as silk      .8 a quarrel over weights
 #   .9  the market there, with wool brought for it
 #   .41 carry furs to a community in range, for the alert   .42 the time for them runs out
+#   .43 trouble begins in one community in range   .44 it goes on to armed men
+#   .45 visit that community   .46 its danger passes, or the quarter holds
 #
 # 2026-12-27: the street of the nearest community, as each kind of visitor. The facts are set
 # by script and stay on the characters: use a save you can throw away. .40 takes most away.
@@ -720,5 +722,58 @@ kehillah_visit_debug.42 = {
 		save_scope_value_as = { name = kehillah_visit_errand_no value = var:kehillah_visit_goods_no }
 		save_scope_value_as = { name = kehillah_visit_errand_what value = flag:kve_goods }
 		trigger_event = kehillah_visit.0011
+	}
+}
+
+kehillah_visit_debug.43 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder.domicile.domicile_location.county
+				NOT = { has_variable = kehillah_crisis_stage }
+				holder = { NOT = { this = root } }
+				save_temporary_scope_as = kehillah_visit_cs_title
+				root = { kehillah_visit_crisis_concerns_trigger = { TITLE = scope:kehillah_visit_cs_title } }
+			}
+			save_scope_as = kehillah_visit_title
+		}
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_variable = { name = kehillah_visit_debug_town value = scope:kehillah_visit_title }
+			scope:kehillah_visit_title.holder = { trigger_event = kehillah_crisis_debug.1 }
+			debug_log = "kehillah_visit_debug.43: trouble in [THIS.Char.MakeScope.Var('kehillah_visit_debug_town').Title.GetNameNoTooltip]"
+		}
+		else = { debug_log = "kehillah_visit_debug.43: no quiet community near by" }
+	}
+}
+
+kehillah_visit_debug.44 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = var:kehillah_visit_debug_town.holder }
+	immediate = {
+		var:kehillah_visit_debug_town.holder = { trigger_event = kehillah_crisis_debug.6 }
+	}
+}
+
+kehillah_visit_debug.45 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = var:kehillah_visit_debug_town.holder }
+	immediate = {
+		var:kehillah_visit_debug_town = { save_scope_as = kehillah_visit_title }
+		trigger_event = kehillah_visit.0001
+	}
+}
+
+kehillah_visit_debug.46 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = var:kehillah_visit_debug_town.holder }
+	immediate = {
+		var:kehillah_visit_debug_town.holder = { trigger_event = kehillah_crisis_debug.7 }
 	}
 }

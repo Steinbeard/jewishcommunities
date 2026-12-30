@@ -1,0 +1,292 @@
+﻿# =====================================================================
+# WHAT A VISITOR CAN DO IN A CRISIS (2026-12-30, Daniel).
+# docs/implementation/2026-12-30-visitors-in-a-crisis.md
+# =====================================================================
+
+# Scope: the crisis situation. Jewish adventurers and merchants near the quarter, or whose home
+# it is, take part among the nearby communities. $WHO$: every_ruler when the crisis is synced,
+# every_player each month, so that a player on the road is not told late.
+kehillah_visit_crisis_refresh_travellers_effect = {
+	save_scope_as = kehillah_visit_cs
+	if = {
+		limit = { exists = var:kehillah_crisis_title }
+		var:kehillah_crisis_title = { save_scope_as = kehillah_visit_cs_title }
+		if = {
+			limit = { has_variable_list = kehillah_crisis_travellers }
+			every_in_list = {
+				variable = kehillah_crisis_travellers
+				limit = {
+					NOT = {
+						AND = {
+							is_alive = yes
+							kehillah_visit_crisis_concerns_trigger = { TITLE = scope:kehillah_visit_cs_title }
+						}
+					}
+				}
+				add_to_temporary_list = kehillah_visit_cs_gone
+			}
+			every_in_list = {
+				list = kehillah_visit_cs_gone
+				# The list outlives this effect, so ask again: another crisis may have filled it.
+				limit = { NOT = { kehillah_visit_crisis_concerns_trigger = { TITLE = scope:kehillah_visit_cs_title } } }
+				save_scope_as = kehillah_visit_cs_one
+				scope:kehillah_visit_cs = {
+					remove_list_variable = { name = kehillah_crisis_travellers target = scope:kehillah_visit_cs_one }
+					if = {
+						limit = { any_situation_participant = { this = scope:kehillah_visit_cs_one } }
+						remove_manual_participant = scope:kehillah_visit_cs_one
+					}
+				}
+			}
+		}
+		$WHO$ = {
+			limit = {
+				kehillah_visit_crisis_concerns_trigger = { TITLE = scope:kehillah_visit_cs_title }
+				save_temporary_scope_as = kehillah_visit_cs_new
+				scope:kehillah_visit_cs = {
+					NOT = { is_target_in_variable_list = { name = kehillah_crisis_travellers target = scope:kehillah_visit_cs_new } }
+				}
+			}
+			save_scope_as = kehillah_visit_cs_one
+			scope:kehillah_visit_cs = {
+				add_to_variable_list = { name = kehillah_crisis_travellers target = scope:kehillah_visit_cs_one }
+				add_manual_participant = scope:kehillah_visit_cs_one
+			}
+		}
+	}
+}
+
+# Scope: the visitor. Who is behind it, for the pages of the visit.
+kehillah_visit_crisis_people_effect = {
+	if = {
+		limit = { scope:kehillah_visit_title.var:kehillah_mob_threat ?= { is_alive = yes } }
+		scope:kehillah_visit_title.var:kehillah_mob_threat = { save_scope_as = kehillah_visit_agitator }
+	}
+}
+# Once at each stage, whether it goes well or badly. $STAGE$: unrest or host.
+kehillah_visit_crisis_used_effect = {
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_inside value = yes }
+		scope:kehillah_visit_title.var:kehillah_crisis_situation ?= {
+			add_to_variable_list = { name = kehillah_visit_helped_$STAGE$ target = root }
+		}
+	}
+}
+kehillah_visit_crisis_note_helper_effect = {
+	scope:kehillah_visit_title.var:kehillah_crisis_situation ?= {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_visit_helpers target = root } } }
+			add_to_variable_list = { name = kehillah_visit_helpers target = root }
+		}
+	}
+}
+# --- While the town is being stirred up
+kehillah_visit_crisis_watch_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_spared_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_watch_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_watch_bad_effect = {
+	add_prestige = minor_prestige_loss
+	custom_tooltip = kehillah_crisis_tt_armed_small
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_watch_bad }
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_misstep_catalyst POINTS = kehillah_visit_crisis_small_points } }
+	}
+}
+kehillah_visit_crisis_answer_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_spared_large
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_answer_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_large_points } }
+	}
+}
+kehillah_visit_crisis_answer_bad_effect = {
+	add_prestige = minor_prestige_loss
+	custom_tooltip = kehillah_crisis_tt_armed_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_answer_bad }
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_misstep_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_gift_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_spared_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_gift }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_talk_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_spared_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_talk_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_talk_bad_effect = {
+	add_prestige = minor_prestige_loss
+	custom_tooltip = kehillah_crisis_tt_armed_small
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_talk_bad }
+		scope:kehillah_visit_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_misstep_catalyst POINTS = kehillah_visit_crisis_small_points } }
+	}
+}
+# --- While armed men come
+kehillah_visit_crisis_defend_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_held_large
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_defend_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_large_points } }
+	}
+}
+kehillah_visit_crisis_defend_bad_effect = {
+	increase_wounds_effect = { REASON = fight }
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_defend_bad }
+	}
+}
+kehillah_visit_crisis_families_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_held_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_families_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_families_bad_effect = {
+	add_prestige = minor_prestige_loss
+	custom_tooltip = kehillah_crisis_tt_struck_small
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_families_bad }
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_misstep_catalyst POINTS = kehillah_visit_crisis_small_points } }
+	}
+}
+kehillah_visit_crisis_stores_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_held_moderate
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_stores }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_medium_points } }
+	}
+}
+kehillah_visit_crisis_silver_good_effect = {
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	add_prestige = minor_prestige_gain
+	custom_tooltip = kehillah_crisis_tt_held_large
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_silver_good }
+		# Before the points, which can end the crisis there and then.
+		kehillah_visit_crisis_note_helper_effect = yes
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_visit_crisis_large_points } }
+	}
+}
+kehillah_visit_crisis_silver_bad_effect = {
+	custom_tooltip = kehillah_crisis_tt_struck_small
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_visit_deed value = flag:kvd_silver_bad }
+		scope:kehillah_visit_title = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_misstep_catalyst POINTS = kehillah_visit_crisis_small_points } }
+	}
+}
+
+# Scope: the crisis situation, as the danger passes, the quarter holds, or it is struck. Whoever
+# helped hears of it. $OUTCOME$: saved or struck. $TYPE$: the message.
+kehillah_visit_crisis_thanks_effect = {
+	if = {
+		limit = {
+			has_variable_list = kehillah_visit_helpers
+			exists = var:kehillah_crisis_title.holder
+		}
+		var:kehillah_crisis_title = {
+			save_scope_as = kehillah_visit_saved_title
+			holder = { save_scope_as = kehillah_visit_saved_leader }
+		}
+		every_in_list = {
+			variable = kehillah_visit_helpers
+			limit = {
+				is_alive = yes
+				NOT = { this = scope:kehillah_visit_saved_leader }
+			}
+			save_scope_as = kehillah_visit_helper
+			send_interface_message = {
+				type = $TYPE$
+				title = kehillah_visit_crisis_$OUTCOME$_t
+				desc = kehillah_visit_crisis_$OUTCOME$
+				left_icon = scope:kehillah_visit_saved_leader
+				kehillah_visit_crisis_$OUTCOME$_reward_effect = yes
+			}
+		}
+		clear_variable_list = kehillah_visit_helpers
+	}
+}
+# Scope: the helper.
+kehillah_visit_crisis_saved_reward_effect = {
+	scope:kehillah_visit_saved_leader = { add_opinion = { target = scope:kehillah_visit_helper modifier = kehillah_crisis_aid_opinion } }
+	add_prestige = medium_prestige_gain
+	add_piety = medium_piety_gain
+	custom_tooltip = kehillah_visit_crisis_remembered_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { kehillah_visit_saved_community_trigger = { TITLE = scope:kehillah_visit_saved_title } } }
+			scope:kehillah_visit_saved_title = { add_to_variable_list = { name = kehillah_visit_saved_by target = scope:kehillah_visit_helper } }
+		}
+	}
+}
+kehillah_visit_crisis_struck_reward_effect = {
+	scope:kehillah_visit_saved_leader = { add_opinion = { target = scope:kehillah_visit_helper modifier = kehillah_crisis_aid_opinion } }
+	add_piety = minor_piety_gain
+}
+
+# Scope: the player. An alert for each community in danger that he could still help.
+# $HERE$ = yes: he is in its town.
+kehillah_visit_crisis_alert_effect = {
+	if = {
+		limit = { kehillah_visit_errand_alert_trigger = yes }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				has_variable = kehillah_crisis_situation
+				NOT = { has_variable = kehillah_crisis_intro_pending }
+				kehillah_visit_can_still_help_trigger = { VISITOR = root }
+				exists = holder.domicile.domicile_location
+				holder = { is_jewish_character_trigger = yes }
+				save_temporary_scope_as = kehillah_visit_cs_title
+				root = { kehillah_visit_crisis_concerns_trigger = { TITLE = scope:kehillah_visit_cs_title } }
+				kehillah_visit_errand_here_trigger = $HERE$
+			}
+			holder = { save_temporary_scope_as = kehillah_visit_cs_leader }
+			try_create_important_action = {
+				important_action_type = $TYPE$
+				actor = root
+				recipient = scope:kehillah_visit_cs_leader
+			}
+		}
+	}
+}

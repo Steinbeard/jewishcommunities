@@ -1,0 +1,242 @@
+﻿# =====================================================================
+# WHAT A VISITOR CAN DO IN A CRISIS (2026-12-30, Daniel).
+# docs/implementation/2026-12-30-visitors-in-a-crisis.md
+#
+#   .0001  The town is being stirred up.
+#   .0002  Armed men are coming.
+#
+# From the street of the quarter (kehillah_visit.0001), once at each stage of a crisis. What
+# came of it is told in the street (scope:kehillah_visit_deed).
+# =====================================================================
+
+namespace = kehillah_visit_crisis
+
+kehillah_visit_crisis.0001 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit_crisis.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_visit_merchant_trigger = yes }
+				desc = kehillah_visit_crisis.0001.desc_merchant
+			}
+			desc = kehillah_visit_crisis.0001.desc_adventurer
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_title = { has_variable = kehillah_crisis_armed_points var:kehillah_crisis_armed_points >= 60 } }
+				desc = kehillah_visit_crisis.0001.worse
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_title = { has_variable = kehillah_crisis_spared_points var:kehillah_crisis_spared_points >= 60 } }
+				desc = kehillah_visit_crisis.0001.better
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_agitator }
+				desc = kehillah_visit_crisis.0001.heard
+			}
+			desc = kehillah_visit_nothing
+		}
+	}
+	theme = kehillah_visit
+	override_background = {
+		trigger = { kehillah_visit_merchant_trigger = yes }
+		reference = relaxing_room_location
+	}
+	override_background = { reference = alley_night }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { character = scope:kehillah_visit_leader animation = worry }
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_visit_agitator }
+		character = scope:kehillah_visit_agitator
+	}
+	trigger = { kehillah_visit_unrest_trigger = yes }
+	immediate = { kehillah_visit_arrive_effect = yes }
+
+	option = {
+		name = kehillah_visit_crisis.0001.watch
+		trigger = {
+			kehillah_visit_merchant_trigger = no
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = unrest }
+		kehillah_visit_test_effect = {
+			SKILL = martial
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit_crisis.0001.watch
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_crisis_watch_good_effect
+			LOSE = kehillah_visit_crisis_watch_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	# With whichever he is better at.
+	option = {
+		name = kehillah_visit_crisis.0001.answer
+		trigger = {
+			kehillah_visit_merchant_trigger = no
+			exists = scope:kehillah_visit_agitator
+			learning > diplomacy
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = unrest }
+		kehillah_visit_test_effect = {
+			SKILL = learning
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit_crisis.0001.answer
+			WHO = scope:kehillah_visit_agitator
+			WIN = kehillah_visit_crisis_answer_good_effect
+			LOSE = kehillah_visit_crisis_answer_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0001.answer
+		trigger = {
+			kehillah_visit_merchant_trigger = no
+			exists = scope:kehillah_visit_agitator
+			learning <= diplomacy
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = unrest }
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit_crisis.0001.answer
+			WHO = scope:kehillah_visit_agitator
+			WIN = kehillah_visit_crisis_answer_good_effect
+			LOSE = kehillah_visit_crisis_answer_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0001.gift
+		trigger = {
+			kehillah_visit_merchant_trigger = yes
+			gold >= kehillah_visit_crisis_gift_value
+		}
+		show_as_unavailable = { kehillah_visit_merchant_trigger = yes }
+		kehillah_visit_crisis_used_effect = { STAGE = unrest }
+		remove_short_term_gold = kehillah_visit_crisis_gift_value
+		kehillah_visit_crisis_gift_effect = yes
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0001.talk
+		trigger = {
+			kehillah_visit_merchant_trigger = yes
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = unrest }
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit_crisis.0001.talk
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_crisis_talk_good_effect
+			LOSE = kehillah_visit_crisis_talk_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0001.leave
+		kehillah_visit_back_to_quarter_effect = yes
+	}
+}
+
+kehillah_visit_crisis.0002 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit_crisis.0002.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_visit_host_at_gates_trigger = yes }
+				desc = kehillah_visit_crisis.0002.desc_gates
+			}
+			desc = kehillah_visit_crisis.0002.desc_road
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_visit_merchant_trigger = yes }
+				desc = kehillah_visit_crisis.0002.merchant
+			}
+			desc = kehillah_visit_crisis.0002.adventurer
+		}
+	}
+	theme = kehillah_visit
+	override_background = { reference = alley_night }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:kehillah_visit_leader animation = worry }
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_visit_agitator }
+		character = scope:kehillah_visit_agitator
+	}
+	trigger = { kehillah_visit_host_trigger = yes }
+	immediate = { kehillah_visit_arrive_effect = yes }
+
+	option = {
+		name = kehillah_visit_crisis.0002.defend
+		trigger = {
+			kehillah_visit_merchant_trigger = no
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = host }
+		kehillah_visit_test_effect = {
+			SKILL = martial
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit_crisis.0002.defend
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_crisis_defend_good_effect
+			LOSE = kehillah_visit_crisis_defend_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0002.families
+		trigger = {
+			kehillah_visit_merchant_trigger = no
+		}
+		kehillah_visit_crisis_used_effect = { STAGE = host }
+		kehillah_visit_test_effect = {
+			SKILL = intrigue
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit_crisis.0002.families
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_crisis_families_good_effect
+			LOSE = kehillah_visit_crisis_families_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0002.stores
+		trigger = {
+			kehillah_visit_merchant_trigger = yes
+			gold >= kehillah_visit_crisis_stores_value
+		}
+		show_as_unavailable = { kehillah_visit_merchant_trigger = yes }
+		kehillah_visit_crisis_used_effect = { STAGE = host }
+		remove_short_term_gold = kehillah_visit_crisis_stores_value
+		kehillah_visit_crisis_stores_effect = yes
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0002.silver
+		trigger = {
+			kehillah_visit_merchant_trigger = yes
+			gold >= kehillah_visit_crisis_stores_value
+		}
+		show_as_unavailable = { kehillah_visit_merchant_trigger = yes }
+		kehillah_visit_crisis_used_effect = { STAGE = host }
+		remove_short_term_gold = kehillah_visit_crisis_stores_value
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit_crisis.0002.silver
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_crisis_silver_good_effect
+			LOSE = kehillah_visit_crisis_silver_bad_effect
+		}
+		trigger_event = kehillah_visit.0001
+	}
+	option = {
+		name = kehillah_visit_crisis.0002.leave
+		kehillah_visit_back_to_quarter_effect = yes
+	}
+}

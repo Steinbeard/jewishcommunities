@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Visitors can help in a crisis, 2026-12-30, Daniel's request. Not played; needs a restart.** Jewish adventurers and merchants near a community in danger are listed in its crisis, get an alert, and can help once in each of its two stages by visiting. The visit's texts follow the cause, the stage and what came of the help. Not built: joining the war against the host, help after an attack. [Note, with eight things to look at](docs/implementation/2026-12-30-visitors-in-a-crisis.md).
+
 **Minhag Ashkenaz and Minhag Sepharad can be founded in play, 2026-12-30, Daniel's request. No real xTiger reports, not played; needs a restart.** For starts before 1000: two major decisions, or each rite forms in its own time, with Hasdai ibn Shaprut (940-960) and Rabbenu Gershom (990-1000). Ashkenazi culture emerges before its rite or with it. [Note, with four things to check](docs/implementation/2026-12-30-founding-the-minhagim.md).
 
 **Ten great works give their author a modifier of his own, and his house a smaller one, 2026-12-30, Daniel's request. No real xTiger reports, not played; needs a restart.** Among them the Kuzari, the Mishneh Torah, the Guide and the Zohar. Every other historical work now counts toward Posek, Darshan or Philosopher as an illustrious book, which closes the gap named in the entry on authors below. A dynasty legacy earned by writing waits. [The ten, and what to look at](docs/implementation/2026-12-30-author-modifiers.md#the-ten-great-works).
