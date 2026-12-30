@@ -1,0 +1,154 @@
+﻿### Where the three judges stand in a case of the Bet Din flow, beside its window (gui/event_windows/kehillah_din_flow_event.gui).
+### The Synod's panel (gui/activity_window_widgets/kehillah_sitting_sides_widget.gui), with the case's three answers as
+### its sides. Everything is read from the head of the court: kehillah_din_flow_sides_effect.
+types KehillahDinFlowBench
+{
+	# One vote in the bar, in the colour of its answer; dark while it is not given.
+	type kehillah_din_flow_vote_cell = widget {
+		size = { 76 16 }
+		background = { using = Background_Area_Dark }
+		icon = {
+			block "cell_1" {}
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.25 0.45 0.66 1 }
+		}
+		icon = {
+			block "cell_2" {}
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.55 0.34 0.6 1 }
+		}
+		icon = {
+			block "cell_3" {}
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.2 0.55 0.48 1 }
+		}
+	}
+
+	# An answer and the judges who stand with it.
+	type kehillah_din_flow_side = vbox_kehillah_side {
+		blockoverride "side_icon" { visible = no }
+		blockoverride "side_item" {
+			item = {
+				widget_kehillah_delegate = {
+					datacontext = "[Scope.GetCharacter]"
+					blockoverride "delegate_score_visible" {}
+					blockoverride "delegate_score" { text = "kehillah_din_flow_case_score" }
+					blockoverride "delegate_reasons" {
+						tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot( Character.MakeScope ).GetScriptValueBreakdown( 'kehillah_din_flow_case_value' )]" } }
+					}
+				}
+			}
+		}
+	}
+
+	type kehillah_din_flow_bench_panel = widget {
+		visible = "[GetPlayer.MakeScope.Var( 'kehillah_din_flow_lead' ).IsSet]"
+		size = { 275 610 }
+
+		background = {
+			using = Background_Area_ExtraDark
+			margin = { 6 8 }
+		}
+		background = {
+			texture = "gfx/interface/component_tiles/tile_window_background_subwindow.dds"
+			spriteType = Corneredtiled
+			spriteborder = { 18 18 }
+			margin = { 16 16 }
+			texture_density = 2
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+
+			widget = {
+				size = { 275 44 }
+				tooltip = "kehillah_din_flow_panel_why"
+				background = {
+					using = Background_Header
+					margin = { 6 0 }
+				}
+				background = {
+					using = Background_Header_Pattern
+					margin = { 6 0 }
+				}
+				text_single = {
+					parentanchor = center
+					text = "kehillah_din_flow_panel_title"
+					align = nobaseline|center
+					using = Font_Type_Flavor
+					fontsize = 23
+					default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
+					autoresize = yes
+				}
+			}
+
+			hbox = {
+				margin_top = 12
+				spacing = 4
+				kehillah_din_flow_vote_cell = {
+					blockoverride "cell_1" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_1' ).GetValue, '(CFixedPoint)1' )]" }
+					blockoverride "cell_2" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_1' ).GetValue, '(CFixedPoint)2' )]" }
+					blockoverride "cell_3" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_1' ).GetValue, '(CFixedPoint)3' )]" }
+				}
+				kehillah_din_flow_vote_cell = {
+					blockoverride "cell_1" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_2' ).GetValue, '(CFixedPoint)1' )]" }
+					blockoverride "cell_2" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_2' ).GetValue, '(CFixedPoint)2' )]" }
+					blockoverride "cell_3" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_2' ).GetValue, '(CFixedPoint)3' )]" }
+				}
+				kehillah_din_flow_vote_cell = {
+					blockoverride "cell_1" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_3' ).GetValue, '(CFixedPoint)1' )]" }
+					blockoverride "cell_2" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_3' ).GetValue, '(CFixedPoint)2' )]" }
+					blockoverride "cell_3" { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_cell_3' ).GetValue, '(CFixedPoint)3' )]" }
+				}
+			}
+			widget = {
+				size = { 246 30 }
+				text_single = {
+					visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_lead' ).GetValue, '(CFixedPoint)0' ) )]"
+					parentanchor = center
+					text = "kehillah_din_flow_panel_lead"
+					max_width = 246
+					align = nobaseline|center
+				}
+				text_single = {
+					visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_lead' ).GetValue, '(CFixedPoint)0' )]"
+					parentanchor = center
+					text = "kehillah_din_flow_panel_no_lead"
+					default_format = "#weak"
+					align = nobaseline|center
+				}
+			}
+
+			kehillah_din_flow_side = {
+				blockoverride "side_tint" { tintcolor = { 0.25 0.45 0.66 0.8 } }
+				blockoverride "side_empty" { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_1' ) )]" }
+				blockoverride "side_name" { text = "kehillah_din_flow_panel_side_1" position = { 10 0 } }
+				blockoverride "side_people" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_1' )]" }
+			}
+			kehillah_din_flow_side = {
+				blockoverride "side_tint" { tintcolor = { 0.55 0.34 0.6 0.8 } }
+				blockoverride "side_empty" { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_2' ) )]" }
+				blockoverride "side_name" { text = "kehillah_din_flow_panel_side_2" position = { 10 0 } }
+				blockoverride "side_people" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_2' )]" }
+			}
+			kehillah_din_flow_side = {
+				blockoverride "side_tint" { tintcolor = { 0.2 0.55 0.48 0.8 } }
+				blockoverride "side_empty" { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_3' ) )]" }
+				blockoverride "side_name" { text = "kehillah_din_flow_panel_side_3" position = { 10 0 } }
+				blockoverride "side_people" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_3' )]" }
+			}
+			kehillah_din_flow_side = {
+				visible = "[DataModelHasItems( GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_none' ) )]"
+				blockoverride "side_tooltip" { tooltip = "kehillah_din_flow_panel_none_tt" }
+				blockoverride "side_empty" { visible = no }
+				blockoverride "side_name" { text = "kehillah_din_flow_panel_none" position = { 10 0 } }
+				blockoverride "side_people" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_din_flow_side_none' )]" }
+			}
+			expand = {}
+		}
+	}
+}

@@ -26,7 +26,9 @@ kehillah_din_flow_between_loss_prestige = -50
 kehillah_din_flow_between_gain_reception = 5
 kehillah_din_flow_between_loss_reception = -5
 
-# ---- The bench. Points add up to the chance that the colleague comes over.
+# ---- The bench. Points add up to the strength of a judge's case. The chance that the colleague comes over is the even
+# match, plus the judge's case, less the colleague's.
+kehillah_din_flow_even_points = 40
 kehillah_din_flow_base_points = 15
 kehillah_din_flow_source_known_points = 10		# Authoritative and up, or any book that he has read too
 kehillah_din_flow_source_between_points = 15	# Popular, Celebrated or Esteemed, new to him
@@ -39,6 +41,55 @@ kehillah_din_flow_win_ceiling = 90
 kehillah_din_flow_soured_known = 20
 kehillah_din_flow_soured_between = 40			# also with no book
 kehillah_din_flow_soured_obscure = 70
+# Scope: any of the three judges. How strong his case is: the number on his portrait in the panel, with these lines on
+# its hover, and what the chance is made of. Before a case has begun he has none of the variables.
+kehillah_din_flow_case_value = {
+	value = 0
+	add = { value = kehillah_din_flow_base_points desc = kehillah_din_flow_case_base }
+	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning }
+	# The head alone prepares a sitting.
+	if = {
+		limit = { has_variable = kehillah_din_flow_ready }
+		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared }
+	}
+	if = {
+		limit = { has_variable = kehillah_bet_din_lay_seat }
+		add = { value = kehillah_bet_din_lay_judge_penalty_value desc = kehillah_din_flow_case_lay }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_source_kind has_variable = kehillah_din_flow_source_points }
+		if = {
+			limit = { var:kehillah_din_flow_source_kind = 1 }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_known }
+		}
+		else_if = {
+			limit = { var:kehillah_din_flow_source_kind = 2 }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_between }
+		}
+		else_if = {
+			limit = { var:kehillah_din_flow_source_kind = 3 }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_obscure }
+		}
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_personal var:kehillah_din_flow_personal > 0 }
+		add = { value = var:kehillah_din_flow_personal desc = kehillah_din_flow_case_personal }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_points_pesak var:kehillah_din_flow_points_pesak > 0 }
+		add = { value = var:kehillah_din_flow_points_pesak desc = kehillah_din_flow_case_pesak }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_points_iyyun var:kehillah_din_flow_points_iyyun > 0 }
+		add = { value = var:kehillah_din_flow_points_iyyun desc = kehillah_din_flow_case_iyyun }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_points_aggadah var:kehillah_din_flow_points_aggadah > 0 }
+		add = { value = var:kehillah_din_flow_points_aggadah desc = kehillah_din_flow_case_aggadah }
+	}
+}
+kehillah_din_flow_votes_to_2_value = { value = var:kehillah_din_flow_side_count_1 add = var:kehillah_din_flow_side_count_2 }
+kehillah_din_flow_votes_to_3_value = { value = var:kehillah_din_flow_side_count_1 add = var:kehillah_din_flow_side_count_2 add = var:kehillah_din_flow_side_count_3 }
 # Half the points a Bet Din answer gives for Learning: 0 to 15.
 kehillah_din_flow_learning_points_value = {
 	value = kehillah_din_argument_learning_points_value
