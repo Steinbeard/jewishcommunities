@@ -70,29 +70,18 @@ kehillah_court_pressure_alert = 50
 kehillah_court_pressure_high = 75
 
 # --- Pressure: relief per ruling -------------------------------------
-# 2026-12-28 (Daniel: "change the bet din point impact to that more gradual scale"): five steps, by
-# kehillah_din_ruling_step (kehillah_din_set_ruling_step_effect). poor is a weak ruling, good a sound one,
-# great a strong one; narrow and excellent are new. The fixed amounts are set so that the share below takes
-# over at about 40 waiting cases (60 for a weak ruling); great was 20 and its share 0.4.
-# docs/implementation/2026-12-28-five-step-ruling.md
-kehillah_court_relief_excellent = 20
-kehillah_court_relief_great = 14
-kehillah_court_relief_good = 10
-kehillah_court_relief_narrow = 6
+# How many waiting cases a ruling settles, by its strength (kehillah_din_ruling_step: poor is a weak ruling, narrow,
+# good a sound one, great a strong one, excellent), times the court's authority below. Never more than are waiting.
+# 2026-12-30 (Daniel: "each point should eat away at a fixed amount of pressure, not a percentage"): fixed amounts and
+# nothing else. Since 2026-12-19 a ruling settled a share of the waiting cases where that was more, because the amounts
+# of that time (18 for a strong ruling at most) fell behind three years' growth. These do not:
+# scripts/kehillah_court_pressure_sim.py, docs/implementation/2026-12-30-court-large-windows.md
+kehillah_court_relief_excellent = 25
+kehillah_court_relief_great = 18
+kehillah_court_relief_good = 12
+kehillah_court_relief_narrow = 7
 kehillah_court_relief_poor = 3
 kehillah_court_relief_landmark = 10
-# 2026-12-19 (pass 18): in a 25-year soak the waiting cases never left
-# "mounting" for a community that held every Sitting and ruled well. The
-# fixed amounts above could not keep pace with three years' growth (about
-# 40-50 points at eight households against 30-40 settled by a strong
-# docket). A ruling now settles the larger of its fixed amount and this
-# share of the cases waiting when it is given, so a long wait is answered
-# by a larger settlement. Applied in kehillah_court_record_ruling_effect.
-kehillah_court_relief_share_excellent = 0.5
-kehillah_court_relief_share_great = 0.35
-kehillah_court_relief_share_good = 0.25
-kehillah_court_relief_share_narrow = 0.15
-kehillah_court_relief_share_poor = 0.05
 
 # --- Authority -------------------------------------------------------
 kehillah_court_authority_excellent = 7
@@ -362,6 +351,13 @@ kehillah_court_relief_scale_value = {
 	value = kehillah_court_relief_percent_value
 	divide = 100
 }
+# What one ruling of each strength settles for this court now, as a whole number: what the effects take away and what
+# the tooltips say. Scope: the leader.
+kehillah_court_settles_excellent_value = { value = kehillah_court_relief_excellent multiply = kehillah_court_relief_scale_value round = yes }
+kehillah_court_settles_great_value = { value = kehillah_court_relief_great multiply = kehillah_court_relief_scale_value round = yes }
+kehillah_court_settles_good_value = { value = kehillah_court_relief_good multiply = kehillah_court_relief_scale_value round = yes }
+kehillah_court_settles_narrow_value = { value = kehillah_court_relief_narrow multiply = kehillah_court_relief_scale_value round = yes }
+kehillah_court_settles_poor_value = { value = kehillah_court_relief_poor multiply = kehillah_court_relief_scale_value round = yes }
 # Scope: the Kehillah leader. Matters the Bet Din may not settle finally come back:
 # full jurisdiction 1, royal appeal or communal arbitration 1.1, the lord's courts 1.25.
 kehillah_court_jurisdiction_growth_value = {

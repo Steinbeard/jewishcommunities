@@ -1,4 +1,4 @@
-**Status: BUILT BY READING ONLY, 2026-12-28. Not linted, not played.** Daniel's decision ("change the bet din point impact to that more gradual scale"): a Bet Din ruling has five strengths, not three. Changes phases 3 and 6 of [the ruling rework](2026-12-22-bet-din-ruling-rework-plan.md) (the docket's points and the scaling of gains and costs) and the relief amounts of [the court's pressure](../spec/2026-11-29-court-pressure-and-population.md).
+**Status: BUILT BY READING ONLY, 2026-12-28. Not linted, not played.** Daniel's decision ("change the bet din point impact to that more gradual scale"): a Bet Din ruling has five strengths, not three. Changes phases 3 and 6 of [the ruling rework](2026-12-22-bet-din-ruling-rework-plan.md) (the docket's points and the scaling of gains and costs) and the relief amounts of [the court's pressure](../spec/2026-11-29-court-pressure-and-population.md). **The amounts settled changed again on 2026-12-30.**
 
 2026-12-29: a judge who persuades now sways the later ones, so strong and excellent rulings come a little oftener ([numbers](2026-12-29-bet-din-answer-topics-and-sway.md#the-sway)).
 
@@ -8,8 +8,8 @@
 
 - The hover on "All three judges agreed" (or two, or none) names one of five rulings, says why, and gives its points.
 - The closing option has one line for the strength: "An excellent ruling: the full gain, and a quarter of the cost".
-- The hover on the docket bar lists the five, their points and the share of waiting cases each settles.
-- An excellent ruling clears half of what is waiting. A narrow one clears a little and adds no points.
+- The hover on the docket bar lists the five, their points and how many waiting cases each settles.
+- An excellent ruling clears the most. A narrow one clears a little and adds no points.
 
 ## The steps
 
@@ -18,15 +18,14 @@
 | `kehillah_din_ruling_step` | 1 | 2 | 3 | 4 | 5 |
 | Name in script values | poor | narrow (new) | good | great | excellent (new) |
 | Docket points | -1 | 0 | 1 | 2 | 3 |
-| Share of waiting cases settled | 5% | 15% | 25% | 35% (was 40%) | 50% |
-| Settled at least | 3 | 6 | 10 | 14 (was 20) | 20 |
+| Waiting cases settled, since 2026-12-30 | 3 | 7 | 12 | 18 | 25 |
 | The court's standing (also while untested) | 0 | 1 | 2 | 5 | 7 |
 | Talmudics experience, each judge | none | 1 | 1 | 3 | 4 |
 | Gain | half | three quarters | full | full | full |
 | Cost | full | full | full | half | a quarter |
 | The parties think worse of the court | yes | no | no | no | no |
 
-Daniel gave the points and the shares. The rest was chosen here. The least number settled is set so that the share takes over at about 40 waiting cases (60 for a weak ruling). With the old 20 for a strong ruling, its share would have counted only above 57.
+Daniel gave the points. Until 2026-12-30 a ruling settled a share of what was waiting (5, 15, 25, 35 or 50 percent) or a least number, whichever was more. Now it settles a fixed amount, times the court's authority ([why, and the figures](2026-12-30-court-large-windows.md#1-a-ruling-settles-a-fixed-amount)).
 
 ## Where each step comes from
 

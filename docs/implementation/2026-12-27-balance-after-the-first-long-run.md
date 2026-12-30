@@ -1,4 +1,4 @@
-**Status:** tuned 2026-12-27 by reading only: not linted, not played. Changes the numbers of [Pressure by members](2026-12-27-members-square-and-teacher-grace.md) and [Messianic movements](2026-12-27-messianic-movements.md).
+**Status:** tuned 2026-12-27 by reading only: not linted, not played. Changes the numbers of [Pressure by members](2026-12-27-members-square-and-teacher-grace.md) and [Messianic movements](2026-12-27-messianic-movements.md). **Since 2026-12-30 a ruling settles a fixed amount, no longer a share ([figures](2026-12-30-court-large-windows.md#1-a-ruling-settles-a-fixed-amount)); the tables below are from before that.**
 
 # Balance after the first long run
 

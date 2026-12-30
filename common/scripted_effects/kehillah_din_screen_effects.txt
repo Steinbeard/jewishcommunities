@@ -1,0 +1,459 @@
+﻿# =====================================================================
+# WHAT THE BET DIN'S WINDOWS READ (2026-12-30)
+# docs/implementation/2026-12-30-court-large-windows.md
+# Everything the third column of a sitting's window shows is kept on the player who reads it, and set once as the screen
+# opens: a shown widget works out what it reads in every frame. Nothing here is kept on an AI character.
+#   kehillah_din_screen_*   the bench, the court's authority, the waiting cases and the docket, as they are now
+#                           (gui/kehillah_din_screens_generated.gui, kehillah_din_court_panel)
+#   kehillah_din_recap_*    what each ruling of a sitting did, and what the sitting came to (kehillah_din_recap_panel).
+#                           Kept on the head of the court from the opening to the next.
+# A variable is set only when it has something to say, so the window shows a line where its variable is set.
+# =====================================================================
+
+# Scope: whoever opens a screen of a sitting. $KIND$: 1 the opening, 2 a case, 3 the closing.
+kehillah_din_screen_effect = {
+	if = {
+		limit = { is_ai = no exists = involved_activity }
+		kehillah_din_screen_open_effect = { KIND = $KIND$ }
+	}
+}
+kehillah_din_screen_open_effect = {
+	if = { limit = { has_variable = kehillah_din_screen_kind } remove_variable = kehillah_din_screen_kind }
+	if = { limit = { has_variable = kehillah_din_screen_judge_1 } remove_variable = kehillah_din_screen_judge_1 }
+	if = { limit = { has_variable = kehillah_din_screen_judge_2 } remove_variable = kehillah_din_screen_judge_2 }
+	if = { limit = { has_variable = kehillah_din_screen_judge_3 } remove_variable = kehillah_din_screen_judge_3 }
+	if = { limit = { has_variable = kehillah_din_screen_role_1 } remove_variable = kehillah_din_screen_role_1 }
+	if = { limit = { has_variable = kehillah_din_screen_role_2 } remove_variable = kehillah_din_screen_role_2 }
+	if = { limit = { has_variable = kehillah_din_screen_role_3 } remove_variable = kehillah_din_screen_role_3 }
+	if = { limit = { has_variable = kehillah_din_screen_tier } remove_variable = kehillah_din_screen_tier }
+	if = { limit = { has_variable = kehillah_din_screen_authority } remove_variable = kehillah_din_screen_authority }
+	if = { limit = { has_variable = kehillah_din_screen_next } remove_variable = kehillah_din_screen_next }
+	if = { limit = { has_variable = kehillah_din_screen_settles_excellent } remove_variable = kehillah_din_screen_settles_excellent }
+	if = { limit = { has_variable = kehillah_din_screen_settles_great } remove_variable = kehillah_din_screen_settles_great }
+	if = { limit = { has_variable = kehillah_din_screen_settles_good } remove_variable = kehillah_din_screen_settles_good }
+	if = { limit = { has_variable = kehillah_din_screen_settles_narrow } remove_variable = kehillah_din_screen_settles_narrow }
+	if = { limit = { has_variable = kehillah_din_screen_settles_poor } remove_variable = kehillah_din_screen_settles_poor }
+	if = { limit = { has_variable = kehillah_din_screen_waiting } remove_variable = kehillah_din_screen_waiting }
+	if = { limit = { has_variable = kehillah_din_screen_band } remove_variable = kehillah_din_screen_band }
+	if = { limit = { has_variable = kehillah_din_screen_grade } remove_variable = kehillah_din_screen_grade }
+	if = { limit = { has_variable = kehillah_din_screen_score } remove_variable = kehillah_din_screen_score }
+	set_variable = { name = kehillah_din_screen_kind value = $KIND$ days = 90 }
+	involved_activity = {
+		if = {
+			limit = { exists = var:kehillah_bet_din_judge2 exists = var:kehillah_bet_din_judge3 exists = activity_host }
+			# Whoever presides has the first seat.
+			if = {
+				limit = { exists = var:kehillah_bet_din_presiding var:kehillah_bet_din_presiding = var:kehillah_bet_din_judge2 }
+				var:kehillah_bet_din_judge2 = { save_temporary_scope_as = kds_seat_1 }
+				activity_host = { save_temporary_scope_as = kds_seat_2 }
+			}
+			else = {
+				activity_host = { save_temporary_scope_as = kds_seat_1 }
+				var:kehillah_bet_din_judge2 = { save_temporary_scope_as = kds_seat_2 }
+			}
+			var:kehillah_bet_din_judge3 = { save_temporary_scope_as = kds_seat_3 }
+		}
+	}
+	if = {
+		limit = { exists = scope:kds_seat_1 }
+		set_variable = { name = kehillah_din_screen_judge_1 value = scope:kds_seat_1 days = 90 }
+		set_variable = { name = kehillah_din_screen_role_1 value = 5 days = 90 }
+		if = { limit = { involved_activity.var:kehillah_bet_din_convening_title.holder ?= scope:kds_seat_1 } set_variable = { name = kehillah_din_screen_role_1 value = 2 days = 90 } }
+		else_if = { limit = { exists = involved_activity.var:kehillah_bet_din_convening_title.holder involved_activity.var:kehillah_bet_din_convening_title.holder = { cp:councillor_court_chaplain ?= scope:kds_seat_1 } } set_variable = { name = kehillah_din_screen_role_1 value = 3 days = 90 } }
+		else_if = { limit = { scope:kds_seat_1 = { has_variable = kehillah_bet_din_lay_seat } } set_variable = { name = kehillah_din_screen_role_1 value = 6 days = 90 } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_invited_judge ?= scope:kds_seat_1 } set_variable = { name = kehillah_din_screen_role_1 value = 4 days = 90 } }
+	}
+	if = {
+		limit = { exists = scope:kds_seat_2 }
+		set_variable = { name = kehillah_din_screen_judge_2 value = scope:kds_seat_2 days = 90 }
+		set_variable = { name = kehillah_din_screen_role_2 value = 5 days = 90 }
+		if = { limit = { involved_activity.var:kehillah_bet_din_convening_title.holder ?= scope:kds_seat_2 } set_variable = { name = kehillah_din_screen_role_2 value = 2 days = 90 } }
+		else_if = { limit = { exists = involved_activity.var:kehillah_bet_din_convening_title.holder involved_activity.var:kehillah_bet_din_convening_title.holder = { cp:councillor_court_chaplain ?= scope:kds_seat_2 } } set_variable = { name = kehillah_din_screen_role_2 value = 3 days = 90 } }
+		else_if = { limit = { scope:kds_seat_2 = { has_variable = kehillah_bet_din_lay_seat } } set_variable = { name = kehillah_din_screen_role_2 value = 6 days = 90 } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_invited_judge ?= scope:kds_seat_2 } set_variable = { name = kehillah_din_screen_role_2 value = 4 days = 90 } }
+	}
+	if = {
+		limit = { exists = scope:kds_seat_3 }
+		set_variable = { name = kehillah_din_screen_judge_3 value = scope:kds_seat_3 days = 90 }
+		set_variable = { name = kehillah_din_screen_role_3 value = 5 days = 90 }
+		if = { limit = { involved_activity.var:kehillah_bet_din_convening_title.holder ?= scope:kds_seat_3 } set_variable = { name = kehillah_din_screen_role_3 value = 2 days = 90 } }
+		else_if = { limit = { exists = involved_activity.var:kehillah_bet_din_convening_title.holder involved_activity.var:kehillah_bet_din_convening_title.holder = { cp:councillor_court_chaplain ?= scope:kds_seat_3 } } set_variable = { name = kehillah_din_screen_role_3 value = 3 days = 90 } }
+		else_if = { limit = { scope:kds_seat_3 = { has_variable = kehillah_bet_din_lay_seat } } set_variable = { name = kehillah_din_screen_role_3 value = 6 days = 90 } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_invited_judge ?= scope:kds_seat_3 } set_variable = { name = kehillah_din_screen_role_3 value = 4 days = 90 } }
+	}
+	if = { limit = { exists = scope:kds_seat_1 } set_variable = { name = kehillah_din_screen_role_1 value = 1 days = 90 } }
+	set_variable = { name = kehillah_din_screen_grade value = kehillah_din_docket_grade_value days = 90 }
+	set_variable = { name = kehillah_din_screen_score value = 0 days = 90 }
+	if = {
+		limit = { exists = involved_activity.var:kehillah_bet_din_session_score }
+		set_variable = { name = kehillah_din_screen_score value = involved_activity.var:kehillah_bet_din_session_score days = 90 }
+	}
+	# The court is the host's, whoever reads.
+	involved_activity.activity_host ?= { save_temporary_scope_as = kds_host }
+	if = {
+		limit = { exists = scope:kds_host scope:kds_host = { exists = primary_title } }
+		kehillah_din_screen_court_effect = yes
+	}
+}
+kehillah_din_screen_court_effect = {
+	set_variable = { name = kehillah_din_screen_authority value = scope:kds_host.kehillah_court_authority_value days = 90 }
+	set_variable = { name = kehillah_din_screen_tier value = scope:kds_host.kehillah_court_tier_value days = 90 }
+	set_variable = { name = kehillah_din_screen_next value = scope:kds_host.kehillah_court_next_word_value days = 90 }
+	set_variable = { name = kehillah_din_screen_waiting value = scope:kds_host.kehillah_court_pressure_value days = 90 }
+	set_variable = { name = kehillah_din_screen_band value = scope:kds_host.kehillah_court_pressure_band_value days = 90 }
+	set_variable = { name = kehillah_din_screen_settles_excellent value = scope:kds_host.kehillah_court_settles_excellent_value days = 90 }
+	set_variable = { name = kehillah_din_screen_settles_great value = scope:kds_host.kehillah_court_settles_great_value days = 90 }
+	set_variable = { name = kehillah_din_screen_settles_good value = scope:kds_host.kehillah_court_settles_good_value days = 90 }
+	set_variable = { name = kehillah_din_screen_settles_narrow value = scope:kds_host.kehillah_court_settles_narrow_value days = 90 }
+	set_variable = { name = kehillah_din_screen_settles_poor value = scope:kds_host.kehillah_court_settles_poor_value days = 90 }
+}
+
+# ---- THE RULINGS OF A SITTING ------------------------------------------
+# Scope: the head of the court, a player, as the sitting opens: a clean record.
+kehillah_din_recap_start_effect = {
+	kehillah_din_recap_forget_ruling_effect = { I = 1 }
+	kehillah_din_recap_forget_ruling_effect = { I = 2 }
+	kehillah_din_recap_forget_ruling_effect = { I = 3 }
+	kehillah_din_recap_forget_effect = yes
+}
+kehillah_din_recap_forget_ruling_effect = {
+	if = { limit = { has_variable = kehillah_din_recap_case_$I$ } remove_variable = kehillah_din_recap_case_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_step_$I$ } remove_variable = kehillah_din_recap_step_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_final_$I$ } remove_variable = kehillah_din_recap_final_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_style_$I$ } remove_variable = kehillah_din_recap_style_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_settled_$I$ } remove_variable = kehillah_din_recap_settled_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_plain_$I$ } remove_variable = kehillah_din_recap_plain_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_short_$I$ } remove_variable = kehillah_din_recap_short_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_tier_$I$ } remove_variable = kehillah_din_recap_tier_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_authority_$I$ } remove_variable = kehillah_din_recap_authority_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_xp_$I$ } remove_variable = kehillah_din_recap_xp_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_book_$I$ } remove_variable = kehillah_din_recap_book_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_st_$I$ } remove_variable = kehillah_din_recap_st_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_kind_$I$ } remove_variable = kehillah_din_recap_kind_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_votes_$I$ } remove_variable = kehillah_din_recap_votes_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_legit_$I$ } remove_variable = kehillah_din_recap_legit_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_soured_$I$ } remove_variable = kehillah_din_recap_soured_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_between_$I$ } remove_variable = kehillah_din_recap_between_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_pesak_$I$ } remove_variable = kehillah_din_recap_pesak_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_pesak_gain_$I$ } remove_variable = kehillah_din_recap_pesak_gain_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_iyyun_$I$ } remove_variable = kehillah_din_recap_iyyun_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_aggadah_$I$ } remove_variable = kehillah_din_recap_aggadah_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_friend_$I$ } remove_variable = kehillah_din_recap_friend_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_mark_pesak_$I$ } remove_variable = kehillah_din_recap_mark_pesak_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_mark_iyyun_$I$ } remove_variable = kehillah_din_recap_mark_iyyun_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_mark_aggadah_$I$ } remove_variable = kehillah_din_recap_mark_aggadah_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_mark_obscure_$I$ } remove_variable = kehillah_din_recap_mark_obscure_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_named_$I$ } remove_variable = kehillah_din_recap_named_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_prestige_$I$ } remove_variable = kehillah_din_recap_prestige_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_carried_$I$ } remove_variable = kehillah_din_recap_carried_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_loser_$I$ } remove_variable = kehillah_din_recap_loser_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_side_a_$I$ } remove_variable = kehillah_din_recap_side_a_$I$ }
+	if = { limit = { has_variable = kehillah_din_recap_side_b_$I$ } remove_variable = kehillah_din_recap_side_b_$I$ }
+}
+kehillah_din_recap_forget_effect = {
+	if = { limit = { has_variable = kehillah_din_recap_grade } remove_variable = kehillah_din_recap_grade }
+	if = { limit = { has_variable = kehillah_din_recap_open } remove_variable = kehillah_din_recap_open }
+	if = { limit = { has_variable = kehillah_din_recap_now } remove_variable = kehillah_din_recap_now }
+	if = { limit = { has_variable = kehillah_din_recap_auth_lo } remove_variable = kehillah_din_recap_auth_lo }
+	if = { limit = { has_variable = kehillah_din_recap_auth_hi } remove_variable = kehillah_din_recap_auth_hi }
+	if = { limit = { has_variable = kehillah_din_recap_auth_way } remove_variable = kehillah_din_recap_auth_way }
+	if = { limit = { has_variable = kehillah_din_recap_tier } remove_variable = kehillah_din_recap_tier }
+	if = { limit = { has_variable = kehillah_din_recap_story } remove_variable = kehillah_din_recap_story }
+	if = { limit = { has_variable = kehillah_din_recap_auth_session } remove_variable = kehillah_din_recap_auth_session }
+	if = { limit = { has_variable = kehillah_din_recap_auth_rest } remove_variable = kehillah_din_recap_auth_rest }
+	if = { limit = { has_variable = kehillah_din_recap_pres_open } remove_variable = kehillah_din_recap_pres_open }
+	if = { limit = { has_variable = kehillah_din_recap_pres_now } remove_variable = kehillah_din_recap_pres_now }
+	if = { limit = { has_variable = kehillah_din_recap_pres_lo } remove_variable = kehillah_din_recap_pres_lo }
+	if = { limit = { has_variable = kehillah_din_recap_pres_hi } remove_variable = kehillah_din_recap_pres_hi }
+	if = { limit = { has_variable = kehillah_din_recap_pres_way } remove_variable = kehillah_din_recap_pres_way }
+	if = { limit = { has_variable = kehillah_din_recap_band_open } remove_variable = kehillah_din_recap_band_open }
+	if = { limit = { has_variable = kehillah_din_recap_band_now } remove_variable = kehillah_din_recap_band_now }
+	if = { limit = { has_variable = kehillah_din_recap_pres_session } remove_variable = kehillah_din_recap_pres_session }
+	if = { limit = { has_variable = kehillah_din_recap_pres_rest } remove_variable = kehillah_din_recap_pres_rest }
+	if = { limit = { has_variable = kehillah_din_recap_xp } remove_variable = kehillah_din_recap_xp }
+	if = { limit = { has_variable = kehillah_din_recap_xp_word } remove_variable = kehillah_din_recap_xp_word }
+	if = { limit = { has_variable = kehillah_din_recap_name } remove_variable = kehillah_din_recap_name }
+	if = { limit = { has_variable = kehillah_din_recap_toward } remove_variable = kehillah_din_recap_toward }
+	if = { limit = { has_variable = kehillah_din_recap_prestige } remove_variable = kehillah_din_recap_prestige }
+}
+
+# Scope: the head, once a ruling is counted (kehillah_bet_din_record_case_result_effect). scope:kdr_authority is the
+# court's authority before it, scope:kdr_tier its tier.
+kehillah_din_recap_ruling_effect = {
+	if = {
+		limit = { is_ai = no exists = involved_activity.var:kehillah_bet_din_cases_heard_count exists = scope:kdr_authority exists = scope:kdr_tier }
+		if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 1 } kehillah_din_recap_one_ruling_effect = { I = 1 CASE = $CASE$ } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 2 } kehillah_din_recap_one_ruling_effect = { I = 2 CASE = $CASE$ } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 3 } kehillah_din_recap_one_ruling_effect = { I = 3 CASE = $CASE$ } }
+	}
+}
+kehillah_din_recap_one_ruling_effect = {
+	set_variable = { name = kehillah_din_recap_case_$I$ value = $CASE$ }
+	set_variable = { name = kehillah_din_recap_authority_$I$ value = { value = kehillah_court_authority_value subtract = scope:kdr_authority round = yes } }
+	set_variable = { name = kehillah_din_recap_tier_$I$ value = scope:kdr_tier }
+	if = {
+		limit = { exists = involved_activity.var:kehillah_din_ruling_step }
+		set_variable = { name = kehillah_din_recap_step_$I$ value = involved_activity.var:kehillah_din_ruling_step }
+		# At another tier than Respected: what it would have settled there.
+		if = { limit = { NOT = { scope:kdr_tier = 2 } } set_variable = { name = kehillah_din_recap_plain_$I$ value = kehillah_din_recap_plain_value } }
+		if = {
+			limit = {
+				kehillah_din_recap_xp_value > 0
+				OR = { has_trait = kehillah_rabbi_trait AND = { kehillah_is_karaite_character_trigger = yes has_trait = lifestyle_scholar } }
+			}
+			set_variable = { name = kehillah_din_recap_xp_$I$ value = kehillah_din_recap_xp_value }
+		}
+	}
+	if = {
+		limit = { exists = involved_activity.var:kehillah_bet_din_case$CASE$_direction }
+		set_variable = { name = kehillah_din_recap_final_$I$ value = involved_activity.var:kehillah_bet_din_case$CASE$_direction }
+	}
+	set_variable = { name = kehillah_din_recap_settled_$I$ value = 0 }
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_case_relief }
+		set_variable = { name = kehillah_din_recap_settled_$I$ value = { value = involved_activity.var:kehillah_court_case_relief round = yes } }
+	}
+	# Fewer were waiting than it could have settled.
+	if = { limit = { kehillah_court_pressure_value < 0.5 } set_variable = { name = kehillah_din_recap_short_$I$ value = 1 } }
+}
+
+# Scope: the head, as a ruling of the new flow has done all it does (kehillah_din_flow_generated_effects.txt has the
+# places it is called from): where its strength and its gains came from.
+kehillah_din_recap_flow_effect = {
+	if = {
+		limit = { is_ai = no exists = involved_activity.var:kehillah_bet_din_cases_heard_count }
+		if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 1 } kehillah_din_recap_one_flow_effect = { I = 1 } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 2 } kehillah_din_recap_one_flow_effect = { I = 2 } }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_cases_heard_count = 3 } kehillah_din_recap_one_flow_effect = { I = 3 } }
+	}
+}
+kehillah_din_recap_one_flow_effect = {
+	# The vote: 3 one voice, 2 two to one, 1 the three never agreed, 4 it was not his own answer.
+	set_variable = { name = kehillah_din_recap_votes_$I$ value = 4 }
+	if = {
+		limit = { var:kehillah_din_flow_mine ?= 1 exists = involved_activity.var:kehillah_din_panel_winning_votes }
+		set_variable = { name = kehillah_din_recap_votes_$I$ value = { value = involved_activity.var:kehillah_din_panel_winning_votes min = 1 max = 3 } }
+	}
+	if = { limit = { var:kehillah_din_flow_carried ?= 1 } set_variable = { name = kehillah_din_recap_carried_$I$ value = 1 } }
+	if = { limit = { var:kehillah_din_flow_status ?= 0 } set_variable = { name = kehillah_din_recap_soured_$I$ value = 1 } }
+	# The style, of the case that carried it.
+	if = {
+		limit = { exists = var:kehillah_din_flow_carrier var:kehillah_din_flow_carrier = { has_variable = kehillah_din_flow_style_kept } }
+		set_variable = { name = kehillah_din_recap_style_$I$ value = var:kehillah_din_flow_carrier.var:kehillah_din_flow_style_kept }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_flow_book has_variable = kehillah_din_flow_st kehillah_din_flow_yielded_trigger = no }
+		set_variable = { name = kehillah_din_recap_book_$I$ value = var:kehillah_din_flow_book }
+		set_variable = { name = kehillah_din_recap_st_$I$ value = var:kehillah_din_flow_st }
+		set_variable = { name = kehillah_din_recap_kind_$I$ value = 2 }
+		if = { limit = { var:kehillah_din_flow_st >= kehillah_din_flow_standing_everyone } set_variable = { name = kehillah_din_recap_kind_$I$ value = 1 } }
+		else_if = { limit = { var:kehillah_din_flow_st <= kehillah_din_flow_standing_least } set_variable = { name = kehillah_din_recap_kind_$I$ value = 3 } }
+		if = { limit = { var:kehillah_din_flow_mine ?= 1 var:kehillah_din_flow_legit ?= 1 } set_variable = { name = kehillah_din_recap_legit_$I$ value = 1 } }
+		if = {
+			limit = { has_variable = kehillah_din_flow_between_gain var:kehillah_din_flow_between_gain > 0 }
+			set_variable = { name = kehillah_din_recap_between_$I$ value = { value = var:kehillah_din_flow_between_gain round = yes } }
+		}
+		if = { limit = { has_variable = kehillah_din_flow_grade_iyyun var:kehillah_din_flow_grade_iyyun >= 1 } set_variable = { name = kehillah_din_recap_iyyun_$I$ value = var:kehillah_din_flow_grade_iyyun } }
+		if = {
+			limit = { var:kehillah_din_flow_acts ?= 1 }
+			if = { limit = { has_variable = kehillah_din_flow_grade_pesak var:kehillah_din_flow_grade_pesak >= 1 } set_variable = { name = kehillah_din_recap_pesak_$I$ value = var:kehillah_din_flow_grade_pesak } }
+			if = { limit = { has_variable = kehillah_din_flow_grade_aggadah var:kehillah_din_flow_grade_aggadah >= 1 } set_variable = { name = kehillah_din_recap_aggadah_$I$ value = var:kehillah_din_flow_grade_aggadah } }
+			# Whom it moved.
+			if = { limit = { has_variable = kehillah_din_recap_aggadah_$I$ exists = var:kehillah_din_flow_loser } set_variable = { name = kehillah_din_recap_loser_$I$ value = var:kehillah_din_flow_loser } }
+			if = {
+				limit = { has_variable = kehillah_din_recap_aggadah_$I$ exists = involved_activity.var:kehillah_bet_din_litigant_a exists = involved_activity.var:kehillah_bet_din_litigant_b }
+				set_variable = { name = kehillah_din_recap_side_a_$I$ value = involved_activity.var:kehillah_bet_din_litigant_a }
+				set_variable = { name = kehillah_din_recap_side_b_$I$ value = involved_activity.var:kehillah_bet_din_litigant_b }
+			}
+			if = { limit = { has_variable = kehillah_din_flow_grade_aggadah var:kehillah_din_flow_grade_aggadah >= 3 var:kehillah_din_flow_friend ?= 1 } set_variable = { name = kehillah_din_recap_friend_$I$ value = 1 } }
+			if = { limit = { has_variable = kehillah_din_flow_pesak_gain } set_variable = { name = kehillah_din_recap_pesak_gain_$I$ value = { value = var:kehillah_din_flow_pesak_gain round = yes } } }
+		}
+		# His name rides on a book that is not yet accepted by everyone (kehillah_din_flow_book_stake_effect).
+		if = {
+			limit = { var:kehillah_din_recap_kind_$I$ = 2 }
+			set_variable = { name = kehillah_din_recap_prestige_$I$ value = kehillah_din_flow_between_loss_prestige }
+			if = { limit = { var:kehillah_din_flow_carried ?= 1 } set_variable = { name = kehillah_din_recap_prestige_$I$ value = kehillah_din_flow_between_gain_prestige } }
+		}
+		else_if = {
+			limit = { var:kehillah_din_recap_kind_$I$ = 3 }
+			set_variable = { name = kehillah_din_recap_prestige_$I$ value = kehillah_din_flow_obscure_loss_prestige }
+			if = { limit = { var:kehillah_din_flow_carried ?= 1 } set_variable = { name = kehillah_din_recap_prestige_$I$ value = kehillah_din_flow_obscure_gain_prestige } }
+		}
+	}
+	if = { limit = { has_variable = kehillah_din_flow_mark_pesak } set_variable = { name = kehillah_din_recap_mark_pesak_$I$ value = 1 } }
+	if = { limit = { has_variable = kehillah_din_flow_mark_iyyun } set_variable = { name = kehillah_din_recap_mark_iyyun_$I$ value = 1 } }
+	if = { limit = { has_variable = kehillah_din_flow_mark_aggadah } set_variable = { name = kehillah_din_recap_mark_aggadah_$I$ value = 1 } }
+	if = { limit = { has_variable = kehillah_din_flow_mark_obscure } set_variable = { name = kehillah_din_recap_mark_obscure_$I$ value = kehillah_din_name_obscure_mark } }
+	if = { limit = { has_variable = kehillah_din_flow_named } set_variable = { name = kehillah_din_recap_named_$I$ value = var:kehillah_din_flow_named } }
+}
+
+# ---- THE CLOSING ---------------------------------------------------------
+# Scope: the head, as the closing screen opens. What the sitting came to; a landmark or a failed docket is counted in,
+# though the answer to this screen is what carries it out.
+kehillah_din_recap_close_effect = {
+	if = {
+		limit = { is_ai = no exists = involved_activity }
+		kehillah_din_recap_forget_effect = yes
+		kehillah_din_recap_sum_effect = yes
+		# The tier's hover, at the authority the sitting leaves.
+		set_variable = { name = kehillah_din_screen_authority value = kehillah_bet_din_close_authority_value days = 90 }
+		set_variable = { name = kehillah_din_screen_tier value = kehillah_bet_din_close_tier_value days = 90 }
+		set_variable = { name = kehillah_din_screen_next value = kehillah_bet_din_close_next_word_value days = 90 }
+		set_variable = { name = kehillah_din_screen_settles_excellent value = kehillah_bet_din_close_settles_excellent_value days = 90 }
+		set_variable = { name = kehillah_din_screen_settles_great value = kehillah_bet_din_close_settles_great_value days = 90 }
+		set_variable = { name = kehillah_din_screen_settles_good value = kehillah_bet_din_close_settles_good_value days = 90 }
+		set_variable = { name = kehillah_din_screen_settles_narrow value = kehillah_bet_din_close_settles_narrow_value days = 90 }
+		set_variable = { name = kehillah_din_screen_settles_poor value = kehillah_bet_din_close_settles_poor_value days = 90 }
+	}
+}
+kehillah_din_recap_sum_effect = {
+	set_variable = { name = kehillah_din_recap_grade value = kehillah_din_docket_grade_value }
+	set_variable = { name = kehillah_din_recap_now value = { value = kehillah_bet_din_close_authority_value round = yes } }
+	set_variable = { name = kehillah_din_recap_tier value = kehillah_bet_din_close_tier_value }
+	set_variable = { name = kehillah_din_recap_auth_lo value = var:kehillah_din_recap_now }
+	set_variable = { name = kehillah_din_recap_auth_hi value = var:kehillah_din_recap_now }
+	set_variable = { name = kehillah_din_recap_pres_now value = { value = kehillah_bet_din_close_pressure_value round = yes } }
+	set_variable = { name = kehillah_din_recap_pres_lo value = var:kehillah_din_recap_pres_now }
+	set_variable = { name = kehillah_din_recap_pres_hi value = var:kehillah_din_recap_pres_now }
+	kehillah_din_recap_band_effect = { WHEN = now }
+	set_variable = { name = kehillah_din_recap_band_open value = var:kehillah_din_recap_band_now }
+	set_variable = { name = kehillah_din_recap_auth_way value = 0 }
+	set_variable = { name = kehillah_din_recap_pres_way value = 0 }
+	# Where it stood when the court was seated. A sitting that was under way when this was added has no record of it: then
+	# the bars show only where things stand.
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_authority_at_open }
+		set_variable = { name = kehillah_din_recap_open value = { value = involved_activity.var:kehillah_court_authority_at_open round = yes } }
+		if = {
+			limit = { var:kehillah_din_recap_now > var:kehillah_din_recap_open }
+			set_variable = { name = kehillah_din_recap_auth_way value = 1 }
+			set_variable = { name = kehillah_din_recap_auth_lo value = var:kehillah_din_recap_open }
+		}
+		else_if = {
+			limit = { var:kehillah_din_recap_now < var:kehillah_din_recap_open }
+			set_variable = { name = kehillah_din_recap_auth_way value = 2 }
+			set_variable = { name = kehillah_din_recap_auth_hi value = var:kehillah_din_recap_open }
+		}
+	}
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_pressure_at_open }
+		set_variable = { name = kehillah_din_recap_pres_open value = { value = involved_activity.var:kehillah_court_pressure_at_open round = yes } }
+		kehillah_din_recap_band_effect = { WHEN = open }
+		if = {
+			limit = { var:kehillah_din_recap_pres_now < var:kehillah_din_recap_pres_open }
+			set_variable = { name = kehillah_din_recap_pres_way value = 1 }
+			set_variable = { name = kehillah_din_recap_pres_hi value = var:kehillah_din_recap_pres_open }
+		}
+		else_if = {
+			limit = { var:kehillah_din_recap_pres_now > var:kehillah_din_recap_pres_open }
+			set_variable = { name = kehillah_din_recap_pres_way value = 2 }
+			set_variable = { name = kehillah_din_recap_pres_lo value = var:kehillah_din_recap_pres_open }
+		}
+	}
+	# What the docket as a whole did, beside its rulings.
+	if = {
+		limit = { var:kehillah_din_recap_grade = 4 }
+		set_variable = { name = kehillah_din_recap_auth_session value = kehillah_court_authority_landmark }
+		set_variable = { name = kehillah_din_recap_pres_session value = { value = kehillah_court_pressure_value max = kehillah_court_relief_landmark round = yes } }
+	}
+	else_if = {
+		limit = { var:kehillah_din_recap_grade = 1 }
+		set_variable = { name = kehillah_din_recap_auth_session value = kehillah_court_authority_failed }
+		if = {
+			limit = { primary_title ?= { kehillah_court_untested_trigger = yes } }
+			set_variable = { name = kehillah_din_recap_auth_session value = kehillah_court_authority_failed_untested }
+		}
+	}
+	# The line under the authority bar (kehillah_din_story_<n>): the way it went, times ten, and the tier it is at now.
+	# 0 no record, 1 unchanged, 2 closer to the next, 3 rose to this one, 4 slipped, 5 fell to this one, by weak rulings;
+	# 6 slipped, 7 fell, by a failed docket.
+	set_variable = { name = kehillah_din_recap_story value = 0 }
+	if = {
+		limit = { has_variable = kehillah_din_recap_open }
+		set_variable = { name = kehillah_din_recap_story value = 1 }
+		if = {
+			limit = { var:kehillah_din_recap_auth_way ?= 1 }
+			set_variable = { name = kehillah_din_recap_story value = 2 }
+			if = { limit = { kehillah_bet_din_close_tier_value > kehillah_bet_din_open_tier_value } set_variable = { name = kehillah_din_recap_story value = 3 } }
+		}
+		else_if = {
+			limit = { var:kehillah_din_recap_auth_way ?= 2 }
+			set_variable = { name = kehillah_din_recap_story value = 4 }
+			if = { limit = { kehillah_bet_din_close_tier_value < kehillah_bet_din_open_tier_value } set_variable = { name = kehillah_din_recap_story value = 5 } }
+			if = { limit = { var:kehillah_din_recap_grade = 1 } change_variable = { name = kehillah_din_recap_story add = 2 } }
+		}
+	}
+	change_variable = { name = kehillah_din_recap_story multiply = 10 }
+	change_variable = { name = kehillah_din_recap_story add = var:kehillah_din_recap_tier }
+	# What no ruling and no grade accounts for: the charter's limit, or a refused ruling and new cases.
+	set_variable = { name = kehillah_din_recap_xp value = 0 }
+	set_variable = { name = kehillah_din_recap_prestige value = 0 }
+	set_local_variable = { name = kdr_auth value = 0 }
+	set_local_variable = { name = kdr_pres value = 0 }
+	kehillah_din_recap_add_effect = { I = 1 }
+	kehillah_din_recap_add_effect = { I = 2 }
+	kehillah_din_recap_add_effect = { I = 3 }
+	if = { limit = { has_variable = kehillah_din_recap_auth_session } change_local_variable = { name = kdr_auth add = var:kehillah_din_recap_auth_session } }
+	if = { limit = { has_variable = kehillah_din_recap_pres_session } change_local_variable = { name = kdr_pres add = var:kehillah_din_recap_pres_session } }
+	if = {
+		limit = { has_variable = kehillah_din_recap_open }
+		set_variable = { name = kehillah_din_recap_auth_rest value = { value = var:kehillah_din_recap_now subtract = var:kehillah_din_recap_open subtract = local_var:kdr_auth } }
+		if = { limit = { var:kehillah_din_recap_auth_rest > -1.5 var:kehillah_din_recap_auth_rest < 1.5 } remove_variable = kehillah_din_recap_auth_rest }
+	}
+	if = {
+		limit = { has_variable = kehillah_din_recap_pres_open }
+		set_variable = { name = kehillah_din_recap_pres_rest value = { value = var:kehillah_din_recap_pres_now subtract = var:kehillah_din_recap_pres_open add = local_var:kdr_pres } }
+		if = { limit = { var:kehillah_din_recap_pres_rest < 1.5 } remove_variable = kehillah_din_recap_pres_rest }
+	}
+	# The judge: his experience in a word, the name he goes by, or the one he is nearest to.
+	set_variable = {
+		name = kehillah_din_recap_xp_word
+		value = {
+			value = 0
+			if = { limit = { var:kehillah_din_recap_xp >= 1 } add = 1 }
+			if = { limit = { var:kehillah_din_recap_xp >= 6 } add = 1 }
+			if = { limit = { var:kehillah_din_recap_xp >= 15 } add = 1 }
+		}
+	}
+	if = { limit = { var:kehillah_din_recap_prestige = 0 } remove_variable = kehillah_din_recap_prestige }
+	if = {
+		limit = { has_variable = kehillah_din_name_now }
+		set_variable = { name = kehillah_din_recap_name value = var:kehillah_din_name_now }
+	}
+	else = {
+		set_local_variable = { name = kdr_best value = 0 }
+		kehillah_din_recap_toward_effect = { KIND = pesak NUMBER = 1 }
+		kehillah_din_recap_toward_effect = { KIND = iyyun NUMBER = 2 }
+		kehillah_din_recap_toward_effect = { KIND = aggadah NUMBER = 3 }
+		kehillah_din_recap_toward_effect = { KIND = obscure NUMBER = 4 }
+	}
+}
+kehillah_din_recap_toward_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_name_$KIND$ var:kehillah_din_name_$KIND$ > local_var:kdr_best }
+		set_local_variable = { name = kdr_best value = var:kehillah_din_name_$KIND$ }
+		set_variable = { name = kehillah_din_recap_toward value = $NUMBER$ }
+	}
+}
+kehillah_din_recap_band_effect = {
+	set_variable = {
+		name = kehillah_din_recap_band_$WHEN$
+		value = {
+			value = 0
+			if = { limit = { var:kehillah_din_recap_pres_$WHEN$ >= kehillah_court_pressure_mounting } add = 1 }
+			if = { limit = { var:kehillah_din_recap_pres_$WHEN$ >= kehillah_court_pressure_heavy } add = 1 }
+			if = { limit = { var:kehillah_din_recap_pres_$WHEN$ >= kehillah_court_pressure_overwhelming } add = 1 }
+		}
+	}
+}
+kehillah_din_recap_add_effect = {
+	if = { limit = { has_variable = kehillah_din_recap_authority_$I$ } change_local_variable = { name = kdr_auth add = var:kehillah_din_recap_authority_$I$ } }
+	if = { limit = { has_variable = kehillah_din_recap_pesak_gain_$I$ } change_local_variable = { name = kdr_auth add = var:kehillah_din_recap_pesak_gain_$I$ } }
+	if = { limit = { has_variable = kehillah_din_recap_settled_$I$ } change_local_variable = { name = kdr_pres add = var:kehillah_din_recap_settled_$I$ } }
+	if = { limit = { has_variable = kehillah_din_recap_between_$I$ } change_local_variable = { name = kdr_pres add = var:kehillah_din_recap_between_$I$ } }
+	if = { limit = { has_variable = kehillah_din_recap_xp_$I$ } change_variable = { name = kehillah_din_recap_xp add = var:kehillah_din_recap_xp_$I$ } }
+	if = { limit = { var:kehillah_din_recap_iyyun_$I$ ?= 1 } change_variable = { name = kehillah_din_recap_xp add = kehillah_din_flow_iyyun_xp_1 } }
+	else_if = { limit = { var:kehillah_din_recap_iyyun_$I$ ?= 2 } change_variable = { name = kehillah_din_recap_xp add = kehillah_din_flow_iyyun_xp_2 } }
+	else_if = { limit = { var:kehillah_din_recap_iyyun_$I$ ?= 3 } change_variable = { name = kehillah_din_recap_xp add = kehillah_din_flow_iyyun_xp_3 } }
+	if = { limit = { has_variable = kehillah_din_recap_prestige_$I$ } change_variable = { name = kehillah_din_recap_prestige add = var:kehillah_din_recap_prestige_$I$ } }
+}

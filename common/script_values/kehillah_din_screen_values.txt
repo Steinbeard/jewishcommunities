@@ -1,0 +1,119 @@
+﻿# What the Bet Din's windows say in words (2026-12-30). Scope: the head of the court, unless said otherwise.
+# docs/implementation/2026-12-30-court-large-windows.md
+
+# The tier of the court's authority: 0 Ignored, 1 Heeded, 2 Respected, 3 Revered (kehillah_din_tier_<n>).
+kehillah_court_tier_value = {
+	value = 0
+	if = { limit = { kehillah_court_authority_value >= kehillah_court_authority_heeded } add = 1 }
+	if = { limit = { kehillah_court_authority_value >= kehillah_court_authority_respected } add = 1 }
+	if = { limit = { kehillah_court_authority_value >= kehillah_court_authority_revered } add = 1 }
+}
+# How far it is to the next tier, in points, and in words (kehillah_din_next_<tier><n>): 1 close, 2 about halfway, 3 far,
+# 4 the charter allows no more; 0 above the last.
+kehillah_court_next_gap_value = {
+	value = 100
+	subtract = kehillah_court_authority_value	# above the last tier this is not asked for
+	if = { limit = { kehillah_court_tier_value = 0 } add = kehillah_court_authority_heeded subtract = 100 }
+	if = { limit = { kehillah_court_tier_value = 1 } add = kehillah_court_authority_respected subtract = 100 }
+	if = { limit = { kehillah_court_tier_value = 2 } add = kehillah_court_authority_revered subtract = 100 }
+}
+kehillah_court_next_word_value = {
+	value = kehillah_court_tier_value
+	multiply = 10
+	if = {
+		limit = { kehillah_court_tier_value = 3 }
+		add = 0
+	}
+	else_if = {	# the charter stops short of the next tier
+		limit = { OR = { AND = { kehillah_court_tier_value = 0 kehillah_court_authority_cap_value < kehillah_court_authority_heeded } AND = { kehillah_court_tier_value = 1 kehillah_court_authority_cap_value < kehillah_court_authority_respected } AND = { kehillah_court_tier_value = 2 kehillah_court_authority_cap_value < kehillah_court_authority_revered } } }
+		add = 4
+	}
+	else_if = { limit = { kehillah_court_next_gap_value <= 7 } add = 1 }
+	else_if = { limit = { kehillah_court_next_gap_value <= 16 } add = 2 }
+	else = { add = 3 }
+}
+# The same as the sitting leaves it: the closing screen opens before a landmark or a failed docket is counted
+# (kehillah_bet_din_close_authority_value).
+kehillah_bet_din_close_next_gap_value = {
+	value = 100
+	subtract = kehillah_bet_din_close_authority_value	# above the last tier this is not asked for
+	if = { limit = { kehillah_bet_din_close_tier_value = 0 } add = kehillah_court_authority_heeded subtract = 100 }
+	if = { limit = { kehillah_bet_din_close_tier_value = 1 } add = kehillah_court_authority_respected subtract = 100 }
+	if = { limit = { kehillah_bet_din_close_tier_value = 2 } add = kehillah_court_authority_revered subtract = 100 }
+}
+kehillah_bet_din_close_next_word_value = {
+	value = kehillah_bet_din_close_tier_value
+	multiply = 10
+	if = {
+		limit = { kehillah_bet_din_close_tier_value = 3 }
+		add = 0
+	}
+	else_if = {	# the charter stops short of the next tier
+		limit = { OR = { AND = { kehillah_bet_din_close_tier_value = 0 kehillah_court_authority_cap_value < kehillah_court_authority_heeded } AND = { kehillah_bet_din_close_tier_value = 1 kehillah_court_authority_cap_value < kehillah_court_authority_respected } AND = { kehillah_bet_din_close_tier_value = 2 kehillah_court_authority_cap_value < kehillah_court_authority_revered } } }
+		add = 4
+	}
+	else_if = { limit = { kehillah_bet_din_close_next_gap_value <= 7 } add = 1 }
+	else_if = { limit = { kehillah_bet_din_close_next_gap_value <= 16 } add = 2 }
+	else = { add = 3 }
+}
+kehillah_bet_din_close_settles_excellent_value = { value = kehillah_court_relief_excellent multiply = kehillah_bet_din_close_relief_percent_value divide = 100 round = yes }
+kehillah_bet_din_close_settles_great_value = { value = kehillah_court_relief_great multiply = kehillah_bet_din_close_relief_percent_value divide = 100 round = yes }
+kehillah_bet_din_close_settles_good_value = { value = kehillah_court_relief_good multiply = kehillah_bet_din_close_relief_percent_value divide = 100 round = yes }
+kehillah_bet_din_close_settles_narrow_value = { value = kehillah_court_relief_narrow multiply = kehillah_bet_din_close_relief_percent_value divide = 100 round = yes }
+kehillah_bet_din_close_settles_poor_value = { value = kehillah_court_relief_poor multiply = kehillah_bet_din_close_relief_percent_value divide = 100 round = yes }
+# The waiting cases in a word (kehillah_din_band_<n>): 0 light, 1 mounting, 2 heavy, 3 severe, as on the domain view.
+kehillah_court_pressure_band_value = {
+	value = 0
+	if = { limit = { kehillah_court_pressure_value >= kehillah_court_pressure_mounting } add = 1 }
+	if = { limit = { kehillah_court_pressure_value >= kehillah_court_pressure_heavy } add = 1 }
+	if = { limit = { kehillah_court_pressure_value >= kehillah_court_pressure_overwhelming } add = 1 }
+}
+# As the sitting leaves them: a landmark docket settles more, once the closing screen is answered.
+kehillah_bet_din_close_pressure_value = {
+	value = kehillah_court_pressure_value
+	if = {
+		limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } }
+		subtract = kehillah_court_relief_landmark
+	}
+	min = 0
+}
+# The docket's grade (kehillah_din_grade_<n>): 0 no ruling yet, 1 failing or failed, 2 adequate, 3 strong, 4 landmark.
+# Scope: anyone at the sitting.
+kehillah_din_docket_grade_value = {
+	value = 0
+	if = {
+		limit = { exists = involved_activity.var:kehillah_bet_din_cases_heard_count involved_activity.var:kehillah_bet_din_cases_heard_count >= 1 }
+		add = 1
+		if = { limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_adequate } } add = 1 }
+		if = { limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_strong } } add = 1 }
+		if = { limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } } add = 1 }
+	}
+}
+# How full the docket's bar is in the activity window, 0 to 8: a docket's score runs from -3 to 9, and 5 is a landmark
+# already. With 5 as the bar's end a better docket drew it empty. Scope: the activity.
+kehillah_bet_din_docket_fill_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_bet_din_session_score }
+		add = var:kehillah_bet_din_session_score
+		add = 3
+	}
+	min = 0
+	max = 8
+}
+# The experience this ruling gives each ordained judge. Scope: the head, in a sitting.
+kehillah_din_recap_xp_value = {
+	value = 0
+	if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 2 } add = kehillah_bet_din_case_rabbi_xp_narrow }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 3 } add = kehillah_bet_din_case_rabbi_xp_good }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 4 } add = kehillah_bet_din_case_rabbi_xp_great }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 5 } add = kehillah_bet_din_case_rabbi_xp_excellent }
+}
+# What that ruling settles at a Respected court, to set beside what it settled at this one.
+kehillah_din_recap_plain_value = {
+	value = kehillah_court_relief_poor
+	if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 2 } value = kehillah_court_relief_narrow }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 3 } value = kehillah_court_relief_good }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 4 } value = kehillah_court_relief_great }
+	else_if = { limit = { involved_activity.var:kehillah_din_ruling_step ?= 5 } value = kehillah_court_relief_excellent }
+}

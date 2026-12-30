@@ -24,6 +24,8 @@
 #   screen         1 Judgment, 2 Bench, 3 Verdict: what the window shows (gui/event_windows/kehillah_din_flow_event.gui)
 #   broad          whether that book is one of the catalogue's Broad ones; depth_worth, what a depth in it is worth in a case
 #   other          the answer the colleague who argues with him would give
+#   case_kept, band_kept, style_kept   on each of the three judges: his case as the panel shows it. The rows of the picker
+#                  are kept too, for each book on the shelf: row_depths_<book>, row_bears_<book>, row_class_<book> (generated)
 #   act            at the bench: 0 nobody disagreed, 1 pressed, 2 arrangement, 3 stood firm, 4 yielded
 #   status         2 the colleague came over, 1 he did not, 0 he was put off
 #   step_*         how strong the ruling would be, 1 weak to 5 excellent
@@ -133,7 +135,15 @@ kehillah_din_flow_clear_effect = {
 	remove_variable = kehillah_din_flow_step
 	remove_variable = kehillah_din_flow_friend
 	remove_variable = kehillah_din_flow_relief
-	remove_variable = kehillah_din_flow_relief_percent
+	remove_variable = kehillah_din_flow_between_settles
+	remove_variable = kehillah_din_flow_between_gain
+	remove_variable = kehillah_din_flow_pesak_gain
+	remove_variable = kehillah_din_flow_win_word
+	remove_variable = kehillah_din_flow_arrange_diplomacy_word
+	remove_variable = kehillah_din_flow_arrange_stewardship_word
+	remove_variable = kehillah_din_flow_case_kept
+	remove_variable = kehillah_din_flow_band_kept
+	remove_variable = kehillah_din_flow_style_kept
 	remove_variable = kehillah_din_flow_mark_pesak
 	remove_variable = kehillah_din_flow_mark_iyyun
 	remove_variable = kehillah_din_flow_mark_aggadah
@@ -170,6 +180,7 @@ kehillah_din_flow_clear_effect = {
 	clear_variable_list = kehillah_din_flow_side_2
 	clear_variable_list = kehillah_din_flow_side_3
 	clear_variable_list = kehillah_din_flow_side_none
+	kehillah_din_flow_forget_rows_effect = yes
 	involved_activity ?= {
 		var:kehillah_bet_din_judge2 ?= { kehillah_din_flow_colleague_clear_effect = yes }
 		var:kehillah_bet_din_judge3 ?= { kehillah_din_flow_colleague_clear_effect = yes }
@@ -390,6 +401,14 @@ kehillah_din_flow_weigh_case_effect = {
 	kehillah_din_flow_measure_reading_effect = { READING = pesak }
 	kehillah_din_flow_measure_reading_effect = { READING = iyyun }
 	kehillah_din_flow_measure_reading_effect = { READING = aggadah }
+	kehillah_din_flow_keep_case_effect = yes
+}
+# Scope: any of the three judges. His case as the panel shows it, kept: a shown widget works out what it reads in every
+# frame, so the panel reads these and not the script values. Made again whenever the book or the bench changes.
+kehillah_din_flow_keep_case_effect = {
+	set_variable = { name = kehillah_din_flow_case_kept value = kehillah_din_flow_case_value }
+	set_variable = { name = kehillah_din_flow_band_kept value = kehillah_din_flow_case_band_value }
+	set_variable = { name = kehillah_din_flow_style_kept value = kehillah_din_flow_case_style_value }
 }
 # Scope: a colleague, whose leaning is known; the saved scopes of that answer's topic are set. He argues from the book
 # that does most for him, and by the same rules. For each book he has read on the topic (generated pass).
@@ -476,6 +495,9 @@ kehillah_din_flow_colleague_clear_effect = {
 	remove_variable = kehillah_din_flow_try_personal
 	remove_variable = kehillah_din_flow_try_kind
 	remove_variable = kehillah_din_flow_try_source
+	remove_variable = kehillah_din_flow_case_kept
+	remove_variable = kehillah_din_flow_band_kept
+	remove_variable = kehillah_din_flow_style_kept
 }
 # Scope: the head. Who stands with which answer now: before he has answered, he stands with none.
 kehillah_din_flow_sides_effect = {
@@ -512,6 +534,11 @@ kehillah_din_flow_sides_effect = {
 	kehillah_din_flow_lead_effect = { ANSWER = 1 }
 	kehillah_din_flow_lead_effect = { ANSWER = 2 }
 	kehillah_din_flow_lead_effect = { ANSWER = 3 }
+	kehillah_din_flow_keep_case_effect = yes
+	involved_activity ?= {
+		var:kehillah_bet_din_judge2 ?= { kehillah_din_flow_keep_case_effect = yes }
+		var:kehillah_bet_din_judge3 ?= { kehillah_din_flow_keep_case_effect = yes }
+	}
 }
 kehillah_din_flow_colleague_stands_effect = {
 	set_variable = { name = kehillah_din_flow_stands_$SEAT$ value = 0 }
@@ -606,6 +633,10 @@ kehillah_din_flow_measure_bench_effect = {
 	}
 	kehillah_din_flow_measure_arrange_effect = { SKILL = diplomacy }
 	kehillah_din_flow_measure_arrange_effect = { SKILL = stewardship }
+	# The same chances in a word, for the buttons.
+	kehillah_din_flow_chance_word_effect = { CHANCE = win }
+	kehillah_din_flow_chance_word_effect = { CHANCE = arrange_diplomacy }
+	kehillah_din_flow_chance_word_effect = { CHANCE = arrange_stewardship }
 	# How strong the ruling would be after each choice, as kehillah_din_flow_strength_effect will count it.
 	set_variable = { name = kehillah_din_flow_step_stand value = 1 }
 	set_variable = { name = kehillah_din_flow_step_won value = 3 }
@@ -625,6 +656,18 @@ kehillah_din_flow_measure_bench_effect = {
 	set_variable = { name = kehillah_din_flow_step_soured value = var:kehillah_din_flow_step_stand }
 	change_variable = { name = kehillah_din_flow_step_soured subtract = 1 }
 	clamp_variable = { name = kehillah_din_flow_step_soured min = 1 max = 5 }
+}
+kehillah_din_flow_chance_word_effect = {
+	set_variable = {
+		name = kehillah_din_flow_$CHANCE$_word
+		value = {
+			value = 1
+			if = { limit = { var:kehillah_din_flow_$CHANCE$ >= kehillah_din_flow_chance_doubtful } add = 1 }
+			if = { limit = { var:kehillah_din_flow_$CHANCE$ >= kehillah_din_flow_chance_even } add = 1 }
+			if = { limit = { var:kehillah_din_flow_$CHANCE$ >= kehillah_din_flow_chance_good } add = 1 }
+			if = { limit = { var:kehillah_din_flow_$CHANCE$ >= kehillah_din_flow_chance_very_good } add = 1 }
+		}
+	}
 }
 kehillah_din_flow_measure_reading_effect = {
 	set_variable = {
@@ -721,7 +764,7 @@ kehillah_din_flow_vote_effect = {
 	kehillah_din_count_argument_panel_effect = { CASE = $CASE$ FACT = none }
 	kehillah_din_flow_strength_effect = yes
 	# The court's authority as it is now sets how much this ruling settles; the ruling may then move it.
-	set_variable = { name = kehillah_din_flow_relief_percent value = kehillah_court_relief_percent_value }
+	set_variable = { name = kehillah_din_flow_between_settles value = kehillah_din_flow_between_settles_value }
 	kehillah_din_ruling_close_effect = { CASE = $CASE$ }
 	kehillah_din_flow_score_effect = yes
 	set_variable = { name = kehillah_din_flow_relief value = 0 }
@@ -907,7 +950,7 @@ kehillah_din_flow_aftermath_effect = {
 			if = {
 				limit = { var:kehillah_din_flow_mine ?= 1 }
 				custom_tooltip = kehillah_din_flow_after_between_tt
-				hidden_effect = { kehillah_din_flow_relief_effect = { AMOUNT = kehillah_din_flow_between_relief } }
+				hidden_effect = { kehillah_din_flow_between_effect = yes }
 			}
 			kehillah_din_flow_book_stake_effect = { KIND = between }
 		}
@@ -929,11 +972,14 @@ kehillah_din_flow_pesak_effect = {
 		limit = { var:kehillah_din_flow_grade_pesak ?= $GRADE$ }
 		custom_tooltip = kehillah_din_flow_pesak_$GRADE$_tt
 		hidden_effect = {
+			# What it really gave: the charter may stop it.
+			set_variable = { name = kehillah_din_flow_pesak_gain value = { value = 0 subtract = kehillah_court_authority_value } }
 			involved_activity.var:kehillah_bet_din_convening_title ?= {
 				kehillah_court_init_effect = yes
 				change_variable = { name = kehillah_court_authority add = kehillah_din_flow_pesak_authority_$GRADE$ }
 			}
 			kehillah_court_clamp_effect = yes
+			change_variable = { name = kehillah_din_flow_pesak_gain add = kehillah_court_authority_value }
 		}
 	}
 }
@@ -996,9 +1042,14 @@ kehillah_din_flow_book_stake_effect = {
 		hidden_effect = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = var:kehillah_din_flow_book AMOUNT = kehillah_din_flow_$KIND$_loss_reception } }
 	}
 }
-# More of what waits for the court is settled, beside what the ruling's strength settles, and like it by the court's authority.
-kehillah_din_flow_relief_effect = {
-	save_temporary_scope_value_as = { name = kbd_flow_relief value = { value = $AMOUNT$ multiply = var:kehillah_din_flow_relief_percent divide = 100 } }
+# A book in between: more of the waiting cases are settled, beside what the ruling's strength settles, and like it by the
+# court's authority as it was before the ruling. Never more than are waiting.
+kehillah_din_flow_between_effect = {
+	set_variable = {
+		name = kehillah_din_flow_between_gain
+		value = { value = kehillah_court_pressure_value max = var:kehillah_din_flow_between_settles }
+	}
+	save_temporary_scope_value_as = { name = kbd_flow_relief value = var:kehillah_din_flow_between_gain }
 	involved_activity.var:kehillah_bet_din_convening_title ?= {
 		kehillah_court_init_effect = yes
 		change_variable = { name = kehillah_court_pressure subtract = scope:kbd_flow_relief }

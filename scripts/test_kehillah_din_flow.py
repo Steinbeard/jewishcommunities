@@ -19,7 +19,8 @@ SCRIPT = [flow.EVENTS, flow.EFFECTS, flow.GUIS, flow.VALUES, SHARED, TRIGGERS, V
 PICKER = "gui/kehillah_din_flow_picker.gui"
 WINDOW = f"gui/event_windows/{flow.WINDOW}.gui"
 PANEL = "gui/kehillah_din_flow_bench_panel.gui"
-GUI = [PICKER, WINDOW, PANEL]
+FRAME = "gui/kehillah_din_event_frame.gui"
+GUI = [PICKER, WINDOW, PANEL, FRAME]
 COURT = "common/script_values/kehillah_court_values.txt"
 COMMENT = re.compile(r"#.*")
 
@@ -133,7 +134,7 @@ class Generated(unittest.TestCase):
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+)_\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
 
     def test_every_heading_can_be_printed(self):
         written = headings.text()
@@ -195,7 +196,7 @@ class Script(unittest.TestCase):
         """Every kehillah_din_flow_ variable set on the head, with the parameters of the shared effects filled in."""
         text = code(SHARED) + code(flow.EFFECTS) + code(flow.EVENTS)
         names = set(re.findall(r"set_variable = \{\s*name = kehillah_din_flow_([\w$]+)", text))
-        fill = {"$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$CELL$": ["1", "2", "3"], "$SKILL$": ["diplomacy", "stewardship"]}
+        fill = {"$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$CELL$": ["1", "2", "3"], "$SKILL$": ["diplomacy", "stewardship"], "$CHANCE$": ["win", "arrange_diplomacy", "arrange_stewardship"]}
         for p, values in fill.items():
             names = {n.replace(p, v) for n in names for v in (values if p in n else [""])}
         self.assertFalse([n for n in names if "$" in n])
@@ -211,6 +212,8 @@ class Script(unittest.TestCase):
 
     def test_every_variable_is_cleared_with_the_case(self):
         b = body(code(SHARED), "kehillah_din_flow_clear_effect")
+        self.assertIn("kehillah_din_flow_forget_rows_effect = yes", b)
+        b += body(code(flow.EFFECTS), "kehillah_din_flow_forget_rows_effect")
         cleared = set(re.findall(r"remove_variable = kehillah_din_flow_(\w+)", b))
         self.assertEqual(self.variables() ^ cleared, set())
 
