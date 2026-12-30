@@ -141,7 +141,7 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 
 ## Placeholders and spoofs
 
-- Dayyanut's bonuses: monthly prestige 0.2, 0.3 and 0.5, and same-faith opinion +5 at 65 and at 100. Nothing reads the track yet.
+- Nothing reads the Dayyanut track yet.
 - Dayyanut's icon is the base game's scales, resized. Its bonuses are a first real set, not balanced: same-faith opinion +5 and 5% less stress at 30; the same again with courtier and guest opinion +5 at 65; Diplomacy +1, Stewardship +1 and prestige +0.5 a month at 100.
 - The effects of the four names, and three rulings as the number needed.
 - While the flow is on, the charter's limit on authority is lifted for every court.
