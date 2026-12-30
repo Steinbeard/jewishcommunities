@@ -86,6 +86,11 @@ class Fathers(unittest.TestCase):
         self.assertEqual(fathers.field(entry("9002005"), "father"), "9000201")
         self.assertEqual(fathers.field(entry("kehillah_sefer_author_rabbenu_tam"), "mother"), "9002005")
         self.assertIn("give_nickname = nick_kehillah_rt_ri", entry("9001123"))
+        for uncle in ("rashbam", "rivam"):
+            body = entry(f"kehillah_{uncle}")
+            self.assertEqual((fathers.field(body, "father"), fathers.field(body, "mother")), ("9002009", "9002005"))
+            self.assertIn(f"give_nickname = nick_kehillah_rt_{uncle}", body)
+        self.assertLess(self.people["kehillah_rivam"][2], self.people["9002009"][2], "Rivam died before his father")
 
     def test_no_son_is_listed_twice(self):
         sons = [r[0] for r in fathers.ATTESTED + fathers.KNOWN + fathers.MADE_UP] + list(fathers.parents())

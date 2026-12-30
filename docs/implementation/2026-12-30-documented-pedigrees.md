@@ -63,8 +63,13 @@ Only fathers had been filled in, and his descent runs through women.
 - **Rabbenu Tam** is now Yocheved's son; he had only his father. Meir and Yocheved are married, in 1078 (estimated).
 - **He is called the Ri** from the start, by the nickname the [names of initials](2026-12-28-names-of-initials.md) already
   have. He keeps it when a book of his is Celebrated, and new books of his may be called by it.
-- **Left out:** Rashbam and Rivam, the other brothers, are not in the history files.
+- **Rashbam and Rivam**, Rabbenu Tam's elder brothers, are added (`kehillah_rashbam`, 1085-1158; `kehillah_rivam`, 1092-1130), under
+  those names. Both are dead by 1178, so they are seen in the family tree only. Dates are approximate: some give Rashbam's
+  death as about 1174. Their traits are invented.
+- **Meir** now dies in 1135, not 1120, since Rivam died before him.
+- **Left out:** Solomon the grammarian, a fourth brother.
 
 Sources: [Isaac ben Samuel](https://en.wikipedia.org/wiki/Isaac_ben_Samuel),
 [Rashi's daughters](https://en.wikipedia.org/wiki/Rashi%27s_daughters),
-[Sefaria on the Ri](https://www.sefaria.org.il/topics/isaac-ben-samuel-of-dampierre).
+[Sefaria on the Ri](https://www.sefaria.org.il/topics/isaac-ben-samuel-of-dampierre),
+[Rashbam](https://en.wikipedia.org/wiki/Rashbam), [Rivam](https://en.wikipedia.org/wiki/Rivam).
