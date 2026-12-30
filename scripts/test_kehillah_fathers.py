@@ -16,8 +16,8 @@ def people():
         text = re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig"))
         for key in re.findall(r"(?m)^([\w.]+)\s*=\s*\{", text):
             a, b = fathers.entry(text, key); body = text[a:b]
-            born = re.search(r"(\d+)\.\d+\.\d+\s*=\s*\{[^{}]*\bbirth\b", body)
-            died = re.search(r"(\d+)\.\d+\.\d+\s*=\s*\{(?:[^{}]|\{[^{}]*\})*\bdeath\b", body)
+            born = re.search(r"(-?\d+)\.\d+\.\d+\s*=\s*\{[^{}]*\bbirth\b", body)
+            died = re.search(r"(-?\d+)\.\d+\.\d+\s*=\s*\{(?:[^{}]|\{[^{}]*\})*\bdeath\b", body)
             out[key] = (fathers.field(body, "name"), int(born[1]) if born else None, int(died[1]) if died else 9999,
                         fathers.field(body, "father"), fathers.field(body, "female") == "yes",
                         bool(JEWISH.search((fathers.field(body, "rite") or "") + (fathers.field(body, "religion") or "") + (fathers.field(body, "faith") or ""))))
@@ -46,16 +46,38 @@ class Fathers(unittest.TestCase):
                 self.assertEqual(father, dad)
                 self.assertTrue(18 <= born - his <= 60, born - his)
                 self.assertGreaterEqual(died, born, "died before his son was born")
-                if dad == fathers.own(son): self.assertLess(died, self.alive[son], "still alive at the start")
+                if dad == fathers.own(son) and son in self.alive: self.assertLess(died, self.alive[son], "still alive at the start")
                 self.assertNotEqual(self.people[son][0], self.people[dad][0], "a son named after a father")
 
+    def test_forebears_fit_too(self):
+        """The fathers of fathers, who are in the generated file only: ages, no loops, and a court for the living."""
+        for son, dad in fathers.parents().items():
+            _, born, _, father, _, _ = self.people[son]; _, his, died, _, _, _ = self.people[dad]
+            with self.subTest(son=son):
+                self.assertEqual(father, dad)
+                self.assertTrue(18 <= born - his <= 60, born - his)
+                self.assertGreaterEqual(died, born)
+                self.assertEqual(dad in self.alive, dad in fathers.COURTS, "alive at a start")
+        for key in self.people:
+            line = []
+            while key in self.people:
+                self.assertNotIn(key, line); line.append(key); key = self.people[key][3]
+
+    def test_the_families_reach_their_founders(self):
+        def founder(key):
+            while self.people.get(key, (None,) * 4)[3] in self.people: key = self.people[key][3]
+            return key
+        for key, first in {"kehillah_maimon_hadayyan": "kehillah_maimuni_ovadya_i", "9000925": "kehillah_hillelite_hillel",
+                           "9000860": "9000861", "9000749": "9000854", "9000741": "kehillah_father_of_9000726"}.items():
+            self.assertEqual(founder(key), first)
+
     def test_no_son_is_listed_twice(self):
-        sons = [r[0] for r in fathers.ATTESTED + fathers.KNOWN + fathers.MADE_UP]
+        sons = [r[0] for r in fathers.ATTESTED + fathers.KNOWN + fathers.MADE_UP] + list(fathers.parents())
         self.assertEqual(len(sons), len(set(sons)))
 
     def test_every_name_has_a_letter(self):
         known = {n for names in acronyms.LETTERS.values() for n in names}
-        used = {self.people[k][0] for pair in fathers.pairs().items() for k in pair} | {self.people[k][0] for k in self.alive}
+        used = {self.people[k][0] for k in self.alive} | {self.people[self.people[k][3]][0] for k in self.alive if self.people[k][3] in self.people}
         self.assertEqual(sorted(n for n in used - known if not n.startswith("kehillah_sefer_author_") and " " not in n), [])
 
 

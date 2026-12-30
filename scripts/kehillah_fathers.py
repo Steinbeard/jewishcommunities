@@ -4,6 +4,9 @@ A scholar's name of initials needs his father's name (the Rambam: Moshe ben Maim
 up for him in play. So every man of our history files who is alive at a start has a father here, unless he is a real
 person whose father nobody knows: he keeps none.
 
+2026-12-30 (Daniel): the documented forebears of men who are dead by then, or whose line went no further than a father,
+are in FOREBEARS (docs/implementation/2026-12-30-documented-pedigrees.md).
+
 Writes history/characters/kehillah_fathers.txt and the line "father = ..." of each son, in whichever file he is in.
 Several of those files are generated and lose the line when they are: run this again after them.
 
@@ -61,8 +64,100 @@ KNOWN = [
     ("9000741", "9000735", "Hilai ben Natronai, Gaon of Sura"),
     ("9001227", "kehillah_sefer_author_isaac_siponto", "R. Judah ben Isaac ben Melchizedek of Salerno, whom Benjamin of Tudela met"),
 ]
+KNOWN += [
+    ("9000405", "9000917", "Judah ha-Nasi ben Simeon ben Gamaliel"),
+    ("9000922", "9000921", "Hillel II, son and successor of Judah III"),
+    ("9000923", "9000922", "Gamaliel V, son and successor of Hillel II"),
+    ("9000856", "9000861", "Hananiah ben Judah, father of Sherira Gaon"),
+    ("9000735", "9000726", "Natronai ben Hilai ben Mari, Gaon of Sura"),
+    ("9000732", "9000727", "Mesharsheya Kahana ben Jacob Gaon"),
+    ("9000733", "9000730", "Kohen Tzedek ben Abimai Gaon"),
+    ("9000838", "9000833", "Kahana ben Haninai Gaon"),
+    ("9000847", "9000842", "Menahem ben Joseph ben Hiyya, Gaon of Pumbedita"),
+    ("kehillah_sefer_author_rabbenu_tam", "9002009", "Jacob ben Meir of Ramerupt, Rabbenu Tam"),
+]
+# Documented forebears: key, name, birth, death, the son (of our files, or an entry above him here), where from.
+# A row of three is short for a father who was 28 at the birth and died at 55 (key: own(son)).
+FOREBEARS = [
+    # The Rambam's own list, at the end of his commentary on the Mishnah. The first two and the last are his names; the dates are ESTIMATED.
+    ("kehillah_maimuni_yosef_ii", "Yosef", 1085, 1150, "kehillah_maimon_hadayyan", "Joseph the Wise, the Rambam's grandfather"),
+    ("kehillah_maimuni_yitzhak", "Yitzhak", 1060, 1120, "kehillah_maimuni_yosef_ii", "Isaac the judge"),
+    ("kehillah_maimuni_yosef_i", "Yosef", 1030, 1065, "kehillah_maimuni_yitzhak", "Joseph the judge"),
+    ("kehillah_maimuni_ovadya_ii", "Ovadya", 1000, 1060, "kehillah_maimuni_yosef_i", "Obadiah the judge"),
+    ("kehillah_maimuni_shlomo", "Shlomo", 970, 1035, "kehillah_maimuni_ovadya_ii", "Rabbi Solomon"),
+    ("kehillah_maimuni_ovadya_i", "Ovadya", 940, 1005, "kehillah_maimuni_shlomo", "Obadiah, the first of the line he names"),
+    # The Patriarchs, back to Hillel.
+    ("kehillah_hillelite_shimon_ii", "Shimon", 22, 70, "9000915", "Simeon ben Gamaliel, killed in the war with Rome"),
+    ("kehillah_hillelite_gamliel_i", "Gamliel", -5, 52, "kehillah_hillelite_shimon_ii", "Gamaliel the Elder"),
+    ("kehillah_hillelite_shimon_i", "Shimon", -32, 20, "kehillah_hillelite_gamliel_i", "Simeon ben Hillel"),
+    ("kehillah_hillelite_hillel", "Hillel", -60, 10, "kehillah_hillelite_shimon_i", "Hillel the Elder"),
+    # Families of the academies.
+    ("kehillah_hofni_ha_kohen", "Chofni", 920, 985, "9000747", "Hofni, brother of Nehemiah Gaon"),
+    ("kehillah_netanel_ha_levi_ha_shishi", "Netanel", 1067, 1125, "9000976", "Nethanel, the Sixth in the academy"),
+    ("kehillah_nachman_of_the_geonim", "Nachman", 675, 735, "9000721", "Nahman, father of Yehudai and Dodai, Geonim of Sura and Pumbedita"),
+    ("kehillah_mazhir_of_damascus", "Mazhir", 1067, 1120, "9001464", "Abraham ben Mazhir of the Damascus academy"),
+    ("9000722", "Papa", "Ahunai Kahana ben Papa, Gaon of Sura"),
+    ("9000723", "Huna", "Haninai Kahana ben Huna, Gaon of Sura"),
+    ("9000724", "Mesharsheya", "Mari ha-Levi ben Mesharsheya, Gaon of Sura"),
+    ("9000725", "Abba", "Bebai ha-Levi ben Abba, Gaon of Sura"),
+    ("9000726", "Mari", "Hilai ben Mari, Gaon of Sura"),
+    ("9000727", "Mordechai", "Jacob ha-Kohen ben Mordecai, Gaon of Sura"),
+    ("9000728", "Ashi", "Zadok ben Ashi, Gaon of Sura"),
+    ("9000729", "Chananya", "Hilai ben Hananiah, Gaon of Sura"),
+    ("9000731", "Ashi", "Kimoi ben Ashi, Gaon of Sura"),
+    ("9000734", "Boaz", "Sar Shalom ben Boaz, Gaon of Sura"),
+    ("9000819", "Yosef", "Huna Mari ben Joseph, Gaon of Pumbedita"),
+    ("9000821", "Abaye", "Rabya ben Abaye, Gaon of Pumbedita"),
+    ("9000822", "Nechemya", "Natronai ben Nehemiah, Gaon of Pumbedita"),
+    ("9000825", "Mari", "Samuel ben Mari, Gaon of Pumbedita"),
+    ("9000829", "Mesharsheya", "Hananiah ben Mesharsheya, Gaon of Pumbedita"),
+    ("9000830", "Aha", "Malka ben Aha, Gaon of Pumbedita"),
+    ("9000834", "Yitzhak", "Huna ha-Levi ben Isaac, Gaon of Pumbedita"),
+    ("9000835", "Yosef", "Manasseh ben Joseph, Gaon of Pumbedita"),
+    ("9000836", "Abba", "Isaiah ha-Levi ben Abba, Gaon of Pumbedita"),
+    ("9000839", "Avraham", "Abumai Kahana ben Abraham, Gaon of Pumbedita"),
+    ("9000840", "Abba", "Joseph ben Abba, Gaon of Pumbedita"),
+    ("9000841", "Sherira", "Abraham ben Sherira, Gaon of Pumbedita"),
+    ("9000842", "Chiya", "Joseph ben Hiyya, Gaon of Pumbedita"),
+    ("9000843", "Chananya", "Isaac ben Hananiah, Gaon of Pumbedita"),
+    ("9000844", "Abba", "Joseph ben Abba, Gaon of Pumbedita"),
+    ("9000845", "Abaye", "Paltoi ben Abaye, Gaon of Pumbedita"),
+    ("kehillah_father_of_9000848", "Chanina", "Mattithiah ben Ravrevay ben Hanina, Gaon of Pumbedita"),
+    ("kehillah_father_of_9000849", "Shmuel", "Abba ben Ammi ben Samuel, Gaon of Pumbedita"),
+    ("kehillah_paltoi_ben_yitzhak", "Paltoi", 914, 970, "9000746", "Zemah Tzedek ben Paltoi ben Isaac, Gaon of Sura"),
+    ("kehillah_yitzhak_of_paltoi", "Yitzhak", 886, 941, "kehillah_paltoi_ben_yitzhak", "Isaac, grandfather of Zemah Tzedek"),
+    ("kehillah_kafnai_of_pumbedita", "Kafnai", 868, 925, "9000855", "Zemah ben Kafnai, Gaon of Pumbedita"),
+    ("kehillah_yosef_al_fayyumi", "Yosef", 860, 915, "9000224", "Saadia ben Joseph of the Fayyum"),
+    # Scholars and leaders elsewhere.
+    ("9000409", "Yosef", "Akiva ben Joseph"),
+    ("9002020", "Chanoch", "Moses ben Hanoch of Cordoba"),
+    ("9002025", "Nissim", "Jacob ben Nissim ibn Shahin of Kairouan"),
+    ("9002028", "Elchanan", "Hushiel ben Elhanan of Kairouan"),
+    ("9000230", "Yosef", "Samuel ibn Naghrillah ha-Levi ben Joseph, the Nagid"),
+    ("9003006", "Labrat", "Dunash ben Labrat"),
+    ("9003007", "David", "Judah ben David Hayyuj"),
+    ("9003009", "Yitzhak", "Joseph ben Isaac ibn Abitur"),
+    ("9003001", "Yehuda", "Gershom ben Judah, Light of the Exile"),
+    ("9003004", "Yakar", "Jacob ben Yakar of Worms"),
+    ("kehillah_moshe_ben_avun", "Moshe", 950, 1015, "9002034", "Jacob ben Moses ben Abun, father of Moses ha-Darshan of Narbonne"),
+    ("kehillah_avun_of_narbonne", "Avun", 920, 985, "kehillah_moshe_ben_avun", "Abun, great-grandfather of Moses ha-Darshan"),
+    ("kehillah_meir_ibn_migash", "Meir", 1054, 1115, "9000941", "Joseph ben Meir ibn Migash of Lucena"),
+    ("kehillah_yosef_ibn_migash_i", "Yosef", 1015, 1065, "kehillah_meir_ibn_migash", "the elder Joseph ibn Migash, of Granada and Seville"),
+    ("kehillah_shmuel_halevi", "Shmuel", 1053, 1115, "9000410", "Judah ben Samuel ha-Levi"),
+    ("kehillah_sefer_author_donnolo", "Avraham", "Shabbethai ben Abraham Donnolo"),
+    ("kehillah_meir_ibn_ezra", "Meir", 1067, 1125, "kehillah_sefer_author_abraham_ibn_ezra", "Abraham ben Meir ibn Ezra"),
+    ("kehillah_sefer_author_joseph_kimhi", "Yitzhak", "Joseph ben Isaac Kimhi"),
+    ("kehillah_sefer_author_judah_hadassi", "Eliyahu", "Judah ben Elijah Hadassi"),
+    ("kehillah_shmuel_of_vitry", "Shmuel", 1022, 1064, "kehillah_sefer_author_simhah_vitry", "Simcha ben Samuel of Vitry"),
+    ("kehillah_sefer_author_benjamin_of_tudela", "Yonah", "Benjamin ben Jonah of Tudela"),
+]
+# Nahman has two sons in our files.
+KNOWN += [("9000828", "kehillah_nachman_of_the_geonim", "Dodai ben Nahman, brother of Yehudai Gaon")]
+# The few of them who are alive at a start are children then, at the court of a leader near by.
+COURTS = {"kehillah_maimuni_yitzhak": ("1066.9.15", "9000215"), "kehillah_meir_ibn_migash": ("1066.9.15", "9000216"),
+          "kehillah_shmuel_halevi": ("1066.9.15", "9002097"), "kehillah_yosef_al_fayyumi": ("867.1.1", "9001301")}
 # Fathers of fathers above: the son is an entry of this file.
-GRANDFATHERS = {"9001123": "kehillah_sefer_author_simhah_vitry"}
+GRANDFATHERS = {"9001123": "kehillah_sefer_author_simhah_vitry", "9000747": "9000854"}
 
 # The son is himself made up for the game, a representative leader of a real community, and so is his father.
 MADE_UP = [
@@ -249,13 +344,25 @@ UNKNOWN = {
     "samaritan_priesthood_eleazar_x": "Eleazar X", "samaritan_priesthood_simeon_i": "Simeon I", "samaritan_priesthood_4": "Aaron IV",
     # The name they go by has the father in it.
     "9000958": "Zemah ben Josiah", "9000966": "Aaron ben Moses", "kehillah_sefer_author_jeshua_ben_judah": "Jeshua ben Judah",
-    "kehillah_sefer_author_simhah_vitry": "Simcha ben Samuel of Vitry", "kehillah_sefer_author_abraham_ibn_daud": "Abraham ibn Daud",
+    # Children at a start, who are here only as the fathers of others.
+    "kehillah_yosef_al_fayyumi": "Joseph, father of Saadia Gaon", "kehillah_shmuel_halevi": "Samuel, father of Judah ha-Levi",
+    "kehillah_sefer_author_abraham_ibn_daud": "Abraham ibn Daud",
     "kehillah_sefer_author_samuel_ibn_tibbon": "Samuel ibn Tibbon", "kehillah_sefer_author_abraham_hayarhi": "Abraham ben Nathan ha-Yarhi",
 }
 
 
 def own(son): return f"kehillah_father_of_{son}"
-def pairs(): return {**{r[0]: own(r[0]) for r in ATTESTED + MADE_UP}, **{r[0]: r[1] for r in KNOWN}}
+def forebears(birth):
+    """FOREBEARS with every row in full; birth(key) is the year of birth of a man of our files."""
+    return [r if len(r) == 6 else (own(r[0]), r[1], birth(r[0]) - 28, birth(r[0]) + 27, r[0], r[2]) for r in FOREBEARS]
+def parents():
+    """son -> father for FOREBEARS."""
+    return {(r[4] if len(r) == 6 else r[0]): (r[0] if len(r) == 6 else own(r[0])) for r in FOREBEARS}
+def pairs():
+    """son -> father, for the sons in other files than ours."""
+    made = {own(r[0]) for r in ATTESTED + MADE_UP} | set(parents().values())
+    out = {**{r[0]: own(r[0]) for r in ATTESTED + MADE_UP}, **{r[0]: r[1] for r in KNOWN}, **parents()}
+    return {s: f for s, f in out.items() if s not in made}
 
 
 def entry(text, key):
@@ -290,24 +397,36 @@ def linked(text, key, father):
 def build():
     """path -> new text, for every file that is to change or be written."""
     files = {p: p.read_bytes().decode("utf-8-sig").replace("\r\n", "\n") for p in sorted(HISTORY.glob("*.txt")) if p != OUT}
-    dropped = lambda m: "" if m[1] not in pairs() else m[0]  # a son who has left the tables
+    dropped = lambda m: "" if pairs().get(m[1]) != own(m[1]) else m[0]  # a son who has left the tables, or has another father now
     olds = files; files = {p: re.sub(r"(?:\n[ \t]*| )father = kehillah_father_of_(\w+)", dropped, t) for p, t in files.items()}
+    texts = {}  # an entry of ours -> its text, for a father of his own
     where = {key: next((p for p, t in files.items() if entry(t, key)), None) for key in pairs()}
     assert all(where.values()), [k for k, p in where.items() if not p]
-    rows = ["# GENERATED by scripts/kehillah_fathers.py: edit the tables there, not here.", "# Fathers of men who are alive at a start. All of them have died before it."]
+    rows = ["# GENERATED by scripts/kehillah_fathers.py: edit the tables there, not here.", "# Fathers of men who are alive at a start, all dead before it, and documented forebears of others."]
     def father(row, note):
-        son, name, birth, death = row[:4]; text = files[where[son]]; a, b = entry(text, son); body = text[a:b]
+        son, name, birth, death = row[:4]; key = row[5] if len(row) > 5 else own(son)
+        if son in texts: body = texts[son]
+        else: text = files[where[son]]; a, b = entry(text, son); body = text[a:b]
         parts = [f'name = "{name}"'] + [f"dynasty = {field(body, 'dynasty')}"] * bool(field(body, "dynasty"))
         parts += [f'rite = "{field(body, "rite")}" culture = "{field(body, "culture")}" disallow_random_traits = yes']
         parts += [f"trait = {t}" for t in ("levite", "kohen", "ben_david") if re.search(rf"trait\s*=\s*{t}\b", body)]
-        if son in GRANDFATHERS: parts += [f"father = {GRANDFATHERS[son]}"]
+        his = GRANDFATHERS.get(son) or parents().get(key)
+        if his: parts += [f"father = {his}"]
+        if key in COURTS: parts += [f"{COURTS[key][0]} = {{ employer = {COURTS[key][1]} }}"]
         parts += [f'{birth}.1.1 = {{ birth = "{birth}.1.1" }} {death}.1.1 = {{ death = "{death}.1.1" }}']
-        rows.append(f"{own(son)} = {{ {' '.join(parts)} }} # {note}")
+        texts[key] = f"{key} = {{ {' '.join(parts)} }}"; rows.append(f"{texts[key]} # {note}")
     rows += ["", "# --- Attested by the son's name; dates ESTIMATED ---"]
     for row in ATTESTED: father(row, row[4])
     rows += ["", "# --- Made up, as their sons are: representative leaders of real communities ---"]
     for row in MADE_UP:
         text = files[where[row[0]]]; a, b = entry(text, row[0]); father(row, f"of {field(text[a:b], 'name')}, {where[row[0]].stem.replace('kehillah_', '')}")
+    rows += ["", "# --- Documented forebears; dates ESTIMATED ---"]
+    def birth(key):
+        if key in texts: text = texts[key]
+        else:
+            text = next(t for t in files.values() if entry(t, key)); a, b = entry(text, key); text = text[a:b]
+        return int(re.search(r"(-?\d+)\.\d+\.\d+\s*=\s*\{\s*birth\b", re.sub(r"#[^\n]*", "", text))[1])
+    for key, name, born, died, son, note in forebears(birth): father((son, name, born, died, None, key), note)
     new = dict(files)
     for son, dad in pairs().items(): new[where[son]] = linked(new[where[son]], son, dad)
     return {**{p: t for p, t in new.items() if t != olds[p]}, OUT: "\n".join(rows) + "\n"}

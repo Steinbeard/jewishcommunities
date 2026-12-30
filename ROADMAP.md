@@ -28,6 +28,8 @@
 
 **A term at your own community's yeshiva lasts the term, 2026-12-30, Daniel's report. No new xTiger reports, not played.** It ended a day after it began, and a student already enrolled there could not begin another. Now it holds him as a yeshiva elsewhere does, and a next term is offered. [The note](docs/implementation/2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).
 
+**Documented pedigrees, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** The Rambam's line goes back six generations beyond his father and the Patriarchs' to Hillel. Most Geonim and about twenty scholars have the fathers whom sources name; none is invented. [Note, with what was left out and five things to look at](docs/implementation/2026-12-30-documented-pedigrees.md).
+
 **The 1178 Exilarch has his full pedigree, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a new game.** Shmuel of Mosul descends father by father from the Exilarch Josiah, and so from King David. Four men between are invented. Zakkai of Mosul is now his uncle and his rival David his cousin. [Note, with sources](docs/implementation/2026-12-30-samuel-of-mosul-pedigree.md).
 
 **Claim the Leadership: one window and a reminder, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** Asking for a seat and disputing it are one interaction, open to every adventurer with a claim. A refusal leads to an event where he can still dispute the seat. Alerts remind the player of the communities he can claim. [Note, with seven things to look at](docs/implementation/2026-12-30-claim-the-leadership.md).

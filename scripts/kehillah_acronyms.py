@@ -29,7 +29,7 @@ LETTERS = {
     "l": "Labrat Leib Leon Levi",
     "m": """Machir Mahli Mebasser Maimon Malachi Mali Matityahu Matzliach Meir Menachem Menashe Meshulam Meshullam Micha Michael Mihran Mishael Mnason
             Mordechai Moshe Mubchar Mukhtar Musa Manasseh Mattan Mattityahu Menahem Menashsheh Mevorakh Moses Madmun Mahdhdhib""",
-    "n": """Nachshon Nadiv Naftali Natan Natronai Nechemya Nechunya Netaniel Netira Nissim Noach Nahray Nechemyah Nehorai Nisi""",
+    "n": """Nachshon Nadiv Naftali Natan Natronai Nechemya Nechunya Netanel Netaniel Netira Nissim Noach Nahray Nechemyah Nehorai Nisi""",
     "r": "Rav Rava Ravrevai Refael Reuven Ruzbih Reuel Ravi",
     "s": "Saadia Sahl Salman Sar_Shalom Simcha Susskind Saadiah Salih Seraiah",
     "sh": """Shabbetai Sheshna Shallum Shammai Shaul Shealtiel Shefatya Shelachya Shem Shem_Tov Shemarya Shemaya Sherira Sheshet Shet Shilo Shimon
@@ -44,9 +44,9 @@ LETTERS = {
 }
 # Men of the history files who go by a text of their own.
 NAMED = {
-    "a": "davidic_name_mar_ukba gaon_name_aaron_ben_moses gaon_name_abiathar gaon_name_azariah_ha_levi", "f": "petahiah_name",
-    "h": "davidic_name_hisdai", "m": "gaon_name_malka", "s": "gaon_name_sar_shalom_ha_levi", "sh": "author_kayyara gaon_name_solomon",
-    "tz": "davidic_name_tzemah gaon_name_zemah_ben_josiah", "y": "davidic_name_jehoshaphat sefer_author_isaac_siponto",
+    "a": "davidic_name_mar_ukba gaon_name_aaron_ben_moses gaon_name_abiathar gaon_name_azariah_ha_levi record_asher_ben_nehemiah", "f": "petahiah_name",
+    "h": "davidic_name_hisdai davidic_name_hodaya", "m": "gaon_name_malka gaon_name_moses_ha_levi_ben_nethanel", "s": "gaon_name_sar_shalom_ha_levi", "sh": "author_kayyara gaon_name_solomon",
+    "tz": "davidic_name_tzemah gaon_name_zemah_ben_josiah", "y": "davidic_name_jehoshaphat davidic_name_josiah sefer_author_isaac_siponto",
 }
 LETTERS = {letter: names.split() + [f"kehillah_{n}" for n in NAMED.get(letter, "").split()] for letter, names in LETTERS.items()}
 # His own letter with the R of Rabbi before it, and the letter that ends it. An R of his own makes no word.
