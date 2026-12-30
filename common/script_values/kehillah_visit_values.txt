@@ -62,14 +62,41 @@ kehillah_visit_supplies_dear_value = {
 	min = 1
 }
 # Goods bought in one community and sold in another.
-kehillah_visit_goods_cost_value = 40
+# A camp carries a few bales for 40 gold. A trading company buys a whole lot, for half a
+# year's income (2026-12-30), and what it paid is kept in kehillah_visit_goods_paid, because
+# its income changes on the way.
+kehillah_visit_goods_cost_value = {
+	value = 40
+	if = {
+		limit = { kehillah_visit_merchant_trigger = yes }
+		value = medium_gold_value
+		min = 100
+	}
+}
+kehillah_visit_goods_paid_value = {
+	value = 40
+	if = {
+		limit = { has_variable = kehillah_visit_goods_paid }
+		value = var:kehillah_visit_goods_paid
+	}
+}
+# What there is to win or lose: for a camp 15 on 40, for a company the same share.
+kehillah_visit_goods_margin_value = {
+	value = minor_gold_laamps_value
+	if = {
+		limit = { has_variable = kehillah_visit_goods_paid }
+		value = var:kehillah_visit_goods_paid
+		multiply = 0.375
+		round = yes
+	}
+}
 kehillah_visit_goods_good_price_value = {
-	value = kehillah_visit_goods_cost_value
-	add = minor_gold_laamps_value
+	value = kehillah_visit_goods_paid_value
+	add = kehillah_visit_goods_margin_value
 }
 kehillah_visit_goods_poor_price_value = {
-	value = kehillah_visit_goods_cost_value
-	subtract = minor_gold_laamps_value
+	value = kehillah_visit_goods_paid_value
+	subtract = kehillah_visit_goods_margin_value
 	min = 1
 }
 kehillah_visit_cloth_thanks_value = { value = minor_gold_laamps_value }

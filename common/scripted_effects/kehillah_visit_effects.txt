@@ -119,7 +119,12 @@ kehillah_visit_return_to_settlement_effect = {
 		save_scope_value_as = { name = kehillah_visit_quarter_seen value = yes }
 	}
 	custom_tooltip = ep3_laamp_decision_event.return.tt
-	trigger_event = ep3_laamp_decision_event.1000
+	# A merchant came from the merchants' own town visit.
+	if = {
+		limit = { kehillah_visit_merchant_trigger = yes }
+		trigger_event = gdp_visit_holding_decision_event.1000
+	}
+	else = { trigger_event = ep3_laamp_decision_event.1000 }
 }
 
 # =====================================================================
@@ -130,7 +135,11 @@ kehillah_visit_return_to_settlement_effect = {
 # Every page of the visit begins with this.
 kehillah_visit_arrive_effect = {
 	# As vanilla does, so that closing the window can't lock the decision.
-	temporarily_lock_visit_settlement_effect = yes
+	if = {
+		limit = { kehillah_visit_merchant_trigger = yes }
+		temporarily_lock_visit_holding_effect = yes
+	}
+	else = { temporarily_lock_visit_settlement_effect = yes }
 	scope:kehillah_visit_title.holder = { save_scope_as = kehillah_visit_leader }
 	if = {
 		limit = { NOT = { exists = scope:visiting_location } }
@@ -390,6 +399,7 @@ kehillah_visit_take_errand_effect = {
 kehillah_visit_end_errand_effect = {
 	hidden_effect = {
 		remove_variable ?= kehillah_visit_$WHAT$_to
+		remove_variable ?= kehillah_visit_$WHAT$_paid
 		remove_character_modifier = kehillah_visit_$WHAT$_modifier
 	}
 }

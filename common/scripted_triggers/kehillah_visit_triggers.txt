@@ -18,8 +18,8 @@ kehillah_visit_title_here_trigger = {
 	}
 }
 
-# Scope: an adventurer. This is kept separate from the title trigger because
-# the vanilla settlement decision is evaluated from the character scope.
+# Scope: an adventurer, or a merchant since 2026-12-30. This is kept separate from the title
+# trigger because the vanilla settlement decisions are evaluated from the character scope.
 kehillah_adventurer_community_visit_available_trigger = {
 	is_jewish_character_trigger = yes
 	any_in_global_list = {
@@ -27,6 +27,9 @@ kehillah_adventurer_community_visit_available_trigger = {
 		kehillah_visit_title_here_trigger = { VISITOR = root }
 	}
 }
+# Scope: the visitor. A trading company has no camp: no provisions, no families, and its home
+# follows its seat (docs/implementation/2026-12-30-merchants-visit-the-quarter.md).
+kehillah_visit_merchant_trigger = { government_has_flag = government_is_merchant }
 # Scope: an adventurer on a visit. This community has fed him within the year.
 kehillah_visit_welcomed_here_trigger = {
 	is_target_in_variable_list = {
@@ -69,7 +72,11 @@ kehillah_visit_has_synagogue_trigger = {
 	scope:kehillah_visit_leader = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 } }
 }
 kehillah_visit_needs_provisions_trigger = {
-	domicile ?= { provisions < max_provisions }
+	trigger_if = {
+		limit = { kehillah_visit_merchant_trigger = no }
+		domicile ?= { provisions < max_provisions }
+	}
+	trigger_else = { always = no }
 }
 # Scope: somebody of the community; root is the visitor. Not his own brother, and
 # not a guard in helmet and mail.
@@ -99,12 +106,14 @@ kehillah_visit_own_business_trigger = {
 	}
 }
 kehillah_visit_can_weigh_seat_trigger = {
+	kehillah_visit_merchant_trigger = no
 	kehillah_cand_can_weigh_seat_trigger = {
 		CAND = root
 		SEAT = scope:kehillah_visit_title
 	}
 }
 kehillah_visit_can_make_home_trigger = {
+	kehillah_visit_merchant_trigger = no
 	kehillah_home_traveller_trigger = yes
 	NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_visit_title } }
 	scope:kehillah_visit_title = { kehillah_home_title_valid_for_trigger = { MEMBER = root } }

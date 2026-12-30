@@ -13,6 +13,9 @@
 #   .0009  In the leader's house: the seat, or a home here.
 #   .0010  In the market: letters or wool for another community.
 #
+# Jewish adventurers come here from Visit Local Settlement, and Jewish merchants (2026-12-30)
+# from Visit Holding (events/kehillah_merchant_visit_hub_override.txt).
+#
 # At most four choices in any of them, the refused ones and the way out counted
 # (docs/implementation/2026-12-27-visit-greetings-and-home-offer.md).
 #
@@ -225,7 +228,7 @@ kehillah_visit.0001 = {
 			desc = kehillah_visit_nothing
 		}
 	}
-	theme = landless_adventurer
+	theme = kehillah_visit
 	override_background = { reference = alley_day }
 	left_portrait = { character = root animation = personality_rational }
 	right_portrait = { character = scope:kehillah_visit_beside animation = personality_honorable }
@@ -384,7 +387,7 @@ kehillah_visit.0004 = {
 			desc = kehillah_visit.0004.elders
 		}
 	}
-	theme = landless_adventurer
+	theme = kehillah_visit
 	override_background = { reference = relaxing_room_location }
 	left_portrait = { character = root animation = happiness }
 	right_portrait = { character = scope:kehillah_visit_leader animation = personality_content }
@@ -504,7 +507,7 @@ kehillah_visit.0006 = {
 			desc = kehillah_visit.0006.desc
 		}
 	}
-	theme = landless_adventurer
+	theme = kehillah_visit
 	override_background = { reference = relaxing_room_location }
 	left_portrait = { character = root animation = personality_rational }
 	right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
@@ -545,13 +548,17 @@ kehillah_visit.0006 = {
 	option = {
 		name = kehillah_visit.0001.b
 		trigger = {
+			kehillah_visit_merchant_trigger = no
 			kehillah_visit_own_business_trigger = no
 			custom_description = {
 				text = kehillah_visit_family_spare_tt
 				scope:kehillah_visit_title = { NOT = { has_variable = kehillah_visit_recruit_cooldown } }
 			}
 		}
-		show_as_unavailable = { kehillah_visit_own_business_trigger = no }
+		show_as_unavailable = {
+			kehillah_visit_merchant_trigger = no
+			kehillah_visit_own_business_trigger = no
+		}
 		trigger_event = kehillah_visit.0002
 	}
 	option = {
@@ -1022,6 +1029,16 @@ kehillah_visit.0010 = {
 		trigger = { gold >= kehillah_visit_goods_cost_value }
 		show_as_unavailable = { always = yes }
 		custom_tooltip = kehillah_visit.0008.goods.tt
+		hidden_effect = {
+			if = {
+				limit = { kehillah_visit_merchant_trigger = yes }
+				set_variable = {
+					name = kehillah_visit_goods_paid
+					value = kehillah_visit_goods_cost_value
+					years = kehillah_visit_letters_years_value
+				}
+			}
+		}
 		remove_short_term_gold = kehillah_visit_goods_cost_value
 		kehillah_visit_take_errand_effect = { WHAT = goods }
 		kehillah_visit_stay_in_market_effect = yes

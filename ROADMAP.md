@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Jewish merchants visit the quarter, 2026-12-30, Daniel's request. No new xTiger reports on our files, not played; needs a restart.** A Jewish trading company can call at a community from Visit Holding: the greeting, the leader's table, the synagogue, letters, and wool in larger lots. No provisions and no households. [Note, with six things to look at](docs/implementation/2026-12-30-merchants-visit-the-quarter.md).
+
 **Visiting a community costs more, 2026-12-30, Daniel's request. Not played.** A household for the camp costs 75 gold in 1066, was 10; provisions in the quarter cost twice the town's price. [The prices](docs/implementation/2026-12-27-visit-greetings-and-home-offer.md#2-rewards).
 
 **The other stories explain their steps and end in a reward too, 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** Eldad's, Petahiah's and the Rambam's story windows now say what to do next, what follows, and which modifier finishing gives for life: *The Man from Dan*, *Traveler to Far Communities*, *The Great Eagle*. Rashi's window has the steps too, but keeps his rewards a surprise. [Numbers and what to look at](docs/implementation/2026-12-30-story-windows-and-rewards.md).

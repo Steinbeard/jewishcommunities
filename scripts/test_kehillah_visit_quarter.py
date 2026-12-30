@@ -58,6 +58,15 @@ class QuarterTest(unittest.TestCase):
         self.assertNotIn("kehillah", tavern)
         self.assertIn("trigger_event = ep3_laamp_decision_event.1030", tavern)
 
+    def test_merchants_have_their_own_way_in_and_out(self):
+        hub = read("events/kehillah_merchant_visit_hub_override.txt")
+        self.assertIn("trigger_event = kehillah_visit.0001", hub)
+        self.assertIn("id_override_priority", hub)
+        back = self.effects.split("kehillah_visit_return_to_settlement_effect = {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("trigger_event = gdp_visit_holding_decision_event.1000", back)
+        household = self.event("0006").split("name = kehillah_visit.0001.b\n", 1)[1].split("\n\t}", 1)[0]
+        self.assertEqual(household.count("kehillah_visit_merchant_trigger = no"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
