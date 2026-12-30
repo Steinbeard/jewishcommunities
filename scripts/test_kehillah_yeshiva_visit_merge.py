@@ -66,6 +66,7 @@ class OneVisit(unittest.TestCase):
         lesson = block(source('common/scripted_effects/kehillah_library_journey_effects.txt'), 'kehillah_visit_master_lesson_effect')
         self.assertIn('kehillah_reading_read.0003', lesson)
         leave = block(source('common/scripted_effects/kehillah_study_agent_effects.txt'), 'kehillah_visit_leave_effect')
+        self.assertIn('domicile_location = scope:kehillah_visit_leaver.location', leave)
         for var in ('kehillah_visit_master', 'kehillah_visit_master_reading', 'kehillah_visit_master_taught'):
             self.assertIn('remove_variable = ' + var + '\n', leave)
 
@@ -83,6 +84,23 @@ class OneVisit(unittest.TestCase):
         for key in ('kehillah_visit_term', 'kehillah_visit_term_desc', 'kehillah_visit_book', 'kehillah_visit_book_desc',
                     'kehillah_visit_term_eligible_tt'):
             self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)
+
+
+class TermAtHome(unittest.TestCase):
+    """2026-12-30 (Daniel): a term in his own community lasts, and can be begun again."""
+
+    def test_a_term_at_home_is_not_cut_short(self):
+        act = source('common/activities/activity_types/kehillah_learn_torah_journey.txt')
+        self.assertNotIn('domicile.domicile_location = scope:activity.activity_location', act)
+
+    def test_a_student_between_terms_may_begin_one(self):
+        may = block(source('common/scripted_triggers/kehillah_library_journey_triggers.txt'), 'kehillah_visit_term_possible_trigger')
+        self.assertIn('kehillah_yeshiva_on_term_visit_trigger = no', may)
+        self.assertNotIn('student_present', may)
+
+    def test_his_own_library_stays_open(self):
+        leave = block(source('common/scripted_effects/kehillah_yeshiva_effects.txt'), 'kehillah_yeshiva_leave_benches_effect')
+        self.assertIn('NOT = { primary_title ?= var:kehillah_yeshiva_enrolled }', leave)
 
 
 if __name__ == '__main__':

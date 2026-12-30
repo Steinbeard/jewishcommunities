@@ -39,7 +39,7 @@ yeshiva, 1 for a month there, and what the events give, as before.
 - **A course** counts from the study scheme itself (`kehillah_yeshiva_course_done_effect` in
   `on_phase_completed`), whether the book was new to him or read again. A forbidden book gives nothing.
 - **A month** counts in the visit's monthly pulse (`kehillah_yeshiva_term_month_effect`), which then
-  ordains him if he is ready. A student at his own community's yeshiva has no visit: he gets three
+  ordains him if he is ready. A student at his own community's yeshiva, between terms, gets three
   months at each season's tick, and is ordained there, or a month after the course that completed his
   points (`kehillah_yeshiva.0333`, hidden).
 - **Ordained in mid-term**, he still has the good term's chance of a better education.
@@ -61,6 +61,20 @@ and red though nothing had failed.
   (`kehillah_yeshiva_semicha_conclusion.gui`, in vanilla's slot for rewards). One who was ordained, or
   only read a book, sees just "Your visit is over."
 - Both use one bar, in `kehillah_yeshiva_semicha_widget_types.gui`.
+
+## A term in one's own community, 2026-12-30
+
+Daniel: "if I try to study for semicha in my own kehilla, the activity immediately ends". It did so on
+purpose ([2026-11-16](2026-11-16-yeshiva-study-planner.md): he is present at home anyway), which this
+replaces. It also took the benches' bonus from him, and no second term was offered to a student already
+at his yeshiva.
+
+- **The term holds him** at home as anywhere: the monthly point, the bar, the rosh in an empty Teacher
+  seat, the bonus on the benches, the question at the end of the term. It costs nothing.
+- **Between terms** Plan a Yeshiva Visit offers him another. Time at home still counts as before, three
+  months each season, without the bonus.
+- **When it ends**, his community's library stays open to his course, and whoever sits with him stays.
+- **The price:** as on any visit, he can host nothing else until the term ends.
 
 ## To play
 

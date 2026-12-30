@@ -50,7 +50,8 @@ Now:
 - Return to the Yeshiva opens the same planner, which offers only the student's own yeshiva.
   `kehillah_yeshiva_travel_to_effect` and `.0303` are retired.
 - A Kehillah leader whose own community has the yeshiva is already present at home. The activity
-  ends at once and he stays enrolled.
+  ends at once and he stays enrolled. *(Replaced 2026-12-30: the term holds him there too; see
+  [the note](2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).)*
 - If the stay runs out before ordination (not enough Learning), he goes home still enrolled, and
   Return to the Yeshiva appears.
 - While studying away, the player cannot host other activities. That is the cost of being away.

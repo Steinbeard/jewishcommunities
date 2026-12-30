@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**A term at your own community's yeshiva lasts the term, 2026-12-30, Daniel's report. No new xTiger reports, not played.** It ended a day after it began, and a student already enrolled there could not begin another. Now it holds him as a yeshiva elsewhere does, and a next term is offered. [The note](docs/implementation/2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).
+
 **The books in "What Shall I Study Next?", 2026-12-30, Daniel's request. No new xTiger reports, not played; needs a restart.** The book just studied and the one suggested stand above the choices, each with its card on hover and a click to the Ledger. The event is now in the study. [Note](docs/implementation/2026-12-29-study-events-show-their-scheme.md).
 
 **The leader of Sura in 1066 is Rav Netanel, not Gaon Sherira, 2026-12-30, Daniel's request. Not played.** He is invented, and his old name read as the real Sherira Gaon of Pumbedita. Sura's leaders in 1066 and 1178 are now styled Rav until the vacant seat is filled; Sura's historical Geonim, and any later Gaon, keep the style after death. The name needs a new game. Look at: Sura's leader in 1066 and 1178 (Rav), Amram in 867 (Gaon), and Sura's past leaders in the title history (Gaon).
