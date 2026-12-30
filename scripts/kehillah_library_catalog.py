@@ -4724,5 +4724,7 @@ if __name__ == "__main__":
     from kehillah_study_narrative import apply as apply_study_narrative
     generate_study_flow(ROOT)
     generate_study_guidance()
+    from kehillah_study_through import generate as generate_study_through
+    generate_study_through()
     apply_study_narrative(ROOT)
     print(f"{len(order)} works -> catalog, standing, study, triggers, GUI and loc")

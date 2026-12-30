@@ -1,0 +1,168 @@
+﻿# Working through a library: one unread book after another, with no window unless there is something
+# to decide (2026-12-30, Daniel). docs/implementation/2026-12-30-work-through-a-library.md
+# Reader scope throughout.
+#   kehillah_study_through            the library he is working through
+#   kehillah_study_through_aside      list: books he read there and did not understand
+#   kehillah_study_through_next, _id  the book that comes next
+#   kehillah_study_through_quiet      the course that just ended needs no window
+#   kehillah_study_through_told       the message about the last book has named the next one
+#   kehillah_study_through_done       why it stopped: 1 all read, 2 only books set aside are left
+
+kehillah_study_through_end_effect = {
+	remove_variable = kehillah_study_through
+	remove_variable = kehillah_study_through_next
+	remove_variable = kehillah_study_through_next_id
+	remove_variable = kehillah_study_through_quiet
+	remove_variable = kehillah_study_through_told
+	if = {
+		limit = { has_variable_list = kehillah_study_through_aside }
+		clear_variable_list = kehillah_study_through_aside
+	}
+}
+
+# When his course ends or a new one starts. On a visit the reading at home is only waiting.
+kehillah_study_through_drop_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_study_through
+			NOT = { has_variable = kehillah_visit_home_work_id }
+		}
+		kehillah_study_through_end_effect = yes
+	}
+}
+
+# var:kehillah_study_library is current. The book in hand, if he has not understood it, is set aside.
+kehillah_study_through_pick_effect = {
+	remove_variable = kehillah_study_through_next
+	remove_variable = kehillah_study_through_next_id
+	if = {
+		limit = {
+			kehillah_current_first_read_trigger = yes
+			NOT = { is_target_in_variable_list = { name = kehillah_study_through_aside target = var:kehillah_study_current_work } }
+		}
+		add_to_variable_list = { name = kehillah_study_through_aside target = var:kehillah_study_current_work }
+	}
+	if = {
+		limit = { var:kehillah_study_library ?= { NOT = { has_variable = kehillah_library_sealed } } }
+		var:kehillah_study_library = { save_temporary_scope_as = kehillah_through_library }
+		# Above 3: a book his rite bans or distrusts is never picked.
+		set_variable = { name = kehillah_study_through_best value = 3 }
+		kehillah_study_through_find_effect = yes
+		remove_variable = kehillah_study_through_best
+	}
+}
+
+# Nothing is left to pick: say which it is, and he chooses for himself again.
+kehillah_study_through_finish_effect = {
+	set_variable = { name = kehillah_study_through_done value = 1 }
+	if = {
+		limit = {
+			any_in_list = {
+				variable = kehillah_study_through_aside
+				save_temporary_scope_as = kehillah_through_set_aside
+				prev = { NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_through_set_aside } } }
+			}
+		}
+		set_variable = { name = kehillah_study_through_done value = 2 }
+	}
+	kehillah_study_through_end_effect = yes
+}
+
+# The scheme's on_phase_completed, once the course is resolved.
+kehillah_study_through_check_effect = {
+	remove_variable = kehillah_study_through_quiet
+	remove_variable = kehillah_study_through_told
+	remove_variable = kehillah_study_through_done
+	if = {
+		limit = {
+			kehillah_study_through_active_trigger = yes
+			has_variable = kehillah_study_current_work_id
+		}
+		kehillah_study_through_pick_effect = yes
+		if = {
+			limit = { NOT = { has_variable = kehillah_study_through_next } }
+			kehillah_study_through_finish_effect = yes
+		}
+		else_if = {
+			limit = { kehillah_study_through_quiet_trigger = yes }
+			set_variable = kehillah_study_through_quiet
+		}
+	}
+}
+
+# The message in place of the result window. It names the book finished and the one taken up.
+kehillah_study_through_report_effect = {
+	kehillah_save_work_flag_effect = { VAR = var:kehillah_study_finished_work NAME = kehillah_through_read }
+	kehillah_save_work_flag_effect = { VAR = var:kehillah_study_through_next NAME = kehillah_through_next }
+	if = {
+		limit = { var:kehillah_study_finished_result ?= 1 }
+		send_interface_message = {
+			type = msg_kehillah_study_finished
+			title = kehillah_study_through_read_t
+			desc = kehillah_study_through_read_d
+			left_icon = this
+			kehillah_study_torah_rewards_tt_effect = yes
+		}
+	}
+	else = {
+		send_interface_message = {
+			type = msg_kehillah_study_next
+			title = kehillah_study_through_failed_t
+			desc = kehillah_study_through_failed_d
+			left_icon = this
+			kehillah_study_torah_rewards_tt_effect = yes
+		}
+	}
+	set_variable = kehillah_study_through_told
+}
+
+# He opens the next book. A first reading asks for no way of reading, so there is no window.
+kehillah_study_through_open_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_study_through_told } }
+		kehillah_save_work_flag_effect = { VAR = var:kehillah_study_through_next NAME = kehillah_through_next }
+		var:kehillah_study_library = { save_scope_as = kehillah_study_torah_library }
+		send_interface_message = {
+			type = msg_kehillah_study_next
+			title = kehillah_study_through_next_t
+			desc = kehillah_study_through_next_d
+			left_icon = this
+		}
+	}
+	set_variable = { name = kehillah_study_current_work_id value = var:kehillah_study_through_next_id }
+	set_variable = { name = kehillah_study_current_work value = var:kehillah_study_through_next }
+	remove_variable = kehillah_study_through_next
+	remove_variable = kehillah_study_through_next_id
+	remove_variable = kehillah_study_through_told
+	remove_variable = kehillah_study_choose_later
+	remove_variable = kehillah_study_method
+	remove_variable = kehillah_study_method_work
+	kehillah_study_sync_current_work_effect = yes
+	# Whoever reads with him sits down again, as when a book is opened by hand.
+	random_scheme = {
+		type = kehillah_study_torah
+		save_scope_as = scheme
+	}
+	kehillah_chavruta_take_seat_effect = yes
+	kehillah_study_sync_agents_effect = yes
+	kehillah_study_keep_chance_effect = yes
+	kehillah_study_first_read_start_effect = yes
+}
+
+# A first reading starts a quarter of the way in. Also the Read option of kehillah_study_torah.0002.
+kehillah_study_first_read_start_effect = {
+	if = {
+		limit = { kehillah_current_first_read_trigger = yes }
+		every_scheme = {
+			type = kehillah_study_torah
+			reset_scheme_progress = yes
+			remove_variable = kehillah_study_credit
+			add_scheme_progress = {
+				value = scheme_phase_duration
+				multiply = kehillah_study_first_read_head_start
+				max = kehillah_study_room_days
+			}
+			kehillah_study_add_credit_effect = { DAYS = scheme_progress }
+		}
+	}
+}
