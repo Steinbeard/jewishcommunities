@@ -29,7 +29,7 @@ and too much acting ("AI smell"). This set follows what vanilla does.
 | Session of the Sanhedrin | Old stone benches in a half circle, swept and in use | The same, from the open floor | Menorah |
 | Kallah | An academy courtyard, mats and book stands, before the scholars come | The same courtyard | Book on a stand |
 | Assembly on the Mount of Olives | Willow branches on a rock, Jerusalem in the mist | A clearing facing the city | Willow |
-| Bet Din | Three chairs, a green cloth, two stools | vanilla's council chamber, as before | Scales |
+| Bet Din | Three chairs, a green cloth, two stools | vanilla's council chamber, as before | Three judges' chairs (scales until 2026-12-30: they clashed with vanilla's powersharing button; `scripts/kehillah_bet_din_icon.py`) |
 | Learn Torah | A loaded mule on a wet road | vanilla's, as before | Books and a staff |
 
 - **In exile** the Assembly is the Assembly of the Academy and is not on the Mount, so it uses the
