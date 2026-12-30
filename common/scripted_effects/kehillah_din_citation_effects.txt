@@ -111,7 +111,7 @@ kehillah_din_cite_sum_effect = {
 
 # =====================================================================
 # What an answer rests on (2026-12-29). Each of the forty cases' answers rests on one topic, and a judge
-# cites books on the topic of the answer he gave. docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md
+# cites a book on the topic of his answer. docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md
 # =====================================================================
 
 # Scope: a judge. The coverage triggers read this one topic; the activity's own topic_1 to topic_3 stay the
@@ -121,7 +121,6 @@ kehillah_din_set_answer_topic_effect = {
 	save_scope_value_as = { name = kehillah_din_t2 value = flag:none }
 	save_scope_value_as = { name = kehillah_din_t3 value = flag:none }
 	involved_activity ?= {
-		set_variable = { name = kehillah_din_topic_answer value = flag:$TOPIC$ }
 		kehillah_din_clear_orders_effect = yes
 	}
 }
@@ -170,33 +169,33 @@ kehillah_din_measure_after_conciliatory_effect = {
 	set_variable = { name = kehillah_din_show_conciliatory_com value = 0 }
 	set_variable = { name = kehillah_din_show_conciliatory_com_exc value = 0 }
 }
+# A book under a ban or an anathema in the host's rite costs the judge who cites it. Scope: the citing judge, in an option.
 kehillah_din_cite_cherem_effect = {
- if = {
-  limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 0 }
-  custom_tooltip = kehillah_din_cite_anathema_risk_tt
-  hidden_effect = {
-   scope:kehillah_din_cite_activity.var:kehillah_din_citing_judge ?= {
-    if = {
-     limit = { is_alive = yes is_jewish_character_trigger = yes NOT = { kehillah_cherem_in_full_trigger = yes } }
-     set_variable = { name = kehillah_cherem_cause_work value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
-     kehillah_cherem_add_effect = { AMOUNT = kehillah_cherem_cite_anathema_points }
-    }
-   }
-  }
- }
- else_if = {
-  limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 1 }
-  custom_tooltip = kehillah_din_cite_banned_risk_tt
-  hidden_effect = {
-   scope:kehillah_din_cite_activity.var:kehillah_din_citing_judge ?= {
-    if = {
-     limit = { is_alive = yes is_jewish_character_trigger = yes NOT = { kehillah_cherem_in_full_trigger = yes } }
-     set_variable = { name = kehillah_cherem_cause_work value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
-     kehillah_cherem_add_effect = { AMOUNT = kehillah_cherem_cite_banned_points }
-    }
-   }
-  }
- }
+	if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 0 }
+		custom_tooltip = kehillah_din_cite_anathema_risk_tt
+		hidden_effect = {
+			scope:kehillah_din_cite_activity.var:kehillah_din_citing_judge ?= {
+				kehillah_din_cherem_for_citing_effect = { WORK = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ POINTS = kehillah_cherem_cite_anathema_points }
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 1 }
+		custom_tooltip = kehillah_din_cite_banned_risk_tt
+		hidden_effect = {
+			scope:kehillah_din_cite_activity.var:kehillah_din_citing_judge ?= {
+				kehillah_din_cherem_for_citing_effect = { WORK = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ POINTS = kehillah_cherem_cite_banned_points }
+			}
+		}
+	}
+}
+kehillah_din_cherem_for_citing_effect = {
+	if = {
+		limit = { is_alive = yes is_jewish_character_trigger = yes NOT = { kehillah_cherem_in_full_trigger = yes } }
+		set_variable = { name = kehillah_cherem_cause_work value = $WORK$ }
+		kehillah_cherem_add_effect = { AMOUNT = $POINTS$ }
+	}
 }
 
 kehillah_din_set_topics_effect = {
@@ -207,7 +206,6 @@ kehillah_din_set_topics_effect = {
 		set_variable = { name = kehillah_din_topic_1 value = flag:$T1$ }
 		set_variable = { name = kehillah_din_topic_2 value = flag:$T2$ }
 		set_variable = { name = kehillah_din_topic_3 value = flag:$T3$ }
-		remove_variable = kehillah_din_topic_answer
 		kehillah_din_clear_orders_effect = yes
 	}
 }
@@ -454,7 +452,6 @@ kehillah_din_bench_clear_effect = {
 	kehillah_din_clear_orders_effect = yes
 	remove_variable = kehillah_din_topic_2
 	remove_variable = kehillah_din_topic_3
-	remove_variable = kehillah_din_topic_answer
 	remove_variable = kehillah_din_bench_av_knows
 	remove_variable = kehillah_din_bench_j2_knows
 	remove_variable = kehillah_din_bench_j3_knows

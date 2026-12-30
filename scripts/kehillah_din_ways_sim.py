@@ -2,13 +2,14 @@
 
 Run from anywhere: python scripts/kehillah_din_ways_sim.py [sittings]
 docs/implementation/2026-12-29-bet-din-ways-of-arguing.md has the results. The benches, the traits, the winner,
-the steps and the docket are those of kehillah_din_sway_sim.py; this plays the same sittings under three rules:
+the steps and the docket are those of kehillah_din_sway_sim.py; this plays the same sittings under four rules:
   no kinds  before the kinds of argument (a35c3adb): a judge cites his book for the ruling or for another reading,
             whichever he likes, with his depth in it
   Learning  the first build (master at 8d70fa8a): settled law and another reading are argued with Learning; depth
             counts only in the answer's own way, a book cited the other way adds the reading alone; an arrangement
             counts its skill several times and cites nothing; an AI judge leans to an answer whose way he has studied
   half      each answer has its own skill again, and study of the other kind counts by half
+  one screen  the same, and the judge cites with his answer: the best book for its kind, with no other choice
 Assumed here, beside BENCHES: each judge leans to the law or to analysis. In a volume he has read his depth in that
 reading is the one BENCHES gives, and in the other it is one or two less. A topic that no order of the Mishnah treats
 is known only from a code, for the ruling.
@@ -21,14 +22,16 @@ import kehillah_din_sway_sim as base
 from kehillah_din_sway_sim import (ADEQUATE, BENCHES, CEILING, DEPTH, DOCKETS, EXC, FLOOR, LANDMARK, READ, SITTINGS,
                                    STEPS, STRONG, SWAY, value)
 from kehillah_din_topics import TOPIC_ORDERS
-from kehillah_generate_ruling_cases import AI_NONE, AI_OTHER, AI_OWN, load_cases
+from kehillah_generate_ruling_cases import load_cases
 
 FACTOR = value("kehillah_din_arrangement_skill_factor")
 STUDY_WEIGHT = value("kehillah_din_ai_study_weight")
 OTHER_KIND = value("kehillah_din_other_kind_depth_factor")
 WAYS = ("law", "reading", "arrangement")
 OTHER = {"law": "reading", "reading": "law"}
-RULES = ("no kinds", "Learning", "half")
+RULES = ("no kinds", "Learning", "half", "one screen")
+# An AI judge's weights on the source screen of the second and third rules: the answer's own way, the other, no book.
+AI_OWN, AI_OTHER, AI_NONE = 50, 10, 25
 
 class Judge(base.Judge):
     def __init__(self, bench, prepared=0):
@@ -60,7 +63,7 @@ class Judge(base.Judge):
         src = self.cite(answer["topic"], cites) if cites else None
         depth = src[0] if src and (rules == "no kinds" or cites == way) else 0
         points, exc = DEPTH * depth, EXC * depth
-        if rules == "half" and cites == way:
+        if rules in ("half", "one screen") and cites == way:
             other = self.cite(answer["topic"], OTHER[way])
             half = int(OTHER_KIND * DEPTH * other[0] + 0.5) if other else 0
             if half > points:
@@ -70,7 +73,8 @@ class Judge(base.Judge):
         return total, min(exc, total), src and src[1]
 
     def best(self, answer, rules):
-        return max((self.odds(answer, rules, c) for c in ("law", "reading", None)), key=lambda o: o[0])
+        choices = (answer["way"],) if rules == "one screen" else ("law", "reading", None)
+        return max((self.odds(answer, rules, c) for c in choices), key=lambda o: o[0])
 
     def weigh(self, answers, votes, rules):
         weights = []
@@ -88,6 +92,8 @@ class Judge(base.Judge):
 
     def source(self, answer, rules):
         """An AI judge's choice on the source screen. With no kinds: 50 for the law, 25 for another reading, 25 for no book."""
+        if rules == "one screen":
+            return answer["way"]
         own = answer["way"] if rules != "no kinds" and answer["way"] != "arrangement" else "law"
         first, second, none = (50, 25, 25) if rules == "no kinds" else (AI_OWN, AI_OTHER, AI_NONE)
         open_ = [(c, w) for c, w in ((own, first), (OTHER[own], second)) if self.cite(answer["topic"], c)] + [(None, none)]

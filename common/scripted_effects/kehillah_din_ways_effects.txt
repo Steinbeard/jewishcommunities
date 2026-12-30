@@ -3,8 +3,7 @@
 # docs/implementation/2026-12-29-bet-din-ways-of-arguing.md
 #
 # Each answer of the forty cases is argued in one way (the `way` field in
-# scripts/kehillah_din_ruling_cases_data*.py), kept on the activity as
-# kehillah_din_argument_way from the answer until the next one:
+# scripts/kehillah_din_ruling_cases_data*.py):
 #   law          the law is settled. The answer's skill, and his study for
 #                the ruling (Pesak, or a code): the source slot `grounded`.
 #   reading      the text can be read another way. The answer's skill, and his
@@ -14,43 +13,11 @@
 # Study of the other kind counts by half (kehillah_din_half_study_effect).
 # Each case has one answer for each skill (2026-12-29, Daniel: too many of the
 # checks were Learning ones). The way decides only which study counts.
-# The 77 older cases have no way: kehillah_din_choose_argument_effect
-# clears it, and everything here that asks for one does nothing for them.
+# One screen a judge (2026-12-29, Daniel: "two citation steps"): the answer's
+# hover names the book, and choosing the answer cites it
+# (kehillah_din_cite_answer_effect). Only the 77 older cases have a source
+# screen (kehillah_din_argument_effects.txt); nothing here touches them.
 # =====================================================================
-
-# Scope: a judge, in his answer's option, after kehillah_din_choose_argument_effect.
-kehillah_din_argue_way_effect = {
-	involved_activity = { set_variable = { name = kehillah_din_argument_way value = flag:$WAY$ } }
-}
-
-# Scope: the citing judge, in a hidden block, once the three sources are measured. A book cited in the way his
-# answer is not argued adds only that he has read it: no depth, no commentary, no exceptional share.
-kehillah_din_other_way_effect = {
-	remove_variable = kehillah_din_show_grounded_off
-	remove_variable = kehillah_din_show_innovative_off
-	if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:law }
-		kehillah_din_other_way_slot_effect = { SLOT = innovative }
-	}
-	else_if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:reading }
-		kehillah_din_other_way_slot_effect = { SLOT = grounded }
-	}
-}
-kehillah_din_other_way_slot_effect = {
-	if = {
-		limit = { exists = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
-		set_variable = kehillah_din_show_$SLOT$_off
-		set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = 0 }
-		set_variable = { name = kehillah_din_show_$SLOT$_com value = 0 }
-		set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = 0 }
-		set_variable = { name = kehillah_din_show_$SLOT$_exc value = 0 }
-		scope:kehillah_din_cite_activity = {
-			set_variable = { name = kehillah_din_cite_$SLOT$_reliability value = kehillah_din_cite_reliability_book_read }
-			set_variable = { name = kehillah_din_cite_$SLOT$_exceptional value = 0 }
-		}
-	}
-}
 
 # Scope: the citing judge, before the source $SLOT$ is measured. A judge who knows the matter only from a code has no
 # book that reads the text another way: he argues from the code, and his study of it counts by half.
@@ -92,22 +59,6 @@ kehillah_din_half_study_effect = {
 			set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = kehillah_din_half_$SLOT$_points_value }
 		}
 		kehillah_din_cite_sum_effect = { SLOT = $SLOT$ }
-	}
-}
-# The same on the source screen, for the source his answer is argued from. Nothing in the older cases.
-kehillah_din_half_own_way_effect = {
-	remove_variable = kehillah_din_show_grounded_half
-	remove_variable = kehillah_din_show_innovative_half
-	remove_variable = kehillah_din_show_lacks
-	if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:law }
-		kehillah_din_half_study_effect = { SLOT = grounded }
-		kehillah_din_note_lacks_grounded_effect = { VAR = kehillah_din_show_lacks }
-	}
-	else_if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_argument_way ?= flag:reading }
-		kehillah_din_half_study_effect = { SLOT = innovative }
-		kehillah_din_note_lacks_innovative_effect = { VAR = kehillah_din_show_lacks }
 	}
 }
 
@@ -171,15 +122,17 @@ kehillah_din_study_open_effect = {
 		limit = { exists = involved_activity }
 		involved_activity = { save_scope_as = kehillah_din_cite_activity }
 		save_scope_as = kehillah_din_measuring_judge
+		involved_activity.var:kehillah_bet_din_convening_title.holder ?= { save_scope_as = kehillah_din_cite_host }
 	}
 }
 kehillah_din_study_close_effect = {
 	if = {
 		limit = { exists = scope:kehillah_din_cite_activity }
 		scope:kehillah_din_cite_activity = {
-			remove_variable = kehillah_din_topic_answer
 			remove_variable = kehillah_din_cite_grounded
 			remove_variable = kehillah_din_cite_innovative
+			remove_variable = kehillah_din_cite_grounded_host_standing
+			remove_variable = kehillah_din_cite_innovative_host_standing
 		}
 	}
 	remove_variable = kehillah_din_cite_grounded_standing
@@ -191,7 +144,7 @@ kehillah_din_study_close_effect = {
 #   kehillah_din_ans_<answer>_studied   he can cite a book in that way, with some depth in it. An AI judge leans to
 #                                       such an answer (kehillah_din_ai_study_weight). Study counted by half does not
 #                                       make him lean
-# and for a player everything the answer's hover shows (kehillah_din_study_lines_effect).
+# and what the answer's hover shows and his argument will have (kehillah_din_study_lines_effect).
 kehillah_din_study_answer_effect = {
 	if = {
 		limit = { exists = scope:kehillah_din_cite_activity }
@@ -208,10 +161,7 @@ kehillah_din_study_answer_effect = {
 			set_variable = { name = kehillah_din_ans_$ANSWER$_studied value = yes days = 60 }
 		}
 		kehillah_din_half_pick_$SLOT$_effect = yes
-		if = {
-			limit = { is_ai = no }
-			kehillah_din_study_lines_effect = { ANSWER = $ANSWER$ SLOT = $SLOT$ LETTER = $LETTER$ }
-		}
+		kehillah_din_study_lines_effect = { ANSWER = $ANSWER$ SLOT = $SLOT$ LETTER = $LETTER$ }
 	}
 }
 kehillah_din_study_clear_effect = {
@@ -222,6 +172,8 @@ kehillah_din_study_clear_effect = {
 	remove_variable = kehillah_din_ans_$ANSWER$_failed
 	remove_variable = kehillah_din_ans_$ANSWER$_over
 	remove_variable = kehillah_din_ans_$ANSWER$_work
+	remove_variable = kehillah_din_ans_$ANSWER$_banned
+	remove_variable = kehillah_din_ans_$ANSWER$_anathema
 	remove_variable = kehillah_din_ans_$ANSWER$_book
 	remove_variable = kehillah_din_ans_$ANSWER$_depth
 	remove_variable = kehillah_din_ans_$ANSWER$_depth_points
@@ -233,9 +185,9 @@ kehillah_din_study_clear_effect = {
 	remove_variable = kehillah_din_ans_$ANSWER$_com
 	remove_variable = kehillah_din_ans_$ANSWER$_com_work
 }
-# The chance he will have on the source screen if he cites the source this answer is argued from, and each thing that
-# feeds it. The same steps as kehillah_din_prepare_argument_citations_effect: his argument within its limits, then
-# the source, then the limits again.
+# The chance he will have if he gives this answer, the book he will cite for it (_work, unset if he has none), and each
+# thing that feeds the chance. His argument within its limits, then the book, then the limits again, as on the older
+# cases' source screen (kehillah_din_prepare_argument_citations_effect).
 kehillah_din_study_lines_effect = {
 	set_variable = { name = kehillah_din_ans_$ANSWER$_chance value = kehillah_din_argument_$LETTER$_chance_value days = 60 }
 	set_variable = { name = kehillah_din_ans_$ANSWER$_exc value = 0 days = 60 }
@@ -254,6 +206,19 @@ kehillah_din_study_lines_effect = {
 		set_variable = { name = kehillah_din_ans_$ANSWER$_exc value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_exceptional days = 60 }
 		clamp_variable = { name = kehillah_din_ans_$ANSWER$_exc min = 0 max = var:kehillah_din_ans_$ANSWER$_chance }
 		set_variable = { name = kehillah_din_ans_$ANSWER$_work value = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ days = 60 }
+		# A book that the host's rite bans costs the judge who cites it (kehillah_din_cite_cherem_effect).
+		scope:kehillah_din_cite_activity = { remove_variable = kehillah_din_cite_$SLOT$_host_standing }
+		scope:kehillah_din_cite_host ?= {
+			kehillah_din_cite_host_standing_dispatch_effect = { SOURCE = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ SLOT = $SLOT$ }
+		}
+		if = {
+			limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 0 }
+			set_variable = { name = kehillah_din_ans_$ANSWER$_anathema value = yes days = 60 }
+		}
+		else_if = {
+			limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$_host_standing ?= 1 }
+			set_variable = { name = kehillah_din_ans_$ANSWER$_banned value = yes days = 60 }
+		}
 		set_variable = { name = kehillah_din_ans_$ANSWER$_book value = var:kehillah_din_show_$SLOT$_book days = 60 }
 		set_variable = { name = kehillah_din_ans_$ANSWER$_depth_points value = var:kehillah_din_show_$SLOT$_depth_points days = 60 }
 		if = {
@@ -363,15 +328,53 @@ kehillah_din_study_volume_effect = {
 }
 
 # =====================================================================
+# THE ANSWER, GIVEN. Scope: a judge, in the option of an answer that rests
+# on a text, after kehillah_din_choose_argument_effect, which has set the
+# chance of an argument from no book. He cites what the hover named, with the
+# chance it showed; if he has read nothing on it, no book. The kind of
+# argument is the ruling's style, book or no book. $SLOT$ as above. The roll
+# is in the event's `after`.
+# =====================================================================
+kehillah_din_cite_answer_effect = {
+	hidden_effect = {
+		involved_activity ?= { set_variable = { name = kehillah_din_argument_style value = flag:$SLOT$ } }
+		if = {
+			limit = {
+				exists = involved_activity
+				has_variable = kehillah_din_ans_$ANSWER$_work
+				has_variable = kehillah_din_ans_$ANSWER$_chance
+				has_variable = kehillah_din_ans_$ANSWER$_exc
+			}
+			involved_activity = {
+				set_variable = { name = kehillah_din_argument_final_chance value = root.var:kehillah_din_ans_$ANSWER$_chance }
+				set_variable = { name = kehillah_din_argument_final_exc value = root.var:kehillah_din_ans_$ANSWER$_exc }
+				set_variable = { name = kehillah_din_argument_cited_work value = root.var:kehillah_din_ans_$ANSWER$_work }
+				set_variable = { name = kehillah_din_cited_work value = root.var:kehillah_din_ans_$ANSWER$_work }
+				set_variable = { name = kehillah_din_citing_judge value = root }
+			}
+			if = {
+				limit = { has_variable = kehillah_din_ans_$ANSWER$_anathema }
+				kehillah_din_cherem_for_citing_effect = { WORK = var:kehillah_din_ans_$ANSWER$_work POINTS = kehillah_cherem_cite_anathema_points }
+			}
+			else_if = {
+				limit = { has_variable = kehillah_din_ans_$ANSWER$_banned }
+				kehillah_din_cherem_for_citing_effect = { WORK = var:kehillah_din_ans_$ANSWER$_work POINTS = kehillah_cherem_cite_banned_points }
+			}
+		}
+	}
+}
+
+# =====================================================================
 # THE HOVER ON AN ANSWER. Display only: lines of text, no random_list. The
 # game puts a random_list below every plain line of the option, and another
 # character's effects below that, so real odds would split what the ruling
 # does in two (Daniel, playing case 61, 2026-12-29). Plain lines keep the
 # order they are written in. A heading (_head) has no bullet; the points
-# under an outcome sum to its chance.
+# under an outcome sum to its chance. Under the ruling that holds stand also
+# the book's danger, if it has one, and the ruling's style with its reward.
 # =====================================================================
 
-# Scope: a judge, in the option of an answer argued from settled law or from another reading.
+# Scope: a judge, in the option of an answer argued from settled law (SLOT grounded) or from another reading (innovative).
 kehillah_din_answer_preview_effect = {
 	if = {
 		limit = { has_variable = kehillah_din_ans_$ANSWER$_exc var:kehillah_din_ans_$ANSWER$_exc > 0 }
@@ -383,6 +386,7 @@ kehillah_din_answer_preview_effect = {
 		limit = { has_variable = kehillah_din_ans_$ANSWER$_held has_variable = kehillah_din_ans_$ANSWER$_failed }
 		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_held_head }
 		kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
+		kehillah_din_answer_style_$SLOT$_effect = yes
 		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_failed_head }
 		kehillah_din_answer_failure_effect = { ANSWER = $ANSWER$ }
 	}
@@ -405,7 +409,24 @@ kehillah_din_answer_factors_effect = {
 	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_work } custom_tooltip = kehillah_din_ans_$ANSWER$_book_tt }
 	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_com } custom_tooltip = kehillah_din_ans_$ANSWER$_com_tt }
 	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_over } custom_tooltip = kehillah_din_f_ceiling_tt }
+	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_anathema } custom_tooltip = kehillah_din_cite_anathema_risk_tt }
+	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_banned } custom_tooltip = kehillah_din_cite_banned_risk_tt }
 }
+# The ruling's style and what it gives if the argument holds, paid when the court has ruled
+# (kehillah_din_seat_reward_effect). Text only: the Stability is the host's, and another character's effect would fall
+# to the end of the hover.
+kehillah_din_answer_style_grounded_effect = {
+	if = {
+		limit = { kehillah_din_style_traditional_stability <= kehillah_pillar_change_minor_band }
+		custom_tooltip = kehillah_din_style_grounded_minor_tt
+	}
+	else_if = {
+		limit = { kehillah_din_style_traditional_stability <= kehillah_pillar_change_moderate_band }
+		custom_tooltip = kehillah_din_style_grounded_moderate_tt
+	}
+	else = { custom_tooltip = kehillah_din_style_grounded_major_tt }
+}
+kehillah_din_answer_style_innovative_effect = { custom_tooltip = kehillah_din_style_innovative_gives_tt }
 # $LINE$: tt, or half where his study is of the other kind.
 kehillah_din_answer_study_effect = {
 	if = {
@@ -453,32 +474,4 @@ kehillah_din_arrangement_preview_effect = {
 	if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
 	if = { limit = { kehillah_din_argument_arr_$LETTER$_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
 	custom_tooltip = kehillah_din_outcome_failed_tt
-}
-
-# Scope: the judge, in a source's option in one of the forty cases. The odds as kehillah_din_citation_preview_effect
-# shows them, without the exceptional outcome when the source cannot give one.
-kehillah_din_source_preview_effect = {
-	if = {
-		limit = { involved_activity ?= { exists = var:$VAR$_exc var:$VAR$_exc > 0 } }
-		kehillah_din_citation_preview_effect = { VAR = $VAR$ SUCCESS = $SUCCESS$ FAILURE = $FAILURE$ }
-	}
-	else = {
-		show_as_tooltip = {
-			random_list = {
-				desc = kehillah_din_odds_header
-				0 = {
-					desc = kehillah_din_outcome_held
-					modifier = { add = involved_activity.var:$VAR$ }
-					custom_tooltip = kehillah_din_f_argument_tt
-					$SUCCESS$ = yes
-				}
-				0 = {
-					desc = kehillah_din_outcome_failed
-					modifier = { add = { value = 100 subtract = involved_activity.var:$VAR$ } }
-					$FAILURE$ = yes
-					custom_tooltip = kehillah_din_outcome_failed_tt
-				}
-			}
-		}
-	}
 }

@@ -16,7 +16,6 @@ kehillah_din_choose_argument_effect = {
 		remove_variable = kehillah_din_argument_cited_work
 		remove_variable = kehillah_din_argument_cite_weight
 		remove_variable = kehillah_din_argument_style
-		remove_variable = kehillah_din_argument_way # 2026-12-29: set after this, in the forty cases (kehillah_din_ways_effects.txt)
 		remove_variable = kehillah_din_vote_$SEAT$_style
 		clamp_variable = { name = kehillah_din_argument_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
 		clamp_variable = { name = kehillah_din_argument_final_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
@@ -69,15 +68,9 @@ kehillah_din_prepare_argument_citations_effect = {
 	hidden_effect = {
 		kehillah_din_case_$CASE$_pick_effect = yes
 		kehillah_din_pick_ways_effect = yes
-		if = {
-			limit = { involved_activity.var:kehillah_din_argument_way ?= flag:reading }
-			kehillah_din_half_pick_innovative_effect = yes
-		}
 		kehillah_din_cite_measure_effect = { SLOT = grounded }
 		kehillah_din_cite_measure_effect = { SLOT = innovative }
 		kehillah_din_cite_measure_effect = { SLOT = conciliatory }
-		kehillah_din_half_own_way_effect = yes
-		kehillah_din_other_way_effect = yes
 	}
 	involved_activity = {
 		if = {
@@ -268,20 +261,9 @@ kehillah_din_preview_ceiling_effect = {
 		custom_tooltip = kehillah_din_f_ceiling_tt
 	}
 }
-# 2026-12-29: a source his answer is not argued from (kehillah_din_show_<slot>_off) counts no depth, and shows none.
-# Study of the other kind, counted by half in the source his answer is argued from (kehillah_din_show_<slot>_half), has
-# its own line.
 kehillah_din_preview_grounded_success_effect = {
 	if = {
-		limit = { has_variable = kehillah_din_show_grounded_half }
-		if = {
-			limit = { has_variable = kehillah_din_show_by_aggadah }
-			custom_tooltip = kehillah_din_f_aggadah_half_tt
-		}
-		else = { custom_tooltip = kehillah_din_f_iyyun_half_tt }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_show_grounded_off } has_variable = kehillah_din_show_by_code has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
+		limit = { has_variable = kehillah_din_show_by_code has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
 		if = {
 			limit = { has_variable = kehillah_din_show_grounded_broad }
 			custom_tooltip = kehillah_din_f_code_broad_tt
@@ -289,7 +271,7 @@ kehillah_din_preview_grounded_success_effect = {
 		else = { custom_tooltip = kehillah_din_f_code_tt }
 	}
 	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_show_grounded_off } has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
+		limit = { has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
 		custom_tooltip = kehillah_din_f_pesak_tt
 	}
 	kehillah_din_preview_source_effect = { SLOT = grounded }
@@ -298,11 +280,7 @@ kehillah_din_preview_grounded_success_effect = {
 }
 kehillah_din_preview_grounded_failure_effect = {
 	if = {
-		limit = { NOT = { has_variable = kehillah_din_show_grounded_off } has_variable = kehillah_din_show_lacks }
-		kehillah_din_lacks_line_effect = { VAR = kehillah_din_show_lacks }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_show_grounded_off } trigger_if = { limit = { has_variable = kehillah_din_show_grounded_depth } var:kehillah_din_show_grounded_depth < 1 } }
+		limit = { trigger_if = { limit = { has_variable = kehillah_din_show_grounded_depth } var:kehillah_din_show_grounded_depth < 1 } }
 		if = {
 			limit = { kehillah_din_no_order_trigger = yes }
 			custom_tooltip = kehillah_din_f_no_code_tt
@@ -312,15 +290,7 @@ kehillah_din_preview_grounded_failure_effect = {
 }
 kehillah_din_preview_innovative_success_effect = {
 	if = {
-		limit = { has_variable = kehillah_din_show_innovative_half }
-		if = {
-			limit = { has_variable = kehillah_din_show_by_code }
-			custom_tooltip = kehillah_din_f_code_half_tt
-		}
-		else = { custom_tooltip = kehillah_din_f_pesak_half_tt }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_show_innovative_off } has_variable = kehillah_din_show_innovative_depth var:kehillah_din_show_innovative_depth >= 1 }
+		limit = { has_variable = kehillah_din_show_innovative_depth var:kehillah_din_show_innovative_depth >= 1 }
 		if = {
 			limit = { has_variable = kehillah_din_show_by_aggadah }
 			custom_tooltip = kehillah_din_f_aggadah_cited_tt
@@ -333,11 +303,7 @@ kehillah_din_preview_innovative_success_effect = {
 }
 kehillah_din_preview_innovative_failure_effect = {
 	if = {
-		limit = { NOT = { has_variable = kehillah_din_show_innovative_off } has_variable = kehillah_din_show_lacks }
-		kehillah_din_lacks_line_effect = { VAR = kehillah_din_show_lacks }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_show_innovative_off } trigger_if = { limit = { has_variable = kehillah_din_show_innovative_depth } var:kehillah_din_show_innovative_depth < 1 } }
+		limit = { trigger_if = { limit = { has_variable = kehillah_din_show_innovative_depth } var:kehillah_din_show_innovative_depth < 1 } }
 		custom_tooltip = kehillah_din_f_no_iyyun_tt
 	}
 }
@@ -679,7 +645,6 @@ kehillah_din_clear_argument_case_effect = {
 	involved_activity = {
 		remove_variable = kehillah_din_argument_seat
 		remove_variable = kehillah_din_argument_position
-		remove_variable = kehillah_din_topic_answer
 		remove_variable = kehillah_din_argument_chance
 		remove_variable = kehillah_din_argument_final_chance
 		remove_variable = kehillah_din_argument_success
@@ -690,7 +655,6 @@ kehillah_din_clear_argument_case_effect = {
 		remove_variable = kehillah_din_argument_innovative_chance
 		remove_variable = kehillah_din_argument_conciliatory_chance
 		remove_variable = kehillah_din_argument_style
-		remove_variable = kehillah_din_argument_way
 		remove_variable = kehillah_din_cite_conciliatory
 		remove_variable = kehillah_din_cite_conciliatory_mode
 		remove_variable = kehillah_din_cite_innovative_mode

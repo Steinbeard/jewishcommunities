@@ -8,7 +8,6 @@ from kehillah_din_topics import TOPIC_ORDERS
 from kehillah_generate_ruling_cases import WAYS, ev, letter, load_cases, rests_line
 
 ROOT = Path(__file__).resolve().parents[1]
-OTHER = {"law": "innovative", "reading": "grounded"}
 
 
 def read(rel):
@@ -42,36 +41,46 @@ class Ways(unittest.TestCase):
                 if a["way"] == "reading":  # only a volume of the Talmud can be read another way
                     self.assertTrue(TOPIC_ORDERS[a["topic"]], c["n"])
 
-    def test_the_answer_screens_show_and_set_the_way(self):
+    def test_the_answer_screens_show_the_way_and_cite_the_book(self):
         for c in self.cases:
             for k in (1, 2, 3):
                 text = event(c, k)
                 for p, (a, body) in enumerate(zip(c["answers"], options(text), strict=True), 1):
                     where = (c["n"], k, p)
                     self.assertIn(f"POSITION = {p} LETTER = {letter(a)} }}", body, where)
-                    # The way is cleared by the first effect and set by the second.
-                    self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(f"kehillah_din_argue_way_effect = {{ WAY = {a['way']} }}"), where)
+                    # The first effect clears the book, the chance and the style; the second sets them. An arrangement has none.
+                    cite = f"kehillah_din_cite_answer_effect = {{ ANSWER = {p} SLOT = {WAYS[a['way']]} }}"
+                    self.assertEqual(body.count("kehillah_din_cite_answer_effect"), a["way"] != "arrangement", where)
+                    if a["way"] != "arrangement":
+                        self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(cite), where)
                     # What kind of argument, how likely, what it does.
-                    odds = f"kehillah_din_arrangement_preview_effect = {{ LETTER = {letter(a)[-1]} SKILL = {a['skill']} }}" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
+                    odds = f"kehillah_din_arrangement_preview_effect = {{ LETTER = {letter(a)[-1]} SKILL = {a['skill']} }}" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} SLOT = {WAYS[a['way']]} }}"
                     order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p} ", odds, "kehillah_din_if_ruled_", f"_answer_{p}_effect")]
                     self.assertEqual(order, sorted(order), where)
                     self.assertEqual(f"kehillah_din_note_{c['n']}_{p}\n" in body, "note" in a, where)
                     self.assertNotIn("random_list", body, where)
                     self.assertEqual("kehillah_din_ai_study_weight" in body, a["way"] != "arrangement", where)
-                # An arrangement goes straight to its roll; the rest to the source screen.
+                # One screen a judge: the roll, then the next judge or the ruling.
                 after = text[text.index("\tafter = {"):]
-                self.assertEqual("kehillah_din_roll_argument_effect" in after, any(a["way"] == "arrangement" for a in c["answers"]), (c["n"], k))
-                self.assertEqual(after.count(f"id = {ev(c, 5)} "), 1, (c["n"], k))
+                self.assertEqual(after.count("kehillah_din_roll_argument_effect = yes"), 1, (c["n"], k))
+                self.assertEqual(re.findall(r"trigger_event = \{ id = ([\w.]+) \}", after), [ev(c, k + 1)], (c["n"], k))
 
-    def test_the_source_screen_opens_with_the_answers_own_way(self):
-        for c in self.cases:
-            bodies = options(event(c, 5))
-            for way, slot in WAYS.items():
-                if slot is None or way not in {a["way"] for a in c["answers"]}:
-                    continue
-                cited = [re.search(r"SLOT = (\w+)", b)[1] for b in bodies if f"argument_way ?= flag:{way}" in b and "SLOT" in b]
-                self.assertEqual(cited, [slot, OTHER[way]], (c["n"], way))
-            self.assertIn("kehillah_din_argument_no_citation", bodies[-1])
+    def test_the_forty_cases_have_no_source_screen(self):
+        events = "".join(read(f"events/{p.name}") for p in (ROOT / "events").glob("*.txt"))
+        named = set(re.findall(r"kehillah_bet_din\.\d+", events))
+        self.assertEqual({ev(c, 5) for c in self.cases} & named, set())
+        self.assertEqual(events.count("kehillah_din_prepare_argument_citations_effect"), 77)  # the older cases
+        self.assertNotRegex(self.loc, r"(?m)^ kehillah_bet_din\.\w+\.argue:")
+
+    def test_what_the_hover_shows_is_what_he_argues_with(self):
+        effects = read("common/scripted_effects/kehillah_din_ways_effects.txt")
+        cite = re.search(r"^kehillah_din_cite_answer_effect = \{.*?^\}", effects, re.M | re.S)[0]
+        for name, shown in (("argument_final_chance", "chance"), ("argument_final_exc", "exc"), ("argument_cited_work", "work")):
+            self.assertIn(f"name = kehillah_din_{name} value = root.var:kehillah_din_ans_$ANSWER$_{shown} ", cite)
+        self.assertIn("name = kehillah_din_argument_style value = flag:$SLOT$", cite)
+        # For AI judges too: they cite by it.
+        study = re.search(r"^kehillah_din_study_answer_effect = \{.*?^\}", effects, re.M | re.S)[0]
+        self.assertNotIn("is_ai", study)
 
     def test_an_ordinance_can_be_reached(self):
         for c in self.cases:
@@ -85,7 +94,7 @@ class Ways(unittest.TestCase):
             for p, a in enumerate(c["answers"], 1):
                 self.assertIn(f' kehillah_din_rests_{c["n"]}_{p}:0 "{rests_line(a)}"', self.loc)
         effects = read("common/scripted_effects/kehillah_din_ways_effects.txt")
-        self.assertNotIn("random_list", effects[effects.index("kehillah_din_answer_preview_effect = {"):effects.index("kehillah_din_source_preview_effect = {")])
+        self.assertNotIn("random_list", effects[effects.index("kehillah_din_answer_preview_effect = {"):])
         for key in set(re.findall(r"(?:custom_tooltip|text) = (kehillah_din_ans_\$ANSWER\$_[\w$]+|kehillah_din_\w+)\s", effects)):
             for p in (1, 2, 3):
                 for line in ("tt", "half") if "$LINE$" in key else ("",):

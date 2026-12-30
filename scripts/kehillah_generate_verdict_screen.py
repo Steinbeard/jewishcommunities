@@ -151,9 +151,9 @@ def generate():
         L[k + "_book"] = f"{lead} made {c('Grade')}{c('Style')} case from {c('Book')}: {answer}"
         if seat > 1:
             L[k + "_book_same"] = f"{lead} made {c('Grade')}{c('Style')} case for the same ruling from {c('Book')}{c('Follow')}."
-        L[k + "_alone"] = f"{lead} made {c('Grade')} case, without a book: {answer}"
+        L[k + "_alone"] = f"{lead} made {c('Grade')}{c('Style')} case, without a book: {answer}"
         if seat > 1:
-            L[k + "_alone_same"] = f"{lead} made {c('Grade')} case for the same ruling, without a book{c('Follow')}."
+            L[k + "_alone_same"] = f"{lead} made {c('Grade')}{c('Style')} case for the same ruling, without a book{c('Follow')}."
         agrees = [same(seat, o) for o in range(1, seat)]
         has, cited = f"exists = {v}_position", f"exists = {v}_cited"
         cl += custom(f"KehillahDinVerdictJudge{seat}",

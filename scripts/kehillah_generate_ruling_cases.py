@@ -6,10 +6,8 @@ The cases are kept in scripts/kehillah_din_ruling_cases_data*.py (CASES, a list 
 kehillah_din_ruling_cases_data.py for the fields), written from the "Forty Bet Din cases" doc. For each case
 this rewrites, in the case's own events file:
   base+1, +2, +3  (the presiding judge, the second and the third): desc, the three answers and after; trigger,
-                  immediate and portraits are kept.
+                  immediate and portraits are kept. The judge cites his book with his answer (2026-12-29).
   base+4          (the ruling): everything but its trigger; its titles are in kehillah_din_ruling_verdict_titles.py.
-  base+5          (the citation screen): desc, immediate, options and after (the judge's argument from
-                  kehillah_din_ruling_argue_lines.py). The source his answer is argued from comes first.
 How an answer is argued (its "way", 2026-12-29): docs/implementation/2026-12-29-bet-din-ways-of-arguing.md.
 It writes every case's text to localization/english/kehillah_din_ruling_cases_l_english.yml (removing the
 same keys from the other English files) and the gains and costs to
@@ -20,7 +18,6 @@ import re
 import sys
 from pathlib import Path
 
-from kehillah_din_ruling_argue_lines import argue_line
 from kehillah_din_ruling_verdict_titles import VERDICTS
 from kehillah_din_topics import TOPIC_ORDERS
 
@@ -29,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 LETTER = {"diplomacy": "a", "learning": "b", "stewardship": "c"}
 POS_KEY = {1: "a", 2: "b", 3: "c"}
-# How an answer is argued, and the place on the source screen that carries it (None: he cites nothing).
+# How an answer is argued, and the kind of source that carries it (None: he cites nothing).
 WAYS = {"law": "grounded", "reading": "innovative", "arrangement": None}
 TRAITS = {
     "ambitious", "arrogant", "brave", "callous", "calm", "compassionate", "content", "craven", "cynical",
@@ -147,8 +144,9 @@ def answer_options(c, seat):
     out = []
     for pos, a in enumerate(c["answers"], 1):
         lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
-                 f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {letter(a)} }}",
-                 f"\t\tkehillah_din_argue_way_effect = {{ WAY = {a['way']} }}"]
+                 f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {letter(a)} }}"]
+        if WAYS[a["way"]]:
+            lines.append(f"\t\tkehillah_din_cite_answer_effect = {{ ANSWER = {pos} SLOT = {WAYS[a['way']]} }}")
         if seat > 1:
             lines.append(f"\t\tkehillah_din_follow_effect = {{ SEAT = {seat} POSITION = {pos} }}")
         # The hover, in order: what kind of argument it is, how likely it is to persuade and why, what it does.
@@ -156,7 +154,7 @@ def answer_options(c, seat):
         if a["way"] == "arrangement":
             lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} SKILL = {a['skill']} }}")
         else:
-            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} }}")
+            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} SLOT = {WAYS[a['way']]} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         lines += outcome_preview(c, pos, seat)
@@ -256,19 +254,15 @@ def next_judge(c, seat):
 
 
 def answer_after(c, seat):
-    """To the source screen; or, for an arrangement, which cites nothing, straight to the roll and the next judge.
+    """The roll, and the next judge.
 
-    The way is read with ?=: this is also evaluated for the options' tooltips, before any answer is given."""
-    source = f"trigger_event = {{ id = {ev(c, 5)} }}"
-    if all(WAYS[a["way"]] for a in c["answers"]):
-        return f"\tafter = {{ {source} }}\n"
+    The roll is guarded: this is also evaluated for the options' tooltips, before the first judge has a chance to read."""
     return ("\tafter = {\n"
             "\t\tif = {\n"
-            "\t\t\tlimit = { involved_activity ?= { var:kehillah_din_argument_way ?= flag:arrangement } }\n"
+            "\t\t\tlimit = { involved_activity ?= { exists = var:kehillah_din_argument_final_chance exists = var:kehillah_din_argument_final_exc } }\n"
             "\t\t\tkehillah_din_roll_argument_effect = yes\n"
-            f"\t\t\t{next_judge(c, seat)}\n"
             "\t\t}\n"
-            f"\t\telse = {{ {source} }}\n"
+            f"\t\t{next_judge(c, seat)}\n"
             "\t}\n")
 
 
@@ -281,80 +275,6 @@ def rewrite_answer_event(s, c, k):
     t = field_span(body, "title")
     body = body[:t[1] + 1] + answer_desc(c, k) + body[t[1] + 1:]
     body = insert_before_close(body, answer_options(c, k) + answer_after(c, k))
-    return s[:a] + body + s[b:]
-
-
-# What the source screen's two readings of the law are called there: its text key, its failure line, its greyed twin.
-SLOTS = {"grounded": ("kehillah_din_argument_grounded_citation", "kehillah_din_no_source_tt", "kehillah_din_argument_no_traditional"),
-         "innovative": ("kehillah_din_argument_innovative_citation", "kehillah_din_no_iyyun_tt", "kehillah_din_argument_no_innovative")}
-# An AI judge's weights: the source his answer is argued from, the other reading, no book.
-AI_OWN, AI_OTHER, AI_NONE = 50, 10, 25
-
-
-def source_options(c):
-    """The source his answer is argued from, then the other reading, a lesser book, and no book.
-
-    The game shows options in the order they are written, so a case with answers of both kinds has the two in both
-    orders, each pair for its own kind of answer."""
-    out = []
-    for way in ("law", "reading"):
-        if way not in {a["way"] for a in c["answers"]}:
-            continue
-        other = "innovative" if way == "law" else "grounded"
-        for slot, line, weight in ((WAYS[way], f"kehillah_din_own_way_{way}_tt", AI_OWN), (other, f"kehillah_din_other_way_{way}_tt", AI_OTHER)):
-            name, missing, greyed = SLOTS[slot]
-            argued = f"involved_activity.var:kehillah_din_argument_way ?= flag:{way}"
-            cite = f"involved_activity.var:kehillah_din_cite_{slot}"
-            out += ["\toption = {", f"\t\tname = {name}", "\t\ttrigger = {", f"\t\t\t{argued}",
-                    f"\t\t\tcustom_description = {{ text = {missing} exists = {cite} }}", "\t\t}",
-                    f"\t\tcustom_tooltip = {line}",
-                    f"\t\tkehillah_din_choose_argument_citation_effect = {{ SLOT = {slot} }}",
-                    f"\t\tkehillah_din_source_preview_effect = {{ VAR = kehillah_din_argument_{slot}_chance SUCCESS = kehillah_din_preview_{slot}_success_effect FAILURE = kehillah_din_preview_{slot}_failure_effect }}",
-                    f"\t\tai_chance = {{ base = {weight} }}", "\t}",
-                    "\toption = {", f"\t\tname = {greyed}",
-                    f"\t\ttrigger = {{ custom_description = {{ text = {missing} always = no }} }}",
-                    f"\t\tshow_as_unavailable = {{ {argued} NOT = {{ exists = {cite} }} }}", "\t}"]
-    slot = "conciliatory"
-    out += ["\toption = {", "\t\tname = kehillah_din_argument_conciliatory_citation",
-            f"\t\ttrigger = {{ custom_description = {{ text = kehillah_din_no_aggadah_tt exists = involved_activity.var:kehillah_din_cite_{slot} }} }}",
-            f"\t\tkehillah_din_choose_argument_citation_effect = {{ SLOT = {slot} }}",
-            f"\t\tkehillah_din_source_preview_effect = {{ VAR = kehillah_din_argument_{slot}_chance SUCCESS = kehillah_din_preview_{slot}_success_effect FAILURE = kehillah_din_preview_{slot}_failure_effect }}",
-            "\t\tai_chance = { base = 10 modifier = { add = 15 has_trait = ambitious } modifier = { add = 15 has_trait = arrogant } modifier = { add = 15 learning >= 20 } }",
-            "\t}",
-            "\toption = {", "\t\tname = kehillah_din_argument_no_citation", "\t\tkehillah_din_uncited_preview_effect = yes",
-            f"\t\tai_chance = {{ base = {AI_NONE} }}", "\t}"]
-    return "\n".join(out) + "\n"
-
-
-def source_after(c):
-    return ("\tafter = {\n\t\tkehillah_din_roll_argument_effect = yes\n"
-            + "".join(f"\t\t{kw} = {{ limit = {{ involved_activity.var:kehillah_din_argument_seat = {seat} }} {next_judge(c, seat)} }}\n"
-                      for kw, seat in (("if", 1), ("else_if", 2)))
-            + f"\t\telse = {{ {next_judge(c, 3)} }}\n\t}}\n")
-
-
-def rewrite_citation_event(s, c):
-    """The source screen (base+5): what the judge has just argued, and how, then the books (2026-12-22)."""
-    n = c["n"]
-    a, b = event_span(s, ev(c, 5))
-    body = drop_fields(s[a:b], ["desc", "option", "after"])
-    tri = "\n".join(
-        f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_din_argument_position ?= {p} }} desc = {ev(c, 1)}.{POS_KEY[p]}.argue }}"
-        for p in (1, 2, 3))
-    desc = (f"\tdesc = {{\n\t\tfirst_valid = {{\n{tri}\n\t\t\tdesc = kehillah_din_argument_argued\n\t\t}}\n"
-            "\t\tfirst_valid = {\n"
-            "\t\t\ttriggered_desc = { trigger = { involved_activity.var:kehillah_din_argument_way ?= flag:reading } desc = kehillah_din_argument_ask_reading }\n"
-            "\t\t\tdesc = kehillah_din_argument_ask_law\n\t\t}\n\t}\n")
-    saves = ["involved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",
-             "involved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }"]
-    saves += [x.strip() for x in extra_saves(c)]
-    imm = ("\timmediate = {\n" + "".join(f"\t\t{x}\n" for x in saves)
-           + f"\t\tkehillah_din_prepare_argument_citations_effect = {{ CASE = {n} }}\n\t}}\n")
-    assert "kehillah_din_prepare_argument_citations_effect" in body[slice(*field_span(body, "immediate"))], n
-    body = drop_fields(body, ["immediate"])
-    t = field_span(body, "title")
-    body = body[:t[1] + 1] + desc + imm + body[t[1] + 1:]
-    body = insert_before_close(body, source_options(c) + source_after(c))
     return s[:a] + body + s[b:]
 
 
@@ -477,7 +397,6 @@ def loc_lines(c):
         if "[kbd_" in a["line"]:
             L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]
-        L[f"{b1}.{k}.argue"] = argue_line(n, p)
         L[f"kehillah_din_rests_{n}_{p}"] = rests_line(a)
         if a.get("note"):
             L[f"kehillah_din_note_{n}_{p}"] = a["note"]
@@ -495,7 +414,7 @@ def check(cases):
     bad = 0
     for c in cases:
         s = (ROOT / c["file"]).read_text(encoding="utf-8-sig")
-        for k in (1, 2, 3, 4, 5):
+        for k in (1, 2, 3, 4):
             event_span(s, ev(c, k))
         for a in c["answers"]:
             for line in a.get("gain", []) + a.get("cost", []):
@@ -653,7 +572,6 @@ def main():
                 s = rewrite_answer_event(s, c, k)
             a, b = event_span(s, ev(c, 4))
             s = s[:a] + ruling_event(c, s[a:b]) + s[b:]
-            s = rewrite_citation_event(s, c)
         if crlf:
             s = s.replace("\n", "\r\n")
         p.write_text("\ufeff" + s if not s.startswith("\ufeff") else s, encoding="utf-8")

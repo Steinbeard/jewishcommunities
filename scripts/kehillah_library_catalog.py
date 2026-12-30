@@ -3799,10 +3799,6 @@ def case_effect_lines():
         a, b, c = (*ts, "none", "none")[:3]
         orders = next((TOPIC_ORDERS[t] for t in ts if TOPIC_ORDERS[t]), ())
         pick = f"kehillah_din_case_{n}_topics_effect = yes"
-        if n in ANSWER_TOPICS:
-            # 2026-12-29: the books are picked on the topic of the answer this judge gave.
-            pick = " ".join(f"{'if' if i == 1 else 'else_if'} = {{ limit = {{ involved_activity.var:kehillah_din_argument_position ?= {i} }} kehillah_din_answer_on_{t}_effect = yes }}"
-                            for i, t in enumerate(ANSWER_TOPICS[n], 1)) + f" else = {{ {pick} }}"
         out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b} T3 = {c} }} {marks(orders)} }}".replace("  ", " "),
                 f"kehillah_din_case_{n}_pick_effect = {{ {pick} kehillah_din_pick_citations_effect = yes }}",
                 f"kehillah_din_case_{n}_bench_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_bench_topics_effect = yes }}"]
@@ -3814,7 +3810,7 @@ def case_effect_lines():
 
 def topic_custom_loc():
     out = list(HEADER) + ["# The topics of the case before the court. Scope: a character in the Bet Din."]
-    for i in (1, 2, 3, "Answer"):  # Answer: the topic of the answer now being argued
+    for i in (1, 2, 3):
         out += [f"KehillahDinTopic{i} = {{", "\ttype = character"]
         for k, *_ in TOPICS:
             out += [f"\ttext = {{ trigger = {{ involved_activity ?= {{ var:kehillah_din_topic_{str(i).lower()} ?= flag:{k} }} }} localization_key = kehillah_din_topic_name_{k} }}"]
