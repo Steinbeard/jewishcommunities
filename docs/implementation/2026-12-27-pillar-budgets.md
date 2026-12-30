@@ -1,8 +1,16 @@
 # The pillar budgets
 
-**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **In the testing queue; not yet seen in game.** All numbers are first guesses. **Changed 2026-12-29:** four levels instead of six (below).
+**Status:** built 2026-12-27 on `feature/pillar-budget`, second version. Daniel asked for budgets around the three pillars, then asked of the first version: "It seems like we're not actually directing the money somewhere?" No new xTiger reports; the unit tests fail only where master does. **In the testing queue; not yet seen in game.** All numbers are first guesses. **Changed 2026-12-29:** four levels instead of six (below). **2026-12-30:** set in the treasury budget window.
 
 Replaces [the community chest budget of 2026-12-10](2026-12-10-community-chest-budget.md), and the first version of the same day, which sold flat pillar bonuses (Lean, Customary, Generous) and paid nobody.
+
+## 2026-12-30: in the treasury budget window
+Daniel: "Did we never implement it in the actual budget manager? I feel like it might take up too much real estate in the community economy view tbh." We had not: vanilla's window lists budget laws, and a community has none since 2026-12-27, so it was empty.
+
+- **Your Realm > Manage Treasury Budget**, and the treasury counter at the top of the screen, now show the three budgets: whom each pays, and for each level its cost and what it does. `gui/window_treasury_budget_change.gui` is a new override; other governments see vanilla's window unchanged.
+- **The Community Economy panel** keeps one line, with the cost of all three, that opens the window.
+- **A leader who holds land** has no treasury, so the same page opens in a window of our own (`kehillah_budget_window`), from the same line in the panel.
+- A click sets a budget at once, as before. There is no Enact button.
 
 ## 2026-12-29: Half, Usual, Double, Triple
 Daniel, from play: 10% and 20% of the income showed the same cost and effect in the Affluence row. "Should we simplify the options to 4 maybe? Half, Usual, Double, Triple?" Pay was capped at 4 times the usual, and in a small community even 10% of the income is more than that, so both buttons gave the same 4.
@@ -48,7 +56,7 @@ Tradespeople live from their trade and are not paid from any budget.
 
 ## Where it is
 - **The Gabbai's accounts** (`kehillah_budget.0001`): in the first year, every three years, and the year after a raised budget fell short. He suggests the lowest pillar; his nature counts for 100 points. An option gives one pillar double pay and the others the usual pay.
-- **The Community Economy panel:** a Budgets section with a row for each pillar.
+- **The treasury budget window** (Your Realm, or the treasury counter): a card for each pillar. The Community Economy panel has one line that opens it.
 - **AI communities** give the suggested pillar double pay when the chest holds 150 or more, earns 1 or more a month, and double pay costs a fifth of that or less. Under 50, or after a short quarter, they go back to the usual pay.
 
 ## Decisions
@@ -57,7 +65,7 @@ Tradespeople live from their trade and are not paid from any budget.
 - **A budget does not follow the income.** The rate stays until it is set again, as in vanilla.
 
 ## Files
-- `scripts/kehillah_budget.py` writes `common/script_values/kehillah_budget_values.txt` (every number), the panel, its buttons and its text. It also says which posts belong to which budget (`BUDGET_FAMILIES`). `scripts/kehillah_employment.py` reads that, so run it second.
+- `scripts/kehillah_budget.py` writes `common/script_values/kehillah_budget_values.txt` (every number), the window's page, the panel's line, the buttons and the text. It also says which posts belong to which budget (`BUDGET_FAMILIES`). `scripts/kehillah_employment.py` reads that, so run it second.
 - `common/scripted_effects/kehillah_budget_effects.txt`: setting a budget, and paying people.
 - `common/scripted_triggers/kehillah_budget_triggers.txt`, `common/opinion_modifiers/kehillah_budget_opinions.txt`, `common/on_action/kehillah_budget_on_actions.txt`.
 - `scripts/templates/kehillah_employment_shared.txt`: the quarter's settlement.
@@ -72,7 +80,7 @@ Tradespeople live from their trade and are not paid from any budget.
 4. `.3`: half pay. Opinion −10. The next `.1` shows less from work.
 5. `.7`, then `.1`: back to 1.
 6. `.5`: the Gabbai's event, with and without a Gabbai.
-7. The panel: four buttons for each row, a different cost on each, the year's wait, the salary in a post's tooltip.
+7. The budget window, from Your Realm, from the treasury counter and from the Community Economy panel: three cards, four buttons on each with its own cost, the year's wait, and no text cut off. The salary in a post's tooltip. A leader who holds land: the panel's line opens the page. Another government with a treasury: vanilla's window as before.
 8. A community with no yeshiva, and one with nobody in a Stability post: the money stays in the chest.
 9. A leader's death: the budgets stay.
 10. An old save: no errors, and pay as before.

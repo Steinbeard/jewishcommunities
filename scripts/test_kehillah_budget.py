@@ -294,6 +294,18 @@ class Budget(unittest.TestCase):
                            ('localization/english/kehillah_budget_panel_l_english.yml', budget.localization())):
             self.assertEqual(read(path).replace('\r\n', '\n'), text, path)
 
+    def test_the_budgets_are_set_in_the_treasury_budget_window(self):
+        ours = read('gui/window_treasury_budget_change.gui')
+        kehillah = "GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' )"
+        self.assertIn('kehillah_budget_window_body = {', ours)
+        self.assertEqual((ours.count(f'visible = "[{kehillah}]"'), ours.count(f'visible = "[Not( {kehillah} )]"')), (1, 1))
+        panel, window = read('gui/kehillah_budget.gui').split(' type kehillah_budget_window_body')
+        self.assertNotIn('Execute', panel)
+        self.assertIn("'treasury_budget_change'", panel)
+        self.assertEqual(window.count('.Execute('), len(PILLARS) * len(KEYS))
+        self.assertNotIn('DomicileWindow', window)
+        self.assertIn('kehillah_budget.gui = kehillah_budget_window', read('gui/scripted_widgets/kehillah_scripted_widgets.txt'))
+
     def test_every_text_and_value_exists(self):
         loc = read('localization/english/kehillah_treasury_budget_l_english.yml') + read('localization/english/kehillah_budget_panel_l_english.yml')
         keys = re.findall(r'(?m)^ ([\w.]+):', loc)

@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (40)
+## Whole files (41)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -47,8 +47,9 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_domicile.gui` | 468 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
 | `gui/window_faith.gui` | 62 | - |
 | `gui/window_military.gui` | 39 | - |
-| `gui/window_my_realm.gui` | 616 | - |
+| `gui/window_my_realm.gui` | 635 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
+| `gui/window_treasury_budget_change.gui` | 6 | `kehillah_budget.py` |
 | `history/characters/saints.txt` | 26 | - |
 
 ## Single definitions (195)

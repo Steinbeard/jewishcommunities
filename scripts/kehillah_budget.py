@@ -6,13 +6,16 @@ twice or three times the usual pay. Each pays real people: the posts of its fami
 students (Greatness). Writes:
   common/script_values/kehillah_budget_values.txt        every number
   common/scripted_guis/kehillah_budget_gui.txt           the buttons
-  gui/kehillah_budget.gui                                the widget type
+  gui/kehillah_budget.gui                                the budget window and the panel line
   localization/english/kehillah_budget_panel_l_english.yml  the panel's texts
 
 scripts/kehillah_employment.py writes who is paid from which budget
 (kehillah_budget_<pillar>_post_trigger). The panel's template
-(scripts/templates/kehillah_workplace_gui.txt) places kehillah_budget_panel
-above the newcomers. The event's texts are hand-written, in
+(scripts/templates/kehillah_workplace_gui.txt) places kehillah_budget_panel,
+one line that opens the budget window, above the newcomers. The window is
+vanilla's own (gui/window_treasury_budget_change.gui, our override), which
+shows kehillah_budget_window_body to a Kehillah. A leader who holds land has
+no treasury, so for him the same page opens in a window of our own. The event's texts are hand-written, in
 localization/english/kehillah_treasury_budget_l_english.yml.
 
 Run: python scripts/kehillah_budget.py
@@ -330,8 +333,10 @@ kehillah_budget_ai_most_value = { value = kehillah_communal_native_income_value 
     return ''.join(o)
 
 
-LEADER = 'GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End'
-FOLD = "GetVariableSystem.Exists('kehillah_wp_fold_budget')"
+# The budget window is always the player's own.
+LEADER = 'GuiScope.SetRoot(GetPlayer.MakeScope).End'
+OPEN = "OpenGameViewData('treasury_budget_change', GetPlayer.Self)"
+SHOW = 'kehillah_budget_window_show'  # opens the landed leader's window
 
 
 def scripted_guis():
@@ -360,38 +365,88 @@ kehillah_budget_{p}_{key} = {{
 
 def gui():
     from kehillah_workplace_ui import PILLAR_CARDS  # colours and icons
-    rows = ''
+    text = 'autoresize = no alwaystransparent = yes'
+    cards = ''
     for p, colour, icon in PILLAR_CARDS:
-        buttons = ''
+        levels = ''
         for i, (key, *_) in enumerate(LEVELS):
             sgui = f"GetScriptedGui('kehillah_budget_{p}_{key}')"
-            buttons += f'''    button_standard = {{ position = {{ {10 + i * 124} 32 }} size = {{ 120 28 }}
-     text = "kehillah_budget_{key}"
-     down = "[{sgui}.IsShown({LEADER})]"
-     enabled = "[{sgui}.IsValid({LEADER})]"
-     onclick = "[{sgui}.Execute({LEADER})]"
-     tooltip = "kehillah_budget_{p}_{key}_tt"
-    }}
+            x = 440 + i * 164
+            levels += f'''   button_standard = {{ position = {{ {x} 34 }} size = {{ 156 40 }}
+    text = "kehillah_budget_{key}"
+    down = "[{sgui}.IsShown({LEADER})]"
+    enabled = "[{sgui}.IsValid({LEADER})]"
+    onclick = "[{sgui}.Execute({LEADER})]"
+    tooltip = "kehillah_budget_{p}_{key}_tt"
+   }}
+   text_single = {{ position = {{ {x} 82 }} size = {{ 156 24 }} {text} align = center|nobaseline text = "kehillah_budget_{p}_{key}_cost" }}
+   text_single = {{ position = {{ {x} 108 }} size = {{ 156 24 }} {text} align = center|nobaseline text = "kehillah_budget_{p}_{key}_work" using = Font_Size_Small }}
 '''
-        rows += f'''   widget = {{ size = {{ 512 66 }} background = {{ using = Background_Area }} tooltip = "kehillah_budget_{p}_row_tt"
-    icon = {{ position = {{ 10 6 }} size = {{ 20 20 }} {icon} alwaystransparent = yes }}
-    text_single = {{ position = {{ 38 4 }} size = {{ 114 24 }} autoresize = no align = left|nobaseline text = "kehillah_budget_{p}_name" using = Font_Size_Small fontcolor = {{ {colour} 1 }} alwaystransparent = yes }}
-    text_single = {{ position = {{ 156 4 }} size = {{ 346 24 }} autoresize = no align = right|nobaseline text = "kehillah_budget_{p}_row" using = Font_Size_Small alwaystransparent = yes }}
-{buttons}   }}
+        cards += f'''  widget = {{ size = {{ 1110 172 }} background = {{ using = Background_Area }} tooltip = "kehillah_budget_{p}_row_tt"
+   icon = {{ position = {{ 16 14 }} size = {{ 28 28 }} {icon} alwaystransparent = yes }}
+   text_single = {{ position = {{ 54 14 }} size = {{ 350 28 }} {text} align = left|nobaseline text = "kehillah_budget_{p}_name" using = Font_Size_Medium fontcolor = {{ {colour} 1 }} }}
+   text_multi = {{ position = {{ 16 50 }} size = {{ 396 84 }} autoresize = no align = left|top text = "kehillah_budget_{p}_paid_people" using = Font_Size_Small }}
+   text_single = {{ position = {{ 16 138 }} size = {{ 396 24 }} {text} align = left|nobaseline text = "kehillah_budget_{p}_row" using = Font_Size_Small }}
+{levels}  }}
 '''
+    lines = ''.join(
+        f'''    text_single = {{ position = {{ 134 {y} }} size = {{ 620 26 }} {text} align = left|nobaseline text = "{key}"{seen} }}
+''' for y, key, seen in (
+            (44, 'WINDOW_TREASURY_BUDGET_CHANGE_TREASURY_LABEL', ' visible = "[Character.HasTreasury]"'),
+            (70, 'kehillah_budget_window_income', ' visible = "[Character.HasTreasury]"'),
+            (96, 'kehillah_budget_window_cost', '')))
+    ways = ''.join(f'''  kehillah_budget_panel_button = {{ visible = "[{when}]" onclick = "[{do}]" }}
+''' for when, do in (('GetPlayer.HasTreasury', OPEN), ('Not(GetPlayer.HasTreasury)', f"GetVariableSystem.Toggle('{SHOW}')")))
     return HEAD + f'''types KehillahBudget {{
+ # In the Community Economy panel: what the budgets cost, and the way to them.
  type kehillah_budget_panel = vbox {{
-  spacing = 2
   ignoreinvisible = yes
-  button = {{ size = {{ 512 34 }} onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_budget')]" tooltip = "kehillah_budget_heading_tt"
-   background = {{ using = Background_Area_Dark }}
-   button_list_expand = {{ alwaystransparent = yes position = {{ 6 6 }} size = {{ 22 22 }} checked = "[Not({FOLD})]" }}
-   icon = {{ alwaystransparent = yes position = {{ 34 5 }} size = {{ 24 24 }} texture = "gfx/interface/icons/icon_gold.dds" }}
-   text_single = {{ position = {{ 66 5 }} size = {{ 240 24 }} autoresize = no align = left|nobaseline text = "kehillah_budget_heading" using = Font_Size_Medium alwaystransparent = yes }}
-   text_single = {{ position = {{ 344 7 }} size = {{ 160 20 }} autoresize = no align = right|nobaseline text = "kehillah_budget_heading_net" using = Font_Size_Small alwaystransparent = yes }}
+{ways} }}
+ type kehillah_budget_panel_button = button_standard {{
+  size = {{ 512 34 }}
+  enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]"
+  tooltip = "kehillah_budget_heading_tt"
+  icon = {{ position = {{ 10 5 }} size = {{ 24 24 }} texture = "gfx/interface/icons/icon_gold.dds" alwaystransparent = yes }}
+  text_single = {{ position = {{ 42 5 }} size = {{ 260 24 }} {text} align = left|nobaseline text = "kehillah_budget_heading" default_format = "#clickable" }}
+  text_single = {{ position = {{ 334 7 }} size = {{ 168 20 }} {text} align = right|nobaseline text = "kehillah_budget_heading_net" using = Font_Size_Small }}
+ }}
+ # Fills vanilla's 1200x875 budget window.
+ type kehillah_budget_window_body = vbox {{
+  using = Window_Margins
+  layoutpolicy_horizontal = expanding
+  layoutpolicy_vertical = expanding
+  spacing = 6
+  header_pattern = {{
+   layoutpolicy_horizontal = expanding
+   blockoverride "header_text" {{ text = "kehillah_budget_window_title" }}
+   blockoverride "button_close" {{ block "budget_close" {{ onclick = "[TreasuryBudgetChangeWindow.Close]" }} }}
   }}
-  vbox = {{ spacing = 2 ignoreinvisible = yes visible = "[Not({FOLD})]"
-{rows}  }}
+  widget = {{ size = {{ 1110 132 }} background = {{ using = Background_Area }}
+   widget = {{ datacontext = "[GetPlayer]" size = {{ 1110 132 }}
+    portrait_head = {{ position = {{ 10 6 }} }}
+    text_single = {{ position = {{ 134 12 }} size = {{ 620 28 }} {text} align = left|nobaseline text = "[Character.GetNameNoTooltip]" using = Font_Size_Medium default_format = "#high" }}
+{lines}   }}
+  }}
+{cards}  text_single = {{ size = {{ 1110 26 }} {text} align = center|nobaseline text = "kehillah_budget_window_note" }}
+  expand = {{ }}
+ }}
+}}
+# A leader who holds land has no treasury, so vanilla's window is not for him.
+# Registered in gui/scripted_widgets/kehillah_scripted_widgets.txt.
+window = {{
+ name = "kehillah_budget_window"
+ parentanchor = center
+ size = {{ 1200 875 }}
+ layer = middle
+ using = Window_Background
+ using = Window_Decoration
+ filter_mouse = all
+ visible_at_creation = no
+ visible = "[And(And(IsInGame, GetPlayer.IsValid), And(IsDefaultGUIMode, And(GetVariableSystem.Exists('{SHOW}'), And(Not(GetPlayer.HasTreasury), GetPlayer.GetGovernment.HasGovernmentFlag('government_is_kehillah')))))]"
+ state = {{ name = _show using = Animation_FadeIn_Quick using = Sound_WindowShow_Standard on_finish = "[PdxGuiWidget.StackTop]" }}
+ state = {{ name = _hide using = Animation_FadeOut_Quick using = Sound_WindowHide_Standard }}
+ kehillah_budget_window_body = {{
+  blockoverride "budget_close" {{ onclick = "[GetVariableSystem.Clear('{SHOW}')]" }}
  }}
 }}
 '''
@@ -414,20 +469,25 @@ BELOW = {
 }
 
 
-def sv(name, fmt):
-    return f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('{name}')|{fmt}]"
+def sv(name, fmt, who='GetPlayer'):
+    return f"[{who}.MakeScope.ScriptValue('{name}')|{fmt}]"
 
 
 def localization():
+    here = 'DomicileWindow.GetCharacter'  # the panel may show another community
     loc = {
         'kehillah_budget_heading': 'Budgets',
-        'kehillah_budget_heading_net': f"#N −{sv('kehillah_budget_cost_value', '2')}#! [gold_i]",
+        'kehillah_budget_heading_net': f"#N −{sv('kehillah_budget_cost_value', '2', here)}#! [gold_i]",
         'kehillah_budget_heading_tt': (
-            '#T Budgets#!\\nEach budget pays people from the [treasury|E] every quarter. What they do not use stays in the chest.\\n\\n'
-            f"The chest’s income: {sv('kehillah_communal_native_income_value', '2')} [gold_i] a month\\n"
-            + ''.join(f"{p.title()}: #N −{sv(f'kehillah_budget_{p}_cost_value', '2')}#! [gold_i]\\n" for p in PILLARS) +
-            '\\nA budget sets what each person is paid. If more people are paid from it later, it costs more.'
-            '\\n\\n#weak Each budget can be set once a year, or cut after a quarter the chest could not pay in full.#!'),
+            '#T Budgets#!\\nEach budget pays people from the [treasury|E] every quarter.\\n\\n'
+            + ''.join(f"{p.title()}: #N −{sv(f'kehillah_budget_{p}_cost_value', '2', here)}#! [gold_i] a month, "
+                      f"{sv(f'kehillah_budget_{p}_rate_value', '1', here)}× the usual pay\\n" for p in PILLARS) +
+            '\\n#I Click to open and change the budgets#!'),
+        'kehillah_budget_window_title': 'Community Budgets',
+        'kehillah_budget_window_income': f"Income: {sv('kehillah_communal_native_income_value', '2')} [gold_i] a month",
+        'kehillah_budget_window_cost': f"All budgets: #N −{sv('kehillah_budget_cost_value', '2')}#! [gold_i] a month",
+        'kehillah_budget_window_note': (
+            '#weak Each budget can be set once a year, or cut after a quarter the chest could not pay in full.#!'),
         'kehillah_budget_wait_tt': 'A year has passed since this budget was last set, or the chest fell short and this is a cut',
     }
     for key, label, *_ in LEVELS:
@@ -436,7 +496,8 @@ def localization():
         loc[f'kehillah_budget_{p}_name'] = p.title()
         loc[f'kehillah_budget_{p}_row'] = (
             f"#N −{sv(f'kehillah_budget_{p}_cost_value', '2')}#! [gold_i] ({sv(f'kehillah_budget_{p}_share_pct_value', '1')}%) · "
-            f"{sv(f'kehillah_budget_{p}_people_value', '0')} paid, {sv(f'kehillah_budget_{p}_rate_value', '1')}× usual")
+            f"{sv(f'kehillah_budget_{p}_people_value', '0')} people paid")
+        loc[f'kehillah_budget_{p}_paid_people'] = PAID[p]
         # What more and less pay do; the Gabbai's event shows them too.
         for name, sign, work, opinion, extra in (
                 ('more', 'P', f'Every job brings more {p.title()}', 'Those it pays think better of you', ABOVE[p]),
@@ -444,7 +505,7 @@ def localization():
             loc[f'kehillah_budget_{p}_{name}_effects'] = '\\n'.join(
                 f'$EFFECT_LIST_BULLET$ #{sign} {line}#!' for line in (work, opinion, extra) if line)
         loc[f'kehillah_budget_{p}_row_tt'] = (
-            f'#T {p.title()} budget#!\\n{PAID[p]}\\n\\n'
+            f'#T {p.title()} budget#!\\n'
             f"One post: {sv(f'kehillah_budget_{p}_wage_value', '3')} [gold_i] a month\\n"
             f"Paid last quarter: {sv(f'kehillah_budget_{p}_paid_value', '2')} times the usual\\n\\n"
             f'More than the usual pay:\\n$kehillah_budget_{p}_more_effects$\\nLess:\\n$kehillah_budget_{p}_less_effects$'
@@ -458,6 +519,10 @@ def localization():
                 if ABOVE[p]:
                     lines.append(ABOVE[p].replace('by up to half', f'by {more // 2}%'))
                 does = ''.join(f'$EFFECT_LIST_BULLET$ #P {line}#!\\n' for line in lines)
+            loc[f'kehillah_budget_{p}_{key}_cost'] = f"#N −{sv(f'kehillah_budget_{p}_cost_{key}_value', '2')}#! [gold_i]"
+            loc[f'kehillah_budget_{p}_{key}_work'] = {
+                'half': '#N Posts work worse#!', 'usual': '#weak The usual work#!',
+            }.get(key, f'#P +{100 * (rate - 1) // (MAX_RATE - 1)}% {p.title()}#!')
             loc[f'kehillah_budget_{p}_{key}_tt'] = (
                 f'#T {p.title()}: {head}#!\\n'
                 f"Cost: #N −{sv(f'kehillah_budget_{p}_cost_{key}_value', '2')}#! [gold_i] a month\\n{does}"
@@ -472,6 +537,9 @@ def generate():
             ('common/scripted_guis/kehillah_budget_gui.txt', scripted_guis()),
             ('gui/kehillah_budget.gui', gui()),
             ('localization/english/kehillah_budget_panel_l_english.yml', localization())):
+        # An open debug game reloads whatever is written, so leave unchanged files alone.
+        if (ROOT / path).read_text(encoding='utf-8-sig') == text:
+            continue
         (ROOT / path).write_text(text, encoding='utf-8-sig', newline='\n')
         print('wrote', path)
 
