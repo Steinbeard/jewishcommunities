@@ -230,14 +230,14 @@ MADE_UP = [
 # Real people of these files whose father is not known, so they have none and are named by the other rules. A test
 # asks that every other man alive at a start has a father.
 UNKNOWN = {
-    "9000592": "Natronai, Exilarch", "9000596": "Mar Ukba, Exilarch", "9000618": "Samuel of Mosul, Exilarch",
-    "9000640": "David, Exilarch at Mosul", "9000739": "Malka, Gaon of Sura", "9000408": "Shimon Kayyara",
+    "9000592": "Natronai, Exilarch", "9000596": "Mar Ukba, Exilarch",
+    "9000739": "Malka, Gaon of Sura", "9000408": "Shimon Kayyara",
     "9001288": "Judah of Barcelona, 'our faithful'", "9001300": "Yehuda ibn Quraysh", "9002101": "Ezra ibn Shaprut",
     "9002000": "Isaac, Rashi's father", "9002008": "Samuel, father of Meir of Ramerupt", "9002011": "Nathan, the Rivan's father",
     "9002012": "Jacob ibn Ezra", "9002018": "Baruch Albalia", "9002044": "Moses Kalfo of Bari", "9002046": "Eliezer, father of Tobiah",
     "9002057": "Daniel of Bamiyan", "9002082": "Joab, father of Joseph Escapat", "9002084": "Isaac ibn Shalbib",
     "9002086": "Reuben, father of Isaac al-Bargeloni", "9002089": "Ibn Fadlan the banker", "9002098": "Joseph ibn Paquda",
-    "9001220": "Kuti of Thebes", "9001221": "Zakkai ha-Nasi", "9001222": "Moses al-Constantini", "9001225": "Samuel of Salonica",
+    "9001220": "Kuti of Thebes", "9001222": "Moses al-Constantini", "9001225": "Samuel of Salonica",
     "9001226": "Ephraim of Tyre", "9001238": "Menahem of Otranto", "9001041": "Daniel of Rome", "9001042": "Eliakim of Constantinople",
     "9001048": "Sar Shalom of Isfahan", "9001355": "Moses of Tiflis", "9001381": "Elijah of Trani", "9001382": "Meir of Taranto",
     "9001383": "Conso of Capua", "9001384": "Hezekiah of Naples", "9001385": "Kalonymus of Benevento", "9001387": "Leon of Corinth",
