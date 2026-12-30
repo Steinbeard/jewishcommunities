@@ -633,6 +633,7 @@ window = {
 											vbox = {
 												layoutpolicy_vertical = expanding
 												spacing = 0
+												ignoreinvisible = yes
 												button = {
 													size = { 440 46 }
 													onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
@@ -655,6 +656,13 @@ window = {
 													text_single = { max_width = 320 align = left|nobaseline default_format = "#high" using = Font_Size_Medium text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
 													text_single = { parentanchor = right|top position = { 0 3 } max_width = 116 align = right|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]" }
 													text_single = { position = { 0 25 } max_width = 436 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) )]" }
+												}
+												### 2026-12-29: the court topics it covers (scripts/kehillah_book_court_topics.py); a longer list
+												### is cut, and its hover has all of it. The row of another book has the same line below.
+												widget = {
+													visible = "[GreaterThan_int32( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_book_court_topics_', Scope.GetFlagName ) ) ), '(int32)0' )]"
+													size = { 440 21 }
+													text_single = { position = { 0 0 } max_width = 436 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'kehillah_book_court_', Scope.GetFlagName ) )]" tooltip = "[Localize( Concatenate( 'kehillah_book_court_', Scope.GetFlagName ) )]" }
 												}
 												widget = { size = { 440 5 } divider_light = { size = { 440 3 } } }
 												vbox = {
@@ -680,8 +688,11 @@ window = {
 									ignoreinvisible = yes
 									datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' )]"
 									item = {
-										container = {
+										flowcontainer = {
 											visible = "[Not( GreaterThan_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_aids_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
+											direction = vertical
+											ignoreinvisible = yes
+											background = { using = Background_Area_ExtraDark alpha = 0.85 }
 											button = {
 												size = { 550 60 }
 												onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
@@ -701,7 +712,6 @@ window = {
 							}
 
 												using = tooltip_ws
-												background = { using = Background_Area_ExtraDark alpha = 0.85 }
 												icon = { parentanchor = left|vcenter position = { 10 0 } size = { 52 52 } texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds" framesize = { 128 128 } frame = "[FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Scope.GetFlagName ) ) )]" alwaystransparent = yes }
 												text_single = { position = { 74 8 } max_width = 305 align = left|nobaseline default_format = "#high" using = Font_Size_Medium text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
 												text_single = { position = { 74 33 } max_width = 305 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Concatenate( Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) ) ) )]" }
@@ -731,6 +741,11 @@ window = {
 														text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_AT' ), Select_CString( Scope.Title.MakeScope.Var( 'kehillah_bk_seen_at' ).IsSet, Scope.Title.MakeScope.Var( 'kehillah_bk_seen_at' ).Title.GetNameNoTooltip, GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_mastered_at_', Scope.GetFlagName ) ).Title.GetNameNoTooltip ) )]"
 													}
 												}
+											}
+											widget = {
+												visible = "[GreaterThan_int32( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_book_court_topics_', Scope.GetFlagName ) ) ), '(int32)0' )]"
+												size = { 550 22 }
+												text_single = { position = { 74 -4 } max_width = 464 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'kehillah_book_court_', Scope.GetFlagName ) )]" tooltip = "[Localize( Concatenate( 'kehillah_book_court_', Scope.GetFlagName ) )]" }
 											}
 										}
 									}
