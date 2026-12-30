@@ -39,7 +39,7 @@ INPUTS = {
         ('relief', 'The chest helps those without work', 'The chest gives less to those without work'),
     ],
     'stability': [
-        ('court', [(4, 'The court is respected'), (1, 'The court is heeded')], None),
+        ('court', [(4, 'The court keeps the peace well'), (1, 'The court keeps the peace')], None),
         ('cases', None, [(3, 'Cases wait unheard'), (1, 'A few cases wait to be heard')]),
         ('care', 'The poor and sick are cared for', [(3, 'No one tends the sick'), (1, 'Too few tend the poor and sick')]),
         ('gathering', 'Our synagogue draws us together', None),

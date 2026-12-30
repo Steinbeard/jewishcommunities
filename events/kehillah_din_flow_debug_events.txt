@@ -1,5 +1,6 @@
-﻿# The Bet Din argument flow, a prototype for three cases (2026-12-30). Console only; for a test save: .2 and .3 change
-# the character and, for one book, the rite. docs/implementation/2026-12-30-bet-din-argument-flow.md
+﻿# The Bet Din case flow, a prototype for three cases (2026-12-30). Console only, and for a TEST SAVE: these events change
+# what the character has read, his Learning, his community's court and, for one book, his rite.
+# docs/implementation/2026-12-30-bet-din-argument-flow.md
 namespace = kehillah_din_flow_debug
 
 # event kehillah_din_flow_debug.1: the next sittings that you head hear cases 32, 61 and 116, in the new flow. The
@@ -24,53 +25,47 @@ kehillah_din_flow_debug.1 = {
 	}
 }
 
-# event kehillah_din_flow_debug.2: a judge like Daniel's. Learning 31, Minhag Ashkenaz, Iyyun to the fifth depth on
-# Talmud Bavli Nezikin, Moed and Nashim, and Pesak closed. The Mishnah is read, not studied in depth: none of the three
-# volumes covers the first two answers of case 116.
+# event kehillah_din_flow_debug.2: a judge of deep Iyyun and nothing else. Learning 31, Minhag Ashkenaz, Iyyun III on every topic of the
+# three cases (Talmud Bavli Nezikin, Moed, Tahorot). All he had read before is forgotten.
 kehillah_din_flow_debug.2 = {
 	type = character_event
 	hidden = yes
 	immediate = {
 		if = {
-			limit = { learning < 31 }
+			limit = { NOT = { learning = 31 } }
 			add_learning_skill = { value = 31 subtract = learning }
 		}
 		if = {
 			limit = { NOT = { rite ?= rite:minhag_ashkenaz } }
 			set_character_rite = rite:minhag_ashkenaz
 		}
-		if = {
-			limit = { is_target_in_variable_list = { name = kehillah_known_readings target = flag:pesak } }
-			remove_list_variable = { name = kehillah_known_readings target = flag:pesak }
-		}
-		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_nezikin }
-		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_moed }
-		kehillah_din_flow_debug_iyyun_only_effect = { WORK = work_bavli_nashim }
-		kehillah_din_flow_debug_read_effect = { WORK = work_mishnah }
+		# Nothing else he has read counts any more.
+		clear_variable_list = kehillah_mastered_works
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_nezikin PESAK = 0 IYYUN = 3 AGGADAH = 0 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_moed PESAK = 0 IYYUN = 3 AGGADAH = 0 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_tahorot PESAK = 0 IYYUN = 3 AGGADAH = 0 }
 		send_interface_toast = { title = kehillah_din_flow_debug_iyyun left_icon = root }
 		debug_log = "KEHILLAH_DIN_FLOW judge of Iyyun"
 	}
 }
 
-# event kehillah_din_flow_debug.3: adds a code of law (Halakhot Gedolot, Pesak to the third depth) and an obscure book
-# (the Tosefta, Iyyun to the third depth). Both cover the topics of all three cases. No book of the catalogue is Obscure
-# at the start in a Rabbanite rite, so the Tosefta's standing in your rite is lowered to it: use a test save.
+# event kehillah_din_flow_debug.3: adds a little-known book, the Tosefta, read but not studied. It covers every topic of the three cases.
+# No book of the catalogue is Obscure at the start in a Rabbanite rite, so its standing in your rite is lowered to it.
 kehillah_din_flow_debug.3 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		kehillah_din_flow_debug_study_effect = { WORK = work_halakhot_gedolot READING = pesak DEPTH = 3 }
-		kehillah_din_flow_debug_study_effect = { WORK = work_tosefta READING = iyyun DEPTH = 3 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_tosefta PESAK = 0 IYYUN = 0 AGGADAH = 0 }
 		rite ?= {
 			set_variable = { name = kehillah_standing_work_tosefta value = 4 }
 			set_variable = { name = kehillah_reception_work_tosefta value = 40 }
 		}
-		send_interface_toast = { title = kehillah_din_flow_debug_books left_icon = root }
-		debug_log = "KEHILLAH_DIN_FLOW code and obscure book"
+		send_interface_toast = { title = kehillah_din_flow_debug_obscure left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW little-known book"
 	}
 }
 
-# event kehillah_din_flow_debug.4: back to the ordinary Bet Din. What .2 and .3 gave stays.
+# event kehillah_din_flow_debug.4: back to the ordinary Bet Din. What the other events gave stays.
 kehillah_din_flow_debug.4 = {
 	type = character_event
 	hidden = yes
@@ -79,5 +74,100 @@ kehillah_din_flow_debug.4 = {
 		clear_global_variable_list = kehillah_din_debug_only
 		send_interface_toast = { title = kehillah_din_flow_debug_off left_icon = root }
 		debug_log = "KEHILLAH_DIN_FLOW off"
+	}
+}
+
+# event kehillah_din_flow_debug.5: a judge of all three readings, each at a different depth on each topic. Charity, damages, property and
+# neighbors: Pesak I, Iyyun III, Aggadah II. Scribal: Pesak II, Iyyun I, Aggadah III. Impurity: Pesak III, Iyyun II,
+# Aggadah I. Learning 20. All he had read before is forgotten.
+kehillah_din_flow_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { learning = 20 } }
+			add_learning_skill = { value = 20 subtract = learning }
+		}
+		# Nothing else he has read counts any more.
+		clear_variable_list = kehillah_mastered_works
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_nezikin PESAK = 1 IYYUN = 3 AGGADAH = 2 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_moed PESAK = 2 IYYUN = 1 AGGADAH = 3 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_tahorot PESAK = 3 IYYUN = 2 AGGADAH = 1 }
+		send_interface_toast = { title = kehillah_din_flow_debug_all left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW judge of all three"
+	}
+}
+
+# event kehillah_din_flow_debug.6: a lightly read judge. Learning 10, the Mishnah read but not studied, and Pesak I on Talmud Bavli Nezikin.
+# All he had read before is forgotten.
+kehillah_din_flow_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { learning = 10 } }
+			add_learning_skill = { value = 10 subtract = learning }
+		}
+		# Nothing else he has read counts any more.
+		clear_variable_list = kehillah_mastered_works
+		kehillah_din_flow_debug_study_effect = { WORK = work_mishnah PESAK = 0 IYYUN = 0 AGGADAH = 0 }
+		kehillah_din_flow_debug_study_effect = { WORK = work_bavli_nezikin PESAK = 1 IYYUN = 0 AGGADAH = 0 }
+		send_interface_toast = { title = kehillah_din_flow_debug_light left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW lightly read"
+	}
+}
+
+# event kehillah_din_flow_debug.7: the court's authority is Ignored (15). Run .1 first: it lifts the charter's limit.
+kehillah_din_flow_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_din_flow_debug_authority_effect = { VALUE = 15 }
+	}
+}
+
+# event kehillah_din_flow_debug.8: the court's authority is Heeded (40). Run .1 first: it lifts the charter's limit.
+kehillah_din_flow_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_din_flow_debug_authority_effect = { VALUE = 40 }
+	}
+}
+
+# event kehillah_din_flow_debug.9: the court's authority is Respected (60). Run .1 first: it lifts the charter's limit.
+kehillah_din_flow_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_din_flow_debug_authority_effect = { VALUE = 60 }
+	}
+}
+
+# event kehillah_din_flow_debug.10: the court's authority is Revered (85). Run .1 first: it lifts the charter's limit.
+kehillah_din_flow_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_din_flow_debug_authority_effect = { VALUE = 85 }
+	}
+}
+
+# event kehillah_din_flow_debug.11: every tally of the judge's name just under a name (2 of 3), and no name.
+kehillah_din_flow_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_variable = { name = kehillah_din_name_pesak value = 2 }
+		set_variable = { name = kehillah_din_name_iyyun value = 2 }
+		set_variable = { name = kehillah_din_name_aggadah value = 2 }
+		set_variable = { name = kehillah_din_name_obscure value = 2 }
+		remove_variable = kehillah_din_name_now
+		if = { limit = { has_character_modifier = kehillah_din_name_pesak_modifier } remove_character_modifier = kehillah_din_name_pesak_modifier }
+		if = { limit = { has_character_modifier = kehillah_din_name_iyyun_modifier } remove_character_modifier = kehillah_din_name_iyyun_modifier }
+		if = { limit = { has_character_modifier = kehillah_din_name_aggadah_modifier } remove_character_modifier = kehillah_din_name_aggadah_modifier }
+		if = { limit = { has_character_modifier = kehillah_din_name_obscure_modifier } remove_character_modifier = kehillah_din_name_obscure_modifier }
+		send_interface_toast = { title = kehillah_din_flow_debug_names left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW tallies at two"
 	}
 }

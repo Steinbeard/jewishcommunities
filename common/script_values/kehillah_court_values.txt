@@ -155,6 +155,11 @@ kehillah_court_authority_cap_value = {
 		limit = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes }
 		value = 100
 	}
+	# While the case-flow prototype is on (kehillah_din_flow_debug.1), any court can be set to any authority.
+	else_if = {
+		limit = { has_global_variable = kehillah_din_flow_on }
+		value = 100
+	}
 	else_if = {
 		limit = {
 			OR = {
@@ -325,17 +330,37 @@ kehillah_court_ai_yearly_chance_value = {
 	max = 90
 }
 
-# --- The charter: how much a ruling settles (slice 5) ------------------
-# Scope: the Kehillah leader. Full Bet Din jurisdiction 1; royal appeal
-# or communal arbitration 0.75 (a loser can still go over the court's
-# head); the lord's courts 0.5 (the court can advise, not compel).
+# --- The court's authority: how much a ruling settles ------------------
+# 2026-12-30 (Daniel): the authority multiplies what each ruling settles, in percent of the usual share for its
+# strength. Every ruling reads it: a sitting's and one off screen, the ordinary Bet Din's and the case-flow prototype's.
+kehillah_court_relief_percent_ignored = 80
+kehillah_court_relief_percent_heeded = 90
+kehillah_court_relief_percent_respected = 100
+kehillah_court_relief_percent_revered = 125
+# Scope: the Kehillah leader.
+kehillah_court_relief_percent_value = {
+	value = kehillah_court_relief_percent_ignored
+	if = {
+		limit = { kehillah_court_authority_value >= kehillah_court_authority_revered }
+		value = kehillah_court_relief_percent_revered
+	}
+	else_if = {
+		limit = { kehillah_court_authority_value >= kehillah_court_authority_respected }
+		value = kehillah_court_relief_percent_respected
+	}
+	else_if = {
+		limit = { kehillah_court_authority_value >= kehillah_court_authority_heeded }
+		value = kehillah_court_relief_percent_heeded
+	}
+}
 kehillah_court_relief_scale_value = {
 	# 2026-12-28 (Daniel): the charter no longer weakens a ruling; it adds to what
 	# comes in (kehillah_court_jurisdiction_growth_value). What a ruling settles is
 	# its tier alone, that is, the points the case earned: a scale by the judge's
 	# learning stood here for an hour and was taken out (Daniel: "it should be based
-	# on the number of points the docket earned"). Kept at 1 for its two callers.
-	value = 1
+	# on the number of points the docket earned"). 2026-12-30: times the court's authority.
+	value = kehillah_court_relief_percent_value
+	divide = 100
 }
 # Scope: the Kehillah leader. Matters the Bet Din may not settle finally come back:
 # full jurisdiction 1, royal appeal or communal arbitration 1.1, the lord's courts 1.25.

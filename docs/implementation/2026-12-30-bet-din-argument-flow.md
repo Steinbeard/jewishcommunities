@@ -1,143 +1,212 @@
-# The Bet Din argument flow: a prototype for three cases
+# The Bet Din case flow: what the judge has studied, a prototype for three cases
 
-**Status: built 2026-12-30, linted (no new xTiger reports), NOT played. On the branch `bet-din-argument-flow`, not in master, and not to be merged until Daniel has played it. Reached only from the console.**
+**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
 
-Built for Daniel, who had played a clickable wireframe of this flow and liked it. The feel is specified by [the wireframe](../spec/bet-din-flow-wireframe-v2.html) and [the paper test](../spec/2026-12-30-bet-din-interventions-paper-test.md); today's flow is described in [ways of arguing](2026-12-29-bet-din-ways-of-arguing.md).
+The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot at the right, and the readings that act are the ones you have studied **in that book**.
 
 ## How to play it
 
-Use a **test save**: the second and third commands change your character, and the third changes one book for your whole rite. A full game restart is needed first (new texts). You must be the head of the court, the one who convenes, and the other two judges must not be players.
+Use a **test save**: the commands change what your character has read and more. A full restart is needed first (new texts, a new trait track). You must be the one who convenes, and the other two judges must not be players.
 
-1. `event kehillah_din_flow_debug.1` turns the flow on. A toast confirms it. It also lifts the community's wait between sittings.
-2. `event kehillah_din_flow_debug.2` makes you a judge like yours: Learning 31, Minhag Ashkenaz, Iyyun V on Talmud Bavli Nezikin, Moed and Nashim, Pesak closed. The Mishnah is added as read only, because none of the three volumes covers the first two answers of the funeral. Skip this if you play your own judge.
-3. Convene a sitting as usual and take the head's seat. Its three cases are the refugees, the missing scroll and the funeral, in any order.
-4. For another kind of judge, `event kehillah_din_flow_debug.3` adds Halakhot Gedolot (a code, Pesak III) and the Tosefta (Iyyun III), and lowers the Tosefta to Obscure in your rite. No book of the catalogue is Obscure at the start in a Rabbanite rite.
-5. `event kehillah_din_flow_debug.4` turns the flow off. What 2 and 3 gave stays.
+1. `event kehillah_din_flow_debug.1` turns the flow on. It lifts the wait between sittings and, while it is on, the charter's limit on the court's authority.
+2. Choose a judge:
 
-The engine's own wait on the convener (one year) cannot be lifted by script. If the activity is greyed out after `.1`, load a save from before your last sitting.
-
-## The six screens
-
-1. **Judgment.** The case and its three answers, as today. Each hover says what the ruling would do. Stress is shown here and charged at the verdict, so thinking again costs nothing.
-2. **Doubt.** Each colleague either stands with you or speaks his doubt. You answer one of them, speak to the one who must live with the ruling, or give no reasons, which goes straight to the verdict.
-3. **Source.** Up to three books, or none.
-4. **Argument.** Read what is written, settle it as the rule, draw a distinction, or bring the hearer to accept it. Resting on no book skips this screen: there is nothing to open.
-5. **Close.** The reply, then one last act: press the point (Learning), speak alone (Diplomacy), make it good (Stewardship), stand, or yield. With the listener already won, Learning writes down the reasons and Diplomacy walks the loser home.
-6. **Verdict.** The story, then what it did.
-
-You can step back from the second, third and fourth screens. Nothing is rolled before the fifth.
-
-## The rules and their numbers
-
-All numbers are in `common/script_values/kehillah_din_flow_values.txt`.
-
-**Which books are offered.** Of the books you have mastered that cover the topic and stand at Obscure or higher in your rite:
-- the *best known*. Authoritative and above count as equal, since everyone accepts them; among those the game offers the one whose technique answers the doubt, then the one you know most deeply;
-- the *least known* below Authoritative;
-- a *personal* one: mastered by your teacher, present or former, or written by you.
-
-**The chance that the listener comes over:**
-
-| What feeds it | Points |
+| Command | The judge |
 |---|---|
-| An argument from a book / from no book | 10 / 5 |
-| Learning: half of what it gives in today's cases (31 gives 13) | 0 to 15 |
-| Preparation, or not being ordained | as today |
-| The technique answers the doubt | 30, and 5 for each depth of that reading |
-| Your teacher's book, or your own | 10 |
-| The listener has not read the book: Obscure / Popular to Esteemed | 20 / 10 |
+| `event kehillah_din_flow_debug.2` | Deep Iyyun and nothing else: Minhag Ashkenaz, Iyyun III on every topic |
+| `event kehillah_din_flow_debug.5` | All three readings at different depths (table below) |
+| `event kehillah_din_flow_debug.6` | Lightly read: the Mishnah read but not studied, Pesak I on Talmud Bavli Nezikin |
 
-It stays between 5 and 90. A rule answers "On whose authority?", a distinction "Is this case like the others?", a tale "Will they live by it?". Your own book is no authority for your own answer.
+   Each also moves the character's own Learning toward 31, 20 or 10. His own Learning has a floor of 0, and what traits, his office and a yeshiva add stays, so the starting judge of Worms cannot go below 26. The new number shows only after a day has passed. Each of these makes the character forget every other book. Skip them to play your own judge.
 
-**The spread.** When he does not come over he either wavers, or is not moved and is 20 points harder to win at the close. Of the misses, 70 in 100 waver with an Authoritative book or one he has read, 40 with a Popular to Esteemed book or none, 10 with an Obscure one. For Learning 31:
+3. `event kehillah_din_flow_debug.3` adds a little-known book, the Tosefta, to any of them. It is lowered to Obscure in your rite, because no book is Obscure at the start in a Rabbanite rite.
+4. The court's authority: `.7` Ignored (15), `.8` Heeded (40), `.9` Respected (60), `.10` Revered (85).
+5. `event kehillah_din_flow_debug.11` sets every tally of the judge's name to 2 of 3, so the next ruling earns a name.
+6. Convene a sitting. Its cases are the refugees (32), the missing scroll (61) and the funeral (116).
+7. `event kehillah_din_flow_debug.4` turns the flow off. What the other commands gave stays.
 
-| Argument | Comes over | Wavers | Not moved |
-|---|---|---|---|
-| Authoritative book, fitting, depth V | 78 | 15 | 7 |
-| Authoritative book, not fitting | 23 | 54 | 23 |
-| Popular to Esteemed, not fitting, unread by him | 33 | 27 | 40 |
-| Obscure, not fitting, unread by him | 43 | 6 | 51 |
-| Obscure, fitting, depth III, unread by him | 88 | 1 | 11 |
-| No book | 18 | 33 | 49 |
+What `.5` knows, one book each:
 
-**Techniques.** The rule needs Pesak at depth II in the book, or a code of law at depth I. A distinction needs Iyyun II, a tale Aggadah II.
+| Book | Answers it covers | Pesak | Iyyun | Aggadah |
+|---|---|---|---|---|
+| Talmud Bavli Nezikin | refugees, all three; scroll, first and second; funeral, third | I | III | II |
+| Talmud Bavli Moed | scroll, third | II | I | III |
+| Talmud Bavli Niddah | funeral, first and second | III | II | I |
 
-**The close.** 10, and twice the skill's points as today's cases count them (Learning 31: 62 in 100). Its prices: pressing or writing clears fewer cases; speaking alone gives that colleague a favor; walking the loser home makes the winner like you a little less; making it good costs the chest a small sum. A rule cannot be paid for, and more learning does not answer "Will they live by it?". Yielding pleases that colleague, and costs prestige if you had called your answer the rule.
+## The screens
 
-**The strength of the ruling** comes from the vote, not from how many judges persuaded: one voice is strong, two to one sound, two against you narrow, three ways weak. If your answer is the ruling and you rested on an Authoritative book or higher, it is one step stronger. That is where a well-known book's legitimacy lies: strength decides how many waiting cases are cleared and how the court's standing moves.
+All three are one large window, the size of an activity's own events (1390 by 750). The case and the answers are on the left, the people in the middle, the book you cite at the top right, and under it the bench.
 
-**What is left behind:**
+1. **Judgment.** The case and three answers. Each answer has its topic under it and a color, which its side on the bench has too.
+   - **Your Source**: the empty slot is a dashed square with a grey book. A click opens *Books You Can Cite*, over the portraits: every book you have read that covers a topic of this case. A row gives the book's name, what you have studied in it, and which of the case's topics it covers, *closely* or *broadly*. Its hover says what each reading you have studied will do, and what the book itself gives: *For the ruling*, *For you*, and what it is worth against a colleague. *About this book* on that hover opens the Library's card.
+   - A click on a row puts the book in the slot, with one line each for the ruling and for you. The answers that it covers turn gold and say so beside a small book: "Impurity: your book covers it closely". The cross, or *Cite no book*, empties the slot.
+   - An answer's hover is short: what happens, whether your book covers it and what of your study acts, and which colleagues agree. *Details* on it opens the full list.
+   - If you give an answer that the book in the slot does not cover, you cite no book.
+2. **Bench**, only if a colleague disagrees. Only his objection, and four buttons, each with its chance or its result under it: argue it out, an arrangement, stand by your answer, yield.
+3. **Verdict.** What happened, and what your study did, as a list. The button says what the ruling adds to the docket, and its hover why.
 
-| | Waiting cases (0 to 100) | Also |
+**The Bench** has a bar with one cell for each vote, the answer that has a majority, and a side for each answer with the judges who stand with it.
+
+- The two colleagues are on it from the start of the case. That is honest: the script settles what each of them would rule when the case is drawn, before you choose anything.
+- You are under *Undecided* until you answer. After the bench screen, a colleague who came over has moved, and so have you if you yielded.
+- Each judge's case has a strength and a style: "Strong · Searching". Its hover names the book he argues from, says what he thinks if he agrees with you, and lists what the number is made of.
+- At the foot is the docket, as the activity window shows it, and what this ruling added.
+
+## The rules
+
+### What study does
+
+Your depth in each reading, in the book you cite. Another book you have studied more deeply does not count. A book you have only read can be cited, but none of its readings acts. Grades stop at III. Tradition counts as Pesak.
+
+| | I | II | III | If outvoted |
+|---|---|---|---|---|
+| Pesak | court authority +2 | +4 | +6 | nothing |
+| Iyyun | Dayyanut experience +3 | +6 | +10 | the same |
+| Aggadah | the loser accepts: no grudge | and the two parties are reconciled | and the loser becomes your friend | nothing |
+
+- *Reconciled* is the "Settled Our Dispute" opinion both ways (+25), and an end to a grudge or rivalry between them. A loser who cannot become a friend (already one, or an enemy) is grateful instead (+20).
+- Nothing applies if you rest on no book or yield.
+- A judge who is not ordained banks the Dayyanut experience until he is.
+
+### The source
+
+| | For the ruling | For you |
 |---|---|---|
-| The rule, if it carries | 8 more cleared | The topic is settled here for 10 years: no distinctions on it |
-| A distinction | 4 fewer | If it wins the listener, 40 in 100 for an idea for a book |
-| A tale that lands | | The loser holds no grudge |
-| No reasons | 4 more | |
-| Pressing, or writing the reasons | 4 fewer | |
+| Authoritative and above | one step stronger | nothing more |
+| Popular, Celebrated, Esteemed | 3% fewer cases waiting, times the authority | prestige +75 if it carries, -50 if not; the book's reception +5 or -5 |
+| Obscure | nothing | prestige +150 or -100; reception +10 or -10; 2 toward *Judge of Forgotten Books* |
 
-| The book you rested on | If the listener comes over and the ruling carries | If not |
+*Carries* means that your answer had at least two votes.
+
+### The bench
+
+**The strength of a judge's case** (`kehillah_din_flow_case_value`, one value for all three judges) = 15, plus half your Learning points (0 to 15), plus the sitting's preparation bonus or lay judge's penalty as elsewhere, plus the source, plus 10 for your teacher's book or your own, plus 5 for each grade of each reading in the book he cites (4 in a *broad* book). A colleague argues from the book he has read that does most for him on the topic of his answer, by the same rules. Only you prepare a sitting.
+
+A *broad* book covers nearly every matter: the Mishnah, the Tosefta, the great codes, 15 of the 46 that can be cited. The Library already marks them, and the ordinary flow already relies on them less. An order of the Talmud is not one of them.
+
+| Strength | Weak | Fair | Strong | Compelling |
+|---|---|---|---|---|
+| The case is worth | under 30 | 30 | 50 | 70 |
+
+The style comes from the readings studied in the book he cites, by the names of a ruling's style (below). A case that cites no book is *Common sense*; one that cites a book and has studied none of its readings is *Plain*.
+
+**Argue it out** = 40, plus the strength of your case, less the strength of the colleague's. Never under 5% or over 90%. The panel and the chance read the same two numbers. Before the panel, the chance was the strength of your case alone; a colleague at 40 leaves it as it was, a weaker one is easier to convince and a stronger one harder.
+
+| Source | Points | Of the failures, how many put him off |
 |---|---|---|
-| Obscure | its reception +10, 150 prestige | -10, -100 |
-| Popular to Esteemed | +5, 75 | -5, -50 |
-| No book | 50 | -50 |
+| Authoritative and above, or he has read it | +10 | 20% |
+| In between | +15 | 40% |
+| Obscure | +25 | 70% |
+| No book | 0 | 40% |
 
-## What the three cases offer
+A colleague who is put off thinks less of you, and the ruling is a step weaker.
 
-A and B are the parties in the order of the case data. All nine answers have a rule, a distinction, a tale and an aggrieved party. The generator also accepts an answer without a distinction or a party, and then greys that choice out with the reason; no answer here needs it.
+**An arrangement** = 20 plus one and a half times your Diplomacy or Stewardship points (0 to 45), so at most 65%. The price is paid whether or not it works: a medium sum of gold (vanilla's `medium_gold_value`) from the chest or your own purse, or 100 prestige.
 
-**32. The Community That Refuses Its Refugees**
-
-| Answer | Topic | Most often doubted for | Who must live with it, and their doubt |
+| Case | First answer | Second | Third |
 |---|---|---|---|
-| 1. “Open the gate. We will all eat less.” | Communal Funds | On whose authority? | B: Will they live by it? |
-| 2. “Our own poor eat first. Give them bread, and shut the gate.” | Communal Funds | Is this case like the others? | A: On whose authority? |
-| 3. “Whoever has a bed and a loaf to spare takes in a family.” | Communal Funds | Will they live by it? | B: On whose authority? |
+| Refugees | Buy more grain now. (Stewardship, chest) | Write to the next town. (Diplomacy, prestige) | Take a family home myself. (Diplomacy, purse) |
+| Scroll | Order a new scroll. (Stewardship, chest) | Write to their elders. (Diplomacy, prestige) | Pledge my own silver. (Stewardship, purse) |
+| Funeral | Go and ask him myself. (Diplomacy, prestige) | Buy an hour of quiet. (Stewardship, chest) | Pay the carpenter myself. (Stewardship, purse) |
 
-**61. The Missing Torah Scroll**
+**Yield**: -50 prestige, the colleague is grateful, and your study and book do nothing.
 
-| Answer | Topic | Most often doubted for | Who must live with it, and their doubt |
-|---|---|---|---|
-| 1. “It was stolen from them. It goes home, for the price we paid.” | Damages | Is this case like the others? | A: Is this case like the others? |
-| 2. “They gave it up for lost. It stays in our ark.” | Lost Property | Is this case like the others? | B: Will they live by it? |
-| 3. “It is read here one year, and there the next.” | Sacred Scrolls | On whose authority? | the keeper of the chest: Is this case like the others? |
+If both colleagues disagree, the one in the second seat argues and is the only one who can be won.
 
-**116. The Funeral Under the Priest’s Window**
+### The strength of the ruling
 
-| Answer | Topic | Most often doubted for | Who must live with it, and their doubt |
-|---|---|---|---|
-| 1. “The short way. B leaves his house for the hour.” | Impurity | Will they live by it? | B: On whose authority? |
-| 2. “The long way, and the court asks the market’s warden to let it pass.” | Impurity | Is this case like the others? | A: Will they live by it? |
-| 3. “Take up the boards over the lane, and the community pays to lay them again.” | Neighbors | On whose authority? | the keeper of the chest: On whose authority? |
+Three votes strong, two sound, a three-way split weak. One step stronger for a well-known book, if the ruling is yours. One step weaker if you were outvoted or yielded, and one if a colleague was put off. So outvoted is narrow, and yielding gives a sound ruling at best.
 
-A colleague's doubt is drawn when the case opens: the kind this answer most often meets weighs 30, the others 10, and a fitting trait adds 20 (authority: zealous, stubborn, arrogant; likeness: cynical, patient, paranoid; living by it: compassionate, gregarious, trusting, forgiving, craven). Two colleagues never raise the same doubt. Their answers are weighed as an AI head's are today.
+### The docket
 
-Four rulings leave the grudge they leave today (61.1, 61.2, 116.1, 32.1), now lifted if the loser accepts. The other five leave a new small one, only in this flow: the keeper of the chest (61.3, 116.3), the burial society's gabbai (116.2), the refugee (32.2) and the flour-keeper (32.3).
+The docket's score runs from -3 to 9 over three cases, as in an ordinary sitting: failing below -1, then adequate, strong from 3, landmark from 5.
 
-## Where it is
+| The ruling | Weak | Narrow | Sound | Strong | Excellent |
+|---|---|---|---|---|---|
+| Adds | -1 | 0 | +1 | +2 | +3 |
 
-- By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt`, `events/kehillah_din_flow_debug_events.txt`, and one guarded branch in `kehillah_bet_din_draw_fresh_case_effect`.
-- The texts of a case: `flow=dict(...)` on each answer in `scripts/kehillah_din_ruling_cases_data_{d,e,f}.py`. To add a case, write its nine sets of texts and run `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`.
+This was already so in the flow, through `kehillah_din_ruling_close_effect`, but nothing showed it and the strength of the cases did not count. Now the strongest case among the judges whose own answer won moves it by one: +1 if it is compelling, -1 if it is weak. A colleague who was won over does not count, because his case was for another answer. One ruling never adds more than 3 or less than -1, so the scale is the same.
+
+### Authority
+
+| | Ignored | Heeded (25) | Respected (50) | Revered (75) |
+|---|---|---|---|---|
+| Of the usual number of waiting cases, a ruling settles | 80% | 90% | 100% | 125% |
+
+This is one shared value, `kehillah_court_relief_scale_value`, so **ordinary sittings and off-screen courts use it too**. The authority before the ruling counts. The flat extra relief of a landmark sitting is not multiplied. The charter's limit is unchanged: 49 in the lord's courts, 74 with royal appeal or arbitration.
+
+It is shown on the opening screen (*The Court Is Seated*), on the closing screen, and in the domain view as a fourth square, Court, between Pressure and Danger, with a hover (the four squares are 62 px wide).
+
+### The judge's name
+
+Only a ruling that is your own answer counts. Each reading that took effect adds 1, an Obscure book adds 2, and every kind you did not use loses 1. A tally runs from 0 to 5. At 3 you get the name. You keep it until another kind reaches 3 and is ahead of it. One name at a time.
+
+## Dayyanut
+
+A fourth track on the Rabbi trait, at 30, 65 and 100. All Rabbi experience from the Bet Din now goes to it; before, it went to Talmudics:
+
+- the three judges, if ordained: excellent 4, strong 3, sound or narrow 1, weak 0 (3 and 1 in the older hand-written cases);
+- ordained guests who followed a case: 1, or 2 if they agreed.
+
+The experience already earned in Talmudics stays there.
+
+## Names, to change as you like
+
+In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
+
+| Readings | The ruling |
+|---|---|
+| Pesak | a firm ruling |
+| Iyyun | a searching ruling |
+| Aggadah | a gentle ruling |
+| Pesak and Iyyun | a reasoned ruling |
+| Pesak and Aggadah | an even-handed ruling |
+| Iyyun and Aggadah | a thoughtful ruling |
+| All three | a masterful ruling |
+
+| Kind | The judge | Placeholder effect |
+|---|---|---|
+| Pesak | Decisive Judge | monthly piety +5% |
+| Iyyun | Searching Judge | Learning lifestyle experience +10% |
+| Aggadah | Peacemaking Judge | general opinion +3 |
+| Obscure books | Judge of Forgotten Books | monthly prestige +10% |
+
+## Placeholders and spoofs
+
+- Nothing reads the Dayyanut track yet.
+- Dayyanut's icon is the base game's scales, resized. Its bonuses are a first real set, not balanced: same-faith opinion +5 and 5% less stress at 30; the same again with courtier and guest opinion +5 at 65; Diplomacy +1, Stewardship +1 and prestige +0.5 a month at 100.
+- The effects of the four names, and three rulings as the number needed.
+- While the flow is on, the charter's limit on authority is lifted for every court.
+- The Tosefta's standing in `.3`, and the study given by `.2`, `.5` and `.6`. The flow itself reads real study data.
+
+## Files
+
+- By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt` (the numbers), `common/modifiers/kehillah_din_name_modifiers.txt`, `events/kehillah_din_flow_debug_events.txt`.
+- Case texts: `flow=dict(...)` on the nine answers in `scripts/kehillah_din_ruling_cases_data_d.py`, `_e.py` and `_f.py`.
+- Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
+- The window by hand: `gui/event_windows/kehillah_din_flow_event.gui`, after the game's `big_event_window.gui`. Compare the two after an update.
+- The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, the hover of a book, the answer buttons and their hover).
+- The bench by hand: `gui/kehillah_din_flow_bench_panel.gui`. It looks like the Synod's panel but shares nothing with it; that file is again as it was before the flow.
+- The empty slot's picture: `scripts/kehillah_din_source_slot_art.py`.
 - Tests: `scripts/test_kehillah_din_flow.py`.
 
-## What is left out
+## How the choice is kept, and what updates while a screen is open
 
-- Seats two and three. If another player sits on the bench, the sitting plays today's screens.
-- The other 37 cases and the older ones. They are unchanged.
-- Ordinances and the second-seat "following" of an earlier judge.
-- A debug command that gives a teacher's book. The third place on the shelf shows its reason unless your judge has one.
-- It departs from the canonical "Forty Bet Din cases" document in the odds and in what a book does, on Daniel's word.
+Found in a test game, 1.21.2:
 
-## What Daniel should look at
+- **An option's hover is built anew each time you point at it.** After a click in the picker, the next hover reads the new variables, so the hovers need nothing special.
+- **The interface reads player variables live.** The slot, the list and the gold under the answers change at once. The gold is a widget behind each option button in our own event window; the game's window has no place for it.
+- **A hover inside the hover works on an option.** The button's hover is our own widget, and a line in it has `tooltip = "EVENT_TOOLTIP_SHORTCUT"`, the text the game gives an option. The option is still known there. Point at the button until the hover stays, then at *Details*.
+- The place of a button in its list (`GetIndexInDataModel`) is not known inside its hover, so each of the four buttons has its own hover widget.
+- A click while a hover that has stayed open covers something only closes the hover. The slot therefore has no hover while the list is open.
+- A person's name on an option button opens that person's card instead of the button's hover. Names on buttons therefore use `GetFirstNameNoTooltip`.
 
-1. Is each screen short enough? The argument's hovers are the longest: a chance, what feeds it, what follows.
-2. Do the obscure and the well-known book feel different? The first wins more often and fails worse; the second makes the ruling stronger.
-3. Is "best known" the right book when several are Authoritative? The game picks the one that answers the doubt, which is generous.
-4. Is the close too strong for a learned judge? Learning 31 presses at 62 in 100 after a waver.
-5. Do the doubts and replies sound like people?
+- The book is `kehillah_din_flow_book` on the player, set by a scripted GUI. It can change only while he has not answered, and only to a book on the list. It is cleared when a case is drawn and when it ends, with the list.
+- The AI never sees these events: the flow is for the head of the court, a player, with the console mark set.
 
-## Checked, and not checked
+## What to look at when it is played
 
-- xTiger: no new reports against the same tree before the change.
-- The generated script was run outside the game, by a small interpreter written for this check and not kept: 4,500 cases with random choices. No screen was a dead end, no variable was read before it was set, and none was left behind. It stood in for the engine and for the shared count, so it proves the logic, not the game's behavior.
-- **Not seen in game:** the layout of the screens, greyed buttons and their reasons, book names in the texts, and how the count, the log and the docket behave with these votes.
+- Whether 40 is the right even match: with a good book against a weak colleague the chance is soon 90%.
+- Whether a compelling case is too easy: Learning 26, a prepared sitting, a well-known book and six grades of study give 77.
+- In the refugees' case all three answers have one topic, so every book that covers one covers all.
+- Whether the four narrower squares in the domain view fit their text, and whether the standing text beside them is cut off.
