@@ -1,0 +1,139 @@
+﻿# =====================================================================
+# HIDDEN RETURN (2026-12-29, Daniel). A forced convert's way back to
+# Judaism without the ruler's leave: a secret first, the Apostate trait
+# only when it is exposed. With the ruler's leave: neither.
+# Notes: docs/implementation/2026-12-06-apostasy.md.
+#
+# Order at every return:
+#   1. kehillah_return_unmarked (a character flag) stops
+#      kehillah_update_christian_muslim_apostasy_effect from giving the trait;
+#   2. kehillah_hidden_return_note_religion_effect, while still of the other religion;
+#   3. the change of faith;
+#   4. kehillah_hidden_return_secret_effect.
+# =====================================================================
+
+# Scope: a convert about to return without leave. A child gets no secret.
+kehillah_hidden_return_note_religion_effect = {
+	if = {
+		limit = {
+			is_adult = yes
+			faith.religion = religion:islam_religion
+		}
+		set_variable = { name = kehillah_hidden_return_from value = flag:islam years = 10 }
+	}
+	else_if = {
+		limit = {
+			is_adult = yes
+			faith.religion = religion:christianity_religion
+		}
+		set_variable = { name = kehillah_hidden_return_from value = flag:christianity years = 10 }
+	}
+}
+
+# Scope: the one who returned, now a Jew. $LEADER$ received them: that leader knows, and cannot
+# use it against them.
+kehillah_hidden_return_secret_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_hidden_return_from
+			NOT = { any_secret = { secret_type = secret_kehillah_hidden_return } }
+		}
+		add_secret = { type = secret_kehillah_hidden_return }
+		random_secret = {
+			limit = { secret_type = secret_kehillah_hidden_return }
+			reveal_to = $LEADER$
+			disable_exposure_by = $LEADER$
+		}
+	}
+}
+
+# Yearly. Scope: a community's leader; scope:kehillah_anusim_overlord. The clergy may find out one
+# of those who returned. (A ruler's spymaster searches his own court, not the community's.)
+kehillah_hidden_return_yearly_effect = {
+	if = {
+		limit = {
+			NOT = { scope:kehillah_anusim_overlord = this }
+			any_courtier = { kehillah_hidden_return_sought_trigger = yes }
+		}
+		random = {
+			chance = kehillah_anusim_discovery_chance
+			random_courtier = {
+				limit = { kehillah_hidden_return_sought_trigger = yes }
+				random_secret = {
+					limit = { secret_type = secret_kehillah_hidden_return }
+					expose_secret = scope:kehillah_anusim_overlord
+				}
+			}
+		}
+	}
+}
+
+# Scope: the one whose return was exposed (the secret's on_expose).
+kehillah_hidden_return_exposed_effect = {
+	save_scope_as = kehillah_hidden_return_person
+	if = {
+		limit = {
+			has_variable = kehillah_hidden_return_from
+			var:kehillah_hidden_return_from = flag:islam
+		}
+		add_trait = kehillah_muslim_apostate_trait
+	}
+	else_if = {
+		limit = { has_variable = kehillah_hidden_return_from }
+		add_trait = kehillah_christian_apostate_trait
+	}
+	hidden_effect = {
+		remove_variable = kehillah_hidden_return_from
+		liege ?= {
+			if = {
+				limit = { government_has_flag = government_is_kehillah }
+				save_scope_as = kehillah_hidden_return_leader
+				# Several may be found out in one year: the community pays once.
+				if = {
+					limit = {
+						primary_title ?= { NOT = { has_variable = kehillah_hidden_return_paid } }
+					}
+					primary_title = {
+						set_variable = { name = kehillah_hidden_return_paid value = yes years = 1 }
+					}
+					kehillah_anusim_discovered_penalties_effect = yes
+					if = {
+						limit = { is_ai = no }
+						send_interface_message = {
+							type = msg_kehillah_news_faith_bad
+							title = kehillah_hidden_return_exposed_t
+							desc = kehillah_hidden_return_exposed_d
+							left_icon = scope:kehillah_hidden_return_person
+						}
+					}
+				}
+				else_if = {
+					limit = { is_ai = no }
+					send_interface_message = {
+						type = msg_kehillah_news_faith_bad
+						title = kehillah_hidden_return_exposed_t
+						desc = kehillah_hidden_return_exposed_d_again
+						left_icon = scope:kehillah_hidden_return_person
+					}
+				}
+				# A player who rules over the community may act on it.
+				domicile.domicile_location.county.holder.top_liege ?= {
+					if = {
+						limit = {
+							is_ai = no
+							NOT = { this = scope:kehillah_hidden_return_leader }
+						}
+						send_interface_message = {
+							type = msg_kehillah_news_faith_bad
+							title = kehillah_hidden_return_exposed_t
+							desc = kehillah_hidden_return_exposed_d_ruler
+							left_icon = scope:kehillah_hidden_return_person
+						}
+					}
+				}
+			}
+		}
+		debug_log = "kehillah_hidden_return_exposed_effect: a hidden return was exposed"
+		debug_log_scopes = yes
+	}
+}

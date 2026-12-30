@@ -102,3 +102,62 @@ kehillah_arrest.0010 = {
 		custom_tooltip = kehillah_arrest.0010.a.tt_return
 	}
 }
+
+# ---------------------------------------------------------------------
+# .0020 -- How the arrest of a courtier ended (2026-12-29, Daniel). Root
+# leads the community. An AI courtier takes up to nine days to answer
+# vanilla's interaction, which tells the ruler alone. This looks each day
+# until the courtier is in prison or gone. One who refused but is at
+# court again (attempted_imprisonment_opinion) counts as escaped.
+# ---------------------------------------------------------------------
+kehillah_arrest.0020 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		scope:kehillah_arrest_told_suspect ?= { is_alive = yes }
+		exists = scope:kehillah_arrest_told_host
+	}
+	immediate = {
+		if = {
+			limit = {
+				scope:kehillah_arrest_told_suspect = { is_imprisoned_by = scope:kehillah_arrest_told_host }
+			}
+			scope:kehillah_arrest_told_suspect = { remove_variable = kehillah_arrest_pending }
+			send_interface_message = {
+				type = msg_kehillah_news_justice_bad
+				title = kehillah_arrest.0020.arrested_t
+				desc = kehillah_arrest.0020.arrested_d
+				left_icon = scope:kehillah_arrest_told_suspect
+				right_icon = scope:kehillah_arrest_told_host
+			}
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_arrest_told_suspect = {
+					OR = {
+						NOT = { is_courtier_of = root }
+						AND = {
+							NOT = { has_variable = kehillah_arrest_pending }
+							has_opinion_modifier = {
+								target = scope:kehillah_arrest_told_host
+								modifier = attempted_imprisonment_opinion
+							}
+						}
+					}
+				}
+			}
+			scope:kehillah_arrest_told_suspect = { remove_variable = kehillah_arrest_pending }
+			send_interface_message = {
+				type = msg_kehillah_news_justice_bad
+				title = kehillah_arrest.0020.escaped_t
+				desc = kehillah_arrest.0020.escaped_d
+				left_icon = scope:kehillah_arrest_told_suspect
+				right_icon = scope:kehillah_arrest_told_host
+			}
+		}
+		else_if = {
+			limit = { scope:kehillah_arrest_told_suspect = { has_variable = kehillah_arrest_pending } }
+			trigger_event = { id = kehillah_arrest.0020 days = 1 }
+		}
+	}
+}

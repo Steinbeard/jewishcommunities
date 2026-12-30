@@ -13,3 +13,9 @@ This extends the AI targeting described in section 3 of [V32](../spec/v32-host-a
 The script checks passed and xTiger reported no new diagnostics on the changed scripts. The isolated live check remains pending because the session could not inspect CK3 process ownership.
 
 In a disposable 1066 Worms campaign under a non-Jewish AI host, run `event kehillah_arrest_debug.5` from the Kehillah leader. The probe gives an eligible courtier a test crime and calls the normal quarterly selection code with a 100% roll. Advance 15 days and check `debug.log` for successful jurisdiction and for the courtier ending up imprisoned by the host or leaving the court. Use the original V32 probe on a fresh load to verify leader targeting and refusal.
+
+## The community's leader hears how it ended (2026-12-29, Daniel)
+
+**Status:** built, not played.
+
+Vanilla already gives a courtier the chance to get away: 50, plus the ruler's Intrigue, minus twice the courtier's own, plus half their opinion of the ruler, minus half their boldness, and the ruler's dread, is the percentage chance that they submit. One who refuses flees the court. Only the ruler was told. A player who leads the community now gets a message, "Arrested" or "Escaped Arrest" (`kehillah_arrest.0020`), for any courtier and any crime. The odds are unchanged.

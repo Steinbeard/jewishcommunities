@@ -1,0 +1,46 @@
+﻿# The Hidden Return secret (common/secret_types/kehillah_secret_types.txt), 2026-12-29.
+
+# Reads scope:secret_owner and scope:target (the observer). $JUDGEMENT$ = illegal or shunned.
+kehillah_hidden_return_judged_trigger = {
+	scope:secret_owner = { has_variable = kehillah_hidden_return_from }
+	OR = {
+		scope:target ?= { kehillah_condemns_hidden_return_trigger = { JUDGEMENT = $JUDGEMENT$ } }
+		AND = {
+			scope:target ?= scope:secret_owner
+			scope:secret_owner.liege.domicile.domicile_location.county.holder.top_liege ?= {
+				kehillah_condemns_hidden_return_trigger = { JUDGEMENT = $JUDGEMENT$ }
+			}
+		}
+	}
+}
+
+# Scope: a character. Their rite condemns leaving the religion scope:secret_owner left.
+kehillah_condemns_hidden_return_trigger = {
+	OR = {
+		AND = {
+			scope:secret_owner = { var:kehillah_hidden_return_from = flag:islam }
+			rite = { rite_has_parameter = kehillah_muslim_apostasy_$JUDGEMENT$ }
+		}
+		AND = {
+			scope:secret_owner = { var:kehillah_hidden_return_from = flag:christianity }
+			rite = { rite_has_parameter = kehillah_christian_apostasy_$JUDGEMENT$ }
+		}
+	}
+}
+
+# Scope: a member of a community; scope:kehillah_anusim_overlord. The ruler is of the religion
+# they left, so his clergy may find them out.
+kehillah_hidden_return_sought_trigger = {
+	has_variable = kehillah_hidden_return_from
+	any_secret = { secret_type = secret_kehillah_hidden_return }
+	OR = {
+		AND = {
+			var:kehillah_hidden_return_from = flag:islam
+			scope:kehillah_anusim_overlord.faith.religion = religion:islam_religion
+		}
+		AND = {
+			var:kehillah_hidden_return_from = flag:christianity
+			scope:kehillah_anusim_overlord.faith.religion = religion:christianity_religion
+		}
+	}
+}

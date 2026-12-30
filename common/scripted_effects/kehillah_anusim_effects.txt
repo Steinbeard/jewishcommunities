@@ -34,7 +34,8 @@ kehillah_anusim_yearly_effect = {
 			}
 			add_trait = kehillah_forced_convert_trait
 		}
-		# A quiet return may come to the Church's ears.
+		# A quiet return may come to the Church's ears. Only for saves from before 2026-12-29: a
+		# return since then is a secret of its own (kehillah_hidden_return_yearly_effect, below).
 		if = {
 			limit = { has_variable = kehillah_anusim_hidden }
 			random = {
@@ -45,6 +46,10 @@ kehillah_anusim_yearly_effect = {
 		}
 	}
 	domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_anusim_overlord }
+	if = {
+		limit = { exists = scope:kehillah_anusim_overlord }
+		kehillah_hidden_return_yearly_effect = yes
+	}
 	if = {
 		limit = {
 			exists = scope:kehillah_anusim_title
@@ -154,7 +159,8 @@ kehillah_anusim_return_penance_effect = {
 	}
 }
 
-# Scope: one returning convert; scope:kehillah_anusim_leader.
+# Scope: one returning convert; scope:kehillah_anusim_leader. scope:kehillah_anusim_quiet exists if
+# the ruler was not asked (kehillah_anusim.0001 b): then the return is a secret.
 kehillah_anusim_take_back_effect = {
 	# V41: the crypto-religionist secret ends when they return openly.
 	every_secret = {
@@ -162,12 +168,23 @@ kehillah_anusim_take_back_effect = {
 		remove_secret = yes
 	}
 	faith.religion = { save_temporary_scope_as = kehillah_anusim_former_religion }
+	add_character_flag = kehillah_return_unmarked
+	if = {
+		limit = { has_variable = kehillah_hidden_return_from }
+		remove_variable = kehillah_hidden_return_from
+	}
+	if = {
+		limit = { exists = scope:kehillah_anusim_quiet }
+		kehillah_hidden_return_note_religion_effect = yes
+	}
 	set_character_faith = scope:kehillah_anusim_leader.faith
 	if = {
 		limit = { has_trait = kehillah_forced_convert_trait }
 		remove_trait = kehillah_forced_convert_trait
 	}
 	kehillah_update_christian_muslim_apostasy_effect = { OLD_RELIGION = scope:kehillah_anusim_former_religion }
+	remove_character_flag = kehillah_return_unmarked
+	kehillah_hidden_return_secret_effect = { LEADER = scope:kehillah_anusim_leader }
 	if = {
 		limit = { has_variable = kehillah_anus }
 		remove_variable = kehillah_anus
@@ -283,8 +300,8 @@ kehillah_anusim_hof_answers_effect = {
 	}
 }
 
-# A quiet return is discovered. Scope: the Kehillah leader.
-kehillah_anusim_discovered_effect = {
+# What a discovery costs the community. Scope: the Kehillah leader.
+kehillah_anusim_discovered_penalties_effect = {
 	domicile.domicile_location.county.holder.top_liege ?= {
 		kehillah_shift_outlook_effect = { AMOUNT = -5 }
 	}
@@ -294,6 +311,11 @@ kehillah_anusim_discovered_effect = {
 		change_variable = { name = kehillah_var_stability add = -60 }
 		clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
 	}
+}
+
+# A quiet return is discovered, in a save from before 2026-12-29. Scope: the Kehillah leader.
+kehillah_anusim_discovered_effect = {
+	kehillah_anusim_discovered_penalties_effect = yes
 	if = {
 		limit = {
 			is_ai = no

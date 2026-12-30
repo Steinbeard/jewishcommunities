@@ -65,7 +65,7 @@ convert_to_rite_with_consequences_effect = {
 	}
 
 	# 2026-12-29 (Daniel): a community's leader who asks a forced convert of his court to return does
-	# it without the ruler's leave, so it can be discovered as a quiet return can (kehillah_anusim.0001).
+	# it without the ruler's leave, so it is a secret, as a quiet return is (kehillah_anusim.0001).
 	# Before the change of rite: the interaction's tooltip reads this too, while the convert still has the trait.
 	if = {
 		limit = {
@@ -86,9 +86,8 @@ convert_to_rite_with_consequences_effect = {
 		}
 		else = { custom_tooltip = kehillah_anusim_ask_risk_tt }
 		hidden_effect = {
-			scope:puppet_or_actor.primary_title ?= {
-				set_variable = { name = kehillah_anusim_hidden value = yes years = 10 }
-			}
+			add_character_flag = kehillah_return_unmarked
+			kehillah_hidden_return_note_religion_effect = yes
 		}
 	}
 
@@ -111,6 +110,13 @@ convert_to_rite_with_consequences_effect = {
 		remove_character_flag = kehillah_baptized_by_force
 	}
 	kehillah_update_christian_muslim_apostasy_effect = { OLD_RELIGION = scope:kehillah_before_rite_conversion_religion }
+	if = {
+		limit = { has_character_flag = kehillah_return_unmarked }
+		hidden_effect = {
+			remove_character_flag = kehillah_return_unmarked
+			kehillah_hidden_return_secret_effect = { LEADER = scope:puppet_or_actor }
+		}
+	}
 	add_character_flag = {
 		flag = recent_convert
 		years = 5

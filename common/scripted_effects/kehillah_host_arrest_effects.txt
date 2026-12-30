@@ -81,6 +81,23 @@ kehillah_host_send_arrest_effect = {
 			chance = $CHANCE$
 			debug_log = "kehillah_host_send_arrest_effect: the host sends an arrest"
 			debug_log_scopes = yes
+			# 2026-12-29: a player who leads the community hears how the arrest of a courtier
+			# ended. Set before the interaction, which may move the courtier at once.
+			scope:kehillah_arrest_suspect = {
+				if = {
+					limit = {
+						is_ruler = no
+						liege ?= {
+							is_ai = no
+							government_has_flag = government_is_kehillah
+						}
+					}
+					save_scope_as = kehillah_arrest_told_suspect
+					scope:kehillah_arrest_host = { save_scope_as = kehillah_arrest_told_host }
+					set_variable = { name = kehillah_arrest_pending value = yes days = 14 }
+					liege = { trigger_event = { id = kehillah_arrest.0020 days = 1 } }
+				}
+			}
 			run_interaction = {
 				interaction = imprison_interaction
 				actor = scope:kehillah_arrest_host
