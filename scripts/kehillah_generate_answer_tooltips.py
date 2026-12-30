@@ -7,7 +7,7 @@ times, once for each answer's variables (kehillah_din_ans_<answer>_*, set by keh
 common/scripted_effects/kehillah_din_ways_effects.txt, which also shows the lines). Writes
   common/customizable_localization/kehillah_din_answer_custom_loc.txt
   localization/english/kehillah_din_answer_tooltips_generated_l_english.yml
-The words are those of the source screen's own lines (kehillah_din_f_* in kehillah_din_argument_l_english.yml).
+The words are those of the game's own odds and of the source screen's lines (kehillah_din_f_* in kehillah_din_argument_l_english.yml).
 docs/implementation/2026-12-29-bet-din-ways-of-arguing.md
 """
 from pathlib import Path
@@ -43,7 +43,13 @@ def loc():
     for p in (1, 2, 3):
         depth = f"[Localize(Concatenate('kehillah_din_depth_', IntToString(FixedPointToInt({var(p, 'depth')}.GetValue))))]"
         name = {k: f"[GetPlayer.Custom('KehillahDinAns{w}{p}')]" for k, w in NAMES.items()}
+        def head(chance, outcome):
+            return f"#bold [{var(p, chance)}.GetValue|0]% – ${outcome}$:#!"
+
         lines = {
+            "exceptional_head": head("exc", "kehillah_din_outcome_exceptional"),
+            "held_head": head("held", "kehillah_din_outcome_held"),
+            "failed_head": head("failed", "kehillah_din_outcome_failed"),
             "exc_tt": f"Your depth in the law of the case: {points(p, 'exc')}",
             "book_tt": f"{name['work']}, which you have read: {points(p, 'book')}",
             "com_tt": f"Read {name['com_work']}, a commentary on it: {points(p, 'com')}",

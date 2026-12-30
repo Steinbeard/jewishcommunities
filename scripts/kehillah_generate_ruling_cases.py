@@ -130,14 +130,15 @@ def ev(c, k):
 def outcome_preview(c, pos, seat):
     """What the answer gives and costs if it becomes the ruling (2026-12-29), unscaled, as the closing option shows it.
 
+    The last thing in the option: the game moves the litigants' lines to the end of the hover, and they belong here.
     The gains and costs are the head of the court's, who is not the root in seats 2 and 3."""
     line = f"kehillah_din_case{c['n']}_answer_{pos}_effect = yes"
-    out = ["\t\tcustom_tooltip = " + ("kehillah_din_if_ruled_tt" if seat == 1 else "kehillah_din_if_ruled_guest_tt"),
+    out = ["\t\tcustom_description_no_bullet = { text = " + ("kehillah_din_if_ruled_head" if seat == 1 else "kehillah_din_if_ruled_guest_head") + " }",
+           *([f"\t\tcustom_tooltip = kehillah_din_note_{c['n']}_{pos}"] if c["answers"][pos - 1].get("note") else []),
            "\t\tshow_as_tooltip = {",
            "\t\t\tsave_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }",
            "\t\t\t" + (line if seat == 1 else f"scope:kbd_head ?= {{ {line} }}"),
-           "\t\t}",
-           "\t\tcustom_tooltip = kehillah_din_if_ruled_strength_tt"]
+           "\t\t}"]
     return out
 
 
@@ -151,9 +152,9 @@ def answer_options(c, seat):
         if seat > 1:
             lines.append(f"\t\tkehillah_din_follow_effect = {{ SEAT = {seat} POSITION = {pos} }}")
         # The hover, in order: what kind of argument it is, how likely it is to persuade and why, what it does.
-        lines.append(f"\t\tcustom_tooltip = kehillah_din_rests_{c['n']}_{pos}")
+        lines.append(f"\t\tcustom_description_no_bullet = {{ text = kehillah_din_rests_{c['n']}_{pos} }}")
         if a["way"] == "arrangement":
-            lines.append(f"\t\tkehillah_din_arrangement_preview_{LETTER[a['skill']]}_effect = yes")
+            lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} SKILL = {a['skill']} }}")
         else:
             lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} }}")
         if a.get("minus"):
@@ -478,6 +479,8 @@ def loc_lines(c):
         L[f"{b1}.{k}.flavor"] = a["flavor"]
         L[f"{b1}.{k}.argue"] = argue_line(n, p)
         L[f"kehillah_din_rests_{n}_{p}"] = rests_line(a)
+        if a.get("note"):
+            L[f"kehillah_din_note_{n}_{p}"] = a["note"]
         L[f"{b4}.outcome_{p}"] = a["outcome"]
         L[f"{b4}.verdict_{p}"] = "Verdict: " + VERDICTS[n][p - 1]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"

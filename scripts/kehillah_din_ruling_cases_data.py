@@ -23,6 +23,7 @@ Fields of a case:
     plus     traits that make an AI judge likelier to choose it
     minus    traits that make it less likely, and cost a judge with them stress
     outcome  the result screen's sentence when it wins
+    note     a line above the gains and costs in the answer's hover, where they alone would mislead; seldom needed
     gain     effects from kehillah_din_outcome_effects.txt (scaled by the ruling's strength)
     cost     the same
   ordinance  {"pos": answer, "key": ordinance} (kehillah_din_ordinance_effects.txt), or absent

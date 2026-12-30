@@ -52,9 +52,11 @@ class Ways(unittest.TestCase):
                     # The way is cleared by the first effect and set by the second.
                     self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(f"kehillah_din_argue_way_effect = {{ WAY = {a['way']} }}"), where)
                     # What kind of argument, how likely, what it does.
-                    odds = "_arrangement_preview_" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
-                    order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p}\n", odds, "kehillah_din_if_ruled_")]
+                    odds = f"kehillah_din_arrangement_preview_effect = {{ LETTER = {letter(a)[-1]} SKILL = {a['skill']} }}" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} }}"
+                    order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p} ", odds, "kehillah_din_if_ruled_", f"_answer_{p}_effect")]
                     self.assertEqual(order, sorted(order), where)
+                    self.assertEqual(f"kehillah_din_note_{c['n']}_{p}\n" in body, "note" in a, where)
+                    self.assertNotIn("random_list", body, where)
                     self.assertEqual("kehillah_din_ai_study_weight" in body, a["way"] != "arrangement", where)
                 # An arrangement goes straight to its roll; the rest to the source screen.
                 after = text[text.index("\tafter = {"):]
@@ -83,7 +85,8 @@ class Ways(unittest.TestCase):
             for p, a in enumerate(c["answers"], 1):
                 self.assertIn(f' kehillah_din_rests_{c["n"]}_{p}:0 "{rests_line(a)}"', self.loc)
         effects = read("common/scripted_effects/kehillah_din_ways_effects.txt")
-        for key in set(re.findall(r"custom_tooltip = (kehillah_din_ans_\$ANSWER\$_[\w$]+|kehillah_din_\w+)\s", effects)):
+        self.assertNotIn("random_list", effects[effects.index("kehillah_din_answer_preview_effect = {"):effects.index("kehillah_din_source_preview_effect = {")])
+        for key in set(re.findall(r"(?:custom_tooltip|text) = (kehillah_din_ans_\$ANSWER\$_[\w$]+|kehillah_din_\w+)\s", effects)):
             for p in (1, 2, 3):
                 for line in ("tt", "half") if "$LINE$" in key else ("",):
                     self.assertIn(f" {key.replace('$ANSWER$', str(p)).replace('$LINE$', line)}:0 ", self.loc)

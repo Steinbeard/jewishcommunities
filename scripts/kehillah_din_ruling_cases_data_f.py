@@ -55,6 +55,8 @@ CASES = [
                  # damages: stolen goods in a buyer's hands (Bava Kamma 114b)
                  skill="learning", way="law", topic="damages", plus=["just", "honest"], minus=["greedy"],
                  outcome=f"The scroll was stolen from {B}’s town, and the court sends it home. {B} counts out forty pieces of silver, and carries it to the door.",
+                 # The gold is the price, repaid: without this line it reads as a gain with no loss (Daniel, 2026-12-29).
+                 note="The synagogue loses the scroll, and is repaid the price it paid",
                  gain=[piety(), "kehillah_din_gain_gold_effect = { SIZE = minor }", likes(LB)],
                  cost=[cost("greatness"), f"kehillah_din_cost_shame_effect = {{ WHO = scope:kbd_{LA} }}"]),
             dict(line="“They gave it up for lost. It stays in our ark.”",

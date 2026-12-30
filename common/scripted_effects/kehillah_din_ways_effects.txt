@@ -218,6 +218,8 @@ kehillah_din_study_clear_effect = {
 	remove_variable = kehillah_din_ans_$ANSWER$_studied
 	remove_variable = kehillah_din_ans_$ANSWER$_chance
 	remove_variable = kehillah_din_ans_$ANSWER$_exc
+	remove_variable = kehillah_din_ans_$ANSWER$_held
+	remove_variable = kehillah_din_ans_$ANSWER$_failed
 	remove_variable = kehillah_din_ans_$ANSWER$_over
 	remove_variable = kehillah_din_ans_$ANSWER$_work
 	remove_variable = kehillah_din_ans_$ANSWER$_book
@@ -269,6 +271,11 @@ kehillah_din_study_lines_effect = {
 			kehillah_din_study_by_$SLOT$_effect = { ANSWER = $ANSWER$ }
 		}
 	}
+	# The two other chances the hover shows.
+	set_variable = { name = kehillah_din_ans_$ANSWER$_held value = var:kehillah_din_ans_$ANSWER$_chance days = 60 }
+	change_variable = { name = kehillah_din_ans_$ANSWER$_held subtract = var:kehillah_din_ans_$ANSWER$_exc }
+	set_variable = { name = kehillah_din_ans_$ANSWER$_failed value = 100 days = 60 }
+	change_variable = { name = kehillah_din_ans_$ANSWER$_failed subtract = var:kehillah_din_ans_$ANSWER$_chance }
 }
 # Study of the other kind, counted by half: it is named as the other source would name it.
 kehillah_din_study_by_half_grounded_effect = {
@@ -356,53 +363,28 @@ kehillah_din_study_volume_effect = {
 }
 
 # =====================================================================
-# THE HOVER ON AN ANSWER. Display only. The outcomes, the factor lines and
-# their order are the source screen's (kehillah_din_citation_preview_effect).
-# The points under an outcome sum to its chance.
+# THE HOVER ON AN ANSWER. Display only: lines of text, no random_list. The
+# game puts a random_list below every plain line of the option, and another
+# character's effects below that, so real odds would split what the ruling
+# does in two (Daniel, playing case 61, 2026-12-29). Plain lines keep the
+# order they are written in. A heading (_head) has no bullet; the points
+# under an outcome sum to its chance.
 # =====================================================================
 
 # Scope: a judge, in the option of an answer argued from settled law or from another reading.
 kehillah_din_answer_preview_effect = {
-	show_as_tooltip = {
-		if = {
-			limit = { has_variable = kehillah_din_ans_$ANSWER$_chance has_variable = kehillah_din_ans_$ANSWER$_exc var:kehillah_din_ans_$ANSWER$_exc > 0 }
-			random_list = {
-				desc = kehillah_din_odds_header
-				0 = {
-					desc = kehillah_din_outcome_exceptional
-					modifier = { add = var:kehillah_din_ans_$ANSWER$_exc }
-					custom_tooltip = kehillah_din_ans_$ANSWER$_exc_tt
-					custom_tooltip = kehillah_din_outcome_exceptional_tt
-				}
-				0 = {
-					desc = kehillah_din_outcome_held
-					modifier = { add = { value = var:kehillah_din_ans_$ANSWER$_chance subtract = var:kehillah_din_ans_$ANSWER$_exc min = 0 } }
-					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
-				}
-				0 = {
-					desc = kehillah_din_outcome_failed
-					modifier = { add = { value = 100 subtract = var:kehillah_din_ans_$ANSWER$_chance } }
-					kehillah_din_answer_failure_effect = { ANSWER = $ANSWER$ }
-				}
-			}
-		}
-		# No depth, so nothing exceptional.
-		else_if = {
-			limit = { has_variable = kehillah_din_ans_$ANSWER$_chance }
-			random_list = {
-				desc = kehillah_din_odds_header
-				0 = {
-					desc = kehillah_din_outcome_held
-					modifier = { add = var:kehillah_din_ans_$ANSWER$_chance }
-					kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
-				}
-				0 = {
-					desc = kehillah_din_outcome_failed
-					modifier = { add = { value = 100 subtract = var:kehillah_din_ans_$ANSWER$_chance } }
-					kehillah_din_answer_failure_effect = { ANSWER = $ANSWER$ }
-				}
-			}
-		}
+	if = {
+		limit = { has_variable = kehillah_din_ans_$ANSWER$_exc var:kehillah_din_ans_$ANSWER$_exc > 0 }
+		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_exceptional_head }
+		custom_tooltip = kehillah_din_ans_$ANSWER$_exc_tt
+		custom_tooltip = kehillah_din_outcome_exceptional_tt
+	}
+	if = {
+		limit = { has_variable = kehillah_din_ans_$ANSWER$_held has_variable = kehillah_din_ans_$ANSWER$_failed }
+		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_held_head }
+		kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
+		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_failed_head }
+		kehillah_din_answer_failure_effect = { ANSWER = $ANSWER$ }
 	}
 }
 kehillah_din_answer_factors_effect = {
@@ -461,48 +443,16 @@ kehillah_din_answer_failure_effect = {
 	custom_tooltip = kehillah_din_outcome_failed_tt
 }
 
-# Scope: a judge, in the option of an arrangement: a Diplomacy, c Stewardship.
-kehillah_din_arrangement_preview_a_effect = {
-	show_as_tooltip = {
-		random_list = {
-			desc = kehillah_din_odds_header
-			0 = {
-				desc = kehillah_din_outcome_held
-				modifier = { add = kehillah_din_argument_arr_a_chance_value }
-				if = { limit = { kehillah_din_argument_arr_a_points_value > 0 } custom_tooltip = kehillah_din_f_arr_diplomacy_tt }
-				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
-				if = { limit = { kehillah_din_argument_arr_a_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
-			}
-			0 = {
-				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_arr_a_chance_value } }
-				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
-				if = { limit = { kehillah_din_argument_arr_a_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
-				custom_tooltip = kehillah_din_outcome_failed_tt
-			}
-		}
-	}
-}
-kehillah_din_arrangement_preview_c_effect = {
-	show_as_tooltip = {
-		random_list = {
-			desc = kehillah_din_odds_header
-			0 = {
-				desc = kehillah_din_outcome_held
-				modifier = { add = kehillah_din_argument_arr_c_chance_value }
-				if = { limit = { kehillah_din_argument_arr_c_points_value > 0 } custom_tooltip = kehillah_din_f_arr_stewardship_tt }
-				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
-				if = { limit = { kehillah_din_argument_arr_c_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
-			}
-			0 = {
-				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_arr_c_chance_value } }
-				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
-				if = { limit = { kehillah_din_argument_arr_c_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
-				custom_tooltip = kehillah_din_outcome_failed_tt
-			}
-		}
-	}
+# Scope: a judge, in the option of an arrangement. $LETTER$: a Diplomacy, c Stewardship; $SKILL$ its name.
+kehillah_din_arrangement_preview_effect = {
+	custom_description_no_bullet = { text = kehillah_din_arr_$LETTER$_held_head }
+	if = { limit = { kehillah_din_argument_arr_$LETTER$_points_value > 0 } custom_tooltip = kehillah_din_f_arr_$SKILL$_tt }
+	if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
+	if = { limit = { kehillah_din_argument_arr_$LETTER$_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
+	custom_description_no_bullet = { text = kehillah_din_arr_$LETTER$_failed_head }
+	if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
+	if = { limit = { kehillah_din_argument_arr_$LETTER$_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
+	custom_tooltip = kehillah_din_outcome_failed_tt
 }
 
 # Scope: the judge, in a source's option in one of the forty cases. The odds as kehillah_din_citation_preview_effect
