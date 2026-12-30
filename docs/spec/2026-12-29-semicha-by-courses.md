@@ -1,12 +1,15 @@
 # Semicha by courses
 
-**Status:** proposal 2026-12-29, from Daniel's remarks while playing. **Not approved, not built.** Would
-replace the player's semicha rule in `kehillah_yeshiva_player_ready_trigger` (mastery and two terms).
+**Status:** approved as written and built 2026-12-29 (Daniel: "Build it"), **not played**. Replaces the
+player's semicha rule in [the study planner](../implementation/2026-11-16-yeshiva-study-planner.md)
+(mastery by the season) and in [learning journeys](2026-12-15-learning-journeys.md) 6.4 and 12.2 (two
+terms). How it is built and what to play:
+[the yeshiva visit](../implementation/2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md).
 
 Daniel: the length of the stay is unclear, and so is what counts, books or sitting there; graduating takes
 a long time; "maybe learning schemes give points, but also time gives points but more slowly".
 
-| | Now | Proposed |
+| | Before | Now |
 |---|---|---|
 | Needed | 30 points and two full terms | 30 points |
 | A successful course at the yeshiva | 10, only for a book first mastered there | 10, for any successful course there |

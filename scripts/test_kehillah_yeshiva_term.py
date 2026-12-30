@@ -65,20 +65,40 @@ class TermActivity(unittest.TestCase):
             self.assertIn(need, runs)
         self.assertIn('kehillah_yeshiva_runs_terms_trigger = yes', block(triggers, 'kehillah_any_yeshiva_for_me_trigger'))
 
-    def test_semicha_needs_terms_and_mastery(self):
+    def test_three_courses_are_enough(self):
+        # 2026-12-29, docs/spec/2026-12-29-semicha-by-courses.md
+        values = source('common/script_values/kehillah_yeshiva_values.txt')
+        number = lambda name: int(re.search(rf'\n{name} = (\d+)', values).group(1))
+        course = number('kehillah_yeshiva_course_points')
+        self.assertEqual(3 * course, number('kehillah_yeshiva_semicha_mastery'))
+        self.assertEqual(course, number('kehillah_yeshiva_term_pass_mastery'))
+        self.assertEqual(1, number('kehillah_yeshiva_month_points'))
         ready = block(source('common/scripted_triggers/kehillah_yeshiva_triggers.txt'), 'kehillah_yeshiva_player_ready_trigger')
-        self.assertIn('var:kehillah_yeshiva_terms >= kehillah_yeshiva_semicha_min_terms', ready)
         self.assertIn('kehillah_yeshiva_semicha_mastery', ready)
-        self.assertNotIn('quarters', ready)
+        self.assertIn('kehillah_ordination_learning_floor_value', ready)
+        self.assertNotIn('terms', ready)
 
-    def test_terms_are_counted_on_the_benches(self):
+    def test_a_course_counts_once_and_only_from_the_scheme(self):
+        scheme = source('common/schemes/scheme_types/kehillah_study_torah_scheme.txt')
+        self.assertEqual(scheme.count('kehillah_yeshiva_course_done_effect = yes'), 1)
+        for rel in ('kehillah_library_effects', 'kehillah_open_book_generated_effects'):
+            text = source(f'common/scripted_effects/{rel}.txt')
+            self.assertNotIn('course_done_effect', text.replace('kehillah_chavruta_course_done_effect', ''))
+            self.assertNotIn('sefer_mastered_effect', text)
+
+    def test_a_month_counts_once(self):
+        # On a term from the visit's monthly pulse; at home from the season's tick, three at once.
         effects = source('common/scripted_effects/kehillah_yeshiva_effects.txt')
-        self.assertIn('kehillah_yeshiva_count_terms_effect = yes', block(effects, 'kehillah_yeshiva_study_quarter_effect'))
+        season = block(effects, 'kehillah_yeshiva_study_quarter_effect')
+        self.assertEqual(season.count('kehillah_yeshiva_add_month_effect = yes'), 3)
+        self.assertLess(season.index('kehillah_yeshiva_on_term_visit_trigger = no'), season.index('kehillah_yeshiva_add_month_effect'))
+        activity = source('common/activities/activity_types/kehillah_learn_torah_journey.txt')
+        self.assertEqual(activity.count('kehillah_yeshiva_term_month_effect = yes'), 1)
+        self.assertLess(activity.index('kehillah_yeshiva_term_month_effect = yes'), activity.index('kehillah_yeshiva_term_end_check_effect = yes'))
         term = source('common/scripted_effects/kehillah_yeshiva_term_effects.txt')
-        check = block(term, 'kehillah_yeshiva_term_end_check_effect')
-        for need in ('kehillah_yeshiva_count_terms_effect = yes', 'kehillah_yeshiva_player_ready_trigger = yes',
-                     'kehillah_yeshiva_graduate_effect = yes', 'trigger_event = kehillah_yeshiva.0330'):
-            self.assertIn(need, check)
+        self.assertIn('kehillah_yeshiva_ordain_if_ready_effect = yes', block(term, 'kehillah_yeshiva_term_month_effect'))
+        self.assertIn('kehillah_yeshiva_graduate_effect = yes', block(term, 'kehillah_yeshiva_ordain_if_ready_effect'))
+        self.assertIn('trigger_event = kehillah_yeshiva.0330', block(term, 'kehillah_yeshiva_term_end_check_effect'))
 
     def test_end_of_term_event_and_loc(self):
         events = source('events/kehillah_yeshiva_events.txt')
@@ -131,10 +151,7 @@ class PaceOfStudy(unittest.TestCase):
                      'min = 50', 'max = 200'):
             self.assertIn(need, aptitude)
 
-    def test_players_and_ai_both_study_at_their_pace(self):
-        effects = source('common/scripted_effects/kehillah_yeshiva_effects.txt')
-        self.assertIn('add = kehillah_yeshiva_paced_season_mastery_value', effects)
-        self.assertNotIn('add = kehillah_yeshiva_season_mastery_value }', effects)
+    def test_ai_students_study_at_their_pace(self):
         ready = block(source('common/scripted_triggers/kehillah_yeshiva_triggers.txt'), 'kehillah_yeshiva_semicha_ready_trigger')
         self.assertIn('kehillah_yeshiva_paced_quarters_value', ready)
         values = source('common/script_values/kehillah_yeshiva_values.txt')
@@ -142,12 +159,6 @@ class PaceOfStudy(unittest.TestCase):
         top = int(re.search(r'max = (\d+)', paced).group(1))
         lamdan = int(re.search(r'kehillah_yeshiva_max_quarters = (\d+)', values).group(1))
         self.assertLess(top, lamdan)
-
-    def test_pace_is_shown(self):
-        loc = source('localization/english/kehillah_yeshiva_l_english.yml')
-        self.assertIn("[ROOT.Char.Custom('KehillahYeshivaPace')]", loc)
-        custom = source('common/customizable_localization/kehillah_yeshiva_custom_loc.txt')
-        self.assertIn('KehillahYeshivaPace = {', custom)
 
 
 if __name__ == '__main__':

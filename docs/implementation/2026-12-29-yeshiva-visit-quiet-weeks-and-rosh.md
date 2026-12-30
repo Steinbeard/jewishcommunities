@@ -1,4 +1,4 @@
-# The yeshiva visit: quiet weeks and the rosh's seat
+# The yeshiva visit: quiet weeks, the rosh's seat, and semicha by courses
 
 **Status:** implemented 2026-12-29 at Daniel's request, xTiger-clean on the touched files, **not played**.
 Builds on [the visit's stay and teachers](2026-12-22-yeshiva-visit-stay.md) and
@@ -31,10 +31,32 @@ and got neither. This is probably also the empty seat noted in Worms in
 Not covered: a book the yeshiva's library does not have. The course waits until he is home, and no
 teacher is seated for it.
 
+## Semicha by courses
+
+[The rule](../spec/2026-12-29-semicha-by-courses.md): 30 points; 10 for a successful course at the
+yeshiva, 1 for a month there, and what the events give, as before.
+
+- **A course** counts from the study scheme itself (`kehillah_yeshiva_course_done_effect` in
+  `on_phase_completed`), whether the book was new to him or read again. A forbidden book gives nothing.
+- **A month** counts in the visit's monthly pulse (`kehillah_yeshiva_term_month_effect`), which then
+  ordains him if he is ready. A student at his own community's yeshiva has no visit: he gets three
+  months at each season's tick, and is ordained there, or a month after the course that completed his
+  points (`kehillah_yeshiva.0333`, hidden).
+- **Ordained in mid-term**, he still has the good term's chance of a better education.
+- **Gone:** the count of terms, the estimated date, and the player's "pace of study". The pace still sets
+  how many years an AI student needs.
+- **A save under way:** the points stay. Those from before are listed as "events and earlier study". The
+  line under the bar fills in at the next monthly check.
+- **Known edge:** who arrives in the last weeks of a term can hardly finish a course in it, and may get
+  the warning for a weak term. Only two in a row send him home.
+
 ## To play
 
 1. A week without news in a yeshiva visit or a feast: no banner. A week with news: the banner as before.
 2. Go up for a term with a book open that the yeshiva also has: the day after arrival the rosh introduces
    a partner, and the course shows him in the Teacher seat.
 3. A save already in a term: at the next monthly check a toast names the rosh.
-4. At a yeshiva whose rav is its own rosh, he stands in the visit's window.
+4. The visit's window: the bar has marks at 10, 20 and 30, the numbers fit inside it, and the line and the
+   hover agree with it. `event kehillah_yeshiva_debug.14` finishes a course at once.
+5. After a third success, ordination comes within a month, in mid-term too.
+6. At a yeshiva whose rav is its own rosh, he stands in the visit's window.

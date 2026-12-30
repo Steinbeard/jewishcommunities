@@ -175,18 +175,15 @@ kehillah_yeshiva_player_event_chance = 75
 # is ordained.
 kehillah_yeshiva_focus_bonus_xp = 6
 
-# A PLAYER student's semicha (2026-11-16, Daniel: "three years is way too
-# long ... dependent on how much xp you get", then "cap the activity at 1
-# year max"). Mastery (var:kehillah_yeshiva_mastery) counts the XP he
-# earns in his focus while at the yeshiva. Once it reaches the target,
-# after the minimum stay and with enough Learning, he is ordained at that
-# season's tick -- not at the yearly winter class. Tuned so four seasons
-# (one year) always suffice: the worst case, a mismatched focus, gains
-# 6 + 2 = 8 a season (32 in four); a matching focus under a weak head 9,
-# under a master 14 (three seasons). Event XP into the focus counts too.
-# AI students keep the 8-season winter rule.
+# A PLAYER student's semicha (2026-12-29, Daniel: "maybe learning schemes
+# give points, but also time gives points but more slowly"; docs/spec/
+# 2026-12-29-semicha-by-courses.md). Points are var:kehillah_yeshiva_mastery:
+# so many for each successful course read at the yeshiva, one for each month
+# there, and what the term's events give. With all of them and the Learning
+# he is ordained at the next monthly check. AI students keep the yearly class.
 kehillah_yeshiva_semicha_mastery = 30
-kehillah_yeshiva_semicha_min_seasons = 2
+kehillah_yeshiva_course_points = 10
+kehillah_yeshiva_month_points = 1
 # The examination (.0305) at half the target, the nearly-ready event
 # (.0306) at three quarters.
 kehillah_yeshiva_mastery_exam = 15
@@ -198,44 +195,11 @@ kehillah_yeshiva_mastery_nearly = 22
 kehillah_yeshiva_study_hold_days = 365
 # After semicha, "stay a while longer" before the road home.
 kehillah_yeshiva_linger_days = 60
-# Sefarim at the yeshiva (2026-11-16): each book first mastered on the
-# benches adds this much mastery toward semicha, and while there the
-# Learn Torah course's mastery chance rises by the bonus.
-kehillah_yeshiva_sefer_mastery_points = 10
+# Sefarim at the yeshiva (2026-11-16): while there the Learn Torah course's
+# mastery chance rises by the bonus.
 kehillah_yeshiva_sefer_success_bonus = 15
 # The examination's Learning roll (kehillah_yeshiva.0305.a).
 kehillah_yeshiva_exam_difficulty = 12
-
-# Scope: a student, in the yeshiva tick (scope:kehillah_head_teaching_xp
-# set). The mastery one season present adds: the focus bonus, plus what
-# the head teaches when the focus is the yeshiva's specialization, else
-# the small share every other subject gets.
-kehillah_yeshiva_season_mastery_value = {
-	value = kehillah_yeshiva_focus_bonus_xp
-	if = {
-		limit = {
-			exists = var:kehillah_yeshiva_focus
-			# 2026-12-16 (live test): root is not the student when a pulse
-			# iterates students; read the focus from a saved scope.
-			save_temporary_scope_as = kehillah_focus_student
-			var:kehillah_yeshiva_enrolled ?= {
-				var:kehillah_yeshiva_specialization ?= scope:kehillah_focus_student.var:kehillah_yeshiva_focus
-			}
-		}
-		add = scope:kehillah_head_teaching_xp
-	}
-	else_if = {
-		# No specialization set: the yeshiva teaches Talmud first.
-		limit = {
-			var:kehillah_yeshiva_focus ?= flag:talmudics
-			var:kehillah_yeshiva_enrolled ?= { NOT = { has_variable = kehillah_yeshiva_specialization } }
-		}
-		add = scope:kehillah_head_teaching_xp
-	}
-	else = {
-		add = kehillah_yeshiva_xp_other
-	}
-}
 
 # 2026-11-16: the study planner (activity_kehillah_yeshiva_study).
 # root = the province scored; scope:host = the student. The yeshiva's
@@ -445,9 +409,6 @@ kehillah_yeshiva_last_finished_term_value = {
 	subtract = 1
 }
 
-# Terms a player student needs for semicha, on top of mastery (6.4).
-kehillah_yeshiva_semicha_min_terms = 2
-
 # How long the stay can hold him at most: from August to the end of the
 # winter term is about seven months. The end of each term ends it sooner.
 kehillah_yeshiva_term_ceiling_days = 250
@@ -527,9 +488,8 @@ kehillah_yeshiva_roll_count_value = {
 # =====================================================================
 # APTITUDE -- 2026-12-16 (Daniel: "Can we make getting semicha easier or
 # harder depending on personality traits and learning?"). A student's pace
-# of study, in percent of the usual. It scales a player student's mastery
-# each season and the years an AI student needs before the yearly
-# ordination. The Learning floor for semicha is unchanged.
+# of study, in percent of the usual. It scales the years an AI student needs
+# before the yearly ordination; a player's pace is his courses' (2026-12-29).
 # =====================================================================
 
 # Scope: a student. 100 is the usual pace; 50 to 200.
@@ -558,15 +518,6 @@ kehillah_yeshiva_aptitude_value = {
 	max = 200
 }
 
-# Scope: a player student in the tick. His season's mastery at his pace.
-kehillah_yeshiva_paced_season_mastery_value = {
-	value = kehillah_yeshiva_season_mastery_value
-	multiply = kehillah_yeshiva_aptitude_value
-	divide = 100
-	round = yes
-	min = 1
-}
-
 # Scope: an AI student. Seasons on the benches before the yearly
 # ordination, at his pace: 8 at the usual pace, 4 at the quickest, at
 # most 14 (the Lamdan limit is 16).
@@ -579,19 +530,11 @@ kehillah_yeshiva_paced_quarters_value = {
 	max = 14
 }
 
-# The pace words shown with a student's progress.
-kehillah_yeshiva_pace_quick_min = 130
-kehillah_yeshiva_pace_slow_max = 80
-
 # =====================================================================
-# THE ESTIMATE -- 2026-12-16 (Daniel: "do we show players an accurate
-# estimate of how long it might take them?"). Worked out in script by
-# kehillah_yeshiva_update_estimate_effect each month of the term and stored
-# on the student (var:kehillah_yeshiva_est_*), so the activity window only
-# reads stored numbers. The same sums the yeshiva uses: the season's mastery
-# at his pace (kehillah_yeshiva_paced_season_mastery_value, which needs
-# scope:kehillah_head_teaching_xp) and the terms still to finish. Event
-# rewards can bring it sooner. It assumes he stays on the benches.
+# WHAT IS LEFT TO SEMICHA -- 2026-12-29 (was an estimated date, 2026-12-16).
+# Worked out by kehillah_yeshiva_update_estimate_effect whenever the points
+# change and stored on the student (var:kehillah_yeshiva_est_*), so the
+# activity window only reads stored numbers.
 # =====================================================================
 
 # Scope: a student.
@@ -604,126 +547,54 @@ kehillah_yeshiva_mastery_left_value = {
 	min = 0
 }
 
-# Seasons (quarterly ticks) still needed for the mastery, rounded up.
-kehillah_yeshiva_seasons_left_value = {
+# Successful courses that would be enough by themselves, rounded up.
+kehillah_yeshiva_courses_left_value = {
 	value = kehillah_yeshiva_mastery_left_value
-	add = kehillah_yeshiva_paced_season_mastery_value
+	add = kehillah_yeshiva_course_points
 	subtract = 1
-	divide = kehillah_yeshiva_paced_season_mastery_value
+	divide = kehillah_yeshiva_course_points
 	floor = yes
-	min = 0
 }
 
-kehillah_yeshiva_terms_left_value = {
-	value = kehillah_yeshiva_semicha_min_terms
-	if = {
-		limit = { has_variable = kehillah_yeshiva_terms }
-		subtract = var:kehillah_yeshiva_terms
-	}
-	min = 0
-}
-
-# Months counted from year 0, January = 0.
-kehillah_yeshiva_now_month_value = {
-	value = current_year
-	multiply = 12
-	add = current_month
+# Months on the benches that would be enough by themselves, rounded up.
+kehillah_yeshiva_months_left_value = {
+	value = kehillah_yeshiva_mastery_left_value
+	add = kehillah_yeshiva_month_points
 	subtract = 1
+	divide = kehillah_yeshiva_month_points
+	floor = yes
 }
 
-# The term whose end completes his terms (numbered as
-# kehillah_yeshiva_next_term_value: even = summer, odd = winter).
-kehillah_yeshiva_ready_term_value = {
-	value = kehillah_yeshiva_last_finished_term_value
+# Where his points came from.
+kehillah_yeshiva_courses_done_value = {
+	value = 0
 	if = {
-		limit = { has_variable = kehillah_yeshiva_last_term_counted }
-		value = var:kehillah_yeshiva_last_term_counted
+		limit = { has_variable = kehillah_yeshiva_courses }
+		add = var:kehillah_yeshiva_courses
 	}
-	add = kehillah_yeshiva_terms_left_value
 }
-kehillah_yeshiva_ready_term_half_value = {
-	value = kehillah_yeshiva_ready_term_value
-	divide = 2
-	floor = yes
+kehillah_yeshiva_months_done_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_months }
+		add = var:kehillah_yeshiva_months
+	}
 }
-kehillah_yeshiva_ready_term_odd_value = {
-	value = kehillah_yeshiva_ready_term_value
+# Events, and what he had before 2026-12-29.
+kehillah_yeshiva_other_points_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_mastery }
+		add = var:kehillah_yeshiva_mastery
+	}
 	subtract = {
-		value = kehillah_yeshiva_ready_term_half_value
-		multiply = 2
+		value = kehillah_yeshiva_courses_done_value
+		multiply = kehillah_yeshiva_course_points
 	}
-}
-# A summer term (2y) ends in July of y; a winter term (2y-1) in February of y.
-kehillah_yeshiva_ready_term_end_month_value = {
-	value = kehillah_yeshiva_ready_term_half_value
-	multiply = 12
-	add = 6
-	if = {
-		limit = { kehillah_yeshiva_ready_term_odd_value = 1 }
-		add = 7
-	}
-}
-
-# The month he should be ready: the later of his mastery and his terms.
-kehillah_yeshiva_ready_month_value = {
-	value = kehillah_yeshiva_seasons_left_value
-	multiply = 3
-	add = kehillah_yeshiva_now_month_value
-	if = {
-		limit = {
-			kehillah_yeshiva_terms_left_value > 0
-			kehillah_yeshiva_ready_term_end_month_value > {
-				value = kehillah_yeshiva_seasons_left_value
-				multiply = 3
-				add = kehillah_yeshiva_now_month_value
-			}
-		}
-		value = kehillah_yeshiva_ready_term_end_month_value
-	}
-}
-kehillah_yeshiva_ready_year_value = {
-	value = kehillah_yeshiva_ready_month_value
-	divide = 12
-	floor = yes
-}
-# 1 winter (Dec-Feb), 2 spring, 3 summer, 4 autumn.
-kehillah_yeshiva_ready_season_value = {
-	value = 3
-	if = {
-		limit = { kehillah_yeshiva_ready_month_of_year_value <= 1 }
-		value = 1
-	}
-	else_if = {
-		limit = { kehillah_yeshiva_ready_month_of_year_value <= 4 }
-		value = 2
-	}
-	else_if = {
-		limit = { kehillah_yeshiva_ready_month_of_year_value <= 7 }
-		value = 3
-	}
-	else_if = {
-		limit = { kehillah_yeshiva_ready_month_of_year_value <= 10 }
-		value = 4
-	}
-	else = {
-		value = 1
-	}
-}
-# January = 0.
-kehillah_yeshiva_ready_month_of_year_value = {
-	value = kehillah_yeshiva_ready_month_value
 	subtract = {
-		value = kehillah_yeshiva_ready_year_value
-		multiply = 12
+		value = kehillah_yeshiva_months_done_value
+		multiply = kehillah_yeshiva_month_points
 	}
-}
-# Seasons from now until he should be ready, rounded up.
-kehillah_yeshiva_ready_in_seasons_value = {
-	value = kehillah_yeshiva_ready_month_value
-	subtract = kehillah_yeshiva_now_month_value
-	add = 2
-	divide = 3
-	floor = yes
 	min = 0
 }
 
@@ -789,9 +660,10 @@ kehillah_yeshiva_rite_pull_semicha_chance = 20
 kehillah_yeshiva_rite_pull_lamdan_chance = 8
 
 # 2026-12-16 (Daniel: everyone gets in; a student who fails is sent home).
-# A player's term is weak if he gains less semicha mastery than this in it
-# (half a mastered sefer); two weak terms in a row and his rosh sends him home.
-kehillah_yeshiva_term_pass_mastery = 5
+# A player's term is weak if he gains fewer points toward semicha than this in
+# it (one successful course; was half, until 2026-12-29); two weak terms in a
+# row and his rosh sends him home.
+kehillah_yeshiva_term_pass_mastery = 10
 kehillah_yeshiva_weak_terms_limit = 2
 # Scope: a player student with var:kehillah_yeshiva_term_start_mastery.
 kehillah_yeshiva_term_gain_value = {

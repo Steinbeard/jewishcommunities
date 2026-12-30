@@ -3,32 +3,55 @@
 # 12.2, 14.9 item 3). The values are in kehillah_yeshiva_values.txt.
 #
 # Vars on the student:
-#   kehillah_yeshiva_terms             terms completed on the benches
-#   kehillah_yeshiva_last_term_counted the last term he was counted for
+#   kehillah_yeshiva_mastery           points toward semicha
+#   kehillah_yeshiva_courses, _months  courses and months that gave them
 #   kehillah_yeshiva_term              the term his stay is for (a stay)
 #   kehillah_yeshiva_cohort            the term he arrived for
 # =====================================================================
 
-# Scope: a student, present on the benches. Counts the last term that has
-# ended, once. Called from the quarterly study tick and at the end of a
-# stay's term, so a student at home is counted as well as a visitor.
-kehillah_yeshiva_count_terms_effect = {
+# Scope: a player student. One month on the benches: a point toward semicha.
+kehillah_yeshiva_add_month_effect = {
+	kehillah_yeshiva_add_points_effect = { VAR = kehillah_yeshiva_mastery POINTS = kehillah_yeshiva_month_points }
+	kehillah_yeshiva_add_points_effect = { VAR = kehillah_yeshiva_months POINTS = 1 }
+}
+
+# Scope: a player student on a term (the activity's monthly pulse, before the
+# end of the term is looked at). 2026-12-29: the month counts, and one who has
+# all his points is ordained.
+kehillah_yeshiva_term_month_effect = {
 	if = {
-		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
-		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+		limit = {
+			has_variable = kehillah_yeshiva_enrolled
+			kehillah_yeshiva_student_present_trigger = yes
+		}
+		kehillah_yeshiva_add_month_effect = yes
+		kehillah_yeshiva_update_estimate_effect = yes
+		kehillah_yeshiva_ordain_if_ready_effect = yes
 	}
-	else_if = {
-		limit = { var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value }
-		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+}
+
+# Scope: a player student at his yeshiva. Ordained, if he is ready. The term he
+# leaves early gives its chance of a better education, as one that ended would.
+kehillah_yeshiva_ordain_if_ready_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_yeshiva_enrolled
+			kehillah_yeshiva_student_present_trigger = yes
+			kehillah_yeshiva_player_ready_trigger = yes
+		}
 		if = {
-			limit = { has_variable = kehillah_yeshiva_terms }
-			change_variable = { name = kehillah_yeshiva_terms add = 1 }
+			limit = {
+				has_variable = kehillah_yeshiva_term
+				has_variable = kehillah_yeshiva_term_start_mastery
+				kehillah_yeshiva_term_gain_value >= kehillah_yeshiva_term_pass_mastery
+			}
+			kehillah_yeshiva_education_roll_effect = yes
 		}
-		else = {
-			set_variable = { name = kehillah_yeshiva_terms value = 1 }
-		}
-		debug_log = "kehillah_yeshiva_count_terms_effect: a term completed"
-		debug_log_scopes = yes
+		remove_variable = kehillah_yeshiva_weak_terms
+		remove_variable = kehillah_yeshiva_term_start_mastery
+		var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_tick_title }
+		var:kehillah_yeshiva_enrolled.holder ?= { save_scope_as = kehillah_tick_leader }
+		kehillah_yeshiva_graduate_effect = yes
 	}
 }
 
@@ -38,24 +61,13 @@ kehillah_yeshiva_count_terms_effect = {
 kehillah_yeshiva_join_term_effect = {
 	set_variable = { name = kehillah_yeshiva_term value = kehillah_yeshiva_next_term_value }
 	set_variable = { name = kehillah_yeshiva_cohort value = kehillah_yeshiva_next_term_value }
-	# 2026-12-16: a term that ended while he was away does not count (was:
-	# the first check after a return counted one).
-	if = {
-		limit = {
-			OR = {
-				NOT = { has_variable = kehillah_yeshiva_last_term_counted }
-				var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value
-			}
-		}
-		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
-	}
 	kehillah_yeshiva_mark_term_start_effect = yes
 	kehillah_yeshiva_update_estimate_effect = yes
 }
 
 # Scope: a player student holding a stay (the activity's monthly pulse).
-# When the term he stays for has ended: he is counted, then ordained if he
-# is ready, or asked whether to stay for the next term.
+# When the term he stays for has ended: it is judged, and he is asked whether to
+# stay for the next. (One who is ready was ordained just before this.)
 kehillah_yeshiva_term_end_check_effect = {
 	if = {
 		limit = {
@@ -65,21 +77,14 @@ kehillah_yeshiva_term_end_check_effect = {
 			kehillah_yeshiva_last_finished_term_value >= var:kehillah_yeshiva_term
 		}
 		remove_variable = kehillah_yeshiva_term
-		kehillah_yeshiva_count_terms_effect = yes
 		kehillah_yeshiva_judge_term_effect = yes
 		# 2026-12-22: a term that was not weak may raise his education.
 		if = {
 			limit = { NOT = { has_variable = kehillah_yeshiva_weak_terms } }
 			kehillah_yeshiva_education_roll_effect = yes
 		}
-		if = {
-			limit = { kehillah_yeshiva_player_ready_trigger = yes }
-			var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_tick_title }
-			var:kehillah_yeshiva_enrolled.holder ?= { save_scope_as = kehillah_tick_leader }
-			kehillah_yeshiva_graduate_effect = yes
-		}
 		# 2026-12-16: a second weak term in a row, and the rosh sends him home.
-		else_if = {
+		if = {
 			limit = { var:kehillah_yeshiva_weak_terms ?= kehillah_yeshiva_weak_terms_limit }
 			trigger_event = kehillah_yeshiva.0331
 		}
@@ -87,8 +92,6 @@ kehillah_yeshiva_term_end_check_effect = {
 			trigger_event = kehillah_yeshiva.0330
 		}
 	}
-	# 2026-12-16: the estimate, each month of the term.
-	kehillah_yeshiva_update_estimate_effect = yes
 }
 
 # Scope: a player student at the end of a term, choosing to stay. His stay
@@ -107,29 +110,22 @@ kehillah_yeshiva_stay_next_term_effect = {
 	}
 }
 
-# 2026-12-16 (Daniel: "do we show players an accurate estimate of how long it
-# might take them?"). Scope: a player student. Stores the semicha estimate
-# for the activity window (gui/activity_window_widgets/
-# kehillah_yeshiva_semicha_progress.gui) and the progress text: on arrival,
-# each month of the term (the activity's monthly pulse) and each season.
+# Scope: a player student. Stores what is left to semicha and where his points
+# came from, for the activity window (gui/activity_window_widgets/
+# kehillah_yeshiva_semicha_progress.gui) and the progress text: on arrival and
+# whenever the points change.
 kehillah_yeshiva_update_estimate_effect = {
 	if = {
 		limit = {
 			is_ai = no
 			has_variable = kehillah_yeshiva_enrolled
 		}
-		var:kehillah_yeshiva_enrolled.holder ?= {
-			save_scope_value_as = { name = kehillah_head_teaching_xp value = kehillah_yeshiva_head_teaching_xp_value }
-		}
-		if = {
-			limit = { exists = scope:kehillah_head_teaching_xp }
-			set_variable = { name = kehillah_yeshiva_est_per_season value = kehillah_yeshiva_paced_season_mastery_value }
-			set_variable = { name = kehillah_yeshiva_est_seasons value = kehillah_yeshiva_ready_in_seasons_value }
-			set_variable = { name = kehillah_yeshiva_est_year value = kehillah_yeshiva_ready_year_value }
-			set_variable = { name = kehillah_yeshiva_est_season value = kehillah_yeshiva_ready_season_value }
-			set_variable = { name = kehillah_yeshiva_est_percent value = kehillah_yeshiva_mastery_percent_value }
-			set_variable = { name = kehillah_yeshiva_est_pace value = kehillah_yeshiva_aptitude_value }
-		}
+		set_variable = { name = kehillah_yeshiva_est_courses value = kehillah_yeshiva_courses_left_value }
+		set_variable = { name = kehillah_yeshiva_est_months value = kehillah_yeshiva_months_left_value }
+		set_variable = { name = kehillah_yeshiva_est_percent value = kehillah_yeshiva_mastery_percent_value }
+		set_variable = { name = kehillah_yeshiva_est_courses_done value = kehillah_yeshiva_courses_done_value }
+		set_variable = { name = kehillah_yeshiva_est_months_done value = kehillah_yeshiva_months_done_value }
+		set_variable = { name = kehillah_yeshiva_est_other value = kehillah_yeshiva_other_points_value }
 	}
 }
 

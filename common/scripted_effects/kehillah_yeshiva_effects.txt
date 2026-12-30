@@ -449,23 +449,16 @@ kehillah_yeshiva_enroll_effect = {
 	# student earns it after his first season present on the benches
 	# (kehillah_yeshiva_study_quarter_effect), not when he signs up.
 	set_variable = { name = kehillah_yeshiva_enrolled value = scope:kehillah_enroll_title }
-	# 2026-12-16 (learning journeys 12.2): terms already over do not count.
-	if = {
-		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
-		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
-	}
 	# A returning student keeps his quarters; a new one starts at 0.
 	if = {
 		limit = { has_variable = kehillah_yeshiva_unfinished }
 		remove_variable = kehillah_yeshiva_unfinished
 	}
 	# 2026-12-22 (Daniel): a Lamdan who returns keeps his mastery, but his
-	# years start over, or the next graduation would send him home again. The
-	# terms that passed while he was away do not count.
+	# years start over, or the next graduation would send him home again.
 	else_if = {
 		limit = { has_variable = kehillah_yeshiva_lamdan }
 		set_variable = { name = kehillah_yeshiva_quarters value = 0 }
-		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
 		if = {
 			limit = { NOT = { has_variable = kehillah_yeshiva_mastery } }
 			set_variable = { name = kehillah_yeshiva_mastery value = 0 }
@@ -474,6 +467,8 @@ kehillah_yeshiva_enroll_effect = {
 	else = {
 		set_variable = { name = kehillah_yeshiva_quarters value = 0 }
 		set_variable = { name = kehillah_yeshiva_mastery value = 0 }
+		remove_variable = kehillah_yeshiva_courses
+		remove_variable = kehillah_yeshiva_months
 	}
 	if = {
 		limit = { NOT = { has_character_modifier = kehillah_yeshiva_student_modifier } }
@@ -556,8 +551,6 @@ kehillah_yeshiva_study_quarter_effect = {
 	# 2026-11-16: the Rabbi trait comes only with semicha. Until then
 	# study XP is banked (kehillah_add_rabbi_xp_effect).
 	change_variable = { name = kehillah_yeshiva_quarters add = 1 }
-	# 2026-12-16 (learning journeys 12.2): a term that has ended counts.
-	kehillah_yeshiva_count_terms_effect = yes
 	# Which subjects he has not yet mastered, to notice the quarter he does.
 	if = {
 		limit = { NOT = { has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= kehillah_rosh_yeshiva_min_track_xp } } }
@@ -615,16 +608,22 @@ kehillah_yeshiva_study_quarter_effect = {
 		limit = { var:kehillah_yeshiva_focus ?= flag:hashkafa }
 		kehillah_add_rabbi_xp_effect = { TRACK = hashkafa VALUE = kehillah_yeshiva_focus_bonus_xp }
 	}
-	# A player student: his mastery of the focus grows; once he is ready
-	# he is ordained at the end of this tick (kehillah_yeshiva_tick_effect
+	# A player student: once he is ready he is ordained, by the monthly check
+	# of his term or at the end of this tick (kehillah_yeshiva_tick_effect
 	# reads list kehillah_player_ready). Otherwise he meets his studies in
 	# an event: fixed ones for his first season, the examination at half
 	# the mastery target, and nearly ready at three quarters; else a light
 	# one now and then (2026-11-16).
 	if = {
 		limit = { is_ai = no }
-		# 2026-12-16 (Daniel): at his pace (kehillah_yeshiva_aptitude_value).
-		change_variable = { name = kehillah_yeshiva_mastery add = kehillah_yeshiva_paced_season_mastery_value }
+		# 2026-12-29: time counts by the month on a term (the activity's pulse);
+		# at his own community's yeshiva, three months at once here.
+		if = {
+			limit = { kehillah_yeshiva_on_term_visit_trigger = no }
+			kehillah_yeshiva_add_month_effect = yes
+			kehillah_yeshiva_add_month_effect = yes
+			kehillah_yeshiva_add_month_effect = yes
+		}
 		kehillah_yeshiva_update_estimate_effect = yes
 		if = {
 			limit = { kehillah_yeshiva_player_ready_trigger = yes }
@@ -667,10 +666,9 @@ kehillah_yeshiva_study_quarter_effect = {
 # he is on its benches. The Rosh Yeshiva offers the first book on
 # arrival (kehillah_yeshiva.0301); the course's own completion event
 # offers the next. Faster there (kehillah_yeshiva_benches_modifier), more
-# likely to master (a line in the scheme's success chance), and each book
-# first mastered there counts toward semicha
-# (kehillah_yeshiva_sefer_mastered_effect, called from
-# kehillah_study_specific_work_effect).
+# likely to master (a line in the scheme's success chance), and each
+# successful course there counts toward semicha
+# (kehillah_yeshiva_course_done_effect, called from the study scheme).
 # =====================================================================
 
 # Scope: a player student, arriving at his yeshiva (the study activity's
@@ -741,29 +739,41 @@ kehillah_yeshiva_begin_sefer_effect = {
 	else = { trigger_event = { id = kehillah_study_torah.0002 days = 1 } }
 }
 
-# Scope: a reader, at a FIRST mastery of a work (kehillah_study_specific_
-# work_effect). If he is a student on his yeshiva's benches, the book
-# counts toward semicha and goes in the stay's Activity Log.
-kehillah_yeshiva_sefer_mastered_effect = {
+# Scope: a player who has finished a course of study with success (the study
+# scheme's on_phase_completed). 2026-12-29: any successful course read on his
+# yeshiva's benches gives points toward semicha, not only a book first mastered
+# there. On a term the monthly check ordains him; at his own community's
+# yeshiva, where no visit is running, kehillah_yeshiva.0333 does.
+kehillah_yeshiva_course_done_effect = {
 	if = {
 		limit = {
+			is_ai = no
 			has_variable = kehillah_yeshiva_enrolled
 			kehillah_yeshiva_student_present_trigger = yes
 		}
-		# 2026-12-16 (live test): change_variable on an unset variable failed.
-		if = {
-			limit = { has_variable = kehillah_yeshiva_mastery }
-			change_variable = { name = kehillah_yeshiva_mastery add = kehillah_yeshiva_sefer_mastery_points }
-		}
-		else = { set_variable = { name = kehillah_yeshiva_mastery value = kehillah_yeshiva_sefer_mastery_points } }
-		if = {
-			limit = { has_variable = kehillah_yeshiva_sefarim }
-			change_variable = { name = kehillah_yeshiva_sefarim add = 1 }
-		}
-		else = { set_variable = { name = kehillah_yeshiva_sefarim value = 1 } }
+		kehillah_yeshiva_add_points_effect = { VAR = kehillah_yeshiva_mastery POINTS = kehillah_yeshiva_course_points }
+		kehillah_yeshiva_add_points_effect = { VAR = kehillah_yeshiva_courses POINTS = 1 }
+		kehillah_yeshiva_update_estimate_effect = yes
 		kehillah_yeshiva_log_effect = { KEY = kehillah_yeshiva_log_sefer }
-		debug_log = "kehillah_yeshiva_sefer_mastered_effect: a student mastered a sefer at his yeshiva"
+		debug_log = "kehillah_yeshiva_course_done_effect: a student finished a course at his yeshiva"
+		if = {
+			limit = {
+				kehillah_yeshiva_player_ready_trigger = yes
+				kehillah_yeshiva_on_term_visit_trigger = no
+			}
+			trigger_event = { id = kehillah_yeshiva.0333 days = 30 }
+		}
 	}
+}
+
+# Scope: a student. Adds $POINTS$ to $VAR$, set or not (change_variable on an
+# unset variable fails; live test 2026-12-16).
+kehillah_yeshiva_add_points_effect = {
+	if = {
+		limit = { has_variable = $VAR$ }
+		change_variable = { name = $VAR$ add = $POINTS$ }
+	}
+	else = { set_variable = { name = $VAR$ value = $POINTS$ } }
 }
 
 # Scope: a reader who is not a rabbi, gaining $XP$ in $TRACK$ from a book.
@@ -808,13 +818,15 @@ kehillah_yeshiva_log_effect = {
 # Scope: a player student. Clears his semicha progress (on ordination).
 kehillah_yeshiva_clear_progress_effect = {
 	remove_variable = kehillah_yeshiva_mastery
-	# 2026-12-16: the stored estimate.
-	remove_variable = kehillah_yeshiva_est_per_season
-	remove_variable = kehillah_yeshiva_est_seasons
-	remove_variable = kehillah_yeshiva_est_year
-	remove_variable = kehillah_yeshiva_est_season
+	remove_variable = kehillah_yeshiva_courses
+	remove_variable = kehillah_yeshiva_months
+	# What the window shows of it.
+	remove_variable = kehillah_yeshiva_est_courses
+	remove_variable = kehillah_yeshiva_est_months
 	remove_variable = kehillah_yeshiva_est_percent
-	remove_variable = kehillah_yeshiva_est_pace
+	remove_variable = kehillah_yeshiva_est_courses_done
+	remove_variable = kehillah_yeshiva_est_months_done
+	remove_variable = kehillah_yeshiva_est_other
 	remove_variable = kehillah_yeshiva_exam_done
 	remove_variable = kehillah_yeshiva_nearly_done
 	remove_variable = kehillah_yeshiva_focus
@@ -827,6 +839,7 @@ kehillah_yeshiva_focus_xp_effect = {
 	if = {
 		limit = { has_variable = kehillah_yeshiva_enrolled }
 		change_variable = { name = kehillah_yeshiva_mastery add = $XP$ }
+		hidden_effect = { kehillah_yeshiva_update_estimate_effect = yes }
 	}
 	if = {
 		limit = { var:kehillah_yeshiva_focus ?= flag:parshanut }
@@ -1302,8 +1315,6 @@ kehillah_yeshiva_graduate_effect = {
 		}
 		add_character_modifier = kehillah_olives_haver_modifier
 	}
-	remove_variable = kehillah_yeshiva_terms
-	remove_variable = kehillah_yeshiva_last_term_counted
 	remove_variable = kehillah_yeshiva_term
 	remove_variable = kehillah_yeshiva_cohort
 	# 2026-12-22: ordained after coming back, he is a Lamdan no longer.

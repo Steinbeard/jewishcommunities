@@ -28,18 +28,25 @@ class SemichaEstimate(unittest.TestCase):
 
     def test_estimate_uses_the_yeshivas_own_sums(self):
         update = block(source(TERM), 'kehillah_yeshiva_update_estimate_effect')
-        for need in ('kehillah_head_teaching_xp', 'kehillah_yeshiva_paced_season_mastery_value',
-                     'kehillah_yeshiva_ready_in_seasons_value', 'kehillah_yeshiva_ready_year_value',
-                     'kehillah_yeshiva_ready_season_value', 'kehillah_yeshiva_mastery_percent_value'):
+        values = source(VALUES)
+        for need in ('kehillah_yeshiva_courses_left_value', 'kehillah_yeshiva_months_left_value',
+                     'kehillah_yeshiva_mastery_percent_value', 'kehillah_yeshiva_courses_done_value',
+                     'kehillah_yeshiva_months_done_value', 'kehillah_yeshiva_other_points_value'):
             self.assertIn(need, update)
-        ready = block(source(VALUES), 'kehillah_yeshiva_ready_month_value')
-        self.assertIn('kehillah_yeshiva_seasons_left_value', ready)
-        self.assertIn('kehillah_yeshiva_ready_term_end_month_value', ready)
+            self.assertIn('\n' + need + ' = {', values)
+        self.assertIn('kehillah_yeshiva_course_points', block(values, 'kehillah_yeshiva_courses_left_value'))
+        self.assertIn('kehillah_yeshiva_month_points', block(values, 'kehillah_yeshiva_months_left_value'))
+
+    def test_every_stored_number_is_cleared(self):
+        update = block(source(TERM), 'kehillah_yeshiva_update_estimate_effect')
+        clear = block(source('common/scripted_effects/kehillah_yeshiva_effects.txt'), 'kehillah_yeshiva_clear_progress_effect')
+        for name in re.findall(r'name = (kehillah_yeshiva_est_\w+)', update):
+            self.assertIn('remove_variable = ' + name, clear)
 
     def test_estimate_is_refreshed(self):
         term = source(TERM)
         self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', block(term, 'kehillah_yeshiva_join_term_effect'))
-        self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', block(term, 'kehillah_yeshiva_term_end_check_effect'))
+        self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', block(term, 'kehillah_yeshiva_term_month_effect'))
         self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', source('common/scripted_effects/kehillah_yeshiva_effects.txt'))
 
     def test_term_end_months(self):
@@ -49,10 +56,6 @@ class SemichaEstimate(unittest.TestCase):
             return half * 12 + 6 + (7 if n - half * 2 == 1 else 0)
         self.assertEqual(divmod(end_month(2 * 1067), 12), (1067, 6))
         self.assertEqual(divmod(end_month(2 * 1068 - 1), 12), (1068, 1))
-
-    def test_a_return_does_not_count_a_missed_term(self):
-        join = block(source(TERM), 'kehillah_yeshiva_join_term_effect')
-        self.assertIn('var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value', join)
 
     def test_custom_loc_guards_its_reads(self):
         custom = source('common/customizable_localization/kehillah_yeshiva_custom_loc.txt')
