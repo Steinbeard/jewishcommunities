@@ -32,7 +32,9 @@ python scripts/kehillah_build_release.py --out E:/agent-scratch/<task>/package -
 
 - It builds from a **commit** (`--ref`, by default the current one), so uncommitted work never ships.
 - Only `common events gfx gui history localization` go in, with a descriptor, the thumbnail and
-  `RELEASE_INFO.txt`, which names the commit. About 410 MB.
+  `RELEASE_INFO.txt`, which names the commit. About 385 MB installed, near 110 MB to download.
+- Pictures that nothing shows any more stay out too (`UNUSED` in the script). The build stops if one of
+  them is used again.
 - Our English text is copied into the eight other languages. Without that the game shows raw keys
   there. Texts of ours that replace a vanilla one are left out, so those players keep the translation.
 

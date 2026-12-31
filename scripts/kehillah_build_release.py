@@ -43,6 +43,17 @@ GAME_DIRS = ["common", "events", "gfx", "gui", "history", "localization"]
 TAGS = ["Gameplay", "Religion", "Historical", "Events", "Character Focused", "Culture"]
 THUMBNAIL_SRC = REPO / "docs" / "release" / "thumbnail.png"
 SKIP = re.compile(r"(\.svg|\.py|\.pyc|\.md|Thumbs\.db|\.DS_Store)$")
+# Pictures that nothing shows any more, or that only a generator script reads. They stay in the repository. 32 MB.
+# The build stops if one of them is used again, so that this list cannot take a picture away from a player.
+UNUSED = re.compile(
+    r"gfx/interface/window_domiciles/kehillah_("
+    r"(beit_midrash|synagogue|wall|wall_site)_(mena|western)_s\d"
+    r"|quarter_v4_wall_mena_s\d"
+    r"|quarter_gate_(asian|construction|plot|western_s\d(_winter)?)"
+    r")(_mask)?\.(dds|png)$"
+    r"|gfx/interface/icons/kehillah_library/kehillah_(spine_art|centrepiece_art|centrepiece_empty)_atlas\.png$"
+)
+SCRIPT = {".txt", ".gui", ".asset", ".settings", ".modifierpack"}
 # Every language of the game but English. The game shows a raw key, not the English text, where a language has no file.
 OTHER_LANGUAGES = ["french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish"]
 
@@ -58,13 +69,25 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", "-C", str(REPO), *args])
 
 
-def export(ref: str, target: Path) -> None:
-    """Write the game folders of a commit to target."""
+def export(ref: str, target: Path) -> list[str]:
+    """Write the game folders of a commit to target. Returns the unused pictures that were left out."""
+    left_out = []
     data = git("archive", "--format=tar", ref, "--", *GAME_DIRS)
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         for member in tar:
-            if member.isfile() and not SKIP.search(member.name):
-                tar.extract(member, target, filter="data")
+            if not member.isfile() or SKIP.search(member.name):
+                continue
+            if UNUSED.match(member.name):
+                left_out.append(member.name)
+                continue
+            tar.extract(member, target, filter="data")
+    names = {Path(x).stem for x in left_out}
+    for path in target.rglob("*"):
+        if path.suffix in SCRIPT:
+            words = set(re.findall(r"\w+", path.read_text(encoding="utf-8-sig", errors="replace")))
+            if used := names & words:
+                raise SystemExit(f"{path} uses {sorted(used)}, which UNUSED leaves out")
+    return left_out
 
 
 LOC_KEY = re.compile(r"^\s*([\w.\-]+):\d*\s*\"")
@@ -162,7 +185,7 @@ def main() -> int:
     for d in GAME_DIRS:
         if (out / d).exists():
             shutil.rmtree(out / d)
-    export(args.ref, out)
+    left_out = export(args.ref, out)
     copies = add_languages(out)
     shutil.copy2(THUMBNAIL_SRC, out / "thumbnail.png")
 
@@ -174,6 +197,7 @@ def main() -> int:
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"Built {args.name} {args.version} from {sha}: {size / 1_048_576:.0f} MB in {out}")
     print(f"  English text copied into {len(OTHER_LANGUAGES)} languages: {copies} files")
+    print(f"  Unused pictures left out: {len(left_out)}")
     print(f"  Workshop item: {remote_id or '(none yet)'}")
     return 0
 
