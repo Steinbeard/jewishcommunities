@@ -1,30 +1,29 @@
-﻿# The Bet Din case flow, a prototype (2026-12-30). Console only, and for a TEST SAVE: these events change
-# what the character has read, his Learning, his community's court and, for one book, his rite.
-# docs/implementation/2026-12-30-bet-din-argument-flow.md
+﻿# Tools for testing the Bet Din's cases. Console only, and for a TEST SAVE: these events change what the character has
+# read, his Learning, his community's court and, for one book, his rite.
+# docs/implementation/2026-12-31-bet-din-case-flow-default.md
 namespace = kehillah_din_flow_debug
 
-# event kehillah_din_flow_debug.1: the next sittings that you head hear their cases in the new flow, drawn from all
-# forty. To hear only some of them, add their flags to kehillah_din_debug_only afterwards
-# (common/scripted_effects/kehillah_din_debug_draw_effects.txt). The community's wait between sittings is lifted. If the
-# flow cannot start (another player on the bench), the cases come in today's screens.
+# event kehillah_din_flow_debug.1: A CHEAT. The community's wait between sittings is over. The game keeps a wait of its own
+# for whoever hosted the last sitting (the activity's cooldown), which no effect can lift. Until 2026-12-31 this event also
+# turned the case flow on, which every sitting now has.
+# To hear only some cases, put their flags in a global list, and clear it afterwards:
+#   effect add_to_global_variable_list = { name = kehillah_din_debug_only target = flag:kehillah_din_case18 }
+#   effect clear_global_variable_list = kehillah_din_debug_only
 kehillah_din_flow_debug.1 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		set_global_variable = { name = kehillah_din_flow_on value = 1 }
-		clear_global_variable_list = kehillah_din_debug_only
 		if = {
 			limit = { exists = primary_title }
 			primary_title = { remove_variable = kehillah_bet_din_sat_recently }
 		}
-		kehillah_din_flow_clear_effect = yes
-		send_interface_toast = { title = kehillah_din_flow_debug_on left_icon = root }
-		debug_log = "KEHILLAH_DIN_FLOW on: all cases"
+		send_interface_toast = { title = kehillah_din_flow_debug_rested left_icon = root }
+		debug_log = "KEHILLAH_DIN_FLOW wait between sittings lifted"
 	}
 }
 
-# event kehillah_din_flow_debug.2: a judge of deep Iyyun and nothing else. Learning 31, Minhag Ashkenaz, Iyyun III on every topic of the
-# three cases (Talmud Bavli Nezikin, Moed, Tahorot). All he had read before is forgotten.
+# event kehillah_din_flow_debug.2: a judge of deep Iyyun and nothing else. Learning 31, Minhag Ashkenaz, Iyyun III on most topics of
+# the cases (Talmud Bavli Nezikin, Moed, Tahorot). All he had read before is forgotten.
 kehillah_din_flow_debug.2 = {
 	type = character_event
 	hidden = yes
@@ -47,7 +46,7 @@ kehillah_din_flow_debug.2 = {
 	}
 }
 
-# event kehillah_din_flow_debug.3: adds a little-known book, the Tosefta, read but not studied. It covers every topic of the three cases.
+# event kehillah_din_flow_debug.3: adds a little-known book, the Tosefta, read but not studied. It covers every topic.
 # No book of the catalogue is Obscure at the start in a Rabbanite rite, so its standing in your rite is lowered to it.
 kehillah_din_flow_debug.3 = {
 	type = character_event
@@ -60,18 +59,6 @@ kehillah_din_flow_debug.3 = {
 		}
 		send_interface_toast = { title = kehillah_din_flow_debug_obscure left_icon = root }
 		debug_log = "KEHILLAH_DIN_FLOW little-known book"
-	}
-}
-
-# event kehillah_din_flow_debug.4: back to the ordinary Bet Din. What the other events gave stays.
-kehillah_din_flow_debug.4 = {
-	type = character_event
-	hidden = yes
-	immediate = {
-		remove_global_variable = kehillah_din_flow_on
-		clear_global_variable_list = kehillah_din_debug_only
-		send_interface_toast = { title = kehillah_din_flow_debug_off left_icon = root }
-		debug_log = "KEHILLAH_DIN_FLOW off"
 	}
 }
 
@@ -115,7 +102,7 @@ kehillah_din_flow_debug.6 = {
 	}
 }
 
-# event kehillah_din_flow_debug.7: the court's authority is Ignored (15). Run .1 first: it lifts the charter's limit.
+# event kehillah_din_flow_debug.7: the court's authority is Ignored (15).
 kehillah_din_flow_debug.7 = {
 	type = character_event
 	hidden = yes
@@ -124,7 +111,7 @@ kehillah_din_flow_debug.7 = {
 	}
 }
 
-# event kehillah_din_flow_debug.8: the court's authority is Heeded (40). Run .1 first: it lifts the charter's limit.
+# event kehillah_din_flow_debug.8: the court's authority is Heeded (40). The charter may not allow it: then it goes as high as it may.
 kehillah_din_flow_debug.8 = {
 	type = character_event
 	hidden = yes
@@ -133,7 +120,7 @@ kehillah_din_flow_debug.8 = {
 	}
 }
 
-# event kehillah_din_flow_debug.9: the court's authority is Respected (60). Run .1 first: it lifts the charter's limit.
+# event kehillah_din_flow_debug.9: the court's authority is Respected (60). The charter may not allow it: then it goes as high as it may.
 kehillah_din_flow_debug.9 = {
 	type = character_event
 	hidden = yes
@@ -142,7 +129,7 @@ kehillah_din_flow_debug.9 = {
 	}
 }
 
-# event kehillah_din_flow_debug.10: the court's authority is Revered (85). Run .1 first: it lifts the charter's limit.
+# event kehillah_din_flow_debug.10: the court's authority is Revered (85). The charter may not allow it: then it goes as high as it may.
 kehillah_din_flow_debug.10 = {
 	type = character_event
 	hidden = yes
