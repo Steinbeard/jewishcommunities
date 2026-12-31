@@ -20,7 +20,7 @@
 
 **Authors keep one modifier that grows with their books, 2026-12-30, Daniel's design. No real xTiger reports, not played; needs a restart.** *Posek*, *Darshan* and *Philosopher* join into one name as an author takes up new genres, scaled by how many books he wrote and how good they are. Historical great works don't count yet; their own modifiers and a dynasty legacy wait. [Note, with four things to look at](docs/implementation/2026-12-30-author-modifiers.md).
 
-**Middle Eastern courtroom, 2026-12-31, Daniel's request. Not played; needs a restart.** Hearings outside Europe show a Maghrebi room (judges' cushions on a dais, tile, lattice light) in place of the bare half-timbered one. See [court and synagogue rooms](docs/implementation/2026-12-27-court-and-synagogue-rooms.md).
+**Middle Eastern courtroom, 2026-12-31, Daniel's request. Not played; needs a restart.** Hearings outside Europe show a plastered alcove with the judges' divan, lattice cupboards and lattice light in place of the bare half-timbered one. See [court and synagogue rooms](docs/implementation/2026-12-27-court-and-synagogue-rooms.md).
 
 **Interior of the Bet Din, 2026-12-30, Daniel's request. Not played; needs a restart.** European hearings show a furnished Rhineland courtroom with the judges' table closer to the viewer, a clerk's desk and a clear space for the characters. The picture follows the host's region, as in the activity window.
 
