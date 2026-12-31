@@ -98,7 +98,7 @@ class Column(unittest.TestCase):
 
     def test_every_text_it_can_ask_for_exists(self):
         texts = screens.texts()
-        for what, numbers in (("tier", range(4)), ("band", range(4)), ("grade", range(5)), ("docket", range(5)), ("role", range(1, 7)), ("votes", range(1, 5)), ("strength", range(1, 6)), ("learned", range(4)), ("name", range(1, 5)), ("standing", range(12)), ("manner", range(9)), ("roman", range(1, 4)), ("story", range(80))):
+        for what, numbers in (("tier", range(4)), ("band", range(4)), ("grade", range(5)), ("docket", range(5)), ("role", range(1, 7)), ("a_strength", range(1, 6)), ("why_votes", range(1, 5)), ("peace", range(1, 4)), ("path", range(1, 5)), ("votes", range(1, 5)), ("strength", range(1, 6)), ("learned", range(4)), ("name", range(1, 5)), ("standing", range(12)), ("manner", range(9)), ("roman", range(1, 4)), ("story", range(80))):
             for n in numbers:
                 if what != "story" or n % 10 < 4:
                     self.assertIn(f"kehillah_din_{what}_{n}", texts)
@@ -121,6 +121,20 @@ class Column(unittest.TestCase):
             loc = read(f"localization/english/kehillah_{path}_l_english.yml")
             for key in keys:
                 self.assertNotRegex(re.search(rf"^ {re.escape(key)}:0 (.*)$", loc, re.M)[1], r"\|[^\]]*0\]|\d ?%| of 100", key)
+
+    def test_a_hover_says_what_it_came_to_first(self):
+        """The first level has what it came to; Details opens what each part added."""
+        texts, gui = screens.texts(), screens.gui_text()
+        first = re.findall(r"type kehillah_din_(\w+)_tooltip = widget \{(.*?)\n\t\}", gui, re.S)
+        self.assertEqual(len(first), 6)
+        parts = r"recap_(?:authority|pesak|settled|xp|iyyun|legit|plain|mark_\w+)_[123]\b"
+        for name, b in first:
+            self.assertIn(f"tooltipwidget = {{ kehillah_din_{name}_details = {{}} }}", b)
+            for key in re.findall(r'text = "kehillah_din_(recap\w+)"', b):
+                self.assertNotRegex(key, parts, name)
+        for name in ("authority", "waiting", "docket"):
+            self.assertIn(f"#tooltip:kehillah_din_{name}_details ", texts[f"kehillah_din_{name}_tt"])
+            self.assertRegex(texts[f"kehillah_din_{name}_details"], r"\|=?\+?0\]")
 
     def test_what_a_ruling_did_is_kept_as_it_is_given(self):
         record = body(code("common/scripted_effects/kehillah_bet_din_scripted_effects.txt"), "kehillah_bet_din_record_case_result_effect")

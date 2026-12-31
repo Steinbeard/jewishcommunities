@@ -26,6 +26,44 @@ def points(p, name):
     return f"[{var(p, name)}.GetValue|=+0]"
 
 
+# What feeds the chances of an answer, one level below its hover (#tooltip: on the word Details). A line that does not
+# apply is empty, which only custom localization can decide in a text. (letter of the argument's script values, skill)
+SKILLS = {"a": "diplomacy", "b": "learning", "c": "stewardship"}
+ARRANGEMENTS = {"a": "diplomacy", "c": "stewardship"}
+LACKS = ("code", "pesak", "pesak_closed", "either", "iyyun", "aggadah", "reading_closed")
+FLOOR, CEILING = "kehillah_din_argument_chance_floor", "kehillah_din_argument_chance_ceiling"
+
+
+def parts():
+    """Name of a custom localization: its lines, (trigger, key of the text without its bullet), the first that applies."""
+    prepared = "kehillah_bet_din_prepared_bonus_value > 0"
+    out = {"KehillahDinWhyLay": [("has_variable = kehillah_bet_din_lay_seat", "kehillah_din_f_lay_judge_tt")],
+           "KehillahDinWhyPrepared": [(prepared, "kehillah_din_f_prepared_tt")]}
+    for x, skill in SKILLS.items():
+        floor = f"kehillah_din_argument_{x}_uncapped_value < {FLOOR}"
+        out[f"KehillahDinWhySkill_{x}"] = [(floor, "kehillah_din_f_start_floor_tt"), (f"kehillah_din_argument_{skill}_points_value > 0", f"kehillah_din_f_{skill}_tt")]
+        out[f"KehillahDinWhyPrepared_{x}"] = [(f"NOT = {{ {floor} }} {prepared}", "kehillah_din_f_prepared_tt")]
+    for x, skill in ARRANGEMENTS.items():
+        v = f"kehillah_din_argument_arr_{x}"
+        out[f"KehillahDinWhyArranged_{x}"] = [(f"{v}_points_value > 0", f"kehillah_din_f_arr_{skill}_tt")]
+        out[f"KehillahDinWhyArrangedMost_{x}"] = [(f"{v}_uncapped_value > {CEILING}", "kehillah_din_f_ceiling_tt")]
+        out[f"KehillahDinWhyArrangedLeast_{x}"] = [(f"{v}_uncapped_value < {FLOOR}", "kehillah_din_f_floor_tt")]
+    for p in (1, 2, 3):
+        v = f"kehillah_din_ans_{p}"
+        study = []
+        for line, half in (("half", f"has_variable = {v}_half "), ("tt", "")):
+            study.append((f"{half}var:{v}_by ?= flag:code has_variable = {v}_broad", f"{v}_by_code_broad_{line}"))
+            study += [(f"{half}var:{v}_by ?= flag:{by}", f"{v}_by_{by}_{line}") for by in ("code", "pesak", "aggadah", "iyyun")]
+        out[f"KehillahDinWhyStudy{p}"] = study
+        out[f"KehillahDinWhyBook{p}"] = [(f"has_variable = {v}_work", f"{v}_book_tt")]
+        out[f"KehillahDinWhyCom{p}"] = [(f"has_variable = {v}_com", f"{v}_com_tt")]
+        out[f"KehillahDinWhyMost{p}"] = [(f"has_variable = {v}_over", "kehillah_din_f_ceiling_tt")]
+        # What he lacks, and so what would help. Studied, but in no book his rite would hear: another line.
+        out[f"KehillahDinWhyLacks{p}"] = [(f"var:{v}_lacks ?= flag:{x}", f"kehillah_din_lacks_{x}_tt") for x in LACKS] + [
+            (f"NOT = {{ has_variable = {v}_lacks }} NOT = {{ has_variable = {v}_work }}", "kehillah_din_study_unheeded")]
+    return out
+
+
 def custom_loc():
     out = [f"\ufeff# {HEADER}", "# Scope: the player, a judge in the Bet Din. A book written in play is a title, every other book a flag."]
     for p in (1, 2, 3):
@@ -35,7 +73,35 @@ def custom_loc():
                     f"\ttext = {{ trigger = {{ kehillah_is_book_trigger = {{ BOOK = var:{v} }} }} localization_key = {v}_title }}",
                     f"\ttext = {{ trigger = {{ has_variable = {v} }} localization_key = {v}_flag }}",
                     "\ttext = { fallback = yes localization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK }", "}"]
+    out += ["# What feeds the chances, a line each. Shown only while the hover is open."]
+    for name, lines in parts().items():
+        out += [f"{name} = {{", "\ttype = character", *(f"\ttext = {{ trigger = {{ {t} }} localization_key = {k}_why }}" for t, k in lines),
+                "\ttext = { fallback = yes localization_key = kehillah_din_why_none }", "}"]
+    for p in (1, 2, 3):
+        v = f"kehillah_din_ans_{p}_exc"
+        out += [f"KehillahDinWhyExceptional{p} = {{", "\ttype = character", f"\ttext = {{ trigger = {{ has_variable = {v} var:{v} > 0 }} localization_key = kehillah_din_ans_{p}_exceptional_why }}",
+                "\ttext = { fallback = yes localization_key = kehillah_din_why_none }", "}"]
     return "\n".join(out) + "\n"
+
+
+def details():
+    """The second level: for each answer and way of arguing, and for an arrangement."""
+    show = lambda name: f"[GetPlayer.Custom('KehillahDinWhy{name}')]"
+    rest = "\\n• The rest of 100"
+    t = {"why_none": "", **{f"{k.removeprefix('kehillah_din_')}_why": f"\\n• ${k}$" for k in sorted({k for lines in parts().values() for _, k in lines})}}
+    for p in (1, 2, 3):
+        a = f"$kehillah_din_ans_{p}_"
+        t[f"ans_{p}_exceptional_why"] = f"\\n{a}exceptional_head$\\n• {a}exc_tt$"
+        for x in SKILLS:
+            t[f"ans_{p}_{x}_details"] = ("#T What Feeds the Chances#!" + show(f"Exceptional{p}") + f"\\n{a}held_head$" + show(f"Skill_{x}") + show(f"Prepared_{x}")
+                                         + show(f"Study{p}") + show(f"Book{p}") + show(f"Com{p}") + show(f"Most{p}")
+                                         + f"\\n{a}failed_head$" + rest + show("Lay") + show(f"Lacks{p}"))
+            t[f"ans_{p}_{x}_more"] = f"#tooltip:kehillah_din_ans_{p}_{x}_details $kehillah_din_flow_details$#!"
+    for x in ARRANGEMENTS:
+        t[f"arr_{x}_details"] = ("#T What Feeds the Chances#!" + f"\\n$kehillah_din_arr_{x}_held_head$" + show(f"Arranged_{x}") + show("Prepared") + show(f"ArrangedMost_{x}")
+                                 + f"\\n$kehillah_din_arr_{x}_failed_head$" + rest + show("Lay") + show(f"ArrangedLeast_{x}"))
+        t[f"arr_{x}_more"] = f"#tooltip:kehillah_din_arr_{x}_details $kehillah_din_flow_details$#!"
+    return t
 
 
 def loc():
@@ -69,6 +135,7 @@ def loc():
                     f' {v}_title:0 "#tooltip:{v}_title_tt #L {"[" + book + ".GetNameNoTierNoTooltip]"}#!#!"',
                     f' {v}_title_tt:0 "#T [{book}.GetNameNoTierNoTooltip]#!\\n#weak [{book}.Custom(\'KehillahBookKind\')]#!\\n\\n'
                     f"[{book}.Custom('KehillahBookMatter')|U], written in this campaign by [{book}.MakeScope.Var('kehillah_bk_author').GetCharacter.GetShortUIName].\""]
+    out += [f' kehillah_din_{k}:0 "{text}"' for k, text in details().items()]
     return "\n".join(out) + "\n"
 
 

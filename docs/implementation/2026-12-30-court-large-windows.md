@@ -1,6 +1,6 @@
 # The Bet Din in large windows, with fixed relief and a closing screen that shows its reasons
 
-**Status: built 2026-12-30 on the branch `bet-din-court-polish`, Daniel's requests after playing the new case flow. Not seen in the game, and not yet linted: his own game was open. Targeted tests pass. Needs a restart.**
+**Status: built 2026-12-30 on the branch `bet-din-court-polish`, Daniel's requests after playing the new case flow. Linted: no new xTiger reports. Played in a test game the same day: [the walk through, with what is still awkward](../testing/2026-12-30-bet-din-sitting-playthrough.md). Needs a restart.**
 
 Extends [the case flow](2026-12-30-bet-din-argument-flow.md) and changes numbers of [the five steps](2026-12-28-five-step-ruling.md).
 
@@ -31,6 +31,7 @@ A strong court holds or gains in every case but the last: a large community unde
 
 ## 2. Words on the screens, numbers in the hovers
 
+- Nearly every hover has two levels. The first has the chance as a percentage and the final amounts; what they are made of is one level down, under Details. A button's second line may show its chance.
 - A text or a panel says the tier, the strength, the grade or the size in its one set of words. The number is in the hover, as the final amount.
 - The tier's word in a sentence opens `kehillah_din_authority_tt`: what each strength of ruling settles at this tier, and in words how far the next one is.
 - The hovers say "18 waiting cases", while the domain view calls the same scale a percentage. That was so before.
@@ -66,7 +67,7 @@ A shown widget works out its text and its conditions in every frame, a hidden on
 - **The bench worked out the strength of each judge's case several times in each frame**, and the slot and the open book list did the same for every book. These are kept in variables when they change (`*_kept`, `kehillah_din_flow_row_*`).
 - The third columns read only variables. Nothing of the flow is on the main screen, so it costs nothing while no case is open.
 
-## What to look at first in the game
+## What to look at first in the game (looked at 2026-12-30; see the walk through)
 
 1. The two people in the middle: heads and names inside the window, no overlap.
 2. The closing column: does it all fit in 650 without overlap after three rulings.

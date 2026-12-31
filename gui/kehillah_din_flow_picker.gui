@@ -68,7 +68,8 @@ types KehillahDinFlowPicker {
 		}
 	}
 
-	### A book's hover: what it would do for the ruling. The Library's card of it opens from there.
+	### A book's hover, in two levels: what it would do for the ruling, in words; from Details, every part with its number. The
+	### Library's card of it opens from there too.
 	type kehillah_din_flow_book_tooltip = widget {
 		using = GeneralTooltipSetup
 		alwaystransparent = no
@@ -86,12 +87,35 @@ types KehillahDinFlowPicker {
 			}
 			hbox = {
 				layoutpolicy_horizontal = expanding
+				spacing = 24
+				text_single = {
+					align = left|nobaseline
+					text = "kehillah_din_flow_details"
+					tooltipwidget = { kehillah_din_flow_book_details = {} }
+					using = tooltip_ws
+				}
 				text_single = {
 					align = left|nobaseline
 					text = "kehillah_din_flow_face_card"
 					tooltipwidget = { kehillah_din_flow_book_card = {} }
 				}
 				expand = {}
+			}
+		}
+	}
+	type kehillah_din_flow_book_details = widget {
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 16 12 }
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 430
+				align = left
+				text = "kehillah_din_flow_face_details"
 			}
 		}
 	}
@@ -335,6 +359,7 @@ types KehillahDinFlowPicker {
 				text = "kehillah_din_flow_cannot_pay"
 			}
 			hbox = {
+				block "details_shown" {}
 				layoutpolicy_horizontal = expanding
 				text_single = {
 					align = left|nobaseline
@@ -514,7 +539,11 @@ types KehillahDinFlowPicker {
 		}
 		kehillah_din_flow_answer_hover = {
 			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)2' )]" }
-			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = { blockoverride "tip" { text = "kehillah_din_flow_tip_3" } } } }
+			blockoverride "answer_tooltip" { tooltipwidget = { kehillah_din_flow_answer_tooltip = {
+				blockoverride "tip" { text = "kehillah_din_flow_tip_3" }
+				# To stand by his answer has one outcome, and the first level says it.
+				blockoverride "details_shown" { visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_din_flow_screen' ).GetValue, '(CFixedPoint)2' ) )]" }
+			} } }
 		}
 		kehillah_din_flow_answer_hover = {
 			blockoverride "which" { visible = "[EqualTo_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)3' )]" }

@@ -63,7 +63,7 @@ kehillah_din_half_study_effect = {
 }
 
 # Scope: a judge, once his depth in the answer's own kind is measured. What he has not studied and would count in full,
-# kept in $VAR$ for the one line under an unpersuasive ruling (kehillah_din_lacks_line_effect). A reading his rite does
+# kept in $VAR$ for the one line under an unpersuasive ruling (KehillahDinWhyLacks<answer>). A reading his rite does
 # not study is never offered to him.
 kehillah_din_note_lacks_grounded_effect = {
 	if = {
@@ -99,15 +99,6 @@ kehillah_din_note_lacks_innovative_effect = {
 		}
 		else = { set_variable = { name = $VAR$ value = flag:reading_closed days = 60 } }
 	}
-}
-kehillah_din_lacks_line_effect = {
-	if = { limit = { var:$VAR$ ?= flag:code } custom_tooltip = kehillah_din_lacks_code_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:pesak } custom_tooltip = kehillah_din_lacks_pesak_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:pesak_closed } custom_tooltip = kehillah_din_lacks_pesak_closed_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:either } custom_tooltip = kehillah_din_lacks_either_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:iyyun } custom_tooltip = kehillah_din_lacks_iyyun_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:aggadah } custom_tooltip = kehillah_din_lacks_aggadah_tt }
-	else_if = { limit = { var:$VAR$ ?= flag:reading_closed } custom_tooltip = kehillah_din_lacks_reading_closed_tt }
 }
 
 # =====================================================================
@@ -369,48 +360,31 @@ kehillah_din_cite_answer_effect = {
 # game puts a random_list below every plain line of the option, and another
 # character's effects below that, so real odds would split what the ruling
 # does in two (Daniel, playing case 61, 2026-12-29). Plain lines keep the
-# order they are written in. A heading (_head) has no bullet; the points
-# under an outcome sum to its chance. Under the ruling that holds stand also
-# the book's danger, if it has one, and the ruling's style with its reward.
+# order they are written in. A heading (_head) has no bullet. Under the
+# ruling that holds stand the book's danger, if it has one, and the
+# ruling's style with its reward.
 # =====================================================================
 
 # Scope: a judge, in the option of an answer argued from settled law (SLOT grounded) or from another reading (innovative).
+# The chances and what each brings. What feeds them (his skill, his study, the book) is one level down, under the word
+# Details: KehillahDinWhy* in kehillah_din_answer_custom_loc.txt.
 kehillah_din_answer_preview_effect = {
 	if = {
 		limit = { has_variable = kehillah_din_ans_$ANSWER$_exc var:kehillah_din_ans_$ANSWER$_exc > 0 }
 		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_exceptional_head }
-		custom_tooltip = kehillah_din_ans_$ANSWER$_exc_tt
 		custom_tooltip = kehillah_din_outcome_exceptional_tt
 	}
 	if = {
 		limit = { has_variable = kehillah_din_ans_$ANSWER$_held has_variable = kehillah_din_ans_$ANSWER$_failed }
 		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_held_head }
-		kehillah_din_answer_factors_effect = { ANSWER = $ANSWER$ LETTER = $LETTER$ SKILL = $SKILL$ }
+		custom_tooltip = kehillah_din_outcome_held_tt
+		if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_anathema } custom_tooltip = kehillah_din_cite_anathema_risk_tt }
+		if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_banned } custom_tooltip = kehillah_din_cite_banned_risk_tt }
 		kehillah_din_answer_style_$SLOT$_effect = yes
 		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_failed_head }
-		kehillah_din_answer_failure_effect = { ANSWER = $ANSWER$ }
+		custom_tooltip = kehillah_din_outcome_failed_tt
+		custom_description_no_bullet = { text = kehillah_din_ans_$ANSWER$_$LETTER$_more }
 	}
-}
-kehillah_din_answer_factors_effect = {
-	# A judge whose own argument is held at the least chance starts from that, not from his skill.
-	if = {
-		limit = { kehillah_din_argument_$LETTER$_uncapped_value < kehillah_din_argument_chance_floor }
-		custom_tooltip = kehillah_din_f_start_floor_tt
-	}
-	else = {
-		if = { limit = { kehillah_din_argument_$SKILL$_points_value > 0 } custom_tooltip = kehillah_din_f_$SKILL$_tt }
-		if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
-	}
-	if = {
-		limit = { has_variable = kehillah_din_ans_$ANSWER$_half }
-		kehillah_din_answer_study_effect = { ANSWER = $ANSWER$ LINE = half }
-	}
-	else = { kehillah_din_answer_study_effect = { ANSWER = $ANSWER$ LINE = tt } }
-	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_work } custom_tooltip = kehillah_din_ans_$ANSWER$_book_tt }
-	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_com } custom_tooltip = kehillah_din_ans_$ANSWER$_com_tt }
-	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_over } custom_tooltip = kehillah_din_f_ceiling_tt }
-	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_anathema } custom_tooltip = kehillah_din_cite_anathema_risk_tt }
-	if = { limit = { has_variable = kehillah_din_ans_$ANSWER$_banned } custom_tooltip = kehillah_din_cite_banned_risk_tt }
 }
 # The ruling's style and what it gives if the argument holds, paid when the court has ruled
 # (kehillah_din_seat_reward_effect). Text only: the Stability is the host's, and another character's effect would fall
@@ -427,51 +401,12 @@ kehillah_din_answer_style_grounded_effect = {
 	else = { custom_tooltip = kehillah_din_style_grounded_major_tt }
 }
 kehillah_din_answer_style_innovative_effect = { custom_tooltip = kehillah_din_style_innovative_gives_tt }
-# $LINE$: tt, or half where his study is of the other kind.
-kehillah_din_answer_study_effect = {
-	if = {
-		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:code }
-		if = {
-			limit = { has_variable = kehillah_din_ans_$ANSWER$_broad }
-			custom_tooltip = kehillah_din_ans_$ANSWER$_by_code_broad_$LINE$
-		}
-		else = { custom_tooltip = kehillah_din_ans_$ANSWER$_by_code_$LINE$ }
-	}
-	else_if = {
-		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:pesak }
-		custom_tooltip = kehillah_din_ans_$ANSWER$_by_pesak_$LINE$
-	}
-	else_if = {
-		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:aggadah }
-		custom_tooltip = kehillah_din_ans_$ANSWER$_by_aggadah_$LINE$
-	}
-	else_if = {
-		limit = { var:kehillah_din_ans_$ANSWER$_by ?= flag:iyyun }
-		custom_tooltip = kehillah_din_ans_$ANSWER$_by_iyyun_$LINE$
-	}
-}
-kehillah_din_answer_failure_effect = {
-	if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
-	# What he lacks, and so what would help. Studied, but in no book his rite would hear: another line.
-	if = {
-		limit = { has_variable = kehillah_din_ans_$ANSWER$_lacks }
-		kehillah_din_lacks_line_effect = { VAR = kehillah_din_ans_$ANSWER$_lacks }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = kehillah_din_ans_$ANSWER$_work } }
-		custom_tooltip = kehillah_din_study_unheeded
-	}
-	custom_tooltip = kehillah_din_outcome_failed_tt
-}
 
-# Scope: a judge, in the option of an arrangement. $LETTER$: a Diplomacy, c Stewardship; $SKILL$ its name.
+# Scope: a judge, in the option of an arrangement. $LETTER$: a Diplomacy, c Stewardship.
 kehillah_din_arrangement_preview_effect = {
 	custom_description_no_bullet = { text = kehillah_din_arr_$LETTER$_held_head }
-	if = { limit = { kehillah_din_argument_arr_$LETTER$_points_value > 0 } custom_tooltip = kehillah_din_f_arr_$SKILL$_tt }
-	if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
-	if = { limit = { kehillah_din_argument_arr_$LETTER$_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
+	custom_tooltip = kehillah_din_outcome_held_tt
 	custom_description_no_bullet = { text = kehillah_din_arr_$LETTER$_failed_head }
-	if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
-	if = { limit = { kehillah_din_argument_arr_$LETTER$_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
 	custom_tooltip = kehillah_din_outcome_failed_tt
+	custom_description_no_bullet = { text = kehillah_din_arr_$LETTER$_more }
 }

@@ -134,7 +134,25 @@ class Generated(unittest.TestCase):
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|study|casework|move|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_price|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+
+    def test_the_first_level_of_a_hover_has_the_chance_and_the_price_only(self):
+        """What feeds a chance is under Details. No likelihood is told in a word: the percentage stands there."""
+        texts = flow.loc_texts()
+        self.assertNotRegex("\n".join(texts.values()), r"(?i)\b(?:un)?likely\b")
+        seen, todo = set(), [k for k in texts if re.match(r"kehillah_din_flow_(?:face_all|judge_about|panel_docket_tt|tip_|arrange_tip_|arrange_price_)", k)]
+        while todo:
+            k = todo.pop()
+            if k in seen or k not in texts:
+                continue
+            seen.add(k)
+            self.assertNotRegex(texts[k], r"_flow_(?:my_case|his_case|even_points|arrange_base_points|score_ruling|score_case)'", k)
+            todo += re.findall(r"\$(kehillah_din_flow_\w+)\$", texts[k])
+        for k in ("answer_2_1", *(f"tip_press_{p}" for p in range(3))):
+            self.assertIn("kehillah_din_flow_win'", texts[f"kehillah_din_flow_{k}"])
+        for n, k in ((c["n"], k) for c in flow.cases_gen.load_cases() if c["n"] in {int(m) for t in texts for m in re.findall(r"^kehillah_din_flow_arrange_tip_(\d+)_", t)} for k in (1, 2, 3)):
+            self.assertRegex(texts[f"kehillah_din_flow_arrange_tip_{n}_{k}"], r"_arrange_\w+'\)\.GetValue\|0\]%")
+            self.assertRegex(texts[f"kehillah_din_flow_arrange_price_{n}_{k}"], r"costs \[")
 
     def test_every_heading_can_be_printed(self):
         written = headings.text()
@@ -196,7 +214,7 @@ class Script(unittest.TestCase):
         """Every kehillah_din_flow_ variable set on the head, with the parameters of the shared effects filled in."""
         text = code(SHARED) + code(flow.EFFECTS) + code(flow.EVENTS)
         names = set(re.findall(r"set_variable = \{\s*name = kehillah_din_flow_([\w$]+)", text))
-        fill = {"$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$CELL$": ["1", "2", "3"], "$SKILL$": ["diplomacy", "stewardship"], "$CHANCE$": ["win", "arrange_diplomacy", "arrange_stewardship"]}
+        fill = {"$SEAT$": ["1", "2", "3"], "$ANSWER$": ["1", "2", "3"], "$READING$": list(flow.READINGS), "$CELL$": ["1", "2", "3"], "$SKILL$": ["diplomacy", "stewardship"]}
         for p, values in fill.items():
             names = {n.replace(p, v) for n in names for v in (values if p in n else [""])}
         self.assertFalse([n for n in names if "$" in n])

@@ -152,9 +152,9 @@ def answer_options(c, seat):
         # The hover, in order: what kind of argument it is, how likely it is to persuade and why, what it does.
         lines.append(f"\t\tcustom_description_no_bullet = {{ text = kehillah_din_rests_{c['n']}_{pos} }}")
         if a["way"] == "arrangement":
-            lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} SKILL = {a['skill']} }}")
+            lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} }}")
         else:
-            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} SLOT = {WAYS[a['way']]} }}")
+            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SLOT = {WAYS[a['way']]} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         lines += outcome_preview(c, pos, seat)

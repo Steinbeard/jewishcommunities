@@ -355,7 +355,7 @@ CASES = [
                  outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man comes late to his grave.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
-            dict(line="“Take up the boards over the lane, and the community pays to lay them again.”",
+            dict(line="“Take up the boards over the lane. We pay to lay them again.”",
                  flavor=f"A carpenter climbs up before the procession leaves. Under the open sky, no impurity enters {B}’s house.",
                  # neighbours: the house's floor over a shared lane
                  # way: a carpenter, paid by the community
