@@ -165,6 +165,8 @@ COMMUNITIES = {
         'cologne': ('halves_silver', 'round_lamp'), 'praha': ('black', 'round_lamp'),
         'vienna': ('red_silver', 'round_lamp'),
         'regensburg': ('red', 'star_and_crescent'),  # the community's signet
+        'trier': ('black', 'tower'),  # the Roman gate
+        'metz': ('halves', 'lion_rampant'), 'wurzburg': ('bend', 'round_lamp'), 'frankfurt': ('red', 'tower'),
     },
     'france': {
         'troyes': ('blue', 'grapes'),  # Rashi's vineyards
@@ -173,6 +175,7 @@ COMMUNITIES = {
         'beziers': ('purple_silver', 'lamp'), 'posquieres': ('blue_silver', 'lamp'),
         'lunel': ('blue_silver', 'crescent'),  # ha-Yarhi, "of the moon": Lunel's scholars (Daniel)
         'marseille': ('blue', 'ship_mast'), 'lyon': ('purple_silver', 'grapes'),
+        'arles': ('purple', 'lion_rampant'),
     },
     'england': {
         'london_1178': ('red', 'tower'), 'york_1178': ('halves', 'lamp'), 'lincoln': ('blue', 'lamp'),
@@ -213,6 +216,7 @@ COMMUNITIES = {
         'rhodes': ('purple_silver', 'lion_passant'),
         'nicaea': ('purple', 'lion_passant'),
         'seleucia': ('blue_silver', 'lion_passant'),
+        'verona': ('black', 'tree'),
     },
     'maghreb': {
         'kairouan': ('red', 'ringed_lamp'), 'mahdia': ('blue', 'ringed_lamp'), 'fez': ('black', 'hand'),
@@ -228,6 +232,7 @@ COMMUNITIES = {
         'historical_sanhedrin_tiberias': ('blue_black', 'straight_lamp'), 'tyre': ('blue_green', 'ship_mast'),
         'sanaa': ('green_red', 'straight_lamp'), 'ramla_karaites': ('red_black', 'straight_lamp'),
         'gharbiya_karaites': ('green_red', 'grain'), 'ascalon_karaites': ('red_green', 'palm_tree'),
+        'aden': ('blue_black', 'ship_mast'), 'qus': ('green_black', 'palm_tree'),
     },
     'babylonia': {
         'baghdad': ('green', 'palm_tree'), 'sura': ('red', 'tree'), 'pumbedita': ('green', 'grain'),
