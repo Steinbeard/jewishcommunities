@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
+from kehillah_economy_figures import kept  # noqa: E402
 
 PILLARS = ('affluence', 'stability', 'greatness')
 # The family of work decides which budget pays a salaried post.
@@ -423,6 +424,7 @@ def gui():
   }}
   widget = {{ size = {{ 1110 132 }} background = {{ using = Background_Area }}
    widget = {{ datacontext = "[GetPlayer]" size = {{ 1110 132 }}
+    kehillah_economy_figures_keeper = {{ datacontext = "[GetPlayer]" }}
     portrait_head = {{ position = {{ 10 6 }} }}
     text_single = {{ position = {{ 134 12 }} size = {{ 620 28 }} {text} align = left|nobaseline text = "[Character.GetNameNoTooltip]" using = Font_Size_Medium default_format = "#high" }}
 {lines}   }}
@@ -473,11 +475,16 @@ def sv(name, fmt, who='GetPlayer'):
     return f"[{who}.MakeScope.ScriptValue('{name}')|{fmt}]"
 
 
+# 2026-12-30: what the window itself shows reads kept figures (kehillah_economy_figures.py): each line added
+# up every trade every frame. The tooltips stay live; they are only asked on hover.
+PLAYER = 'GetPlayer'
+
+
 def localization():
     here = 'DomicileWindow.GetCharacter'  # the panel may show another community
     loc = {
         'kehillah_budget_heading': 'Budgets',
-        'kehillah_budget_heading_net': f"#N −{sv('kehillah_budget_cost_value', '2', here)}#! [gold_i]",
+        'kehillah_budget_heading_net': f"#N −{kept('kehillah_budget_cost_value', '2', here)}#! [gold_i]",
         'kehillah_budget_heading_tt': (
             '#T Budgets#!\\nEach budget pays people from the [treasury|E] every quarter.\\n\\n'
             + ''.join(f"{p.title()}: #N −{sv(f'kehillah_budget_{p}_cost_value', '2', here)}#! [gold_i] a month, "
@@ -485,7 +492,7 @@ def localization():
             '\\n#I Click to open and change the budgets#!'),
         'kehillah_budget_window_title': 'Community Budgets',
         'kehillah_budget_window_income': f"Income: {sv('kehillah_communal_native_income_value', '2')} [gold_i] a month",
-        'kehillah_budget_window_cost': f"All budgets: #N −{sv('kehillah_budget_cost_value', '2')}#! [gold_i] a month",
+        'kehillah_budget_window_cost': f"All budgets: #N −{kept('kehillah_budget_cost_value', '2', PLAYER)}#! [gold_i] a month",
         'kehillah_budget_window_note': (
             '#weak Each budget can be set once a year, or cut after a quarter the chest could not pay in full.#!'),
         'kehillah_budget_wait_tt': 'A year has passed since this budget was last set, or the chest fell short and this is a cut',
@@ -495,8 +502,8 @@ def localization():
     for p in PILLARS:
         loc[f'kehillah_budget_{p}_name'] = p.title()
         loc[f'kehillah_budget_{p}_row'] = (
-            f"#N −{sv(f'kehillah_budget_{p}_cost_value', '2')}#! [gold_i] ({sv(f'kehillah_budget_{p}_share_pct_value', '1')}%) · "
-            f"{sv(f'kehillah_budget_{p}_people_value', '0')} people paid")
+            f"#N −{kept(f'kehillah_budget_{p}_cost_value', '2', PLAYER)}#! [gold_i] ({kept(f'kehillah_budget_{p}_share_pct_value', '1', PLAYER)}%) · "
+            f"{kept(f'kehillah_budget_{p}_people_value', '0', PLAYER)} people paid")
         loc[f'kehillah_budget_{p}_paid_people'] = PAID[p]
         # What more and less pay do; the Gabbai's event shows them too.
         for name, sign, work, opinion, extra in (
@@ -519,7 +526,7 @@ def localization():
                 if ABOVE[p]:
                     lines.append(ABOVE[p].replace('by up to half', f'by {more // 2}%'))
                 does = ''.join(f'$EFFECT_LIST_BULLET$ #P {line}#!\\n' for line in lines)
-            loc[f'kehillah_budget_{p}_{key}_cost'] = f"#N −{sv(f'kehillah_budget_{p}_cost_{key}_value', '2')}#! [gold_i]"
+            loc[f'kehillah_budget_{p}_{key}_cost'] = f"#N −{kept(f'kehillah_budget_{p}_cost_{key}_value', '2', PLAYER)}#! [gold_i]"
             loc[f'kehillah_budget_{p}_{key}_work'] = {
                 'half': '#N Posts work worse#!', 'usual': '#weak The usual work#!',
             }.get(key, f'#P +{100 * (rate - 1) // (MAX_RATE - 1)}% {p.title()}#!')

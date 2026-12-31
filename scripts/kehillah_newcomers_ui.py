@@ -135,9 +135,10 @@ effect = {{
 
 def custom_loc():
     out = HEAD
+    # 2026-12-30: the pace asks the kept chance; the live one was worked out up to four times a frame here.
     pace = ['type = character']
     for key, cond, _ in PACE:
-        trig = f'kehillah_newcomers_fill_chance_value {cond}' if cond else 'always = yes'
+        trig = f'kehillah_newcomers_shown_chance_value {cond}' if cond else 'always = yes'
         pace.append(f'text = {{ trigger = {{ {trig} }} localization_key = kehillah_newcomers_pace_{key}{" fallback = yes" if not cond else ""} }}')
     out += block('KehillahNewcomersPace', '\n'.join(pace))
     out += block('KehillahRosterOrigin', '''type = character
