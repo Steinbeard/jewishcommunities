@@ -2,7 +2,9 @@
 # to decide (2026-12-30, Daniel). docs/implementation/2026-12-30-work-through-a-library.md
 # Reader scope throughout.
 #   kehillah_study_through            the library he is working through
+#   kehillah_study_through_tried      list: books he did not understand and tried a second time
 #   kehillah_study_through_aside      list: books he read there and did not understand
+#   kehillah_study_through_again      the next book is the one he just failed, for its second try
 #   kehillah_study_through_next, _id  the book that comes next
 #   kehillah_study_through_quiet      the course that just ended needs no window
 #   kehillah_study_through_told       the message about the last book has named the next one
@@ -14,6 +16,11 @@ kehillah_study_through_end_effect = {
 	remove_variable = kehillah_study_through_next_id
 	remove_variable = kehillah_study_through_quiet
 	remove_variable = kehillah_study_through_told
+	remove_variable = kehillah_study_through_again
+	if = {
+		limit = { has_variable_list = kehillah_study_through_tried }
+		clear_variable_list = kehillah_study_through_tried
+	}
 	if = {
 		limit = { has_variable_list = kehillah_study_through_aside }
 		clear_variable_list = kehillah_study_through_aside
@@ -73,17 +80,30 @@ kehillah_study_through_finish_effect = {
 	kehillah_study_through_end_effect = yes
 }
 
+# 2026-12-31 (Daniel): a book he did not understand is tried once more before it is set aside.
+kehillah_study_through_again_effect = {
+	add_to_variable_list = { name = kehillah_study_through_tried target = var:kehillah_study_current_work }
+	set_variable = { name = kehillah_study_through_next value = var:kehillah_study_current_work }
+	set_variable = { name = kehillah_study_through_next_id value = var:kehillah_study_current_work_id }
+	set_variable = kehillah_study_through_again
+}
+
 # The scheme's on_phase_completed, once the course is resolved.
 kehillah_study_through_check_effect = {
 	remove_variable = kehillah_study_through_quiet
 	remove_variable = kehillah_study_through_told
 	remove_variable = kehillah_study_through_done
+	remove_variable = kehillah_study_through_again
 	if = {
 		limit = {
 			kehillah_study_through_active_trigger = yes
 			has_variable = kehillah_study_current_work_id
 		}
-		kehillah_study_through_pick_effect = yes
+		if = {
+			limit = { kehillah_study_through_again_trigger = yes }
+			kehillah_study_through_again_effect = yes
+		}
+		else = { kehillah_study_through_pick_effect = yes }
 		if = {
 			limit = { NOT = { has_variable = kehillah_study_through_next } }
 			kehillah_study_through_finish_effect = yes
@@ -105,6 +125,16 @@ kehillah_study_through_report_effect = {
 			type = msg_kehillah_study_finished
 			title = kehillah_study_through_read_t
 			desc = kehillah_study_through_read_d
+			left_icon = this
+			kehillah_study_torah_rewards_tt_effect = yes
+		}
+	}
+	else_if = {
+		limit = { has_variable = kehillah_study_through_again }
+		send_interface_message = {
+			type = msg_kehillah_study_next
+			title = kehillah_study_through_failed_t
+			desc = kehillah_study_through_again_d
 			left_icon = this
 			kehillah_study_torah_rewards_tt_effect = yes
 		}
@@ -139,6 +169,7 @@ kehillah_study_through_open_effect = {
 	remove_variable = kehillah_study_through_next
 	remove_variable = kehillah_study_through_next_id
 	remove_variable = kehillah_study_through_told
+	remove_variable = kehillah_study_through_again
 	remove_variable = kehillah_study_choose_later
 	remove_variable = kehillah_study_method
 	remove_variable = kehillah_study_method_work
