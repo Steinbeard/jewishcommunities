@@ -66,7 +66,7 @@ NOTE = """\
 
 **Status: Draft for review, third pass** (2026-12-30)
 
-These are the forty cases that the court can draw, in the order of their numbers, with everything that can be said in them. The descriptions and the answers are the ones in the game now. Everything under them belongs to the new way of playing.
+These are the forty cases that the court can draw, in the order of their numbers, with everything that can be said in them. The descriptions and the answers are the ones in the game now. Everything under them is what the screens say.
 
 **How to read it.** You are the head of the court, and “I” is you. [The judge] is the colleague who objected. A name in brackets is a person whom the game names.
 

@@ -123,7 +123,7 @@ In this order. Each is explained in its stage's section below.
 
 ## Stage 7: citations and ruling styles
 
-- `event kehillah_ways_debug.7` on a Rabbanite who has read some Talmud. For six cases it logs what
+- (Removed 2026-12-31 with the old Bet Din screens.) `event kehillah_ways_debug.7` on a Rabbanite who has read some Talmud. For six cases it logs what
   he could cite in each style, how he comes to it, his depth and the chance it holds. Case 20 (taxes)
   must show Pesak 0 and Iyyun 0, "Innovative by analogy" if he has gone deeper in Iyyun anywhere, and
   Traditional only if he has read a code. More depth means a higher chance until

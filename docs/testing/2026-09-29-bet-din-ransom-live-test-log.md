@@ -13,7 +13,7 @@ probed separately.
   1066. `event kehillah_rabbi_loop_debug.1` confirmed a convening title, an
   ordained Av Beit Din, and judge 2 and judge 3 in `debug.log`.
 - After clearing the naturally drawn first case, console-only
-  `event kehillah_rabbi_loop_debug.3` opened `A Captive's Ransom`. The host
+  `event kehillah_rabbi_loop_debug.3` (removed 2026-12-31) opened `A Captive's Ransom`. The host
   popup showed all three localized policy choices. The player chose the full
   communal collection. Judge 2 resolved under AI control.
 - By 1 January, the resolution popup showed its public-collection paragraph.

@@ -1,14 +1,14 @@
 # The Bet Din case flow: what the judge has studied, for all forty cases
 
-**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too. Changed again the same day on `bet-din-court-polish`: a wider window, words instead of numbers, fixed relief ([note](2026-12-30-court-large-windows.md)); played the same day: [walk through](../testing/2026-12-30-bet-din-sitting-playthrough.md). On `bet-din-cases-draft`: text for all forty cases, the lead-ins, the tempers and the answers to an argument. The four Bet Din test files pass; no new xTiger reports; the new text has not been seen in the game.**
+**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. Since 2026-12-31 every sitting uses it, without a switch: [the case flow is the default](2026-12-31-bet-din-case-flow-default.md), which is right where this note differs. Then: the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too. Changed again the same day on `bet-din-court-polish`: a wider window, words instead of numbers, fixed relief ([note](2026-12-30-court-large-windows.md)); played the same day: [walk through](../testing/2026-12-30-bet-din-sitting-playthrough.md). On `bet-din-cases-draft`: text for all forty cases, the lead-ins, the tempers and the answers to an argument. The four Bet Din test files pass; no new xTiger reports; the new text has not been seen in the game.**
 
 The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot at the right, and the readings that act are the ones you have studied **in that book**.
 
 ## How to play it
 
-Use a **test save**: the commands change what your character has read and more. A full restart is needed first (new texts, a new trait track). You must be the one who convenes, and the other two judges must not be players.
+Use a **test save**: the commands change what your character has read and more. A full restart is needed first (new texts, a new trait track). You must be the one who convenes to have all three screens.
 
-1. `event kehillah_din_flow_debug.1` turns the flow on. It lifts the wait between sittings and, while it is on, the charter's limit on the court's authority.
+1. `event kehillah_din_flow_debug.1` is a cheat: it lifts the community's wait between sittings. The game's own wait for the host stays.
 2. Choose a judge:
 
 | Command | The judge |
@@ -22,8 +22,7 @@ Use a **test save**: the commands change what your character has read and more. 
 3. `event kehillah_din_flow_debug.3` adds a little-known book, the Tosefta, to any of them. It is lowered to Obscure in your rite, because no book is Obscure at the start in a Rabbanite rite.
 4. The court's authority: `.7` Ignored (15), `.8` Heeded (40), `.9` Respected (60), `.10` Revered (85).
 5. `event kehillah_din_flow_debug.11` sets every tally of the judge's name to 2 of 3, so the next ruling earns a name.
-6. Convene a sitting. Its cases are the refugees (32), the missing scroll (61) and the funeral (116).
-7. `event kehillah_din_flow_debug.4` turns the flow off. What the other commands gave stays.
+6. Convene a sitting. Its cases are any of the forty.
 
 What `.5` knows, one book each:
 
@@ -187,14 +186,13 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 - Nothing reads the Dayyanut track yet.
 - Dayyanut's icon is the base game's scales, resized. Its bonuses are a first real set, not balanced: same-faith opinion +5 and 5% less stress at 30; the same again with courtier and guest opinion +5 at 65; Diplomacy +1, Stewardship +1 and prestige +0.5 a month at 100.
 - The effects of the four names, and three rulings as the number needed.
-- While the flow is on, the charter's limit on authority is lifted for every court.
 - The Tosefta's standing in `.3`, and the study given by `.2`, `.5` and `.6`. The flow itself reads real study data.
 
 ## Files
 
 - By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt` (the numbers), `common/modifiers/kehillah_din_name_modifiers.txt`, `events/kehillah_din_flow_debug_events.txt`.
 - Case texts: `flow=dict(...)` on every answer, and `recall` and `matter` on every case, in `scripts/kehillah_din_ruling_cases_data.py` and `_a.py` to `_f.py`. The sentences that all the cases share: `scripts/kehillah_din_flow_argued.py`. The reading copy: `scripts/kehillah_din_case_drafts_doc.py`.
-- Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
+- Generated by `scripts/kehillah_generate_din_flow.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
 - The window by hand: `gui/kehillah_din_event_frame.gui`, with `gui/event_windows/kehillah_din_flow_event.gui` for this flow, after the game's `big_event_window.gui`. Compare the two after an update.
 - The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, the hover of a book, the answer buttons and their hover).
 - The bench by hand: `gui/kehillah_din_flow_bench_panel.gui`. It looks like the Synod's panel but shares nothing with it; that file is again as it was before the flow.
@@ -213,7 +211,7 @@ Found in a test game, 1.21.2:
 - A person's name on an option button opens that person's card instead of the button's hover. Names on buttons therefore use `GetFirstNameNoTooltip`.
 
 - The book is `kehillah_din_flow_book` on the player, set by a scripted GUI. It can change only while he has not answered, and only to a book on the list. It is cleared when a case is drawn and when it ends, with the list.
-- The AI never sees these events: the flow is for the head of the court, a player, with the console mark set.
+- The AI never sees the three screens. A court without a player rules in the hidden fourth event.
 
 ## What to look at when it is played
 

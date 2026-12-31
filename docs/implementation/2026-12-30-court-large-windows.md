@@ -2,6 +2,8 @@
 
 **Status: built 2026-12-30 on the branch `bet-din-court-polish`, Daniel's requests after playing the new case flow. Linted: no new xTiger reports. Played in a test game the same day: [the walk through, with what is still awkward](../testing/2026-12-30-bet-din-sitting-playthrough.md). Needs a restart.**
 
+Since 2026-12-31 [the case flow is the only way a case is heard](2026-12-31-bet-din-case-flow-default.md): what this note says of ordinary cases is history, and the strengths in the table below are now worked out from the flow's rules.
+
 Extends [the case flow](2026-12-30-bet-din-argument-flow.md) and changes numbers of [the five steps](2026-12-28-five-step-ruling.md).
 
 ## 1. A ruling settles a fixed amount
