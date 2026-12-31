@@ -150,6 +150,7 @@ kehillah_writing.0100 = {
 	# 2026-12-28: an author's next book has the second telling, the one after it the first again.
 	title = {
 		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:poetry } desc = kehillah_writing.0100.t.poetry }
 			triggered_desc = { trigger = { exists = scope:kehillah_writing_retold } desc = kehillah_writing.0100.t_2 }
 			desc = kehillah_writing.0100.t
 		}
@@ -157,6 +158,7 @@ kehillah_writing.0100 = {
 	desc = {
 		desc = kehillah_writing.book_line
 		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:poetry } desc = kehillah_writing.0100.desc.poetry }
 			triggered_desc = { trigger = { exists = scope:kehillah_writing_retold } desc = kehillah_writing.0100.desc_2 }
 			desc = kehillah_writing.0100.desc
 		}
@@ -165,7 +167,11 @@ kehillah_writing.0100 = {
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { trigger = { exists = scope:kehillah_writing_candidate } character = scope:kehillah_writing_candidate animation = interested }
 	immediate = {
+		# Poems have a telling of their own, and leave the turn of the others alone.
 		if = {
+			limit = { var:kehillah_writing_form ?= flag:poetry }
+		}
+		else_if = {
 			limit = { has_character_flag = kehillah_writing_gaps_told }
 			remove_character_flag = kehillah_writing_gaps_told
 			save_scope_value_as = { name = kehillah_writing_retold value = yes }
@@ -286,41 +292,89 @@ kehillah_writing.0100 = {
 kehillah_writing.0200 = {
 	type = character_event
 	title = kehillah_writing.0200.t
-	# 2026-12-31 (Daniel): every phase opens by naming the book being written.
+	# 2026-12-31 (Daniel): every phase opens by naming the book being written,
+	# and the objection comes from someone real: the study partner, or a
+	# learned courtier.
 	desc = {
 		desc = kehillah_writing.book_line
 		first_valid = {
+			triggered_desc = { trigger = { NOT = { exists = scope:kehillah_writing_objector } } desc = kehillah_writing.0200.desc.alone }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:responsa } desc = kehillah_writing.0200.desc.responsa }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:poetry } desc = kehillah_writing.0200.desc.poetry }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:dialogue } desc = kehillah_writing.0200.desc.dialogue }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:systematic_dialogue } desc = kehillah_writing.0200.desc.systematic }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:ethics } desc = kehillah_writing.0200.desc.ethics }
 			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:devotion } desc = kehillah_writing.0200.desc.devotion }
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:chronicle } desc = kehillah_writing.0200.desc.chronicle }
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:minhag } desc = kehillah_writing.0200.desc.minhag }
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:disputation } desc = kehillah_writing.0200.desc.disputation }
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:mystical } desc = kehillah_writing.0200.desc.mystical }
+			triggered_desc = { trigger = { OR = { var:kehillah_writing_form ?= flag:law var:kehillah_writing_form ?= flag:scriptural_law } } desc = kehillah_writing.0200.desc.law }
 			triggered_desc = { trigger = { OR = { var:kehillah_writing_form ?= flag:talmud var:kehillah_writing_form ?= flag:yerushalmi } } desc = kehillah_writing.0200.desc.talmud }
 			desc = kehillah_writing.0200.desc
 		}
 	}
 	theme = learning
 	left_portrait = { character = root animation = thinking }
-	option = {
-		name = kehillah_writing.0200.a
+	right_portrait = { trigger = { exists = scope:kehillah_writing_objector } character = scope:kehillah_writing_objector animation = debating }
+	immediate = {
 		if = {
-			limit = { learning >= 16 }
-			custom_tooltip = kehillah_writing.0200.a.success
-			custom_description = {
-				text = kehillah_writing_quality_gain
-				value = 15
-				change_variable = { name = kehillah_book_tally add = 15 }
+			limit = {
+				exists = var:kehillah_writing_partner
+				var:kehillah_writing_partner = { is_alive = yes is_imprisoned = no }
 			}
+			var:kehillah_writing_partner = { save_scope_as = kehillah_writing_objector }
 		}
 		else = {
-			custom_tooltip = kehillah_writing.0200.a.failure
-			custom_description = {
-				text = kehillah_writing_quality_loss
-				value = 5
-				change_variable = { name = kehillah_book_tally subtract = 5 }
+			random_courtier = {
+				limit = { is_adult = yes is_imprisoned = no learning >= 10 is_jewish_character_trigger = yes }
+				weight = { base = 1 modifier = { add = 3 learning >= 16 } }
+				save_scope_as = kehillah_writing_objector
 			}
 		}
+	}
+	# Defend: a Learning duel (it was a sure +15 from 16 Learning, and a sure
+	# loss below). Take the advice: a sure, smaller gain. Write it again: the
+	# full gain for Stress and another phase.
+	option = {
+		name = kehillah_writing.0200.a
+		duel = {
+			skill = learning
+			value = decent_skill_rating
+			50 = {
+				desc = kehillah_writing.0200.a.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 }
+				min = 10
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_toast_success
+					desc = kehillah_writing.0200.a.success_desc
+					left_icon = root
+					custom_description = {
+						text = kehillah_writing_quality_gain
+						value = 15
+						change_variable = { name = kehillah_book_tally add = 15 }
+					}
+				}
+			}
+			50 = {
+				desc = kehillah_writing.0200.a.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 }
+				min = 10
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_toast_failure
+					desc = kehillah_writing.0200.a.failure_desc
+					left_icon = root
+					custom_description = {
+						text = kehillah_writing_quality_loss
+						value = 5
+						change_variable = { name = kehillah_book_tally subtract = 5 }
+					}
+				}
+			}
+		}
+		ai_chance = { base = 1 }
 	}
 	option = {
 		name = kehillah_writing.0200.b
@@ -329,6 +383,11 @@ kehillah_writing.0200 = {
 			value = 8
 			change_variable = { name = kehillah_book_tally add = 8 }
 		}
+		if = {
+			limit = { exists = scope:kehillah_writing_objector }
+			scope:kehillah_writing_objector = { add_opinion = { target = root modifier = respect_opinion opinion = 5 } }
+		}
+		ai_chance = { base = 1 }
 	}
 	option = {
 		name = kehillah_writing.0200.c
@@ -340,18 +399,24 @@ kehillah_writing.0200 = {
 		}
 		custom_tooltip = kehillah_writing.0200.c.tt
 		add_stress = minor_stress_gain
+		ai_chance = { base = 1 }
 	}
 }
 
+# The extra phase of an author who wrote the part again: more work for more
+# Stress, or an end to it and some rest.
 kehillah_writing.0250 = {
 	type = character_event
 	title = kehillah_writing.0250.t
 	desc = {
 		desc = kehillah_writing.book_line
-		desc = kehillah_writing.0250.desc
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_writing_form ?= flag:poetry } desc = kehillah_writing.0250.desc.poetry }
+			desc = kehillah_writing.0250.desc
+		}
 	}
 	theme = learning
-	left_portrait = { character = root animation = writing }
+	left_portrait = { character = root animation = stress }
 	option = {
 		name = kehillah_writing.0250.a
 		custom_description = {
@@ -359,8 +424,14 @@ kehillah_writing.0250 = {
 			value = 10
 			change_variable = { name = kehillah_book_tally add = 10 }
 		}
+		add_stress = minor_stress_gain
+		ai_chance = { base = 1 }
 	}
-	option = { name = kehillah_writing.0250.b }
+	option = {
+		name = kehillah_writing.0250.b
+		add_stress = minor_stress_loss
+		ai_chance = { base = 1 }
+	}
 }
 
 kehillah_writing.0300 = {
