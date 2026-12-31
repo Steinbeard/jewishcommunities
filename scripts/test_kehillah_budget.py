@@ -316,8 +316,11 @@ class Budget(unittest.TestCase):
         used |= set(re.findall(r'(?m)^(kehillah_budget_\w+) = \{', read('common/opinion_modifiers/kehillah_budget_opinions.txt')))
         self.assertEqual(sorted(used - set(keys)), [])
         self.assertGreater(len(used), 50)
-        shown = set(re.findall(r"ScriptValue\('(kehillah_budget_\w+)'\)", loc + read('events/kehillah_budget_debug_events.txt')
-                               + read('localization/english/kehillah_employment_l_english.yml')))
+        texts = (loc + read('events/kehillah_budget_debug_events.txt')
+                 + read('localization/english/kehillah_employment_l_english.yml'))
+        shown = set(re.findall(r"ScriptValue\('(kehillah_budget_\w+)'\)", texts))
+        # The window reads kept figures, each named after its value (kehillah_economy_figures.py).
+        shown |= {f'{v}_value' for v in re.findall(r"Var\('(kehillah_budget_\w+)_kept'\)", texts)}
         self.assertEqual(sorted(v for v in shown if not re.search(rf'(?m)^{v} = ', VALUES)), [])
         self.assertGreater(len(shown), 40)
 

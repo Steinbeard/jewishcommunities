@@ -37,36 +37,46 @@ kehillah_incident_report_effect = {
 # The Talmud burned (Paris, 1242): every tractate of the Bavli and the
 # Yerushalmi leaves the library; Greatness falls; under a Christian
 # charter the text term grows one step stricter.
+# 2026-12-30: safe to call from an option. The books leave the library in the hidden event
+# kehillah_incident.0091, at once: the game rebuilds an option's effects every frame for its tooltip,
+# hidden_effect or not, and ten removals with ten library counts, in six places of kehillah_incident.0001,
+# cost about 13 ms a frame.
 kehillah_talmud_burned_effect = {
 	custom_tooltip = kehillah_incident_talmud_burned_tt
 	hidden_effect = {
 		primary_title = {
-			kehillah_library_lose_work_effect = { WORK = work_bavli_zeraim }
-			kehillah_library_lose_work_effect = { WORK = work_bavli_moed }
-			kehillah_library_lose_work_effect = { WORK = work_bavli_nashim }
-			kehillah_library_lose_work_effect = { WORK = work_bavli_nezikin }
-			kehillah_library_lose_work_effect = { WORK = work_bavli_kodashim }
-			kehillah_library_lose_work_effect = { WORK = work_bavli_tahorot }
-			kehillah_library_lose_work_effect = { WORK = work_yerushalmi_zeraim }
-			kehillah_library_lose_work_effect = { WORK = work_yerushalmi_moed }
-			kehillah_library_lose_work_effect = { WORK = work_yerushalmi_nashim }
-			kehillah_library_lose_work_effect = { WORK = work_yerushalmi_nezikin }
 			set_variable = { name = kehillah_talmud_burned value = yes years = 30 }
 		}
+		trigger_event = kehillah_incident.0091
 	}
 	add_prestige = medium_prestige_loss
 	add_stress = medium_stress_gain
 	kehillah_charter_censor_text_effect = yes
 }
 
-# Scope: a Kehillah title. One work leaves the library, if it is there.
+# Scope: a Kehillah title. Only from kehillah_incident.0091.
+kehillah_talmud_library_burned_effect = {
+	kehillah_library_lose_work_effect = { WORK = work_bavli_zeraim }
+	kehillah_library_lose_work_effect = { WORK = work_bavli_moed }
+	kehillah_library_lose_work_effect = { WORK = work_bavli_nashim }
+	kehillah_library_lose_work_effect = { WORK = work_bavli_nezikin }
+	kehillah_library_lose_work_effect = { WORK = work_bavli_kodashim }
+	kehillah_library_lose_work_effect = { WORK = work_bavli_tahorot }
+	kehillah_library_lose_work_effect = { WORK = work_yerushalmi_zeraim }
+	kehillah_library_lose_work_effect = { WORK = work_yerushalmi_moed }
+	kehillah_library_lose_work_effect = { WORK = work_yerushalmi_nashim }
+	kehillah_library_lose_work_effect = { WORK = work_yerushalmi_nezikin }
+	# Counted once, after the last removal. 2026-11-08 Sefer redesign: the Greatness row and map read a cache.
+	kehillah_lib_refresh_cache_effect = yes
+}
+
+# Scope: a Kehillah title. One work leaves the library, if it is there. The caller then refreshes the
+# library's cache once (kehillah_lib_refresh_cache_effect).
 kehillah_library_lose_work_effect = {
 	if = {
 		limit = { is_target_in_variable_list = { name = kehillah_library_works target = flag:$WORK$ } }
 		remove_list_variable = { name = kehillah_library_works target = flag:$WORK$ }
 	}
-	# 2026-11-08 Sefer redesign: the Greatness row and map read a cache.
-	kehillah_lib_refresh_cache_effect = yes
 }
 
 # The badge decreed: kehillah_badge_years, Stability and Greatness fall, the danger

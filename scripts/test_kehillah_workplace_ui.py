@@ -133,14 +133,15 @@ class WorkplaceUI(unittest.TestCase):
             self.assertIn(f'kehillah_wp_{key}_staffed_value', loc[f'kehillah_wp_{key}_heading'])
             self.assertIn(GROUPS[key][0], loc[f'kehillah_wp_{key}_tt'])
         self.assertIn('add = kehillah_employment_market_affluence_value', values)
+        # 2026-12-30: what the tab shows reads the kept figures (test_kehillah_per_frame_costs.py).
         self.assertIn('gold_i', loc['kehillah_wp_wall_money'])  # A staffed strong-room keeper earns fees.
         self.assertIn('Stability', loc['kehillah_wp_wall_tt'])
         self.assertNotIn('Greatness', loc['kehillah_wp_wall_tt'])
-        self.assertIn('kehillah_employment_retained_value', loc['kehillah_wp_net'])
+        self.assertIn('kehillah_employment_retained_kept', loc['kehillah_wp_net'])
         for term in ['gold', 'wages', 'needs', 'giving']:
             self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_net_tt'])
         for term in ['affluence', 'greatness', 'stability']:
-            self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_pillar_'+term])
+            self.assertIn(f'kehillah_employment_{term}_kept', loc['kehillah_wp_pillar_'+term])
 
     def test_folds_are_local_ui_state_only(self):
         text = self.ui['gui']
@@ -182,7 +183,7 @@ class WorkplaceUI(unittest.TestCase):
         # 2026-12-02: no picture; counts, the balance bar and three pillar cards.
         self.assertNotIn('gdp_artisans_street', text)
         self.assertIn('size = { 248 89 } background = { using = Background_Area }', text)
-        self.assertIn('kehillah_wp_expenses_value', self.ui['loc']['kehillah_wp_ledger_expenses_amount'])
+        self.assertIn('kehillah_wp_expenses_kept', self.ui['loc']['kehillah_wp_ledger_expenses_amount'])
         self.assertIn('subtract = kehillah_employment_retained_value', self.ui['values'])
         for term in ('wages', 'needs', 'giving'):
             self.assertIn(f'kehillah_employment_{term}_value', self.ui['loc']['kehillah_wp_expenses_tt'])
@@ -213,7 +214,7 @@ class WorkplaceUI(unittest.TestCase):
     def test_students_and_traders_are_occupied_not_without_work(self):
         self.assertIn('kehillah_employment_occupied_trigger', self.ui['guis'])
         self.assertIn('subtract = kehillah_employment_occupied_value', self.ui['values'])
-        self.assertIn('kehillah_employment_occupied_value', self.ui['loc']['kehillah_wp_stat_working'])
+        self.assertIn('kehillah_employment_occupied_kept', self.ui['loc']['kehillah_wp_stat_working'])
         values = (ROOT/'common/script_values/kehillah_employment_values.txt').read_text(encoding='utf-8-sig')
         self.assertIn('value = kehillah_employment_adults_value subtract = kehillah_employment_occupied_value', values)
         effects = (ROOT/'common/scripted_effects/kehillah_employment_effects.txt').read_text(encoding='utf-8-sig')

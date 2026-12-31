@@ -7,6 +7,8 @@ import re
 from functools import reduce
 from pathlib import Path
 
+from kehillah_economy_figures import kept
+
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = 'DomicileWindow.GetCharacter'
 MARKET = 'TradeMarket'
@@ -651,10 +653,12 @@ def build(roles):
     # 2026-12-01 (Daniel's playtest): short, data-led tooltips; coloured numbers.
     loc = {
         'kehillah_wp_title': 'Community Economy',
-        'kehillah_wp_stat_working': sv('kehillah_employment_occupied_value'),
-        'kehillah_wp_stat_idle': sv('kehillah_wp_without_work_value'),
-        'kehillah_wp_stat_vacant': sv('kehillah_wp_vacancies_value'),
-        'kehillah_wp_stat_families': sv('kehillah_employment_adults_value'),
+        # 2026-12-30: what the tab itself shows reads kept figures (kehillah_economy_figures.py): each of
+        # these added up every trade every frame. The tooltips stay live; they are only asked on hover.
+        'kehillah_wp_stat_working': kept('kehillah_employment_occupied_value', '0'),
+        'kehillah_wp_stat_idle': kept('kehillah_wp_without_work_value', '0'),
+        'kehillah_wp_stat_vacant': kept('kehillah_wp_vacancies_value', '0'),
+        'kehillah_wp_stat_families': kept('kehillah_employment_adults_value', '0'),
         'kehillah_wp_label_working': 'Work or study',
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacant posts',
@@ -662,7 +666,7 @@ def build(roles):
             +'\n\nAlso occupied, without a post:\nYeshiva students: '+num('kehillah_employment_students_value')+'\nTraders on routes: '+num('kehillah_employment_traders_value'),
         'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief from the Treasury: #N −'+money('kehillah_employment_giving_value')+'#! a month\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to see who they are#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
-        'kehillah_wp_net': f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2]",
+        'kehillah_wp_net': kept('kehillah_employment_retained_value', '+=2'),
         'kehillah_wp_monthly_gold': 'Community Treasury',
         'kehillah_wp_balance_label': 'Work balance',
         'kehillah_wp_net_tt': ('#T Estimated monthly work balance#!'
@@ -687,9 +691,9 @@ def build(roles):
         'kehillah_wp_card_greatness': 'Greatness',
         'kehillah_wp_card_stability': 'Stability',
         'kehillah_wp_work_contributions': 'From work',
-        'kehillah_wp_pillar_affluence': '#color_green +'+sv('kehillah_employment_affluence_value')+'#!',
-        'kehillah_wp_pillar_greatness': '#color_yellow +'+sv('kehillah_employment_greatness_value')+'#!',
-        'kehillah_wp_pillar_stability': '#color_light_blue +'+sv('kehillah_employment_stability_value')+'#!',
+        'kehillah_wp_pillar_affluence': '#color_green +'+kept('kehillah_employment_affluence_value', '0')+'#!',
+        'kehillah_wp_pillar_greatness': '#color_yellow +'+kept('kehillah_employment_greatness_value', '0')+'#!',
+        'kehillah_wp_pillar_stability': '#color_light_blue +'+kept('kehillah_employment_stability_value', '0')+'#!',
         'kehillah_wp_auto': 'Let residents fill vacant posts',
         'kehillah_wp_auto_tt': 'Each quarter, vacant posts go to the available residents with the highest aptitude for each job. If you dismiss someone, that post stays vacant until you appoint a replacement.',
         'kehillah_wp_vacant': 'Vacant',
@@ -760,9 +764,9 @@ def build(roles):
         moves = [term for term, _ in PILLARS if any(r[term] or (term == 'affluence' and earns(r)) for r in members)]
         coloured = ' '.join(f"#{COLOURS[term]} +"+sv(f'kehillah_wp_{key}_{term}_value')+'#!' for term in moves)
         taxed = any(has_income(r) for r in members)
-        loc['kehillah_wp_'+key+'_money'] = ('+'+money(f'kehillah_wp_{key}_gold_value')) if taxed else ''
+        loc['kehillah_wp_'+key+'_money'] = ('+'+kept(f'kehillah_wp_{key}_gold_value', '2')+' [gold_i]') if taxed else ''
         for term, name in PILLARS:
-            loc[f'kehillah_wp_{key}_{term}_total'] = f"#{COLOURS[term]} +"+sv(f'kehillah_wp_{key}_{term}_value')+'#!'
+            loc[f'kehillah_wp_{key}_{term}_total'] = f"#{COLOURS[term]} +"+kept(f'kehillah_wp_{key}_{term}_value', '0')+'#!'
             loc[f'kehillah_wp_{key}_{term}_tt'] = (f"#{COLOURS[term]} {name}#! from {GROUPS[key][0]} "
                                                    f"#{COLOURS[term]} +{sv(f'kehillah_wp_{key}_{term}_value')}#!")
         loc['kehillah_wp_'+key+'_tt'] = ('#T '+GROUPS[key][0]+'#!\n'+sv(f'kehillah_wp_{key}_staffed_value')+' of '+sv(f'kehillah_wp_{key}_built_value')+' posts filled'
@@ -896,7 +900,7 @@ text = { trigger = { always = yes } localization_key = kehillah_wp_idle_availabl
     ledger_rows = ''
     for index, (name, label, value, tooltip) in enumerate(LEDGER_ENTRIES):
         loc[f'kehillah_wp_ledger_{name}_label'] = label
-        loc[f'kehillah_wp_ledger_{name}_amount'] = num(value, '2')
+        loc[f'kehillah_wp_ledger_{name}_amount'] = kept(value, '2')
         y = 45 + index * 22
         if name == 'taxes':
             hover = f'''tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_gold_value')]"

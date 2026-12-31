@@ -50,7 +50,7 @@ class OpenBook(unittest.TestCase):
         fresh = {"lost", "seen_at", "naming", "mk_cooldown", "new", "judge", "home", "tk_of"}  # not kept before, or gone within a course
         self.assertLessEqual(set(re.findall(r"name = kehillah_bk_([a-z]\w*)", rules)) - moved - fresh, set())
         self.assertLessEqual({m for m in re.findall(r"add_to_variable_map = \{ name = kehillah_(\w+) key = scope:kehillah_bk", rules)}
-                             - {"life", *slots.READER_MAPS, *(r[0] for r in slots.RITE)}, {"ledger_dsp", "lib_row", "lib_shown_tier", "lib_shown_standing", *(f"lib_rib_{n}" for n in range(5))})  # rebuilt when a window opens
+                             - {"life", *slots.READER_MAPS, *(r[0] for r in slots.RITE)}, {"ledger_dsp", "study_shelf_chances", "lib_row", "lib_shown_tier", "lib_shown_standing", *(f"lib_rib_{n}" for n in range(5))})  # rebuilt when a window opens
     def test_the_ledger_counts_kinds_of_book_only_in_future_works(self):
         """Stage 1 put this count where the list asks whether a filter is on, so no group could fold."""
         kind, uses, folds = "", 0, 0
