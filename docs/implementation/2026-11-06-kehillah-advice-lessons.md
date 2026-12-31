@@ -1,5 +1,7 @@
 # Kehillah advice lessons
 
+**Superseded in part by [the first steps](2026-12-30-first-steps-lesson.md), 2026-12-30: the welcome lesson and its alert are gone; the road lesson stands.**
+
 **Status: BUILT, NOT LIVE-TESTED — 2026-11-06.** xTiger reports nothing on the new files and the total stays at the 15-error baseline. Daniel will run the checklist below.
 
 ## What this adds

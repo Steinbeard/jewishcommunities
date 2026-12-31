@@ -1,24 +1,28 @@
-﻿# Reactive advice for playing a Jewish community, modelled on vanilla's
-# reactive_advice_landless_adventurer and reactive_advice_welcome_to_japan.
-# Started from common/important_actions/kehillah_welcome_advice.txt.
-# Progress is saved per machine in tutorial.txt, not per save.
+﻿# Reactive advice for playing a Jewish community, modelled on the base game's
+# reactive_advice_welcome_to_japan and reactive_advice_landless_adventurer.
 
-# The seven-step welcome for a Kehillah leader.
-kehillah_welcome_advice = {
+# =====================================================================
+# THE FIRST STEPS OF A KEHILLAH LEADER (2026-12-30, Daniel's request; replaces
+# the eight pages of kehillah_welcome_advice). Opens by itself the first time a
+# player leads a Kehillah. A step that asks for something goes on by itself once
+# it is done; where the player may prefer to wait, Next is open too.
+# Progress is saved per machine in tutorial.txt, not per save. The name is new
+# so that players who finished the old lesson see this one.
+# =====================================================================
+kehillah_first_steps = {
 	chain = reactive_advice
-	start_automatically = no
+	start_automatically = yes
+	delay = 2
 	trigger = {
 		has_government = kehillah_government
+		is_adult = yes
+		is_imprisoned = no
 	}
 
-	kehillah_welcome_advice_community = {
-		text = "kehillah_welcome_advice_community_desc"
+	kehillah_first_steps_welcome = {
+		text = "kehillah_first_steps_welcome_desc"
 		animation = center
-
-		interface_effect = {
-			close_all_views = yes
-		}
-
+		interface_effect = { close_all_views = yes }
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -27,15 +31,15 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_pillars
+			target = kehillah_first_steps_open_realm
 		}
 	}
 
-	kehillah_welcome_advice_pillars = {
-		text = "kehillah_welcome_advice_pillars_desc"
+	kehillah_first_steps_open_realm = {
+		text = "kehillah_first_steps_open_realm_desc"
 		animation = center
 		highlight_widget = "tab_my_realm_tutorial_uses_this"
-
+		interface_effect = { close_all_views = yes }
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -44,20 +48,25 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_community
+			target = kehillah_first_steps_welcome
 		}
-		gui_transition = {
+		trigger_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_quarter
+			target = kehillah_first_steps_pillars
+			trigger = {
+				custom_tooltip = {
+					text = "kehillah_first_steps_open_realm_prompt"
+					is_widgetid_open = my_realm_window
+				}
+			}
 		}
 	}
 
-	kehillah_welcome_advice_quarter = {
-		text = "kehillah_welcome_advice_quarter_desc"
-		animation = center
-		highlight_widget = "hud_camp_button"
-
+	# Rewinds if the window is closed.
+	kehillah_first_steps_pillars = {
+		text = "kehillah_first_steps_pillars_desc"
+		animation = bottom_left
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -66,20 +75,80 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_pillars
+			target = kehillah_first_steps_welcome
 		}
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_council
+			target = kehillah_first_steps_open_laws
+		}
+		trigger_transition = {
+			target = kehillah_first_steps_open_realm
+			trigger = { NOT = { is_widgetid_open = my_realm_window } }
 		}
 	}
 
-	kehillah_welcome_advice_council = {
-		text = "kehillah_welcome_advice_council_desc"
+	kehillah_first_steps_open_laws = {
+		text = "kehillah_first_steps_open_laws_desc"
+		animation = bottom_left
+		highlight_widget = "kehillah_laws_tab_tutorial_uses_this"
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_steps_pillars
+		}
+		trigger_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_steps_style
+			trigger = {
+				custom_tooltip = {
+					text = "kehillah_first_steps_open_laws_prompt"
+					is_widgetid_open = realm_panel_top_laws
+				}
+			}
+		}
+		trigger_transition = {
+			target = kehillah_first_steps_open_realm
+			trigger = { NOT = { is_widgetid_open = my_realm_window } }
+		}
+	}
+
+	# Goes on when a style is chosen, or was chosen before.
+	kehillah_first_steps_style = {
+		text = "kehillah_first_steps_style_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_steps_pillars
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_steps_council
+		}
+		trigger_transition = {
+			target = kehillah_first_steps_council
+			trigger = { primary_title ?= { has_variable = kehillah_leadership_style } }
+		}
+	}
+
+	kehillah_first_steps_council = {
+		text = "kehillah_first_steps_council_desc"
 		animation = center
 		highlight_widget = "tab_council"
-
+		interface_effect = { close_all_views = yes }
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -88,19 +157,46 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_quarter
+			target = kehillah_first_steps_welcome
+		}
+		trigger_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_steps_council_seats
+			trigger = {
+				custom_tooltip = {
+					text = "kehillah_first_steps_council_prompt"
+					is_widgetid_open = council_window
+				}
+			}
+		}
+	}
+
+	kehillah_first_steps_council_seats = {
+		text = "kehillah_first_steps_council_seats_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_steps_council
 		}
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_host
+			target = kehillah_first_steps_quarter
 		}
 	}
 
-	kehillah_welcome_advice_host = {
-		text = "kehillah_welcome_advice_host_desc"
+	kehillah_first_steps_quarter = {
+		text = "kehillah_first_steps_quarter_desc"
 		animation = center
-
+		highlight_widget = "hud_camp_button"
+		interface_effect = { close_all_views = yes }
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -109,19 +205,76 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_council
+			target = kehillah_first_steps_council
+		}
+		trigger_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_steps_build
+			trigger = {
+				custom_tooltip = {
+					text = "kehillah_first_steps_quarter_prompt"
+					is_widgetid_open = domicile_window
+				}
+			}
+		}
+	}
+
+	# Goes on when a building is ordered.
+	kehillah_first_steps_build = {
+		text = "kehillah_first_steps_build_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_steps_quarter
 		}
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_succession
+			target = kehillah_first_steps_study
+		}
+		trigger_transition = {
+			target = kehillah_first_steps_study
+			trigger = { domicile ?= { has_ongoing_domicile_construction = yes } }
 		}
 	}
 
-	kehillah_welcome_advice_succession = {
-		text = "kehillah_welcome_advice_succession_desc"
+	# Goes on when a course of study is under way.
+	kehillah_first_steps_study = {
+		text = "kehillah_first_steps_study_desc"
+		animation = bottom_left
+		highlight_widget = "tab_decisions"
+		interface_effect = { close_all_views = yes }
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_steps_quarter
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_steps_court
+		}
+		trigger_transition = {
+			target = kehillah_first_steps_court
+			trigger = { any_scheme = { scheme_type = kehillah_study_torah } }
+		}
+	}
+
+	kehillah_first_steps_court = {
+		text = "kehillah_first_steps_court_desc"
 		animation = center
-
 		gui_transition = {
 			button_id = "skip"
 			button_text = "tutorial_lesson_button_skip"
@@ -130,18 +283,17 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_host
+			target = kehillah_first_steps_quarter
 		}
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_map
+			target = kehillah_first_steps_host
 		}
 	}
 
-	# 2026-12-28 (Daniel): the map tip is a step here, not a second icon on the alert bar.
-	kehillah_welcome_advice_map = {
-		text = "kehillah_map_mode_advice_desc"
+	kehillah_first_steps_host = {
+		text = "kehillah_first_steps_host_desc"
 		animation = center
 		highlight_widget = "map_mode_jewish_button"
 		gui_transition = {
@@ -152,24 +304,23 @@ kehillah_welcome_advice = {
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_succession
+			target = kehillah_first_steps_court
 		}
 		gui_transition = {
 			button_id = "next"
 			button_text = "tutorial_lesson_button_next"
-			target = kehillah_welcome_advice_first_moves
+			target = kehillah_first_steps_begin
 		}
 	}
 
-	kehillah_welcome_advice_first_moves = {
-		text = "kehillah_welcome_advice_first_moves_desc"
+	kehillah_first_steps_begin = {
+		text = "kehillah_first_steps_begin_desc"
 		animation = center
-		highlight_widget = "tab_decisions"
-
+		interface_effect = { close_all_views = yes }
 		gui_transition = {
 			button_id = "back"
 			button_text = "tutorial_lesson_button_back"
-			target = kehillah_welcome_advice_map
+			target = kehillah_first_steps_host
 		}
 		gui_transition = {
 			button_id = "next"

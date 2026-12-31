@@ -1,0 +1,34 @@
+# The first steps of a Kehillah leader, and a quiet first year
+
+**Status:** built 2026-12-30, Daniel's request. PLAYSTATE Supersedes the welcome lesson of [the advice lessons](2026-11-06-kehillah-advice-lessons.md).
+
+## The lesson
+
+`kehillah_first_steps` in `common/tutorial_lessons/kehillah_welcome_advice.txt`, thirteen short pages. It opens by itself two seconds into the first game in which the player leads a Kehillah. The old one had to be opened from an alert, explained more than it asked for, and told the player to Set the Community's Goal, a decision removed long ago.
+
+| Page | Goes on when |
+|---|---|
+| Leading a Kehillah | Next |
+| Open Your Realm | the Realm window is open |
+| The Three Pillars | Next |
+| Open the Laws Tab | the Laws tab is open |
+| Choose a Leadership Style | a style is chosen, or Next |
+| Your Council | the Council is open |
+| Five Officers | Next |
+| The Jewish Quarter | the Quarter is open |
+| Order a Building | something is being built, or Next |
+| Open a Book | a course of study is under way, or Next |
+| The Bet Din, Your Host, Your First Year | Next |
+
+- A step already done when the lesson reaches it is passed over. Back therefore goes to the last page that asks for nothing, or it would jump forward again.
+- Every page but the last can skip the lesson.
+- Progress is kept per machine in `tutorial.txt`. The lesson has a new name, so testers who finished the old one see it once. To see it again, take `kehillah_first_steps` out of that file while the game is closed, or use Reset Reactive Advice.
+- The alert `action_kehillah_welcome_advice` is gone. The adventurer's lesson and alert are unchanged.
+- The Laws tab button has a name now (`kehillah_laws_tab_tutorial_uses_this`) so the lesson can point at it.
+
+## Contracts
+
+`common/script_values/kehillah_contract_values.txt`, `kehillah_ct_board_roll_effect`.
+
+- **First year:** the first quarter's look used to bring an offer for certain. It now starts a wait of a year (`kehillah_ct_first_wait_years`); the first offer comes at the first look after it. The wait is on the community's title. Not under the game rule Often.
+- **After that:** Normal is 30 in 100 a quarter, was 40: about 1.2 offers a year. Rare and Often are as before. A community at the ruler's seat still adds 15.
