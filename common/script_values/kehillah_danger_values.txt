@@ -149,18 +149,21 @@ kehillah_danger_teaching_value = {
 # The lord: -(his outlook) / 3 (Protective 45 -> -15, Hostile -50 -> +17).
 # 2026-12-28: an ill-disposed lord weighs half his outlook, not a third
 # (Hostile -50 -> +25). A well-disposed one shields as before.
+# 2026-12-30: the outlook is worked out once, not twice.
 kehillah_danger_lord_value = {
+	value = kehillah_host_outlook_value
+	save_temporary_value_as = kehillah_danger_outlook
 	value = 0
 	if = {
-		limit = { kehillah_host_outlook_value < 0 }
+		limit = { scope:kehillah_danger_outlook < 0 }
 		subtract = {
-			value = kehillah_host_outlook_value
+			value = scope:kehillah_danger_outlook
 			divide = 2
 		}
 	}
 	else = {
 		subtract = {
-			value = kehillah_host_outlook_value
+			value = scope:kehillah_danger_outlook
 			divide = 3
 		}
 	}
@@ -424,179 +427,302 @@ kehillah_danger_visibility_value = {
 # colours a positive number as bad.
 # The Nagid spec section 4 (2026-10-30): kehillah_danger_seat_value, the
 # realm's seat. V41 step 4b: kehillah_danger_badge_value.
+# 2026-12-30: windows ask for this every frame, so each term is worked out once, kept as
+# scope:kehillah_danger_term for its row, and overwritten by the next
+# (docs/implementation/2026-12-30-per-frame-costs.md). Write a new term the same way.
 kehillah_danger_value = {
 	value = 0
 	if = {
-		limit = { kehillah_danger_court_rivals_value != 0 }
-		add = { value = kehillah_danger_court_rivals_value desc = kehillah_danger_term_court_rivals format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_court_rivals_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_court_rivals format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-12-27: a dispute over the leadership was taken to the lord.
 	if = {
-		limit = { kehillah_danger_dispute_value != 0 }
-		add = { value = kehillah_danger_dispute_value desc = kehillah_danger_term_dispute format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_dispute_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_dispute format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-12-27: a man who says he is the Messiah, sheltered or followed here.
 	if = {
-		limit = { kehillah_danger_messiah_value != 0 }
-		add = { value = kehillah_danger_messiah_value desc = kehillah_danger_term_messiah format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_messiah_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_messiah format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_wealth_value != 0 }
-		add = { value = kehillah_danger_wealth_value desc = kehillah_safety_factor_wealth format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_wealth_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_wealth format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_greatness_value != 0 }
-		add = { value = kehillah_danger_greatness_value desc = kehillah_safety_factor_greatness format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_greatness_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_greatness format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_incidents_value != 0 }
-		add = { value = kehillah_danger_incidents_value desc = kehillah_safety_factor_incidents format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_incidents_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_incidents format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_local_hostility_value != 0 }
-		add = { value = kehillah_danger_local_hostility_value desc = kehillah_danger_term_local_hostility format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_local_hostility_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_local_hostility format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-12-23: local resentment, one row per cause (kehillah_resentment_effects.txt).
 	if = {
-		limit = { kehillah_danger_resent_plague_value != 0 }
-		add = { value = kehillah_danger_resent_plague_value desc = kehillah_danger_term_resent_plague format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_resent_plague_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_resent_plague format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_resent_war_value != 0 }
-		add = { value = kehillah_danger_resent_war_value desc = kehillah_danger_term_resent_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_resent_war_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_resent_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_resent_crusade_value != 0 }
-		add = { value = kehillah_danger_resent_crusade_value desc = kehillah_danger_term_resent_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_resent_crusade_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_resent_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_resent_favour_value != 0 }
-		add = { value = kehillah_danger_resent_favour_value desc = kehillah_danger_term_resent_favour format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_resent_favour_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_resent_favour format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_plague_value != 0 }
-		add = { value = kehillah_danger_plague_value desc = kehillah_danger_term_plague format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_plague_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_plague format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_war_value != 0 }
-		add = { value = kehillah_danger_war_value desc = kehillah_danger_term_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_war_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_occupation_value != 0 }
-		add = { value = kehillah_danger_occupation_value desc = kehillah_danger_term_occupation format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_occupation_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_occupation format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_crusade_value != 0 }
-		add = { value = kehillah_danger_crusade_value desc = kehillah_danger_term_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_crusade_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-11-20 (Kosher Market): selling meat and wine to the town.
 	if = {
-		limit = { kehillah_danger_town_sales_value != 0 }
-		add = { value = kehillah_danger_town_sales_value desc = kehillah_safety_factor_town_sales format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_town_sales_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_town_sales format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# Collecting the lord's taxes for him (a contract).
 	if = {
-		limit = { kehillah_danger_tax_farming_value != 0 }
-		add = { value = kehillah_danger_tax_farming_value desc = kehillah_danger_term_tax_farming format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_tax_farming_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_tax_farming format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-11-25 (safety dashboard): lords in the community's debt.
 	if = {
-		limit = { kehillah_danger_loans_value != 0 }
-		add = { value = kehillah_danger_loans_value desc = kehillah_danger_term_loans format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_loans_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_loans format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# Round 5 (2026-11-25): grievances against the farm's collectors, five
 	# years each; they outlast the task.
 	if = {
-		limit = { kehillah_danger_farm_grievance_collector_value != 0 }
-		add = { value = kehillah_danger_farm_grievance_collector_value desc = kehillah_danger_term_farm_grievance_collector format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_farm_grievance_collector_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_farm_grievance_collector format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_farm_grievance_distraint_value != 0 }
-		add = { value = kehillah_danger_farm_grievance_distraint_value desc = kehillah_danger_term_farm_grievance_distraint format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_farm_grievance_distraint_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_farm_grievance_distraint format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_farm_grievance_sermon_value != 0 }
-		add = { value = kehillah_danger_farm_grievance_sermon_value desc = kehillah_danger_term_farm_grievance_sermon format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_farm_grievance_sermon_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_farm_grievance_sermon format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_teaching_value != 0 }
-		add = { value = kehillah_danger_teaching_value desc = kehillah_safety_factor_teaching format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_teaching_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_teaching format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_badge_value != 0 }
-		add = { value = kehillah_danger_badge_value desc = kehillah_safety_factor_badge format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_badge_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_badge format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_servants_value != 0 }
-		add = { value = kehillah_danger_servants_value desc = kehillah_danger_term_servants format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_servants_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_servants format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_court_office_value != 0 }
-		add = { value = kehillah_danger_court_office_value desc = kehillah_danger_term_court_office format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_court_office_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_court_office format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_seat_value != 0 }
-		add = { value = kehillah_danger_seat_value desc = kehillah_safety_factor_seat format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_seat_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_seat format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_policy_value != 0 }
-		add = { value = kehillah_danger_policy_value desc = kehillah_danger_term_policy format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_policy_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_policy format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_defiance_value != 0 }
-		add = { value = kehillah_danger_defiance_value desc = kehillah_danger_term_defiance format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_defiance_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_defiance format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_lord_value != 0 }
-		add = { value = kehillah_danger_lord_value desc = kehillah_safety_factor_lord format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_lord_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_lord format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_regard_value != 0 }
-		add = { value = kehillah_danger_regard_value desc = kehillah_danger_term_regard format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_regard_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_regard format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_stability_value != 0 }
-		add = { value = kehillah_danger_stability_value desc = kehillah_safety_factor_stability format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_stability_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_stability format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_protection_value != 0 }
-		add = { value = kehillah_danger_protection_value desc = kehillah_safety_factor_protection format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_protection_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_protection format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_charter_value != 0 }
-		add = { value = kehillah_danger_charter_value desc = kehillah_danger_term_charter format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_charter_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_charter format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-12-28 (Daniel): among their own people there is little to fear from the street.
 	if = {
-		limit = { kehillah_danger_own_people_value != 0 }
-		add = { value = kehillah_danger_own_people_value desc = kehillah_danger_term_own_people format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_own_people_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_own_people format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_shtadlan_value != 0 }
-		add = { value = kehillah_danger_shtadlan_value desc = kehillah_danger_term_shtadlan format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_shtadlan_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_shtadlan format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-11-20 (Quarter tracks): the quarter's gates and walls.
 	if = {
-		limit = { kehillah_danger_walls_value != 0 }
-		add = { value = kehillah_danger_walls_value desc = kehillah_safety_factor_walls format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_walls_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_walls format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-11-25 (council redesign): the Rosh ha-Shmirah defends the quarter.
 	if = {
-		limit = { kehillah_danger_watch_value != 0 }
-		add = { value = kehillah_danger_watch_value desc = kehillah_danger_term_watch format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_watch_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_watch format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_religious_support_value != 0 }
-		add = { value = kehillah_danger_religious_support_value desc = kehillah_danger_term_religious_support format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_religious_support_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_religious_support format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-12-24: the friends the Shtadlan has won (Cultivate Goodwill).
 	if = {
-		limit = { kehillah_danger_goodwill_value != 0 }
-		add = { value = kehillah_danger_goodwill_value desc = kehillah_danger_term_goodwill format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_goodwill_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_danger_term_goodwill format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
-		limit = { kehillah_danger_lull_value != 0 }
-		add = { value = kehillah_danger_lull_value desc = kehillah_safety_factor_lull format = "KEHILLAH_DANGER_TERM_FORMAT" }
+		limit = {
+			save_temporary_scope_value_as = { name = kehillah_danger_term value = kehillah_danger_lull_value }
+			scope:kehillah_danger_term != 0
+		}
+		add = { value = scope:kehillah_danger_term desc = kehillah_safety_factor_lull format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	min = 0
 }
@@ -620,6 +746,8 @@ kehillah_incident_chance_value = {
 # The same chance over a year, in percent, for the Domain tab and its
 # tooltip (2026-10-18, Daniel: a bare number is not helpful): the chance
 # that at least one of four quarterly rolls comes up.
+# 2026-12-30: the quiet quarter is worked out once and multiplied by itself. Naming its value four
+# times worked the whole danger score out four times, every frame, in five windows.
 kehillah_incident_quiet_quarter_value = {
 	value = 1
 	subtract = {
@@ -629,9 +757,10 @@ kehillah_incident_quiet_quarter_value = {
 }
 kehillah_incident_quiet_year_value = {
 	value = kehillah_incident_quiet_quarter_value
-	multiply = kehillah_incident_quiet_quarter_value
-	multiply = kehillah_incident_quiet_quarter_value
-	multiply = kehillah_incident_quiet_quarter_value
+	save_temporary_value_as = kehillah_quiet_quarter
+	multiply = scope:kehillah_quiet_quarter
+	multiply = scope:kehillah_quiet_quarter
+	multiply = scope:kehillah_quiet_quarter
 }
 kehillah_incident_yearly_chance_value = {
 	value = 1
