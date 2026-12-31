@@ -1,0 +1,101 @@
+﻿# =====================================================================
+# A FIRST YESHIVA VISIT (2026-12-31, Daniel's request). Opens by itself the
+# first time the player has arrived on a Yeshiva Visit he planned
+# (activity_kehillah_learn_torah_journey), whatever its purpose: Study for
+# Semicha, Study Books or Learn from a Master. It says what holds for all
+# three and names where they differ.
+# The arrival event opens at the same moment, in the middle of the screen, so
+# the pages sit at the far left and the first one stops the clock.
+# has_activity_state is asked only of someone at an activity: asked of anyone
+# else it writes to error.log (docs/implementation/2026-12-25-guest-judge-build.md).
+# The game shows one lesson at a time; progress is saved per machine.
+# docs/implementation/2026-12-31-crisis-and-sefer-lessons.md
+# =====================================================================
+kehillah_first_yeshiva_visit = {
+	chain = reactive_advice
+	start_automatically = yes
+	delay = 1
+	trigger = {
+		trigger_if = {
+			limit = {
+				involved_activity ?= {
+					has_activity_type = activity_kehillah_learn_torah_journey
+					activity_host = root
+				}
+			}
+			NOT = { has_activity_state = travel }
+		}
+		trigger_else = { always = no }
+	}
+
+	kehillah_first_yeshiva_visit_welcome = {
+		text = "kehillah_first_yeshiva_visit_welcome_desc"
+		force_pause_game = yes
+		animation = far_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_yeshiva_visit_company
+		}
+	}
+
+	kehillah_first_yeshiva_visit_company = {
+		text = "kehillah_first_yeshiva_visit_company_desc"
+		animation = far_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_yeshiva_visit_welcome
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_yeshiva_visit_stay
+		}
+	}
+
+	kehillah_first_yeshiva_visit_stay = {
+		text = "kehillah_first_yeshiva_visit_stay_desc"
+		animation = far_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_yeshiva_visit_company
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_yeshiva_visit_home
+		}
+	}
+
+	kehillah_first_yeshiva_visit_home = {
+		text = "kehillah_first_yeshiva_visit_home_desc"
+		animation = far_left
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_yeshiva_visit_stay
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_complete"
+			target = lesson_finish
+		}
+	}
+}

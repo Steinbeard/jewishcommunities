@@ -1,4 +1,4 @@
-# Three more lessons: a first crisis, books and study, a first Bet Din
+# Four more lessons: a first crisis, books and study, a first Bet Din, a first Yeshiva Visit
 
 **Status:** built 2026-12-31, Daniel's request. Linted (see below). Not played: nothing here has been seen in the game. Follows [the first steps](2026-12-30-first-steps-lesson.md) and uses the same system.
 
@@ -11,8 +11,9 @@ Each lesson opens by itself, once per machine, the first time its moment comes.
 | A Community in Danger (`kehillah_first_crisis`) | `kehillah_crisis_advice.txt` | the player's own community has a crisis in Agitation or Armed host, and the event that opened it is closed | 5 |
 | Books and Study (`kehillah_first_sefarim`) | `kehillah_sefer_advice.txt` | a library or the Ledger of Sefarim is on screen | 4 |
 | Sitting in Judgment (`kehillah_first_bet_din`) | `kehillah_bet_din_advice.txt` | a court the player convened is seated | 4 |
+| A Yeshiva Visit (`kehillah_first_yeshiva_visit`) | `kehillah_yeshiva_visit_advice.txt` | the player has arrived on a Yeshiva Visit he planned | 4 |
 
-Texts are in `localization/english/kehillah_{crisis,sefer,bet_din}_advice_l_english.yml`.
+Texts are in `localization/english/kehillah_{crisis,sefer,bet_din,yeshiva_visit}_advice_l_english.yml`.
 
 ## Two lessons at once
 
@@ -40,7 +41,18 @@ Three widgets have a `widgetid` now, so a lesson can ask whether they are on scr
 
 The lesson says only what is true of both ways a case is heard today: the ordinary screens, and [the case flow](2026-12-30-bet-din-argument-flow.md) that is still reached from the console. It does not mention the slot for the book a judge rests on. When that flow becomes the ordinary one, rewrite the page "Hearing a Case".
 
+## The Yeshiva Visit lesson
+
+Added later the same day, Daniel: "Maybe we should have one for a Yeshiva visit". A lesson for those who take part in another community's crisis was offered and declined ("no need").
+
+- It opens on arrival, for any of the three purposes (Study for Semicha, Study Books, Learn from a Master), also at the yeshiva of the player's own community. The pages say what the three share and where they differ.
+- Arrival is "at this activity as its host, and not on the road" (`has_activity_state = travel`, asked only of someone at an activity).
+- The arrival event opens at the same moment in the middle of the screen. The pages are at the far left and the first stops the clock.
+- It states four rules from [the visit's stay](2026-12-22-yeshiva-visit-stay.md) and [semicha by courses](2026-12-29-yeshiva-visit-quiet-weeks-and-rosh.md): three good courses earn semicha and months count more slowly; a first book within two months (`kehillah_visit_book_ceiling_days`); a partner from home rides along on a book visit only; a year before the next book visit. If one of these changes, change the page.
+
 ## Linter
+
+The four lesson files in `common/tutorial_lessons/` now begin with a byte order mark, which xTiger asked for. The Yeshiva Visit lesson draws no report.
 
 xTiger reports one new warning on these files: `primary_title` "is for character but scope seems to be none", on the line that opens the crisis window. xTiger does not know that a lesson's root is the player; the base game's lessons use `domicile.` in the same place.
 
@@ -53,6 +65,7 @@ xTiger reports one new warning on these files: `primary_title` "is for character
 5. Ledger: open it first, before any library. The lesson opens, and its pages at the far right can be read beside the Ledger.
 6. Bet Din: convene one. The lesson opens when the court is seated, to the left of the sitting's window.
 7. Open a library while the first steps are still open: nothing new opens. Finish them, open the library again: Books and Study opens.
-8. No line that names one of the three lessons in `error.log`.
+8. No line that names one of the four lessons in `error.log`.
+9. Yeshiva Visit: plan one. Nothing opens on the road. On arrival the lesson opens at the left of the arrival event and the clock stops. On a term, the line Toward semicha is in the Yeshiva Visit window as page three says.
 
 To see a lesson again, take its name out of `tutorial.txt` while the game is closed, or use Reset Reactive Advice.
