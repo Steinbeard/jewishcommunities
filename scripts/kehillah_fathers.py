@@ -288,7 +288,6 @@ MADE_UP = [
     ("9001237", "Yosef", 1109, 1157),  # Binyamin, spike_leaders, 1178
     ("9001271", "Baruch", 1102, 1168),  # Shmuel, spike_leaders, 1178
     ("9001043", "Chananel", 1108, 1164),  # Avraham, world_bookmark_leaders, 1178
-    ("9001044", "Paltiel", 1113, 1161),  # Yosef, world_bookmark_leaders, 1178
     ("9001045", "Azarya", 1103, 1166),  # Avraham, world_bookmark_leaders, 1178
     ("9001047", "Sahl", 1106, 1158),  # Shmuel, world_bookmark_leaders, 1178
     ("9001049", "Mordechai", 1108, 1159),  # Natan, world_bookmark_leaders, 1178
@@ -320,6 +319,16 @@ MADE_UP = [
     ("9001386", "Paltiel", 1097, 1150),  # Moshe, spike_leaders, 1178
     ("9001392", "Mordechai", 1099, 1147),  # Shlomo, spike_leaders, 1178
     ("9001379", "Mordechai", 1099, 1151),  # David, spike_leaders, 1178
+    ("9001396", "Meir", 993, 1048),  # Yosef, spike_leaders, 1066
+    ("9001397", "Shmuel", 995, 1052),  # Yitzhak, spike_leaders, 1066
+    ("9001398", "Yitzhak", 1101, 1156),  # Yaakov, spike_leaders, 1178
+    ("9001399", "David", 1099, 1160),  # Shmuel, spike_leaders, 1178
+    ("9001400", "Yosef", 1102, 1158),  # Eliezer, spike_leaders, 1178
+    ("9001401", "Menachem", 1103, 1163),  # Shlomo, spike_leaders, 1178
+    ("9001403", "Shabbetai", 1100, 1157),  # Menachem, spike_leaders, 1178
+    ("9001404", "Yefet", 1099, 1159),  # Yosef, spike_leaders, 1178
+    ("9001405", "Natan", 1102, 1161),  # Shmuel, spike_leaders, 1178
+    ("9001408", "Yehuda", 1106, 1161),  # Shmuel, world_bookmark_leaders, 1178
 ]
 
 # Real people of these files whose father is not known, so they have none and are named by the other rules. A test
@@ -337,7 +346,7 @@ UNKNOWN = {
     "9001048": "Sar Shalom of Isfahan", "9001355": "Moses of Tiflis", "9001381": "Elijah of Trani", "9001382": "Meir of Taranto",
     "9001383": "Conso of Capua", "9001384": "Hezekiah of Naples", "9001385": "Kalonymus of Benevento", "9001387": "Leon of Corinth",
     "9001388": "Elijah of Egripo", "9001389": "Shiloh of Halmyros", "9001390": "Elijah of Chios", "9001391": "Hananel of Rhodes",
-    "9001395": "David of Lucca",
+    "9001395": "David of Lucca", "9001402": "Nathan of Arles", "9001406": "Zemah of Ascalon", "9001407": "Abraham of Tiberias",
     "9001265": "Aaron of Lincoln", "9001285": "Obadiah the Nasi",
     "maimonides_1": "the Rambam: his father Maimon is his once the game has started (kehillah_rambam_effects.txt)",
     # The high priests of the Samaritans, one after another; the lists do not say who was whose son.

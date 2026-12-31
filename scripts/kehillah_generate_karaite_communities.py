@@ -16,7 +16,7 @@ SEATS = [
     ("talavera_karaites", "c_malagon", "Talavera", (1066,), 1030, "sephardi", ("Yehuda",)),
     ("cyprus_karaites", "c_famagusta", "Cyprus", (1178,), 1100, "romaniote", ("Shlomo",)),
     ("attaleia_karaites", "c_lycia", "Attaleia", (1178,), 1000, "romaniote", ("Eliyahu",)),
-    ("ascalon_karaites", "c_ghazza", "Ascalon", (1178,), 1100, "mustarab", ("Avraham",)),
+    ("ascalon_karaites", "c_ghazza", "Ascalon", (1178,), 1000, "mustarab", ("Avraham",)),
     ("trebizond_karaites", "c_trebizond", "Trebizond", (1178,), 1150, "romaniote", ("Aharon",)),
     # 2026-11-28: Ibn Daud's Werejlan, "one city in the Maghreb, in the desert" (Epilogue 38-39).
     # Keep new seats at the end: leader IDs are assigned in table order.
@@ -28,10 +28,17 @@ SEATS = [
 EXTRA = {
     "ramla_karaites": [(867, 9001393, "Shmuel", "rabbinism", "mustarab")],
     "attaleia_karaites": [(1066, 9001394, "Avraham", "rabbinism", "romaniote")],
+    # 2026-12-31: Benjamin's first head of Ascalon's 200 Rabbanites, beside 40 Karaites.
+    "ascalon_karaites": [(1178, 9001406, "Tzemach", "rabbinism", "mustarab")],
 }
+# Seats whose Karaite is no longer the leader but the first man of a minority: (title, start) -> the
+# leader at whose court he lives. kehillah_seed_historical_courtiers_effect gives him his place there.
+MINORITY = {("ascalon_karaites", 1178): 9001406}
 DESC = {
     "ramla_karaites": "A community of the Muslim capital of Palestine. Rabbanites, Karaites and smaller sects all lived here.",
     "attaleia_karaites": "A community of the chief Byzantine harbour of the south coast. Jews of Attaleia taken by pirates were ransomed in Alexandria in the eleventh century.",
+    "ascalon_karaites": "A community of the harbour on the border of Egypt. Binyamin of Tudela counts two hundred Rabbanites and forty Karaites, and beside them three hundred Samaritans.",
+    "wargla_karaites": "A Karaite community of an oasis deep in the Sahara. Ibn Daud, who wrote in 1161, calls it Werejlan and knows no other Karaite town in the Maghreb. It lies far from the cities where the Almohads forced the Jews to convert or flee.",
 }
 # A seat whose generated leader gives way to a man written elsewhere: (title, start) -> (id, end, comment).
 WRITTEN = {("gharbiya_karaites", 1066): (9000636, "1068.1.1", " # Estimated end of Hezekiah's tenure. His local successor is uncertain.")}
@@ -65,7 +72,11 @@ def main():
                 characters.append(f"# Al-Gharbiya's 1066 nasi ({hid}) is in kehillah_exilarch_history.txt.\n")
             else:
                 trait = " trait = kehillah_rabbi_trait" if rite == "rabbinism" else ""
-                characters.append(f'{hid} = {{ name = "{name}" rite = "{rite}" culture = "{culture}" learning = 10 trait = education_learning_3{trait} {birth}.1.1 = {{ birth = "{birth}.1.1" }} {death}.1.1 = {{ death = "{death}.1.1" }} }} # representative, dates approximate\n')
+                leader = MINORITY.get((key, year)) if rite == "karaism" else None
+                court = f" {year}.1.1 = {{ employer = {leader} }}" if leader else ""
+                characters.append(f'{hid} = {{ name = "{name}" rite = "{rite}" culture = "{culture}" learning = 10 trait = education_learning_3{trait} {birth}.1.1 = {{ birth = "{birth}.1.1" }} {death}.1.1 = {{ death = "{death}.1.1" }}{court} }} # representative, dates approximate\n')
+                if leader:
+                    continue
             history.append(f"\t{year}.{'9.15' if year == 1066 else '1.1'} = {{ liege = 0 holder = {hid} {GOV} }}\n\t{end} = {{ holder = 0 }}{comment}\n")
         history.append("}\n\n")
         coas.append(community_arms(title))
