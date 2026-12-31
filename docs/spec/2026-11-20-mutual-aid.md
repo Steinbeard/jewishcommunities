@@ -1,3 +1,6 @@
+**2026-12-31 note:** taking refugees in no longer opens an appeal, for a player or a computer community
+(Daniel: "Having new people is a benefit on its own!"). This supersedes every mention of a refugees need below.
+
 **2026-12-24 note:** the giving rules changed. The name for giving, shares, letters and reminders are gone; a need is now
 an appeal on the map, and families help to pay. Read
 [what is built](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md) first.
