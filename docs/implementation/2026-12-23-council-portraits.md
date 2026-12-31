@@ -13,7 +13,7 @@ Vanilla has two documents. Western, northern and Norse cultures get a sheet with
 - Ours keep both sheets and replace the writing with Jeremiah's letter to the exiles (29:1, 5-7), "seek the peace of the city". The text was checked against Sefaria. The divine name is written as he with a geresh. The lettering is a modern typeface, not a medieval hand.
 - Every Jewish chancellor holds one, at any court. The East Asian pose keeps vanilla's scroll.
 - `scripts/hebrew_letter/build_letters.py` writes the textures and `.asset` files. The models are vanilla's, so our files sit in vanilla's folders.
-- The choice is in `gfx/portraits/portrait_animations/00_kehillah.modifierpack`, a copy of vanilla's `council_chancellor` pack. The program's own messages say the first pack of a name wins, so the file name must sort before `animations`. If the letters stay Latin in the game, the load order is the first thing to check. The game logs one harmless "already exists" line.
+- The choice is in `gfx/portraits/portrait_animations/animations.modifierpack`, a full copy of vanilla's file with our letters added to its `council_chancellor` pack. Until 31 December 2026 it was a small file of our own with only that pack. That broke every other prop in the game: when the program meets a pack name it already has, it stops reading the file, so all the packs after `council_chancellor` in vanilla's file were lost (croziers, books, goblets, shields, bows). Compare the copy with vanilla's after each patch.
 - The props are templates in vanilla's `props_left` and `props_right` genes, written by `scripts/kehillah_build_barbershop.py`.
 
 ## Live test checklist

@@ -218,7 +218,7 @@ def lean(c):
 def quiet(c):
     """A sitting of three judges the game plays: no screens, so nothing is laid out for them. Scope: the head."""
     n = c["n"]
-    out = [f"{V}quiet_votes_effect = {{ CASE = {n} }}"]
+    out = [f"{V}quiet_votes_effect = yes"]
     for k, a in enumerate(c["answers"], 1):
         out.append(("if" if k == 1 else "else_if") + f" = {{ limit = {{ involved_activity.var:kehillah_din_panel_winner ?= {k} }} kehillah_din_answer_on_{a['topic']}_effect = yes }}")
     return out + [f"{V}quiet_source_effect = yes", f"{V}quiet_ruling_effect = {{ CASE = {n} }}", f"{V}case{n}_outcome_effect = yes", f"{V}finish_effect = yes"]

@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (42)
+## Whole files (43)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -36,24 +36,25 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_masks.dds` | binary | - |
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_normal.dds` | binary | - |
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_properties.dds` | binary | - |
+| `gfx/portraits/portrait_animations/animations.modifierpack` | binary | - |
 | `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 12 | `kehillah_build_barbershop.py` |
 | `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
 | `gui/frontend_bookmarks.gui` | 10 | `kehillah_bookmark_contrast.py` |
-| `gui/hud_notification_templates.gui` | 23 | - |
+| `gui/hud_notification_templates.gui` | 36 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/shared/popups.gui` | 1 | - |
 | `gui/window_character.gui` | 228 | - |
 | `gui/window_county_view.gui` | 887 | - |
 | `gui/window_decisions.gui` | 32 | - |
-| `gui/window_domicile.gui` | 468 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
-| `gui/window_faith.gui` | 62 | - |
+| `gui/window_domicile.gui` | 469 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
+| `gui/window_faith.gui` | 63 | `kehillah_anticipation_icon.py` |
 | `gui/window_military.gui` | 39 | - |
-| `gui/window_my_realm.gui` | 635 | - |
+| `gui/window_my_realm.gui` | 636 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
 | `gui/window_treasury_budget_change.gui` | 6 | `kehillah_budget.py` |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (196)
+## Single definitions (195)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -150,7 +151,6 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
 | `events/lifestyles/kehillah_learning_theology_events.txt` | `events/lifestyles/scholarship_lifestyle/learning_theology_events.txt` | `learning_theology.3003`, `learning_theology.3051` | `kehillah_build_kosher_overrides.py` |
 | `events/trait_specific_events/kehillah_dream_events.txt` | `events/trait_specific_events/trait_specific_ongoing_events.txt` | `trait_specific_ongoing.2010` | `kehillah_build_kosher_overrides.py` |
-| `gfx/portraits/portrait_animations/00_kehillah.modifierpack` | `gfx/portraits/portrait_animations/animations.modifierpack` | `council_chancellor` | - |
 | `history/characters/kehillah_maimon_family.txt` | `history/characters/sephardi.txt` | `maimonides_1` | - |
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
