@@ -10,7 +10,7 @@ Each lesson opens by itself, once per machine, the first time its moment comes.
 |---|---|---|---|
 | A Community in Danger (`kehillah_first_crisis`) | `kehillah_crisis_advice.txt` | the player's own community has a crisis in Agitation or Armed host, and the event that opened it is closed | 5 |
 | Books and Study (`kehillah_first_sefarim`) | `kehillah_sefer_advice.txt` | a library or the Ledger of Sefarim is on screen | 4 |
-| Sitting in Judgment (`kehillah_first_bet_din`) | `kehillah_bet_din_advice.txt` | a court the player convened is seated | 4 |
+| Sitting in Judgment (`kehillah_first_bet_din`) | `kehillah_bet_din_advice.txt` | a court the player convened is seated | 5 |
 | A Yeshiva Visit (`kehillah_first_yeshiva_visit`) | `kehillah_yeshiva_visit_advice.txt` | the player has arrived on a Yeshiva Visit he planned | 4 |
 
 Texts are in `localization/english/kehillah_{crisis,sefer,bet_din,yeshiva_visit}_advice_l_english.yml`.
@@ -39,7 +39,11 @@ Three widgets have a `widgetid` now, so a lesson can ask whether they are on scr
 
 ## The Bet Din lesson
 
-The lesson says only what is true of both ways a case is heard today: the ordinary screens, and [the case flow](2026-12-30-bet-din-argument-flow.md) that is still reached from the console. It does not mention the slot for the book a judge rests on. When that flow becomes the ordinary one, rewrite the page "Hearing a Case".
+Rewritten the same day, after [the case flow became how every case is heard](2026-12-31-bet-din-case-flow-default.md) and the old screens were removed. The first version said only what held in both ways of hearing a case; three of its four pages were then wrong in places (a chance in an answer's hover, "a few cases", a strength that came from the chance).
+
+Five pages now: the court; Court Pressure and Court Authority; your answer and your book (Your Source, Books You Can Cite, the answer's hover and its Details); the bench and The Bench Disagrees with its four choices; the verdict, the five strengths, The Docket Is Closed and the year's wait. It gives one rule of strength, that three votes make a stronger ruling than two, and leaves the rest to the hovers.
+
+It is written for the player who convenes, the only one who gets it. If Your Source, Books You Can Cite, The Bench Disagrees or The Docket Is Closed is renamed, change the page.
 
 ## The Yeshiva Visit lesson
 
@@ -63,7 +67,7 @@ xTiger reports one new warning on these files: `primary_title` "is for character
 3. The names in the pages match the window: Agitation, Armed host, Spared, Future Phases, Actions, Suggested Actions.
 4. Library: open the Beit Midrash from the Jewish Quarter, and in another game from the character window. The lesson opens each time on a machine that has not finished it, and does not open at the start of a game with no library on screen.
 5. Ledger: open it first, before any library. The lesson opens, and its pages at the far right can be read beside the Ledger.
-6. Bet Din: convene one. The lesson opens when the court is seated, to the left of the sitting's window.
+6. Bet Din: convene one. The lesson opens when the court is seated, to the left of the sitting's window. Its pages match the screens: the slot Your Source at the top right, the bench under it, the four choices on The Bench Disagrees.
 7. Open a library while the first steps are still open: nothing new opens. Finish them, open the library again: Books and Study opens.
 8. No line that names one of the four lessons in `error.log`.
 9. Yeshiva Visit: plan one. Nothing opens on the road. On arrival the lesson opens at the left of the arrival event and the clock stops. On a term, the line Toward semicha is in the Yeshiva Visit window as page three says.
