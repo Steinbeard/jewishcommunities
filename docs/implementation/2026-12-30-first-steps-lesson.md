@@ -30,6 +30,10 @@
 
 Order a Building and The Bet Din are at `far_right`. At `bottom_left` the first covered the building panel's Upgrade button and left Demolish showing; in the middle the second covered the study event that opens with it. The game's highlight is faint on the small round buttons, so the text also says where each one is.
 
+## Spain and Persia
+
+The base game opens the window of the struggle on the first day there, over the whole screen, and the lesson used to open on top of it (seen at Granada and Sura, 2026-12-30). A Kehillah that starts inside a struggle now gets the lesson a day later: `common/on_action/kehillah_first_steps_on_actions.txt` sets a flag that runs out by itself. The first page also stops the clock. Played at Sura 867: the struggle window stands alone, and the lesson comes on 2 January. That time it landed on another event, a dealer in books, that had come the same day; not looked into further.
+
 ## Contracts
 
 `common/script_values/kehillah_contract_values.txt`, `kehillah_ct_board_roll_effect`.
