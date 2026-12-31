@@ -6,6 +6,7 @@ import copy
 import re
 import unittest
 
+import kehillah_din_flow_argued as argued
 import kehillah_din_headings as headings
 import kehillah_generate_din_flow as flow
 
@@ -26,6 +27,8 @@ COURT = "common/script_values/kehillah_court_values.txt"
 CASES = [2, 4, 5, 7, 11, 13, 14, 15, 16, 18, 21, 23, 27, 28, 29, 31, 32, 33, 37, 44, 47, 61, 66, 67, 68, 69, 72, 74, 75, 76, 79, 80,
          100, 105, 106, 109, 114, 115, 116, 117]
 COMMENT = re.compile(r"#.*")
+# What a colleague says who was not won over: his own line, and two more by temperament.
+TEMPERED = [f"{x}{kind}" for x in ("held", "soured") for kind in ("", "_hot", "_soft")]
 
 
 def code(path):
@@ -86,18 +89,41 @@ class CaseData(unittest.TestCase):
         for c in flow.flow_cases():
             for a in c["answers"]:
                 f = a["flow"]
-                words += f["agrees"] + f["objects"] + [f[x] for x in ("won", "held", "soured", "outcome")]
+                words += f["agrees"] + f["objects"] + [f[x] for x in ("won", "outcome", "would", "ruled", *TEMPERED)]
                 words += [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no", "label")]
-        self.assertEqual(len(words), len(CASES) * 3 * 15)
+        self.assertEqual(len(words), len(CASES) * 3 * 21)
         self.assertEqual(len(set(words)), len(words))
 
     def test_no_one_in_the_case_speaks_of_the_rules(self):
         for c in flow.flow_cases():
             for a in c["answers"]:
                 f = a["flow"]
-                said = f["agrees"] + f["objects"] + [f[x] for x in ("won", "held", "soured", "outcome")] + [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no")]
+                said = f["agrees"] + f["objects"] + [f[x] for x in ("won", "outcome", "would", "ruled", *TEMPERED)] + [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no")]
                 for line in said:
                     self.assertIsNone(re.search(r"\b(Pesak|Iyyun|Aggadah|authority|depth|pressure|chance)\b", line, re.I), line)
+
+    def test_the_dispute_is_told_again_and_named(self):
+        for c in flow.flow_cases():
+            self.assertTrue(12 <= len(c["recall"].split()) <= 50, c["n"])
+            self.assertTrue(c["recall"].endswith((".", "”")), c["n"])
+            self.assertNotIn("case", c["matter"].split())
+            for a in c["answers"]:
+                # Both are the middle of a sentence.
+                for x in ("would", "ruled"):
+                    self.assertFalse(a["flow"][x].endswith("."), (c["n"], x))
+
+    def test_an_answer_to_an_argument_never_judges_the_judge(self):
+        """The pools of kehillah_din_flow_argued.py: every kind of argument, every temperament, nobody's line twice."""
+        self.assertEqual(set(argued.HOW), {(k, s) for k in argued.ARGUED for s in argued.STATUS.values()})
+        self.assertEqual(set(argued.OPEN), {(k, t) for k in argued.ARGUED for t in argued.TEMPERS.values()})
+        lines = [x for pool in (argued.HOW, argued.OPEN) for v in pool.values() for x in v]
+        self.assertEqual(len(set(lines)), len(lines))
+        for (what, _), pool in argued.HOW.items():
+            for line in pool:
+                self.assertEqual("BOOK" in line, what != 0, line)
+        for pool in argued.OPEN.values():
+            for line in pool:
+                self.assertIsNone(re.search(r"\b(you are|you were|you like|you enjoy|proud|vain)\b", line, re.I), line)
 
     def test_a_missing_field_is_refused(self):
         for field in flow.FIELDS:
@@ -374,6 +400,34 @@ class Script(unittest.TestCase):
                 for seat in (2, 3):
                     self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_objects_{seat}\b", ev)), 3)
                     self.assertNotIn(f"_agrees_{seat}", ev)
+
+    def test_the_bench_and_the_verdict_can_be_read_alone(self):
+        """The bench opens with the dispute and who would have what; the verdict says what was ruled before what came of it."""
+        texts = flow.loc_texts()
+        for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
+            at = re.match(r"kehillah_din_flow\.(\d+)([23]) =", ev)
+            if at and at[2] == "2":
+                n = re.search(r"desc = \{\s*desc = kehillah_din_flow_(\d+)_recall", ev)[1]
+                for k in (1, 2, 3):
+                    for key in ("mine", "mine_2", "mine_3", "theirs", "theirs_2", "theirs_3"):
+                        self.assertEqual(ev.count(f"desc = kehillah_din_flow_{n}_{k}_{key} }}"), 1, (n, k, key))
+                self.assertLess(ev.index("_theirs_3 }"), ev.index("_objects_2 }"))
+            elif at and "_told_alone" in ev:
+                for k in (1, 2, 3):
+                    ruled, outcome = re.search(rf"desc = kehillah_din_flow_\d+_{k}_ruled", ev), re.search(rf"desc = kehillah_din_flow_\d+_{k}_outcome", ev)
+                    self.assertLess(ruled.start(), outcome.start())
+        # One who was put off answers and goes on in one breath: the opener begins the quotation, his own line ends it.
+        for k, t in texts.items():
+            if re.search(r"_\d_soured(_\w+)?$", k):
+                self.assertEqual((t.count("“") - t.count("”"), t[-1]), (-1, "”"), k)
+            elif re.search(r"_open_\d_\w+$", k):
+                self.assertEqual(t.count("“") - t.count("”"), 1, k)
+                self.assertNotIn("MATTER", t)
+
+    def test_temperament_goes_by_real_traits(self):
+        b = body(code(VALUES), "kehillah_din_flow_temper_value")
+        self.assertEqual(re.findall(r"has_trait = (\w+) \} add = 1", b), ["wrathful", "impatient", "arrogant", "stubborn", "vengeful"])
+        self.assertEqual(re.findall(r"has_trait = (\w+) \} subtract = 1", b), ["compassionate", "craven", "shy", "humble", "forgiving"])
 
     def test_outcomes_are_todays_with_the_grudge_apart(self):
         for c in flow.flow_cases():
