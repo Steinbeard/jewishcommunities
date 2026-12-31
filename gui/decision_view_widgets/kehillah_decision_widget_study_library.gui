@@ -15,6 +15,24 @@ vbox = {
 	ignoreinvisible = yes
 	spacing = 4
 
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui( 'kehillah_study_shelf_forget' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+
+	# 2026-12-30: empty. It shows while the shelf's kept chances are missing or out of date; as it shows it has
+	# them worked out again, which hides it (as gui/kehillah_study_kept_chance.gui does for the study scheme).
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui( 'kehillah_study_shelf_keep' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+		visible_at_creation = no
+
+		state = {
+			name = _show
+			on_start = "[GetScriptedGui( 'kehillah_study_shelf_keep' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+		}
+	}
+
 	text_single = {
 		layoutpolicy_horizontal = expanding
 		margin_left = 10
@@ -130,6 +148,7 @@ vbox = {
 								onclick = "[GetScriptedGui( Concatenate( 'kehillah_lib_study_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'library', Title.MakeScope ).AddScope( 'kehillah_bk_shown', Scope.Title.MakeScope ).End )]"
 								# 2026-12-22: the course has begun, so close the picker. Left open behind the event,
 								# every shelf row kept working out its mastery chance and stuttered the game.
+								# (2026-12-30: the rows now read kept chances, but there is still no reason to stay open.)
 								onclick = "[DecisionDetailView.Close]"
 								# 2026-11-25 (Daniel): a greyed-out book says why, as the Library window's button does.
 								tooltip = "[Concatenate( Select_CString( LessThan_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ), '(CFixedPoint)2' ), Localize( 'KEHILLAH_STUDY_FORBIDDEN_TT' ), Localize( 'KEHILLAH_STUDY_PICK_BOOK_TT' ) ), Select_CString( GetScriptedGui( Concatenate( 'kehillah_lib_study_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'library', Title.MakeScope ).AddScope( 'kehillah_bk_shown', Scope.Title.MakeScope ).End ), Localize( 'KEHILLAH_LIB_NOTHING' ), Concatenate( Localize( 'KEHILLAH_STUDY_PICK_BLOCKED' ), GetScriptedGui( Concatenate( 'kehillah_lib_study_', Scope.GetFlagName ) ).IsValidTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'library', Title.MakeScope ).AddScope( 'kehillah_bk_shown', Scope.Title.MakeScope ).End ) ) ) )]"
@@ -142,10 +161,12 @@ vbox = {
 								}
 								# 2026-11-10: the chance a reading masters it, every term on
 								# hover (docs/spec/2026-11-10-sefer-languages.md).
+								# 2026-12-30: a kept number. Working the chance out here ran for every row every frame,
+								# about 5 ms for each part of the Tanakh and order of the Talmud. Only the hover is live.
 								text_single = {
 									parentanchor = right|vcenter
 									position = { -40 0 }
-									text = "[Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( Concatenate( 'kehillah_lib_mastery_chance_', Scope.GetFlagName ) ) ) ), '%' )]"
+									text = "[Concatenate( IntToString( FixedPointToInt( Add_CFixedPoint( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_study_shelf_chance_', Scope.GetFlagName ) ).GetValue, GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope ).ScriptValue( 'kehillah_gv_study_shelf_chance' ) ) ) ), '%' )]"
 									max_width = 60
 									tooltipwidget = {
 										kehillah_mastery_chance_breakdown_tooltip = {
