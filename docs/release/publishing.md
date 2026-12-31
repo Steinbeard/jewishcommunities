@@ -51,18 +51,21 @@ The Steam client must be running and signed in on this machine. Nobody types a p
 
 ```
 python scripts/kehillah_steam_upload.py create
-python scripts/kehillah_steam_upload.py update --item <id> --package <package> --note <change note> --page --gallery docs/release/gallery
+python scripts/kehillah_steam_upload.py update --item <id> --package <package> --note <change note> --page --gallery docs/release/gallery --replace
 python scripts/kehillah_steam_upload.py status --item <id>
 ```
 
 - `create` makes a new, empty item and hides it at once. It is needed only for a new item.
 - `update` sends what you name and never touches who can see the item. The package must be built with
   `--remote-id <id>`, or the script stops: that keeps a package from landing on the wrong item.
-- `--gallery` adds pictures to those the item already has. Remove old ones by hand on the item's page.
+- `--gallery` adds pictures to those the item already has. With `--replace` the old ones are taken away
+  first.
 - The script cannot make an item public. That is done by hand on the item's page, under
   *Change Visibility*.
 - The page's text is `steam-workshop-description.bbcode.txt`, its picture `thumbnail.png`, and its
-  gallery the files in `docs/release/gallery/`, in the order of their names.
+  gallery the files in `docs/release/gallery/`, in the order of their names. `kehillah_make_title_card.py`
+  draws the title card and the square picture; `kehillah_gallery_picture.py` cuts a screenshot to the same
+  style with a one-line caption.
 - The first time, Steam may ask for its Workshop agreement to be accepted. Until then others cannot
   see the item. Daniel does that on the item's page.
 

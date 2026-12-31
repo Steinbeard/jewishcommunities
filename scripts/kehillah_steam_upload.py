@@ -2,13 +2,13 @@
 
     python scripts/kehillah_steam_upload.py create
     python scripts/kehillah_steam_upload.py update --item ID [--package DIR] [--note FILE]
-                                                   [--page] [--gallery DIR]
+                                                   [--page] [--gallery DIR [--replace]]
     python scripts/kehillah_steam_upload.py status --item ID
 
 create   makes a new, empty item and sets it to hidden. It prints the item's id.
 update   sends what you name: --package the mod's files, --page the title, description, tags and
-         picture, --gallery the pictures of a folder in the order of their names (added to those the
-         item already has). It never changes who can see the item.
+         picture, --gallery the pictures of a folder in the order of their names. They are added to those
+         the item already has; with --replace those are taken away first. It never changes who can see the item.
 status   prints what Steam has.
 
 There is no command that makes an item public. Do that by hand, on the item's page, under
@@ -200,6 +200,7 @@ def main() -> int:
     ap.add_argument("--note", type=Path)
     ap.add_argument("--page", action="store_true")
     ap.add_argument("--gallery", type=Path)
+    ap.add_argument("--replace", action="store_true")
     args = ap.parse_args()
     if args.command != "create" and not args.item:
         ap.error("--item is needed")
@@ -238,9 +239,11 @@ def main() -> int:
         raise SystemExit("The description is too long for Steam (8000 bytes)")
     gallery = sorted(p for p in args.gallery.iterdir() if p.suffix.lower() in (".jpg", ".png")) if args.gallery else []
     pictures = [picture(p) for p in gallery]
+    if args.replace and not pictures:
+        raise SystemExit("--replace needs --gallery with a folder that holds pictures")
 
     steam = Steam()
-    before, _ = steam.details(args.item)
+    before, old = steam.details(args.item)
     handle = steam.start(args.item)
     if args.package:
         steam.set("SetItemContent", handle, C.c_char_p(str(args.package.resolve()).encode("utf-8")))
@@ -250,10 +253,15 @@ def main() -> int:
         steam.set("SetItemPreview", handle, picture(PREVIEW))
         tags = (C.c_char_p * len(TAGS))(*[t.encode() for t in TAGS])
         steam.set("SetItemTags", handle, C.byref(StringArray(tags, len(TAGS))))
+    if args.replace:
+        for index in reversed(range(old)):  # from the end, so the numbers of the others stay right
+            steam.set("RemoveItemPreview", handle, C.c_uint32(index))
     for p in pictures:
         steam.set("AddItemPreviewFile", handle, p, C.c_int(0))
     agreement(steam.submit(handle, text(args.note) if args.note else "", 3600))
     after = show(steam, args.item)
+    if args.gallery and steam.details(args.item)[1] != len(pictures) + (0 if args.replace else old):
+        print("  The gallery does not have the number of pictures expected yet; look again with status.")
     if after.visibility != before.visibility:
         raise SystemExit("WARNING: who can see the item has changed. Check its page now.")
     return 0
