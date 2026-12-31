@@ -140,7 +140,7 @@ class Column(unittest.TestCase):
         record = body(code("common/scripted_effects/kehillah_bet_din_scripted_effects.txt"), "kehillah_bet_din_record_case_result_effect")
         self.assertLess(record.index("name = kdr_authority"), record.index("kehillah_bet_din_score_ruling_effect"))
         self.assertGreater(record.index("kehillah_din_recap_ruling_effect"), record.rindex("kehillah_bet_din_score_ruling_effect"))
-        self.assertEqual(code("events/kehillah_din_flow_events.txt").count("kehillah_din_recap_flow_effect = yes"), 3)
+        self.assertEqual(code("events/kehillah_din_flow_events.txt").count("kehillah_din_recap_flow_effect = yes"), 40)
 
     def test_the_dockets_bar_is_full_at_a_landmark(self):
         b = body(code("common/script_values/kehillah_din_screen_values.txt"), "kehillah_bet_din_docket_fill_value")

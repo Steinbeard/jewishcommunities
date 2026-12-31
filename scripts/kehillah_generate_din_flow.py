@@ -115,12 +115,14 @@ def works():
 def draw_block(n):
     """The case's place in the ordinary draw, with this flow's first screen in place of the ordinary one."""
     s = read("common/scripted_effects/kehillah_bet_din_scripted_effects.txt")
-    old = f"trigger_event = {cases_gen.ev(case(n), 1)}\n"
-    assert s.count(old) == 1, n
-    at = s.index(old)
-    start = s.rindex("\n\t\t10 = {", 0, at) + 1
-    end = s.index("\n        }\n", at) + len("\n        }\n")
-    return re.sub(r"^ {4,}", lambda m: "\t" * (len(m.group(0)) // 4), s[start:end].replace(old, f"trigger_event = {event(n, 1)}\n"), flags=re.M)
+    # The older cases' places are indented with tabs, or have a note after the event.
+    fired = list(re.finditer(rf"trigger_event = {re.escape(cases_gen.ev(case(n), 1))}[ \t]*(?:#.*)?\n", s))
+    assert len(fired) == 1, n
+    at = fired[0].start()
+    start = [m.start() for m in re.finditer(r"^(?:\t\t| {8})10 = \{", s[:at], re.M)][-1]
+    end = re.compile(r"^(?:\t\t| {8})\}\n", re.M).search(s, at).end()
+    block = s[start:at] + f"trigger_event = {event(n, 1)}\n" + s[fired[0].end():end]
+    return re.sub(r"^ {4,}", lambda m: "\t" * (len(m.group(0)) // 4), block, flags=re.M)
 
 
 def opening(c):
@@ -646,7 +648,8 @@ def on_window(text):
     text = text.replace(NAME, PLAIN_NAME)
     for scope, seat in PEOPLE.items():
         text = text.replace(f"[{scope}.", f"[GetPlayer.GetInvolvedActivity.MakeScope.Var('kehillah_bet_din_{seat}').GetCharacter.")
-    return text
+    # The others of a case (a brother, a carter, a bride) are kept there too, under the names their scopes have.
+    return re.sub(r"\[kbd_(\w+)\.", r"[GetPlayer.GetInvolvedActivity.MakeScope.Var('kehillah_din_cast_\1').GetCharacter.", text)
 
 
 def digits(x):
@@ -881,7 +884,7 @@ def shared_texts():
         "after_yield_tt": "You put your own answer aside",
         "after_book_rises_tt": f"{BOOK} carried the ruling: its standing rises, and you gain prestige", "after_book_falls_tt": f"{BOOK} did not carry the ruling: its standing falls, and you lose prestige",
         # The debug events
-        "debug_on": "Bet Din: the new case flow is on. Convene a sitting: its cases are the refugees, the missing scroll and the funeral",
+        "debug_on": "Bet Din: the new case flow is on. Convene a sitting: its cases come from all forty",
         "debug_off": "Bet Din: the new case flow is off", "debug_iyyun": "You are now a master of Iyyun, and of nothing else",
         "debug_obscure": "You have now read a little-known book, the Tosefta", "debug_all": "You have now studied Pesak, Iyyun and Aggadah, each to a different depth",
         "debug_light": "You have now read a little, and studied almost nothing", "debug_names": "One more ruling of any kind now earns you a name",

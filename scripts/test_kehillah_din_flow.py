@@ -22,6 +22,9 @@ PANEL = "gui/kehillah_din_flow_bench_panel.gui"
 FRAME = "gui/kehillah_din_event_frame.gui"
 GUI = [PICKER, WINDOW, PANEL, FRAME]
 COURT = "common/script_values/kehillah_court_values.txt"
+# The forty cases that the ordinary draw still has.
+CASES = [2, 4, 5, 7, 11, 13, 14, 15, 16, 18, 21, 23, 27, 28, 29, 31, 32, 33, 37, 44, 47, 61, 66, 67, 68, 69, 72, 74, 75, 76, 79, 80,
+         100, 105, 106, 109, 114, 115, 116, 117]
 COMMENT = re.compile(r"#.*")
 
 
@@ -72,8 +75,11 @@ class Rules:
 
 
 class CaseData(unittest.TestCase):
-    def test_three_cases_and_no_others(self):
-        self.assertEqual([c["n"] for c in flow.flow_cases()], [32, 61, 116])
+    def test_every_case_of_the_draw_and_no_others(self):
+        """An older case that no longer comes up has the doc_case_left guard on its place in the draw."""
+        places = re.split(r"^(?:\t\t| {8})10 = \{", body(flow.read(DRAW), "kehillah_bet_din_draw_case_effect"), flags=re.M)[1:]
+        self.assertEqual(sum("kehillah_din_doc_case_left" not in p for p in places), len(CASES))
+        self.assertEqual([c["n"] for c in flow.flow_cases()], CASES)
 
     def test_nobody_says_the_same_thing_twice(self):
         words = []
@@ -82,7 +88,7 @@ class CaseData(unittest.TestCase):
                 f = a["flow"]
                 words += f["agrees"] + f["objects"] + [f[x] for x in ("won", "held", "soured", "outcome")]
                 words += [f["party"][x] for x in ("accept", "peace", "more", "grief")] + [f["arrange"][x] for x in ("yes", "no", "label")]
-        self.assertEqual(len(words), 9 * 15)
+        self.assertEqual(len(words), len(CASES) * 3 * 15)
         self.assertEqual(len(set(words)), len(words))
 
     def test_no_one_in_the_case_speaks_of_the_rules(self):
@@ -117,7 +123,7 @@ class Generated(unittest.TestCase):
 
     def test_three_screens_for_each_case(self):
         ids = re.findall(r"^kehillah_din_flow\.(\d+) = \{", code(flow.EVENTS), re.M)
-        self.assertEqual(ids, [str(n * 10 + s) for n in (32, 61, 116) for s in range(1, 4)])
+        self.assertEqual(ids, [str(n * 10 + s) for n in CASES for s in range(1, 4)])
         self.assertEqual(set(re.findall(r"trigger_event = kehillah_din_flow\.(\d+)", code(flow.EVENTS) + code(flow.EFFECTS))), set(ids))
 
     def test_every_text_exists_and_is_used(self):
@@ -126,15 +132,18 @@ class Generated(unittest.TestCase):
         use = re.compile(r"(?:custom_tooltip|\btext|\bdesc|\bname|\bflavor|\btitle|localization_key) = ([\w.$]+)")
         used = set()
         for path in SCRIPT + [flow.CUSTOM]:
-            for key in use.findall(code(path)):
+            script = code(path)
+            names = set(re.findall(r"(?:variable|_list|value_as) = \{\s*name = (\w+)", script))
+            for key in set(use.findall(script)):
                 if path != flow.EVENTS and not key.startswith("kehillah_din_flow_"):
                     continue
-                if "$" in key or re.search(rf"(?:variable|_list|value_as) = \{{\s*name = {re.escape(key)}\b", code(path)):  # a variable's or a list's name
+                if "$" in key or key in names:  # a variable's or a list's name
                     continue
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|study|casework|move|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_price|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+        words = set(re.findall(r"\w+", text))
+        self.assertEqual([k for k in texts if k not in words and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|study|casework|move|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_price|arrange_answer|tip_\w+)(?:_\d+)+$|_side_\d+_\d$|_modifier(_desc)?$", k)], [])
 
     def test_the_first_level_of_a_hover_has_the_chance_and_the_price_only(self):
         """What feeds a chance is under Details. No likelihood is told in a word: the percentage stands there."""
@@ -246,8 +255,11 @@ class Script(unittest.TestCase):
         self.assertIn("NOT = { has_variable = kehillah_din_flow_status }", body(shared, "kehillah_din_flow_roll_effect"))
         self.assertEqual(shared.count("random_list = {"), 1)
         events = code(flow.EVENTS)
-        self.assertEqual(len(re.findall(r"kehillah_din_flow_case\d+_roll_effect = yes", events)), 3)
-        self.assertNotIn("random", events)
+        self.assertEqual(len(re.findall(r"kehillah_din_flow_case\d+_roll_effect = yes", events)), len(CASES))
+        # A first screen may roll who the case's people are; nothing after it rolls.
+        for id, rest in re.findall(r"^kehillah_din_flow\.(\d+) = \{(.*?)^\}", events, re.M | re.S):
+            if not id.endswith("1"):
+                self.assertNotIn("random", rest, id)
 
     def test_the_lists_are_cleared_with_the_case(self):
         lists = {n.replace("$ANSWER$", k) for n in re.findall(r"add_to_variable_list = \{ name = kehillah_din_flow_([\w$]+)", code(SHARED)) if "debug" not in n for k in "123"}

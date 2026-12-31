@@ -39,22 +39,8 @@
 # kehillah_din_name_now, the one he goes by (1 to 4 in that order).
 # =====================================================================
 
-# Scope: the convener, as a case is drawn. The three cases come round again at every sitting while the mark is set.
+# Scope: the convener, as a case is drawn. As in the ordinary draw, a community that has heard every case hears them again.
 kehillah_din_flow_draw_effect = {
-	if = {
-		limit = {
-			scope:activity = {
-				NOR = {
-					is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case32 }
-					is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case61 }
-					is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case116 }
-				}
-			}
-		}
-		kehillah_din_flow_forget_case_effect = { CASE = 32 }
-		kehillah_din_flow_forget_case_effect = { CASE = 61 }
-		kehillah_din_flow_forget_case_effect = { CASE = 116 }
-	}
 	scope:host = { kehillah_din_flow_clear_effect = yes }
 	scope:activity = {
 		set_variable = { name = kehillah_bet_din_case_drawn value = 0 }
@@ -64,17 +50,17 @@ kehillah_din_flow_draw_effect = {
 	}
 	kehillah_din_flow_draw_list_effect = yes
 	if = {
+		limit = {
+			scope:activity.var:kehillah_bet_din_case_drawn = 0
+			scope:activity.var:kehillah_bet_din_convening_title ?= { has_variable_list = kehillah_bet_din_cases_seen }
+		}
+		scope:activity.var:kehillah_bet_din_convening_title ?= { clear_variable_list = kehillah_bet_din_cases_seen }
+		kehillah_din_flow_draw_list_effect = yes
+	}
+	if = {
 		limit = { scope:activity.var:kehillah_bet_din_case_drawn = 0 }
 		debug_log = "KEHILLAH_DIN_FLOW no case eligible"
 		scope:activity = { progress_activity_phase_after = { days = 1 } }
-	}
-}
-kehillah_din_flow_forget_case_effect = {
-	scope:activity.var:kehillah_bet_din_convening_title ?= {
-		if = {
-			limit = { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case$CASE$ } }
-			remove_list_variable = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case$CASE$ }
-		}
 	}
 }
 
