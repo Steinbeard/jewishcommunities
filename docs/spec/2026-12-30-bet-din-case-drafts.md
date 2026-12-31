@@ -1,30 +1,34 @@
 # The Bet Din: drafts of the other thirty-seven cases
 
-**Status: Draft for review** (2026-12-30)
+**Status: Draft for review, second pass** (2026-12-30)
 
 Three cases (the refugees, the missing Torah scroll, the funeral under the kohen’s window) already play in the new way. These are the other thirty-seven cases that the court can draw, in the order of their numbers. The descriptions and the answers are the ones in the game now. Everything under them is new.
 
 **How to read it.** You are the head of the court, and “I” in a verdict is you. [The judge] is the colleague who objected. For each answer you see what a colleague says for it and against it, and what he replies when you have argued with him. *Unmoved* is also what he says if you simply stand by your answer. The arrangement is the thing you can go and do in person, and its two outcomes open the verdict. After that comes what happened, and one line for the loser, who accepts it or keeps the grudge. If your ruling reconciles the two sides, one more line follows, and a different one takes its place if the loser becomes your friend. A name in brackets is a person whom the game names.
 
-**What to look for**
+**What the second pass changed.** An editor who had not written the drafts read them, and rewrote 472 of the 1,554 pieces.
 
-- Does each person sound like someone with a stake in this quarrel, or could the line sit in any case?
-- Do the judges joke too much? I kept the humor dry, but the grave cases (the accusation of sorcery, the woman who was held captive, the kohen’s bride) may want less of it.
-- Does the last line of a verdict leave you with something seen? If it explains itself, mark it.
-- Is anything wrong about the law, or about how a community lived?
+- **The jokes.** By the editor’s own count, one line in three ended on a dry turn, and every judge had the same quick tongue. It is now about one in eight. The two colleagues’ objections, which you read together, never both end that way.
+- **The judges.** More of them are now afraid, sorry, angry, slow or simply practical, and some take a long sentence to say it. The clipped last sentence (“Close it.” “Pour them.”) is about half as common.
+- **The arrangements that fail.** Most of them used to end with a retort from [the judge]. Now he more often has a reason, or the visit itself goes badly.
+- **Three cases have new text almost throughout:** the lord’s letter (28), the pepper cargo (37) and the witness who changed his story (79). In each, somebody now has something to lose.
+- **The law.** Nine doubtful claims were made modest or taken out.
+- **Contradictions.** Lines that could not stand together were mended. So were objections that did not fit a judge who preferred the third answer.
 
-**The ten lines I am least sure of**
+**The ten lines the editor would most like your opinion on**
 
-1. *The Agunah’s Plea, 1:* “The boatman’s words go down exactly, the bank and all, and I will put my name under them.” A court that freed a wife on this evidence would be doing something bold. The judge may give in too easily.
-2. *The Festival Wine at the Dock, 2:* “We may not drink it, and we may make money on it. Say that again slowly, and tell me how it sounds.” There is a real question here about profit from such wine. I let the judge be uneasy and did not have him state the rule.
-3. *The Festival Wine at the Dock, 3:* [the wine’s owner] makes raisin wine for the one who would not drink. I believe that the blessing may be said over it. Please check.
-4. *The Cantor’s Old Ban, 1:* he sits “four cubits from the nearest bench”, and still comes to the prayers. How far a banned man was kept away varied.
-5. *The Scribe’s Mistake in the Name, 1:* [the scribe] “mended three small letters” in the finished columns, and says each Name aloud before writing it. The first may raise a question about letters mended out of order.
-6. *The Leaking Mikvah, 1:* “My daughter has gone there every month since the frost. Close it.” It is the most personal line on the bench, and perhaps more than a judge would say aloud.
-7. *The Convert’s Betrothal, 2:* he is immersed and married on the same day. The game’s ruling allows it, and I do not know whether a court would.
-8. *The Paschal Oven, 2:* “I asked [the baker] about the color of the stones, and got a baker’s answer, which was a long one. It is fit.” The joke may be too light for the eve of Passover.
-9. *The Accusation of Sorcery, 3:* “It is unjust, and I would still sleep better if she were out of that street tonight.” I wanted a judge who knows that he is wrong. He may only sound weak.
-10. *The Pepper Cargo’s Sea Loss, 1:* “If [the merchant who sailed] is lying, that is between [the merchant who sailed] and Someone else.” The whole joke is in the capital letter, and it may pass for a mistake.
+1. *The Agunah’s Plea, 1:* “I was taught otherwise, and it frightens me. Write down exactly what the boatman said, the bank as well, and I will sign it.” The judge now knows how bold this is. Is he still too easily won?
+2. *The Recalcitrant Husband, 1:* when you sit with him before the ban, [the husband] weeps and still will not write the bill. Do you want him pitied?
+3. *A Captive’s Ransom, 1:* “And the one after him will cost eight, and some other mother will be told that the chest is empty. I cannot.” The shorter line was sharper. This one says whom he is thinking of.
+4. *The Letter Under the Lord’s Seal, 1:* [the lord’s lender] has no coin in the house, “because the lord has it”, and pays with a ring. It makes the richest person in the quarter less safe than the case suggests.
+5. *The Letter Under the Lord’s Seal, 3:* “My father used to take off his hat to that man’s dog.” It is a joke, and I kept it because he is ashamed.
+6. *The Pepper Cargo’s Sea Loss, 1:* [the merchant who sailed] “had to stop once and begin again” in the oath. It hints at guilt and settles nothing. Is that too much of a hint?
+7. *The Reader’s Disputed Accent, 1:* “You were correcting his vowels while he sat there. He heard you.” Several angry judges now accuse you of something that you did not choose to do. Is that fair to the player?
+8. *The Cracked Shofar, 2:* “People will be listening for the crack tomorrow. I know that I shall, God forgive me.”
+9. *The Witness Who Changed His Story, 3:* the money is settled, and [the witness] stays behind to ask whether we believed him. The story has moved from the silver to him.
+10. *The Accusation of Sorcery, 3:* “It is unjust, and I would still sleep better if she were out of that street tonight.” The first writer asked about this one too. I left it alone, because he should be ashamed of it.
+
+This page is written by `scripts/kehillah_din_case_drafts_doc.py` from the case data. Change the data and run it again; do not edit the page.
 
 ## The Agunah’s Plea
 
@@ -50,16 +54,16 @@ The court must decide whether [the wife] is a widow.
 
 **His reply:**
 
-- *Won over:* “The boatman’s words go down exactly, the bank and all, and I will put my name under them.”
+- *Won over:* “I was taught otherwise, and it frightens me. Write down exactly what the boatman said, the bank as well, and I will sign it.”
 - *Unmoved:* “He never saw the bank. I cannot get past it.”
-- *Angered:* “You felt sorry for her, and then you went looking for a reason. I am sorry for her too.”
+- *Angered:* “You were sorry for her from the moment she came in. So was I, but I did not let it answer for me.”
 
 **The arrangement:** Ask along the far bank.
 
 You cross the river and ask in every village on the other side. Tests your Diplomacy. Costs gold of your own.
 
 - *It works:* I crossed over and asked in every village on the far side. [The judge] made me name them, one by one, and then agreed.
-- *It does not:* I crossed over and asked in every village on the far side. A man who wants to be lost walks further than that, [the judge] told me.
+- *It does not:* I crossed over and asked in every village on the far side. Nobody had seen him, alive or dead, and for [the judge] that was not enough.
 
 **The verdict:**
 
@@ -81,20 +85,20 @@ You cross the river and ask in every village on the other side. Tests your Diplo
 **A colleague who objects:**
 
 - “She sets one place at the table, and you would have her do it for forty years.”
-- “That boatman has no cousin in this and nothing to sell. What more did you want from him, the body?” *(when both object)*
+- “That boatman had nothing to gain by it. I think that we owe his word more than this.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I want her husband’s name cried in every port we write to, until we know. On those terms, yes.”
+- *Won over:* “On condition that her husband’s name is cried in every port we write to until we know, I agree to it.”
 - *Unmoved:* “I would not say it to her face, and so I will not sign it.”
-- *Angered:* “Forty years is soon said. Is there supper waiting for you at home?”
+- *Angered:* “You will have forgotten her name by the new month. She will still be waiting.”
 
 **The arrangement:** Send men down the river.
 
 The chest pays two men to ask after him downstream, as far as the sea. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* The chest hired two men to ask for [the missing husband] all the way to the sea. [The judge] would wait for what they brought back.
-- *It does not:* The chest hired two men to ask for [the missing husband] all the way to the sea. [The judge] asked how they were to question the fish.
+- *It does not:* The chest hired two men to ask for [the missing husband] all the way to the sea. [The judge] did not believe that anyone would remember him now, and said that she had waited long enough.
 
 **The verdict:**
 
@@ -116,24 +120,24 @@ The chest pays two men to ask after him downstream, as far as the sea. Tests you
 **A colleague who objects:**
 
 - “So we tell her no, and point down the road with the other hand?”
-- “Every couple between here and the sea will hear that this court forbids a thing and then does nothing about it.” *(when both object)*
+- “People will say that this court forbids a thing and then does nothing about it. I do not know what I should answer them.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Say it to her aloud, both parts. I do not want her finding it out from a neighbor.”
-- *Unmoved:* “Yes or no. She came here for one of them.”
-- *Angered:* “I asked you a plain thing and got a riddle. The poor woman has had one too.”
+- *Unmoved:* “I cannot tell her no and mean something else by it. She would see it in my face.”
+- *Angered:* “She asked us whether her husband is dead. You have found a way not to say.”
 
 **The arrangement:** Find her a kinder town.
 
 You write to a judge elsewhere, in your own name, to receive her kindly. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I wrote to a colleague two days’ ride off, and asked him to receive her kindly. [The judge] added the greeting.
-- *It does not:* I wrote to a colleague two days’ ride off, and asked him to receive her kindly. [The judge] read it over, and asked why we were sending her so far for what we dared not do.
+- *It does not:* I wrote to a colleague two days’ ride off, and asked him to receive her kindly. [The judge] read it over, and said that if we dared not do it ourselves we had no business asking him.
 
 **The verdict:**
 
-- *What happened:* We forbade it, and wrote underneath that we would part nobody. [The wife] had it read to her twice, so that she had both halves of it.
+- *What happened:* We forbade it, and wrote underneath that we would part nobody. [The wife] had it read to her twice.
 - *[The wife] accepts it:* [The wife] thanked us for the second half.
 - *They are reconciled:* [The brother-in-law] came to tell her that nobody in his family would shame her, whatever she did.
 - *Or you make a friend:* [The wife] baked for the whole bench that Friday, and for the boatman.
@@ -165,14 +169,14 @@ The court must decide how to answer her.
 
 - *Won over:* “Do it, then. But his mother may bring him his supper.”
 - *Unmoved:* “I have looked for what he did, and I cannot find it.”
-- *Angered:* “You talk like her brother. I was hoping for a judge.”
+- *Angered:* “You have listened to her brother all morning. I do not think that you heard [the husband] at all.”
 
 **The arrangement:** Ask him once more myself.
 
 You sit an evening with the husband, alone, before the ban is cried. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I sat with [the husband] an evening before it was cried, and asked him once more. He talked about the roof. [The judge] had no more to say for him.
-- *It does not:* I sat with [the husband] an evening before it was cried, and asked him once more. He talked about the roof. [The judge] asked why I had not stayed for a second evening.
+- *It works:* I sat with [the husband] an evening before it was cried, and asked him once more. He would not say yes, and he would not look at me. [The judge] had no more to say for him.
+- *It does not:* I sat with [the husband] an evening before it was cried, and asked him once more. He wept, and still would not write it. [The judge] thought that a man in that state should be given time.
 
 **The verdict:**
 
@@ -180,7 +184,7 @@ You sit an evening with the husband, alone, before the ban is cried. Tests your 
 - *[The husband] accepts it:* [The husband] said that in our place he might have done the same.
 - *They are reconciled:* [The wife] let it be known that she would wish him well, once it was written.
 - *Or you make a friend:* When boys threw mud at his door, he told them that the court had judged as it had to, and sent them home.
-- *If the grudge stays:* [The husband] sat down in the middle of the empty bench, and sang louder than anyone.
+- *If the grudge stays:* [The husband] sat by himself on the empty bench, and did not turn his head when [the wife] came in.
 
 ### 2. Nobody May Force Him
 
@@ -189,7 +193,7 @@ You sit an evening with the husband, alone, before the ban is cried. Tests your 
 **A colleague who agrees:**
 
 - “He has kept the law. I do not have to like him for it.”
-- “If we force every husband whose wife is unhappy, we shall be writing bills until the Messiah comes.”
+- “I know of no fault in him. If I force him today, I do not know whom I could refuse tomorrow.”
 
 **A colleague who objects:**
 
@@ -198,7 +202,7 @@ You sit an evening with the husband, alone, before the ban is cried. Tests your 
 
 **His reply:**
 
-- *Won over:* “Tell him from me that he has won, and ask him what he means to do with it.”
+- *Won over:* “If that is the law, I will sign it. But I want him to tell her, to her face, what he means to do.”
 - *Unmoved:* “Two years on a kitchen floor. People do not do that for nothing.”
 - *Angered:* “Four questions to him, and to her none.”
 
@@ -206,8 +210,8 @@ You sit an evening with the husband, alone, before the ban is cried. Tests your 
 
 You go to the husband’s house each month and ask again, for as long as it takes. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I said that I would call on [the husband] every month, and ask him, until he tired of me. [The judge] thought that he might tire of me quite soon.
-- *It does not:* I said that I would call on [the husband] every month, and ask him, until he tired of me. [The judge] happened to know that he was fond of company.
+- *It works:* I said that I would call on [the husband] every month, and ask him, until he tired of me. [The judge] had been hoping that somebody would, and asked to come along.
+- *It does not:* I said that I would call on [the husband] every month, and ask him, until he tired of me. [The judge] said that he would be glad of the company, and that nothing would come of it.
 
 **The verdict:**
 
@@ -223,30 +227,30 @@ You go to the husband’s house each month and ask again, for as long as it take
 
 **A colleague who agrees:**
 
-- “She will be free by supper. I can hold my nose until supper.”
+- “It is an ugly way to do it. But she walks out of here free today, and I will put up with a good deal for that.”
 - “She says that it is cheap. I believe her.”
 
 **A colleague who objects:**
 
 - “You will let him sell it to her. In front of us, with a scale.”
-- “There are other husbands in this town, and they can all do sums.” *(when both object)*
+- “The next husband will hear of it, and wait until he is paid. I have a daughter who is not happy at home, and I think about that.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let her have it. I am going to wait in the other room while they count.”
 - *Unmoved:* “I did not sit down at this table to weigh out a woman.”
-- *Angered:* “That was very good haggling. He might give you something for it.”
+- *Angered:* “I am ashamed that it was done in this room. You do not seem to be.”
 
 **The arrangement:** Put in part of the price.
 
 You add your own silver to what her brother pays. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I put my own silver in beside [her brother]’s. The faster it was done the better, said [the judge], and sat down again.
-- *It does not:* I put my own silver in beside [her brother]’s. [The judge] was afraid that [the husband] would see it, and put the price up.
+- *It does not:* I put my own silver in beside [her brother]’s. [The judge] would not have [the husband] see it, for fear that the price would go up.
 
 **The verdict:**
 
-- *What happened:* [The husband] named his price, and the scribe wrote the bill while [her brother] counted. She was free before the lamps were lit.
+- *What happened:* [The husband] named his price, and the scribe wrote the bill while [her brother] counted. She was free by the afternoon prayer.
 - *[The husband] accepts it:* He read the bill through once, and gave it into her hand himself, properly.
 - *They are reconciled:* [The wife] told him where she had left the key to the flour bin, two years ago, and he laughed.
 - *Or you make a friend:* That night he sent half of the silver back to [her brother].
@@ -266,18 +270,18 @@ The court must decide what becomes of the amulet.
 
 **A colleague who agrees:**
 
-- “Names of angels that nobody here can read, on a sick child? Bury it.”
-- “Well, it cannot go in the fire with that Name inside. Into the ground, and gently.”
+- “There are names of angels on it that nobody here can read, and it is hanging on a sick child. I say bury it.”
+- “I should be afraid to burn it, with the Name in there. Put it in the ground, and gently.”
 
 **A colleague who objects:**
 
-- “He sleeps when he has it on. You are going to take it off a child with a fever?”
+- “We talk about where the writing should go, and the boy has had a fever for nine days. What is to be done for the boy?”
 - “She gave a week’s bread for that thing. She will go out and buy another, and this time she will hide it.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Take it while he is asleep, then, and let his mother do it with her own hands.”
-- *Unmoved:* “Nine days of fever. I would let him wear a horseshoe.”
+- *Unmoved:* “He is still burning up, and I have heard nothing yet that will help him.”
 - *Angered:* “His mother has been listening to you all this while. You never once asked her how he slept.”
 
 **The arrangement:** Sit up with the boy tonight.
@@ -285,7 +289,7 @@ The court must decide what becomes of the amulet.
 You sit the night with the child yourself, so that his mother can sleep. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I said that I would sit up with the boy myself. [The judge] took the second half of the night.
-- *It does not:* I said that I would sit up with the boy myself. [The judge] wished me luck with it, and did not budge.
+- *It does not:* I said that I would sit up with the boy myself. [The judge] thanked me for it, and asked what we were going to do for the fever.
 
 **The verdict:**
 
@@ -293,7 +297,7 @@ You sit the night with the child yourself, so that his mother can sleep. Tests y
 - *[The mother] accepts it:* [The mother] asked if she might keep the cord it had hung on, and we saw no harm in it.
 - *They are reconciled:* The next evening [the man who read it] came by with honey for the boy’s throat, and stayed until he had swallowed it.
 - *Or you make a friend:* She gave us the traveling scribe’s name, and the road he had taken.
-- *If the grudge stays:* [The mother] burns a lamp at the boy’s bed all night now, and lets the neighbors know why.
+- *If the grudge stays:* [The mother] sits up at the boy’s bed all night now, and tells the neighbors why.
 
 ### 2. Let Him Wear It
 
@@ -307,13 +311,13 @@ You sit the night with the child yourself, so that his mother can sleep. Tests y
 **A colleague who objects:**
 
 - “I can read most of it. It is the rest that I would not have in the house with a child.”
-- “The man who sold her this will be in the next town by now, telling them that we approved.” *(when both object)*
+- “If he dies with that thing round his neck, they will say that it was the court that hung it there.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let him wear it. But shut the case, and nobody opens it again.”
 - *Unmoved:* “There are names in there that I would not read aloud in this room.”
-- *Angered:* “If you like it so well, have one made for yourself.”
+- *Angered:* “You wanted to be kind to her. I was trying to tell you that I am frightened of it.”
 
 **The arrangement:** Send a copy to be read.
 
@@ -337,7 +341,7 @@ You pay for a copy of the writing to go to scholars who may know it. Tests your 
 **A colleague who agrees:**
 
 - “At last, someone who can take a pulse.”
-- “Good. He can look at the boy, and the angels can wait in the box.”
+- “Yes. I do not know what is in that case, and neither does she. Let somebody look at the boy.”
 
 **A colleague who objects:**
 
@@ -348,21 +352,21 @@ You pay for a copy of the writing to go to scholars who may know it. Tests your 
 
 - *Won over:* “Let him come. I will be in the room, and there will be no bleeding.”
 - *Unmoved:* “I buried a nephew after that man had finished with him.”
-- *Angered:* “If the boy had stubbed his toe, you would have sent for that man.”
+- *Angered:* “You have more trust in that man than I have. You were not there when my nephew died.”
 
 **The arrangement:** Bring the physician myself.
 
 You go to the physician’s house yourself and ask him to put this patient first. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to the physician’s house and walked back with him. [The judge] had three questions for him on the stairs, and liked the answers.
-- *It does not:* I went to the physician’s house and walked back with him. [The judge] had three questions for him on the stairs, and did not care for the third answer.
+- *It does not:* I went to the physician’s house and walked back with him. [The judge] asked him on the stairs how many such fevers he had cured, and he would not say.
 
 **The verdict:**
 
 - *What happened:* The amulet was locked in the chest, and the physician came before noon. He looked at the boy’s tongue, with [the mother] on one side of the bed and [the man who read it] on the other.
 - *[The treasurer] accepts it:* [The treasurer] paid him at the door, and did not count it in front of the mother.
 - *They are reconciled:* By evening [the mother] had let [the man who read it] hold the cup.
-- *Or you make a friend:* [The treasurer] sent a hen over afterwards, and said that it had stopped laying.
+- *Or you make a friend:* [The treasurer] sent a hen over afterwards, for broth, and asked twice how the boy did.
 - *If the grudge stays:* [The treasurer] says that at this rate the chest will be paying for everyone’s cough.
 
 ## A Captive’s Ransom
@@ -390,7 +394,7 @@ The court must decide what the community will offer.
 **His reply:**
 
 - *Won over:* “Pay it, then. And God help the next boy they catch.”
-- *Unmoved:* “And the one after him will cost eight. I cannot.”
+- *Unmoved:* “And the one after him will cost eight, and some other mother will be told that the chest is empty. I cannot.”
 - *Angered:* “Whose silver was that you were so free with? Half of it is the widows’.”
 
 **The arrangement:** Sell my own silver.
@@ -403,7 +407,7 @@ You sell your own silver, so that the tax falls lighter on the poorer houses. Te
 **The verdict:**
 
 - *What happened:* We paid what they asked. It went down to the agent’s boat in two flour sacks, and every household had given toward it.
-- *[The householders’ spokesman] accepts it:* [The householders’ spokesman] was the first to pay the tax, and wanted a receipt.
+- *[The householders’ spokesman] accepts it:* [The householders’ spokesman] was the first to pay the tax, and asked how old [the captive] was.
 - *They are reconciled:* [The family’s spokesman] came to [the householders’ spokesman]’s house to say what the money had meant, and was made to sit down and eat.
 - *Or you make a friend:* [The householders’ spokesman] went round to the houses that had not paid, so that we did not have to.
 - *If the grudge stays:* [The householders’ spokesman] says that the next boat is already on its way.
@@ -450,17 +454,17 @@ You go down to the agent yourself, as head of the court, and speak for the capti
 **A colleague who agrees:**
 
 - “Pass it. People give more when they can hear the one beside them giving.”
-- “I will start it, so that nobody can say that the judges only talked.”
+- “I will put in first. It is not much, but it is what I have here.”
 
 **A colleague who objects:**
 
-- “A bowl. His life, against whatever people happen to have in their belts on a Tuesday?”
+- “A bowl. That is his life going from hand to hand, and some of them will pass it on quickly.”
 - “And when it comes back half empty, who tells [the family’s spokesman]? In front of everybody?” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “All right, but it goes round twice.”
-- *Unmoved:* “I would be ashamed to hand that bowl to the agent, and ashamed to look in it first.”
+- *Unmoved:* “I would be ashamed to tell his mother that we sent round a bowl. That is all I have to say.”
 - *Angered:* “So we want him ransomed, as long as no one can blame us for the price.”
 
 **The arrangement:** Carry the bowl myself.
@@ -468,7 +472,7 @@ You go down to the agent yourself, as head of the court, and speak for the capti
 You carry the bowl from bench to bench yourself, and stop in front of each. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I carried the bowl round myself, and stopped in front of each. [The judge] watched me stand before the wine merchant until he had found his purse, and was satisfied.
-- *It does not:* I carried the bowl round myself, and stopped in front of each. “You would do well outside a church door,” [The judge] told me.
+- *It does not:* I carried the bowl round myself, and stopped in front of each. “They gave because you were looking at them,” [the judge] told me. “You cannot ransom a man on that.”
 
 **The verdict:**
 
@@ -476,7 +480,7 @@ You carry the bowl from bench to bench yourself, and stop in front of each. Test
 - *[The family’s spokesman] accepts it:* [The family’s spokesman] went along the benches afterwards and thanked them one at a time.
 - *They are reconciled:* [The householders’ spokesman] had put in as much as any two others, and [the family’s spokesman] had seen it.
 - *Or you make a friend:* [The family’s spokesman] has offered to carry the bowl for anyone who needs it after this.
-- *If the grudge stays:* [The family’s spokesman] can tell you to the penny what each house put in, and does.
+- *If the grudge stays:* [The family’s spokesman] remembers what every house put in that night, and which of them looked away.
 
 ## The Notched Knife
 
@@ -492,19 +496,19 @@ The court must decide what becomes of the meat.
 
 **A colleague who agrees:**
 
-- “I do not know what made that notch. Nor does [the slaughterer]. So we eat fish.”
-- “Half the guests have heard about it already. They would have sat there looking at it.”
+- “I do not know what made that notch, and nor does [the slaughterer], and so I suppose that we eat fish.”
+- “Half the guests have heard about it already. I would sooner see them go home hungry than uneasy.”
 
 **A colleague who objects:**
 
 - “Fifty people are walking here in their good clothes. What are they to be given at sunset, an explanation?”
-- “[The slaughterer] broke three calves’ worth of bones with that blade. And you blame the hide?” *(when both object)*
+- “It was the bones, surely. [The slaughterer] broke up three calves with that blade, and it is bone that spoils an edge.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Fish, then. But somebody runs to the river now, this minute.”
-- *Unmoved:* “There is a bride in that house. No.”
-- *Angered:* “Then you stand at the door and tell them, one guest at a time.”
+- *Unmoved:* “There is a bride in that house, and her mother has been cooking for a week. I cannot do it to them.”
+- *Angered:* “They have been cooking in that house since Sunday. You might have said that you were sorry.”
 
 **The arrangement:** Buy up the fish.
 
@@ -519,7 +523,7 @@ The chest buys whatever fish is left at the quay, for the feast. Tests your Stew
 - *[The host] accepts it:* [The host] stood up and told the guests what had happened, and most of them laughed.
 - *They are reconciled:* [The slaughterer] came to the back door with apologies, and was put to work frying.
 - *Or you make a friend:* [The host] sent a whole carp to each of us afterwards, with a note that no knife had touched it.
-- *If the grudge stays:* [The host] says that the next wedding in that house will be held in another town.
+- *If the grudge stays:* [The host] has another slaughterer now, and has told the neighbors why.
 
 ### 2. Serve the Meat
 
@@ -533,13 +537,13 @@ The chest buys whatever fish is left at the quay, for the feast. Tests your Stew
 **A colleague who objects:**
 
 - “[The slaughterer] put that knife to three necks, and looked at the edge when it was all over.”
-- “[The other witness] has told the whole street. Whatever we say now, they will chew it twice.” *(when both object)*
+- “[The other witness] has told the whole street already. People will sit down at that table and be afraid of what is on the plate.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let them eat. But I want to see that knife before it is used again.”
 - *Unmoved:* “The time to look at the edge was between one calf and the next.”
-- *Angered:* “You could smell it from here, I suppose. So could I.”
+- *Angered:* “You wanted it to be bone, because there is a wedding. I would have liked that too.”
 
 **The arrangement:** Try it on a bone.
 
@@ -554,7 +558,7 @@ You take a like knife and a shinbone, and show the bench what one does to the ot
 - *[The slaughterer] accepts it:* [The slaughterer] ground out the notch that same night, and brought the blade to us to feel.
 - *They are reconciled:* [The host] had [the slaughterer] sit at the high table, where everybody could see it.
 - *Or you make a friend:* [The slaughterer] would take no pay for the three calves.
-- *If the grudge stays:* [The slaughterer] says that it was a good knife, and that we have made it famous.
+- *If the grudge stays:* [The slaughterer] had to hear about that notch at every stall for a month, and blames us for it.
 
 ### 3. Put Down the Knife
 
@@ -563,7 +567,7 @@ You take a like knife and a shinbone, and show the bench what one does to the ot
 **A colleague who agrees:**
 
 - “I will eat it. I would not hand [the slaughterer] the next one.”
-- “Anyone who finds the notch afterwards will find the next one afterwards too.”
+- “I am sorry for [the slaughterer]. But the edge has to be looked at before, every time, and it was not.”
 
 **A colleague who objects:**
 
@@ -573,7 +577,7 @@ You take a like knife and a shinbone, and show the bench what one does to the ot
 **His reply:**
 
 - *Won over:* “[The slaughterer] should have looked sooner. I suppose that I knew it when I saw the blade.”
-- *Unmoved:* “You will eat what [the slaughterer] killed, and then take away his/her bread.”
+- *Unmoved:* “[The slaughterer] has a house to feed. You have not said a word about that.”
 - *Angered:* “That is a whole trade you have just picked up and put in a drawer.”
 
 **The arrangement:** Feed the house until spring.
@@ -581,7 +585,7 @@ You take a like knife and a shinbone, and show the bench what one does to the ot
 You keep the slaughterer’s household in bread until there is other work. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I said that I would keep [the slaughterer]’s house in bread until spring. It was the bread that had been in the way, and [the judge] said so.
-- *It does not:* I said that I would keep [the slaughterer]’s house in bread until spring. [The slaughterer] had never asked anybody for bread, and [the judge] did not think that this was the day to begin.
+- *It does not:* I said that I would keep [the slaughterer]’s house in bread until spring. [The slaughterer] had never asked anybody for bread, and would not look at me. [The judge] saw it.
 
 **The verdict:**
 
@@ -589,7 +593,7 @@ You keep the slaughterer’s household in bread until there is other work. Tests
 - *[The slaughterer] accepts it:* [The slaughterer] showed the new one how the stone should be wetted.
 - *They are reconciled:* [The host] sent [the slaughterer] a plate from the feast, covered with a cloth.
 - *Or you make a friend:* [The slaughterer] has offered to look over the new one’s knife each week, and does it well.
-- *If the grudge stays:* [The slaughterer] eats no meat now, and says that he/she can wait until we are sure of it.
+- *If the grudge stays:* [The slaughterer] crosses the street now when the new slaughterer comes by with the case of knives.
 
 ## The Marked Purse
 
@@ -606,25 +610,25 @@ The court must decide whose purse it is.
 **A colleague who agrees:**
 
 - “Let them both swear. I want to watch the second one do it.”
-- “Six pennies each, and we can all go home before the snow starts again.”
+- “Neither can prove it, and neither will give way. Let them share, and let us all go home before the snow starts again.”
 
 **A colleague who objects:**
 
 - “One of those two is lying, and you mean to bring the liar up to the Ark and hand over the scroll.”
-- “Everyone in the room saw the three knots. For that you give half?” *(when both object)*
+- “All of us could see that thread. It seems a great deal to give a person, half of a purse, for having looked at it.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “I am to read them the oath, slowly, and they can stop me whenever they like.”
 - *Unmoved:* “I am not going to stand there and listen to a false oath for six pennies.”
-- *Angered:* “Six pennies, then, is what it costs to swear falsely in this town. I will remember the price.”
+- *Angered:* “You know as well as I do that one of them was lying, and you held the scroll out all the same.”
 
 **The arrangement:** Warn each of them alone.
 
 You take each of them aside before the oath, and tell them what it is to swear. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I took each of them aside first, and told them what they were about to do. [The judge] saw that neither had turned back, and let it go forward.
-- *It does not:* I took each of them aside first, and told them what they were about to do. All that this had done, to [the judge]’s mind, was explain the thing to the liar twice.
+- *It does not:* I took each of them aside first, and told them what they were about to do. [The judge] had been watching their faces, and said that one of them ought to have been more afraid.
 
 **The verdict:**
 
@@ -650,16 +654,16 @@ You take each of them aside before the oath, and tell them what it is to swear. 
 
 **His reply:**
 
-- *Won over:* “Well, I asked the beadle just now, and got a very straight answer. Give it to [the claimant who knew the coins].”
+- *Won over:* “I asked the beadle just now, and I believe him. Give it to [the claimant who knew the coins].”
 - *Unmoved:* “Three weeks is a long time to keep quiet about a clipped penny.”
-- *Angered:* “You may be right. You need not have made the beadle out a saint to get there.”
+- *Angered:* “I have nothing against the beadle. You made it sound as if I had.”
 
 **The arrangement:** Match it from my own purse.
 
 You give the one who loses the same sum yourself, in case the court is wrong. Tests your Stewardship. Costs gold of your own.
 
-- *It works:* I said that I would give [the claimant who knew the knots] the same twelve myself, in case we were wrong. [The judge] thought that handsome of me, and that was that.
-- *It does not:* I said that I would give [the claimant who knew the knots] the same twelve myself, in case we were wrong. By spring, said [the judge], every lost purse in the province would have two owners.
+- *It works:* I said that I would give [the claimant who knew the knots] the same twelve myself, in case we were wrong. [The judge] had been sorry for [the claimant who knew the knots], and this settled it.
+- *It does not:* I said that I would give [the claimant who knew the knots] the same twelve myself, in case we were wrong. [The judge] said that it was kindly meant, and that people would think we had our doubts.
 
 **The verdict:**
 
@@ -676,25 +680,25 @@ You give the one who loses the same sum yourself, in case the court is wrong. Te
 **A colleague who agrees:**
 
 - “I do not know whose it is. I am too old to pretend that I do.”
-- “Let it wait. It has been lying in the snow, and it will not mind.”
+- “Let it wait. I would sooner keep it safe than hand it to the wrong one.”
 
 **A colleague who objects:**
 
-- “Elijah has a good deal waiting for him already. One of these two will want to eat before then.”
-- “So the thief is out nothing, and the owner is out twelve coins. That is what you are proposing?” *(when both object)*
+- “One of these two has lost twelve coins, and it may have been the rent. And we are to put them in the chest and wait?”
+- “I cannot like it, because the one who lied loses nothing by it.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Seal it. With my ring as well as yours, so that neither of us is tempted.”
+- *Won over:* “Seal it, then. With my ring as well as yours.”
 - *Unmoved:* “One of them counted those pennies into that purse. I want to know which.”
-- *Angered:* “When people come here, they would like to be told something.”
+- *Angered:* “They came here for an answer. We had the whole morning, and we are sending them away without one.”
 
 **The arrangement:** Lend against the purse.
 
 The chest lends each of them a little against the purse, until one can prove it. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest lend them six pennies each against it, until one of them could bring proof. [The judge] drew up the two notes.
-- *It does not:* I had the chest lend them six pennies each against it, until one of them could bring proof. [The judge] called it dividing the purse by the back stairs.
+- *It does not:* I had the chest lend them six pennies each against it, until one of them could bring proof. [The judge] would not lend to the one who had lied, and we could not say which that was.
 
 **The verdict:**
 
@@ -719,7 +723,7 @@ The court must decide whether the goose may be eaten.
 **A colleague who agrees:**
 
 - “I have turned it over twice. There is no blood. Give her back her goose.”
-- “All winter she fed that bird, and there is not a mark on it. I would eat it.”
+- “She fed that bird all winter, and there is not a mark on it, and I would eat it at my own table.”
 
 **A colleague who objects:**
 
@@ -737,12 +741,12 @@ The court must decide whether the goose may be eaten.
 You sit down at her table and eat of the bird before anyone else. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I told [the goose’s owner] to set me a place, and that I would eat of it first. [The judge] said that two had better come, and wanted to know about the stuffing.
-- *It does not:* I told [the goose’s owner] to set me a place, and that I would eat of it first. “Nobody came here about your appetite,” said [the judge].
+- *It does not:* I told [the goose’s owner] to set me a place, and that I would eat of it first. [The judge] thought that I could be mistaken at her table as easily as here.
 
 **The verdict:**
 
-- *What happened:* [The goose’s owner] took the goose home under her shawl, and left the needle lying on the plate.
-- *[The slaughterer] accepts it:* [The slaughterer] ran after her with the needle, since needles cost money.
+- *What happened:* [The goose’s owner] took the goose home under her shawl, and walked fast.
+- *[The slaughterer] accepts it:* [The slaughterer] wiped the needle and gave it to her, and wished her a good Sabbath.
 - *They are reconciled:* [The goose’s owner] sent [the slaughterer] the down, enough for a pillow.
 - *Or you make a friend:* [The slaughterer] would not touch the bird, but came to her table all the same, and ate the fish.
 - *If the grudge stays:* When a customer argues now, [the slaughterer] points with the knife toward our door.
@@ -758,25 +762,25 @@ You sit down at her table and eat of the bird before anyone else. Tests your Dip
 
 **A colleague who objects:**
 
-- “One goose. She has no other, and nobody has shown me a drop of blood.”
-- “My wife sews. There is not a yard in this town without a needle in it somewhere.” *(when both object)*
+- “She fed that bird all winter, and she has no other. You would send her home with nothing?”
+- “I am not sure of it. I keep turning the needle over. Could it not have gone in and done no harm to anything?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Tell her why, and show her the place. She fattened it. She ought to see.”
-- *Unmoved:* “I looked for the blood. So did you. There is none.”
-- *Angered:* “How quickly you get through other people’s dinners.”
+- *Won over:* “Tell her why, then, and show her the place. She fattened that bird, and she ought to see it for herself.”
+- *Unmoved:* “I cannot say no to her and leave it at that.”
+- *Angered:* “You did not look at her once while you were saying it.”
 
 **The arrangement:** Sell the goose for her.
 
 You take the goose to the market yourself, and stand there until you have a fair price. Tests your Stewardship. Costs some of your prestige.
 
 - *It works:* I took the goose to the market myself, and stood there until I had a fair price for it. [The judge] thought it right that I should be seen with it.
-- *It does not:* I took the goose to the market myself, and stood there until I had a fair price for it. [The judge] asked whether I was proud of the extra penny.
+- *It does not:* I took the goose to the market myself, and stood there until I had a fair price for it. [The judge] said that it was not the money that she had wanted for the Sabbath.
 
 **The verdict:**
 
-- *What happened:* The goose went to a gentile at the market, and he wanted to know about the hole.
+- *What happened:* The goose was sold to a gentile at the market. [The goose’s owner] kept the needle.
 - *[The goose’s owner] accepts it:* [The goose’s owner] said that she would rather know.
 - *They are reconciled:* [The slaughterer] sharpened her kitchen knives that week, and took no money for it.
 - *Or you make a friend:* [The goose’s owner] has the children on her street picking needles out of the yards, at a nut for each.
@@ -788,26 +792,26 @@ You take the goose to the market yourself, and stand there until you have a fair
 
 **A colleague who agrees:**
 
-- “Good. I was going to have trouble eating tonight.”
+- “Good. She should not go home with nothing, the day before the Sabbath.”
 - “Forbid it and pay her. It is a goose. We will not be ruined.”
 
 **A colleague who objects:**
 
 - “There are hens in this town with worse than needles in them. They will all be on this table by the new moon.”
-- “Rule on the goose, and leave the chest shut. I do not like to see an answer softened with money.” *(when both object)*
+- “I do not like to see an answer softened with money. If it is forbidden, say so, and leave the chest shut.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Pay her, then. The next one who comes in with a bird had better be as poor.”
-- *Unmoved:* “I can hear them plucking already.”
-- *Angered:* “It is a pleasure to watch you give, out of that chest. I have never seen it done out of your own.”
+- *Won over:* “Pay her, then. She is poor enough, and it is only this once.”
+- *Unmoved:* “There will be another bird tomorrow, and I do not know how I would say no to it.”
+- *Angered:* “She stood there and wept, and you reached for the chest. I am sorry for her, but I would not call it a ruling.”
 
 **The arrangement:** Find a goose at cost.
 
 You ask a friend with a full yard to sell the chest a bird for what it cost to feed. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I asked a friend with a full yard to let the chest have one at cost. [The judge] heard the price, and could find nothing wrong with it.
-- *It does not:* I asked a friend with a full yard to let the chest have one at cost. [The judge] heard the price, and said that my friend was no friend of the chest.
+- *It does not:* I asked a friend with a full yard to let the chest have one at cost. [The judge] said that it was a fair price, and that the chest was not there for geese.
 
 **The verdict:**
 
@@ -831,7 +835,7 @@ The court must decide whether the mikvah stays open.
 
 **A colleague who agrees:**
 
-- “My daughter has gone there every month since the frost. Close it.”
+- “My daughter has gone down there every month since the frost, and now I do not know what to tell her. Close it.”
 - “Masons work fast when they are told who is waiting.”
 
 **A colleague who objects:**
@@ -843,7 +847,7 @@ The court must decide whether the mikvah stays open.
 
 - *Won over:* “Close it. But a fire on the riverbank, every night, and someone to mind it.”
 - *Unmoved:* “I put my hand in that river this morning, and I could not hold my pen afterward.”
-- *Angered:* “They will be very warm, I am sure, thinking of how careful you were.”
+- *Angered:* “You would not want your own people going down to that river in the dark.”
 
 **The arrangement:** Have the masons work at night.
 
@@ -902,25 +906,25 @@ You sit by the pool from the last lamp until morning, and mark the water every h
 **A colleague who agrees:**
 
 - “A week, and then nobody ever has to bring this up again.”
-- “That floor was slippery in any case. My wife has been saying so for years.”
+- “That floor was slippery in any case. My wife has been saying so for years, and I told her that nobody would ever pay for it.”
 
 **A colleague who objects:**
 
-- “We are mending a thing before anyone has shown me that it is broken.”
+- “Nobody has shown me that it is broken. I have only heard that [the donor] thinks so.”
 - “A week, say the masons. The same masons who built the channel?” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Mend it. When they lift the old stones, I want to be there to see whether it was broken.”
 - *Unmoved:* “First show me the crack.”
-- *Angered:* “At your own house, I notice, you wait until the rain comes in.”
+- *Angered:* “You have frightened yourself, and now the town must pay for it.”
 
 **The arrangement:** Talk to the quarryman.
 
 You persuade the quarryman to sell the community his stone at cost. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I talked the quarryman down to what the stone had cost him. [The judge] said that at that price the pool could have two floors.
-- *It does not:* I talked the quarryman down to what the stone had cost him. Cheap stone, said [the judge], was how we had come to be here.
+- *It works:* I talked the quarryman down to what the stone had cost him. [The judge] had the figure in writing before the man could change his mind, and agreed.
+- *It does not:* I talked the quarryman down to what the stone had cost him. [The judge] had gone to look at it, and did not think that it would last.
 
 **The verdict:**
 
@@ -956,14 +960,14 @@ The court must decide who lives from the estate.
 
 - *Won over:* “He takes his father’s tools with him, whatever they are, and nobody puts them on a list.”
 - *Unmoved:* “The man has hardly been buried, and we are to put his son in the road.”
-- *Angered:* “I have seen more trouble taken over a dog.”
+- *Angered:* “You did not ask him where he would sleep tonight.”
 
 **The arrangement:** Find the boy a master.
 
 You ask a craftsman who owes you a kindness to take the son in. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to a cooper who owed me a kindness, and he said that he would take [the son]. [The judge] had bought barrels from him for years, and raised nothing more.
-- *It does not:* I went to a cooper who owed me a kindness, and he said that he would take [the son]. [The judge] wanted to know what was wrong with the bed he had.
+- *It does not:* I went to a cooper who owed me a kindness, and he said that he would take [the son]. [The judge] said that he had a bed already, in his father’s house.
 
 **The verdict:**
 
@@ -990,8 +994,8 @@ You ask a craftsman who owes you a kindness to take the son in. Tests your Diplo
 **His reply:**
 
 - *Won over:* “When he marries, his contract says that they come with the house. Write that in, and I will sign.”
-- *Unmoved:* “I have known a good many brothers, and a good many brothers’ wives.”
-- *Angered:* “You want it to be enough, so you say that it is.”
+- *Unmoved:* “I took in two sisters of my own once. It is harder than you make it sound.”
+- *Angered:* “I hope that you are right. I do not see what you are going by, except that you like the boy.”
 
 **The arrangement:** Let him work my lower field.
 
@@ -1026,7 +1030,7 @@ You give him the use of a field of your own, without rent, until the girls are g
 
 - *Won over:* “Sell it, then. But let the boy walk the man round it himself.”
 - *Unmoved:* “My father sold a field once, to be sensible.”
-- *Angered:* “Have you ever owned anything that grew?”
+- *Angered:* “You have never had land, I think, or you would not say it like that.”
 
 **The arrangement:** Find a buyer who will keep him.
 
@@ -1041,7 +1045,7 @@ You look for a buyer who will hire the son to work the vines. Tests your Diploma
 - *[The son] accepts it:* [The son] begged one cutting before he gave up the gate key, and got it.
 - *They are reconciled:* [The son] gave [the girls’ uncle] the girls’ half to hold, and [the girls’ uncle] gave him a paper for it.
 - *Or you make a friend:* Before he left our table, he had moved a quarter of his own half over to theirs.
-- *If the grudge stays:* [The son] goes up there at dusk sometimes, and the new owner has asked us to speak to him.
+- *If the grudge stays:* [The son] goes up there at dusk sometimes, and stands at the gate.
 
 ## The Aid Refused to a Stranger
 
@@ -1075,7 +1079,7 @@ The court must decide who feeds the traveler tonight.
 
 You go to the donor’s family that night and ask their leave. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went to the donor’s family and asked their leave. They gave it with a bad grace, and [the judge] said that nothing had been written about grace.
+- *It works:* I went to the donor’s family and asked their leave. They gave it with a bad grace, and [the judge] was relieved to have it at all.
 - *It does not:* I went to the donor’s family and asked their leave. They were at supper, and I was kept standing. [The judge] had told me so.
 
 **The verdict:**
@@ -1098,7 +1102,7 @@ You go to the donor’s family that night and ask their leave. Tests your Diplom
 **A colleague who objects:**
 
 - “And tomorrow night there will be another one. I have a small purse, and it is going to be a long winter.”
-- “So we shall all look very well, and [the fund’s keeper] goes home with the key.” *(when both object)*
+- “It is kind of us. But [the fund’s keeper] still has the key, and the next one who comes will be no better off.” *(when both object)*
 
 **His reply:**
 
@@ -1111,7 +1115,7 @@ You go to the donor’s family that night and ask their leave. Tests your Diplom
 You put down the other judges’ share as well as your own. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I put down the money for all three of us. [The judge] let me, and signed.
-- *It does not:* I put down the money for all three of us. That was exactly what was wrong with it, [the judge] told me, and gave me back a share.
+- *It does not:* I put down the money for all three of us. [The judge] gave me back a share, and said that this was not what we had been asked to settle.
 
 **The verdict:**
 
@@ -1119,7 +1123,7 @@ You put down the other judges’ share as well as your own. Tests your Stewardsh
 - *[The fund’s keeper] accepts it:* [The fund’s keeper] brought the bread to it, out of his/her own kitchen.
 - *They are reconciled:* [The traveler] told [the fund’s keeper] about the road, and [the fund’s keeper] got out the better cheese.
 - *Or you make a friend:* [The fund’s keeper] has gone to the donor’s family to ask whether the words can be widened.
-- *If the grudge stays:* [The fund’s keeper] says that if judges are so rich, the fund could do with a gift.
+- *If the grudge stays:* [The fund’s keeper] has told the eleven on the list that the judges can find money for a stranger.
 
 ### 3. Ask the Households
 
@@ -1132,13 +1136,13 @@ You put down the other judges’ share as well as your own. Tests your Stewardsh
 
 **A colleague who objects:**
 
-- “He is blue in the lips, and you want to take him for a walk.”
+- “Look at his lips. He should not be taken out there again, not for a quarter of an hour.”
 - “What if nobody opens? I would like to know before we send the beadle out.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let the beadle start at my house.”
-- *Unmoved:* “I have knocked on doors in this town at night, with something to sell. No.”
+- *Won over:* “Quickly, then. I will walk with the beadle and do the talking.”
+- *Unmoved:* “I have knocked on doors in this town at night, with something to sell, and I would not send a sick man to do it.”
 - *Angered:* “In the time that it took you to say that, he could have been fed.”
 
 **The arrangement:** Give him my cloak to wait in.
@@ -1171,7 +1175,7 @@ The court must decide whether the poems are sung.
 **A colleague who agrees:**
 
 - “I like the poems. I have never understood one of them, and I have never known where the blessing went.”
-- “The words were fixed before any of us could sing. Let us say them.”
+- “The words were fixed before any of us could sing, and I think that we should say them as they are.”
 
 **A colleague who objects:**
 
@@ -1180,16 +1184,16 @@ The court must decide whether the poems are sung.
 
 **His reply:**
 
-- *Won over:* “Leave them out of the prayer, then. In the yard I shall sing what I please.”
+- *Won over:* “Leave them out, then. I shall miss them every year, and I do not want to be told that I will not.”
 - *Unmoved:* “I would sooner lose the scholar than the dew.”
-- *Angered:* “You pray with your finger on the line. Some of us look up.”
+- *Angered:* “You have your book. I have what my mother taught me, and you did not think that it needed an answer.”
 
 **The arrangement:** Visit the ones who left.
 
 You go to those who walked out, house by house, and ask them back. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went to the ones who had walked out, house by house, and asked them back. Thirty said yes, and [the judge] knew what the other ten were like.
-- *It does not:* I went to the ones who had walked out, house by house, and asked them back. They gave me a great deal of cake, and [the judge] wanted to know how many had said yes.
+- *It works:* I went to the ones who had walked out, house by house, and asked them back. Most of them said yes. [The judge] had been sure that none would.
+- *It does not:* I went to the ones who had walked out, house by house, and asked them back. They were polite to me, and not one of them promised. [The judge] had told me how it would be.
 
 **The verdict:**
 
@@ -1206,7 +1210,7 @@ You go to those who walked out, house by house, and ask them back. Tests your Di
 **A colleague who agrees:**
 
 - “They were good enough for the people who are buried here.”
-- “Forty people do not walk out on a whim. Sing them.”
+- “Forty people do not walk out on a whim. They have buried their parents to those tunes.”
 
 **A colleague who objects:**
 
@@ -1216,7 +1220,7 @@ You go to those who walked out, house by house, and ask them back. Tests your Di
 **His reply:**
 
 - *Won over:* “Very well. [The scholar] is right, and we sing them. I only wanted it said.”
-- *Unmoved:* “I am as fond of those tunes as anyone. It is no argument.”
+- *Unmoved:* “I am as fond of those tunes as anyone, but I cannot see that being fond of them is an argument.”
 - *Angered:* “Nobody answered [the scholar]. We only said how old we all were.”
 
 **The arrangement:** Pay for lessons in the book.
@@ -1224,7 +1228,7 @@ You go to those who walked out, house by house, and ask them back. Tests your Di
 You pay for the scholar to teach from the corrected book on weekday evenings. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I said that I would pay [the scholar] to teach from the new book, on weekday evenings. [The judge] put down a name for the first lesson.
-- *It does not:* I said that I would pay [the scholar] to teach from the new book, on weekday evenings. It was the Sabbath we had been asked about, and [the judge] had to remind me of it.
+- *It does not:* I said that I would pay [the scholar] to teach from the new book, on weekday evenings. [The judge] said that [the scholar] would teach one thing on Tuesday, and have to hear another on the Sabbath.
 
 **The verdict:**
 
@@ -1232,7 +1236,7 @@ You pay for the scholar to teach from the corrected book on weekday evenings. Te
 - *[The scholar] accepts it:* [The scholar] stood through all of them, and got most of the words.
 - *They are reconciled:* [The old member] lent [the scholar] the old family book, with a grandfather’s notes on where to breathe.
 - *Or you make a friend:* [The scholar] has written a small book on what the poems mean. It turns out that some of them are very good.
-- *If the grudge stays:* [The scholar] says the whole prayer through aloud, at his/her own pace, and finishes first.
+- *If the grudge stays:* [The scholar] has stopped leading the prayers, and will not say why when people ask.
 
 ### 3. Sing Them Afterwards
 
@@ -1241,25 +1245,25 @@ You pay for the scholar to teach from the corrected book on weekday evenings. Te
 **A colleague who agrees:**
 
 - “The book is satisfied, and so are my ears. When do we eat?”
-- “Let those stay who want to. We shall find out who really likes them.”
+- “Let those stay who want to. The young ones will go, I suppose, and we must let them.”
 
 **A colleague who objects:**
 
-- “Sing them after, and people will have their hats on. A poem is not a thing one says on the stairs.”
+- “If they are sung after, people will talk through them and fold up their shawls. I could not bear to hear them like that.”
 - “[The scholar] will not stay for them, and [the old member] will notice. You will have a line down the middle of the room by the New Year.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “After, then, but nobody is to leave until the first one is finished. I will stand at the door.”
 - *Unmoved:* “I know how we leave a synagogue. It is like cows at a gate.”
-- *Angered:* “That is where one puts the broom.”
+- *Angered:* “You have put them where nobody will have to listen. I would sooner you had said no.”
 
 **The arrangement:** Lead the first one myself.
 
 You sing the first poem yourself, from the reader’s place. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I said that I would lead the first of them myself. [The judge] had heard me sing, and said that nobody would dare to leave.
-- *It does not:* I said that I would lead the first of them myself. [The judge] had heard me sing, and said no.
+- *It does not:* I said that I would lead the first of them myself. [The judge] said that it was not a singer that would be wanting, but people to sing to.
 
 **The verdict:**
 
@@ -1309,7 +1313,7 @@ You take in the father’s flour yourself and give it out, so that the two need 
 - *What happened:* [The father] counted out the first month’s flour, sack by sack, and [the girl] sat on the last one until he had finished.
 - *[The father] accepts it:* He put in a jar of honey that was not on the list.
 - *They are reconciled:* [The mother] sent him back a pair of stockings, out of her own wool.
-- *Or you make a friend:* [The father] comes with it early now, and mends whatever is broken before he goes.
+- *Or you make a friend:* [The father] sends more than was set, and asks [the girl] what she has learned that month.
 - *If the grudge stays:* [The father] sends the sacks with the weight written on them, and a witness.
 
 ### 2. At Her Father’s Table
@@ -1330,14 +1334,14 @@ You take in the father’s flour yourself and give it out, so that the two need 
 
 - *Won over:* “[The new wife] comes here tonight and says to us that the girl is welcome. Aloud.”
 - *Unmoved:* “I would not send a hen to a house where it had been spoken of like that.”
-- *Angered:* “So long as the soup is hot. Is that the whole of it?”
+- *Angered:* “You heard what that woman said about her, and you are sending her there all the same.”
 
 **The arrangement:** Speak to the new wife.
 
 You go to the new wife, alone, and ask her to be good to the girl. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to see [the new wife], alone, and asked her to be good to the girl. She cried, and [the judge] thought better of her for it.
-- *It does not:* I went to see [the new wife], alone, and asked her to be good to the girl. She said all the right things, and [the judge] had heard the other ones from the neighbors.
+- *It does not:* I went to see [the new wife], alone, and asked her to be good to the girl. She said that she would try, and did not look up. For [the judge] it was not enough.
 
 **The verdict:**
 
@@ -1353,26 +1357,26 @@ You go to the new wife, alone, and ask her to be good to the girl. Tests your Di
 
 **A colleague who agrees:**
 
-- “He gets to hear her say the blessing, and she gets fed. Good.”
+- “He gets to hear her say the blessing, and she gets fed, and nobody has to win. I am for it.”
 - “Let him walk over there every Friday. It will do him good.”
 
 **A colleague who objects:**
 
-- “Six days of wool and one of roast meat. You will have her hating one house or the other by the spring.”
+- “She will eat well one day in the week, and remember it the other six. I am thinking of what that does to a child.”
 - “Which half does he pay? The half she eats, or the half she does not get?” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let us see how it goes, then. At Passover we ask her, and nobody else.”
 - *Unmoved:* “It makes a guest of her twice over.”
-- *Angered:* “Divided up, like the crockery.”
+- *Angered:* “You have been fair to both of them. I am not sure that you have been fair to her.”
 
 **The arrangement:** Take her over the first time.
 
 You bring the girl to her father’s door yourself on the first Friday. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I said that I would take her across myself the first Friday. [The judge] wanted to know whether I had any stories, and seemed content with the answer.
-- *It does not:* I said that I would take her across myself the first Friday. [The judge] asked how I would have liked it, at her age, to be walked to supper by a judge.
+- *It does not:* I said that I would take her across myself the first Friday. [The judge] said that she did not need a judge beside her. She needed to know where she lived.
 
 **The verdict:**
 
@@ -1401,21 +1405,21 @@ The court must decide what [the borrower] pays.
 
 **A colleague who objects:**
 
-- “[The borrower] asked for that seal, and stood there while the wax was poured. Are we to pretend that he/she was carried in?”
+- “[The borrower] asked for that seal, and nobody forced it. It is late in the day to come and tell us that it was wrong.”
 - “Nobody lends silver for love. Burn that, and see who can borrow before the next fair.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Burn it. And let [the borrower] hold the tongs.”
+- *Won over:* “Burn it, then. I will hold the tongs, and I want both of them to watch.”
 - *Unmoved:* “[The borrower] went to that court on his/her own two feet. I will not play the rescuer.”
-- *Angered:* “I know them both, and I would not leave my sheep with either. You might have said that.”
+- *Angered:* “You have made [the lender] out to be a wolf. [The lender] did what [the borrower] asked for.”
 
 **The arrangement:** Go to the lord’s clerk.
 
 You go to the lord’s clerk yourself and have the suit withdrawn without a fine. Tests your Diplomacy. Costs gold of your own.
 
-- *It works:* I went to the lord’s clerk, and had the suit struck off without a fine. [The judge] had been worried about the fine.
-- *It does not:* I went to the lord’s clerk, and had the suit struck off without a fine. [The judge] asked what I had promised him, and did not like how long I took to answer.
+- *It works:* I went to the lord’s clerk, and had the suit struck off without a fine. [The judge] had been afraid that [the borrower] would pay twice, and was content.
+- *It does not:* I went to the lord’s clerk, and had the suit struck off without a fine. [The judge] did not like our being in that man’s debt.
 
 **The verdict:**
 
@@ -1427,12 +1431,12 @@ You go to the lord’s clerk yourself and have the suit withdrawn without a fine
 
 ### 2. Pay What Was Signed
 
-**The answer:** “[the borrower] signed both, and pays what was signed.”
+**The answer:** “[The borrower] signed both, and pays what was signed.”
 
 **A colleague who agrees:**
 
-- “Two deeds, two signatures, both [the borrower]’s. I can read.”
-- “[The borrower] liked that deed well enough while there was silver in it.”
+- “There are two deeds, and [the borrower]’s name is on both of them, and nobody held [the borrower]’s hand.”
+- “[The borrower] had the use of that silver, and was glad of it at the time. I am sorry, but it has to be paid.”
 
 **A colleague who objects:**
 
@@ -1441,9 +1445,9 @@ You go to the lord’s clerk yourself and have the suit withdrawn without a fine
 
 **His reply:**
 
-- *Won over:* “Let it be paid. But I do not want it read out on the Sabbath.”
+- *Won over:* “Let it be paid, if it must be. But I would ask you not to read it out in front of the children.”
 - *Unmoved:* “I know what it is called, and so do you, and so does [the lender].”
-- *Angered:* “So the lord’s wax weighs more in here than our own ink. You might have told us before.”
+- *Angered:* “I was ashamed when I read that second deed. I had thought that you would be.”
 
 **The arrangement:** Talk the interest down.
 
@@ -1462,7 +1466,7 @@ You sit with the lender and go over the weeks again, until they come to less. Te
 
 ### 3. The Interest to the Poor
 
-**The answer:** “[the borrower] pays the forty. The interest goes to the poor.”
+**The answer:** “[The borrower] pays the forty. The interest goes to the poor.”
 
 **A colleague who agrees:**
 
@@ -1471,14 +1475,14 @@ You sit with the lender and go over the weeks again, until they come to less. Te
 
 **A colleague who objects:**
 
-- “So it is filthy money, and we are going to buy bread with it?”
+- “If it should never have been taken, I do not see how it gets any cleaner by passing through our hands.”
 - “[The lender] loses it and [the borrower] loses it. I would have thought that one of them was right.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Buy firewood with it, then. I would rather not eat it.”
+- *Won over:* “Buy firewood with it, then. I could not say a blessing over bread that came from it.”
 - *Unmoved:* “I would not take that to a widow’s door and tell her where I got it.”
-- *Angered:* “I came to hear what the law was. You have told me what we could do with the money.”
+- *Angered:* “I asked whether it was allowed. You have been telling me who could use the money.”
 
 **The arrangement:** Take it round to them myself.
 
@@ -1510,33 +1514,33 @@ The court must decide whether [the lord’s lender] pays.
 **A colleague who agrees:**
 
 - “The lord can forgive what is owed to the lord. This is owed to us.”
-- “If the richest house pays nothing, I should like my share back too.”
+- “I know those houses at the end of the lane. One of them burned its table last winter.”
 
 **A colleague who objects:**
 
-- “That is [the lord]’s seal on the table. You want to put a candlestick on it and carry on?”
-- “[The lord’s lender] is the only one of us who can get in at the lord’s door. We may need that before the year is out.” *(when both object)*
+- “When the lord’s men come to ask why that letter was set aside, they will pass [the lord’s lender]’s door and knock at mine.”
+- “[The lord’s lender] is the only one of us who can get in at the castle. When they took my brother, it was [the lord’s lender] who went up for him.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “We write to [the lord] first, very politely, before somebody else does it for us.”
-- *Unmoved:* “I have read that seal. I would like to keep my house.”
-- *Angered:* “It is a brave ruling. You do not live under the castle wall.”
+- *Won over:* “I am afraid of this. But the people next door to me have a sick child and no wood. Let [the lord’s lender] pay.”
+- *Unmoved:* “I live under that wall, with my wife and her mother. I cannot put my name to it.”
+- *Angered:* “It is easy to be brave before anybody has been taken. I have seen what it is like afterwards.”
 
 **The arrangement:** Go up to the lord myself.
 
 You go to the lord and explain what the letter does and does not cover. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went up to the lord’s hall and explained which levy the letter was about. [The judge] saw me come back with my hat on, and signed.
-- *It does not:* I went up to the lord’s hall and explained which levy the letter was about. I was kept waiting until dusk, and [the judge] drew a conclusion from that.
+- *It works:* I went up to the lord’s hall and explained which levy the letter was about. The steward said that it was all one to him. [The judge] let out a long breath, and signed.
+- *It does not:* I went up to the lord’s hall and explained which levy the letter was about. I was kept standing until dusk, and sent home without an answer. [The judge] would not sign after that.
 
 **The verdict:**
 
-- *What happened:* [The lord’s lender] laid the share on the assessors’ table and waited for it to be counted. The poorest houses had their wood before the first frost.
-- *[The lord’s lender] accepts it:* [The lord’s lender] asked only that it be entered in the book, with the date.
-- *They are reconciled:* [The assessor] brought the receipt round in person, and was shown the lord’s letter, and they laughed over the spelling.
-- *Or you make a friend:* [The lord’s lender] sent a cart of wood besides, to the four houses at the end of the lane.
-- *If the grudge stays:* [The lord’s lender] had paid it in the smallest coins that there are.
+- *What happened:* [The lord’s lender] had no coin in the house, because the lord has it. A gold ring went onto the assessors’ table instead, and the poorest had their wood before the first frost.
+- *[The lord’s lender] accepts it:* [The lord’s lender] told us that the lord had not paid back a penny since the spring, and that we might as well know it.
+- *They are reconciled:* [The assessor] came to say that the wood had gone round, and named the houses. [The lord’s lender] had not known that there were so many.
+- *Or you make a friend:* [The lord’s lender] sent a second cart of wood to the end of the lane, and asked us not to say where it came from.
+- *If the grudge stays:* [The lord’s lender] carries no more petitions up to the castle for us. The last one is still lying in the synagogue.
 
 ### 2. The Letter Stands
 
@@ -1544,69 +1548,69 @@ You go to the lord and explain what the letter does and does not cover. Tests yo
 
 **A colleague who agrees:**
 
-- “We live here by the lord’s leave. I would not pick this letter to forget it over.”
-- “[The lord’s lender] has earned that, in rooms that none of us would care to sit in.”
+- “We live here by the lord’s leave. If we set aside one of the lord’s seals, I do not know what the others will be worth to us.”
+- “[The lord’s lender] goes up there and is pleasant to people whom I could not look in the face. We have all been safer for it.”
 
 **A colleague who objects:**
 
-- “The cobbler’s share was set at four pennies. Now it is six, because [the lord’s lender] knows how to talk to a lord.”
-- “How many others in the quarter will be lending to the lord, do you think, once they hear what it buys?” *(when both object)*
+- “The cobbler’s share was set at four pennies. Now it is six, and he has five children. Who is going to tell him why?”
+- “If this is what a loan to the lord can buy, everybody who is able will be lending by the spring. Who will be left to pay?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “The letter stands. But then [the lord’s lender] does not sit with the assessors, or tell anyone here what is fair.”
-- *Unmoved:* “Go and collect the other two pennies from the cobbler. I cannot.”
-- *Angered:* “For someone who had already decided, you read that seal very slowly.”
+- *Won over:* “Let the letter stand. But I am going to pay the cobbler’s two pennies, and I do not want him to hear of it.”
+- *Unmoved:* “I collected that levy one year. A woman paid me in eggs, and I took them. I will not do it again.”
+- *Angered:* “I do not think that you have ever been unable to pay. It is no fault of yours, but I wish that you knew it.”
 
 **The arrangement:** Ease the poorest shares.
 
 The chest pays what the five poorest houses would have to add. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest cover what would have fallen on the five poorest houses. [The judge] went through the list of five, made it six, and was with me.
-- *It does not:* I had the chest cover what would have fallen on the five poorest houses. [The judge] asked where I thought the chest got its money.
+- *It does not:* I had the chest cover what would have fallen on the five poorest houses. [The judge] knew that the same five would be at the chest by midwinter, and was afraid that they would find it empty.
 
 **The verdict:**
 
-- *What happened:* The letter went back into its case, and [the assessor] went round the quarter telling each house its new share.
-- *[The assessor] accepts it:* [The assessor] did the sums again that night, and rounded the widows down.
-- *They are reconciled:* [The lord’s lender] walked with [the assessor] to the first few doors, so that [the assessor] need not take all of it alone.
-- *Or you make a friend:* [The assessor] had put his/her own share at the top of the list, higher than it need have been.
+- *What happened:* [The assessor] went round the quarter that evening to tell each house its new share. At the cobbler’s they were at table, and [the assessor] stood on the step for some time before knocking.
+- *[The assessor] accepts it:* [The assessor] did the sums again that night, and moved two pennies from the widows’ shares to his/her own.
+- *They are reconciled:* [The lord’s lender] walked with [the assessor] to the first few doors, and told them himself/herself whose share it was.
+- *Or you make a friend:* [The assessor] brought me the whole list the next day, and we sat over it together until there was no house on it that could not pay.
 - *If the grudge stays:* At each door [the assessor] says whose share it is that they are paying.
 
 ### 3. Half Paid, Half Lent
 
-**The answer:** “[the lord’s lender] pays half, and lends the chest the rest.”
+**The answer:** “[The lord’s lender] pays half, and lends the chest the rest.”
 
 **A colleague who agrees:**
 
-- “The lord gets paid, and no one freezes. I can sign that.”
-- “A note from the chest is as good as money. Nearly.”
+- “The lord is paid, and nobody freezes. I can sign that.”
+- “I do not like loans. But I have lived through a winter without wood, and I liked that less.”
 
 **A colleague who objects:**
 
-- “So the town will owe money to its richest household. I know who will be choosing the assessors next year.”
-- “[The lord’s lender] will want it back. In the middle of winter, perhaps, with the chest empty.” *(when both object)*
+- “Once we owe [the lord’s lender] money, who will ever tell [the lord’s lender] no? I would find it hard, and I am supposed to be a judge.”
+- “The lord has borrowed from [the lord’s lender], and now we do it as well. If they ruin [the lord’s lender] up there, what becomes of us?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Ten years, the note says, and no favors meanwhile.”
-- *Unmoved:* “I lived once in a town that owed its rich man money.”
-- *Angered:* “Wait a year. We shall see who has borrowed from whom.”
+- *Won over:* “For ten years, then, and in that time [the lord’s lender] has no say in who the assessors are. I want that written in the note.”
+- *Unmoved:* “I grew up in a town that owed money to one man. My father used to take off his hat to that man’s dog.”
+- *Angered:* “You are pleased, because nobody shouted. It is our children who will be paying it back.”
 
 **The arrangement:** Pay the first part back now.
 
 The chest repays the first part of the loan at once. Tests your Stewardship. Costs gold from the community chest.
 
-- *It works:* I had the chest pay back the first part of it there and then. [The judge] liked to see the number on the note crossed out and written smaller.
-- *It does not:* I had the chest pay back the first part of it there and then. “So we borrow money in order to give it back,” said [the judge], and put down the pen.
+- *It works:* I had the chest pay back the first part of it there and then. [The judge] saw the figure on the note struck out and a smaller one put in, and was easier.
+- *It does not:* I had the chest pay back the first part of it there and then. [The judge] said that we should miss that money before Purim, and have to go to [the lord’s lender] for more.
 
 **The verdict:**
 
-- *What happened:* The levy reached [the lord] on the day it was due. [The lord’s lender] holds a note from the chest for the other half.
-- *[The lord’s lender] accepts it:* [The lord’s lender] did not ask for a pledge.
-- *They are reconciled:* [The assessor] drew up the note, and [the lord’s lender] signed it without reading it, and said so.
+- *What happened:* The levy was paid on the day that it was due. [The lord’s lender] has a note from the chest for the other half, to put away with the lord’s notes.
+- *[The lord’s lender] accepts it:* [The lord’s lender] did not ask for a pledge, though I had one ready.
+- *They are reconciled:* [The assessor] drew up the note, and [the lord’s lender] asked [the assessor] to keep it, so that nobody need be afraid of it.
 - *Or you make a friend:* At the New Year [the lord’s lender] sent the note back to us with a line through it.
-- *If the grudge stays:* [The lord’s lender] has the note read aloud to guests.
+- *If the grudge stays:* [The lord’s lender] says openly now that it is safer to lend to the lord.
 
 ## The Keeper of the Chest
 
@@ -1622,26 +1626,26 @@ The court must decide who holds the key.
 
 **A colleague who agrees:**
 
-- “It is their money. They might like to be asked who sits on it.”
+- “Some of them have paid into that chest for twenty years. They ought to be asked.”
 - “It was the door I did not like. Who shuts a door to give away a key?”
 
 **A colleague who objects:**
 
 - “[The new keeper] fed the widows on Friday out of his/her own purse, and now we take away the key.”
-- “They will choose whoever talks loudest. That was always the trouble with asking.” *(when both object)*
+- “They will choose whoever talks loudest, I am afraid. I have seen it done, and we were sorry for years.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Somebody thanks [the new keeper] before a single hand goes up. I will do it.”
+- *Won over:* “I will agree if somebody thanks [the new keeper] before a single hand goes up, and I am willing to be the one.”
 - *Unmoved:* “I saw who stood at the widows’ doors on Friday. I do not need to see a show of hands.”
-- *Angered:* “You do like a crowd.”
+- *Angered:* “[The new keeper] did the one decent thing that anybody did that week, and you have made it look like theft.”
 
 **The arrangement:** Pay for the widows’ bread.
 
 You pay back what the new keeper spent on the widows. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I paid [the new keeper] back for the widows’ bread before anyone voted. That was what had been troubling [the judge].
-- *It does not:* I paid [the new keeper] back for the widows’ bread before anyone voted. [The judge] asked [the new keeper] whether it had been a loan. It had not.
+- *It does not:* I paid [the new keeper] back for the widows’ bread before anyone voted. [The judge] said that it had been a gift, and that I had no right to turn it into a loan.
 
 **The verdict:**
 
@@ -1663,12 +1667,12 @@ You pay back what the new keeper spent on the widows. Tests your Stewardship. Co
 **A colleague who objects:**
 
 - “Twenty years [the man who was not asked] has paid in. One knock at the door would have cost them nothing.”
-- “Seven people met in the dark and gave away our chest. And we are to say thank you?” *(when both object)*
+- “I was not asked. My wife heard of it at the well, and told me, and I did not know what to say to her.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Leave the key where it is. But the next time that door is shut, I want to be told what is behind it.”
-- *Unmoved:* “I was never asked either, and I live next door to two of them.”
+- *Won over:* “Leave the key where it is. But that door is not to be shut again, and I want it written down.”
+- *Unmoved:* “I live next door to two of them. They saw me in the street that night, and looked away.”
 - *Angered:* “When you say that it works, you mean that it works for seven.”
 
 **The arrangement:** Read out the accounts.
@@ -1698,20 +1702,20 @@ You have the chest opened and its accounts read to the whole town. Tests your St
 **A colleague who objects:**
 
 - “Some Friday one of them will have a cough, and the widows will wait on the step.”
-- “Those two cannot agree which way a key turns.” *(when both object)*
+- “They cannot stand in one room together. There will be shouting, and the widows will have to listen to it.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Two locks. And if either of them is ill, the key comes to me.”
 - *Unmoved:* “I was a widow’s son. We used to listen for the key.”
-- *Angered:* “You do not trust either of them, and now you have said it to both.”
+- *Angered:* “You have told them both, in front of everyone, that they are not to be trusted.”
 
 **The arrangement:** Sit the two of them down.
 
 You keep the two of them at a table until they have agreed on a day and an hour. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I sat the two of them down until they had agreed on a day and an hour. It took until supper, and [the judge] had stopped objecting before they did.
-- *It does not:* I sat the two of them down until they had agreed on a day and an hour. [The judge] came in as they were choosing a third hour.
+- *It works:* I sat the two of them down until they had agreed on a day and an hour. It took until dark. [The judge] stayed to the end, and agreed.
+- *It does not:* I sat the two of them down until they had agreed on a day and an hour. They quarreled over the hour for so long that [the judge] begged me to give it up.
 
 **The verdict:**
 
@@ -1735,8 +1739,8 @@ The court must decide who prays in the hall, and when.
 
 **A colleague who agrees:**
 
-- “There is a right hour for it, and there is one hall. What is there to discuss?”
-- “There are people in this town whose faces I have not seen since the spring. I would like to.”
+- “There is one hall, and one right hour for it. I would not make it any harder than that.”
+- “There are people in this town whose faces I have not seen since the spring, because they pray in the dark and I do not.”
 
 **A colleague who objects:**
 
@@ -1747,13 +1751,13 @@ The court must decide who prays in the hall, and when.
 
 - *Won over:* “At sunrise, then, the moment there is light, and the reader does not stretch a single note.”
 - *Unmoved:* “A porter who comes late finds that somebody else has the load.”
-- *Angered:* “You have never carried anything before breakfast.”
+- *Angered:* “You get up when you like. Those men do not, and you never mentioned it.”
 
 **The arrangement:** Go to the masters.
 
 You ask the masters of the wharf and the dye works to start an hour later. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went to the masters at the wharf and the dye works, and asked for one hour. They gave me half, and [the judge] thought that half would do if nobody sang.
+- *It works:* I went to the masters at the wharf and the dye works, and asked for one hour. They gave me half. [The judge] asked the porters whether they could manage with that, and they thought so.
 - *It does not:* I went to the masters at the wharf and the dye works, and asked for one hour. They gave me half. It takes that long, [the judge] told me, to find one’s shoes.
 
 **The verdict:**
@@ -1771,18 +1775,18 @@ You ask the masters of the wharf and the dye works to start an hour later. Tests
 **A colleague who agrees:**
 
 - “They have to be at work, and they get up in the dark to pray first. I would give them the moon.”
-- “First light is plain enough. One can see it.”
+- “First light is something that a man can see for himself, and he does not need one of us at the door to tell him.”
 
 **A colleague who objects:**
 
 - “[The porters’ leader]’s people will sing one more, and [the sunrise leader]’s will stand in the rain and listen to it.”
-- “It is not yet time to pray when they start. Nobody has said so, so I am saying it.” *(when both object)*
+- “They begin while it is still black outside, and I am not easy about the hour. I was taught to wait for the light.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “[The sunrise leader] gets a key, and may open the door on the last verse.”
-- *Unmoved:* “I know what first light is to a man in the middle of a song.”
-- *Angered:* “You have given them the hall by the hour, like a wash-house.”
+- *Unmoved:* “I have heard them on a good morning. They will not stop for the light, and by the new month somebody will have bolted that door again.”
+- *Angered:* “[The sunrise leader]’s people found that door bolted on Monday, and you have not said one word to them about it.”
 
 **The arrangement:** Pay for more oil.
 
@@ -1801,11 +1805,11 @@ The chest buys enough oil that both congregations find the lamps full. Tests you
 
 ### 3. A Room of Their Own
 
-**The answer:** “[the porters’ leader]’s people get a room of their own.”
+**The answer:** “[The porters’ leader]’s people get a room of their own.”
 
 **A colleague who agrees:**
 
-- “A room and a stove. They will be better off than we are.”
+- “A room and a stove, and nobody waiting for them to finish. I would give them that.”
 - “Somebody bolted that door. I do not want to find out who.”
 
 **A colleague who objects:**
@@ -1817,14 +1821,14 @@ The chest buys enough oil that both congregations find the lamps full. Tests you
 
 - *Won over:* “They come back to us on the Sabbath. All of them, and singing.”
 - *Unmoved:* “We are not so many that we can be cut in two.”
-- *Angered:* “They have been paid to go away. I hope that they were not listening.”
+- *Angered:* “Their grandfathers built that hall too, and you have paid them to leave it.”
 
 **The arrangement:** Carry the scroll over myself.
 
 You walk over with them on the first morning, with a scroll for the new room. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I said that I would walk over with them the first morning, and carry the scroll. [The judge] did not want to miss that, and voted for it.
-- *It does not:* I said that I would walk over with them the first morning, and carry the scroll. “You have never been up at that hour in your life,” said [the judge].
+- *It does not:* I said that I would walk over with them the first morning, and carry the scroll. [The judge] said that it would look very well, and that they would still be out of the hall.
 
 **The verdict:**
 
@@ -1848,7 +1852,7 @@ The court must decide whether the tannery may stay.
 
 **A colleague who agrees:**
 
-- “They moved in next to a tannery. Had they no noses?”
+- “They knew what it was when they took the houses. [The tanner]’s people have nowhere else to go.”
 - “Half the shoes in this room came out of those vats.”
 
 **A colleague who objects:**
@@ -1859,8 +1863,8 @@ The court must decide whether the tannery may stay.
 **His reply:**
 
 - *Won over:* “It stays. But I want those children’s mothers told to draw from the other well, and told why.”
-- *Unmoved:* “I would not wash my boots in that water.”
-- *Angered:* “It all looks very reasonable, I dare say, from the top of the hill.”
+- *Unmoved:* “I have smelled that water. I cannot vote for it.”
+- *Angered:* “My children drink from another well, and so do yours. I would have liked to hear you say so.”
 
 **The arrangement:** Dig them a gutter.
 
@@ -1889,24 +1893,24 @@ The chest pays for a stone gutter to carry the vats’ water out of the yard. Te
 **A colleague who objects:**
 
 - “[The tanner]’s household has eaten from those vats since before the yard had neighbors. What do they do on Monday?”
-- “The whole quarter lives a little off that leather. I hope that the neighbors know how to tan.” *(when both object)*
+- “Everyone in the quarter lives a little off that leather. My brother cuts soles. I do not know what he will do.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let the hides that are in the vats now be finished first. Then close it.”
+- *Won over:* “Then let the hides that are in the vats now be finished first, so that they have something to sell this winter.”
 - *Unmoved:* “And on Monday [the tanner] gets up and goes where?”
-- *Angered:* “I have heard hides spoken of more kindly.”
+- *Angered:* “You spoke as if it were only a smell. There is a whole house living on it.”
 
 **The arrangement:** Find the tanner’s people work.
 
 You ask the masters of other trades, in your own name, to take on the tanner’s people. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to the glovers and the saddler, and asked them to take on [the tanner]’s people. [The judge] heard that two had said yes, and gave way.
-- *It does not:* I went to the glovers and the saddler, and asked them to take on [the tanner]’s people. [The judge] knew the glovers, and knew what they would say about the smell.
+- *It does not:* I went to the glovers and the saddler, and asked them to take on [the tanner]’s people. [The judge] had their answer before I did, and it was no.
 
 **The verdict:**
 
-- *What happened:* The vats went out past the wall on two carts. After a week the yard smelled of nothing at all.
+- *What happened:* When the last hides were finished, the vats went out past the wall on two carts. After a week the yard smelled of nothing at all.
 - *[The tanner] accepts it:* [The tanner] took the scraping knives off their hooks before anyone else could touch them.
 - *They are reconciled:* One of the carts was [the neighbor]’s, and [the neighbor] helped to load it.
 - *Or you make a friend:* [The tanner] showed the well-digger where the old stream had run, so that the yard might have clean water again.
@@ -1918,7 +1922,7 @@ You ask the masters of other trades, in your own name, to take on the tanner’s
 
 **A colleague who agrees:**
 
-- “That seems right to me. Who made the mess?”
+- “That seems right to me. We make our children clean up what they spill.”
 - “The smell I can put up with, if nobody has to drink it.”
 
 **A colleague who objects:**
@@ -1928,9 +1932,9 @@ You ask the masters of other trades, in your own name, to take on the tanner’s
 
 **His reply:**
 
-- *Won over:* “Paid a month ahead, into our hands. Then yes.”
+- *Won over:* “I will agree if it is paid a month ahead, and into our hands.”
 - *Unmoved:* “I know how such payments go. The first month is always on time.”
-- *Angered:* “One of them has a sick child, and you are hoping to be thanked by both.”
+- *Angered:* “One of them has a sick child, and you talked about buckets.”
 
 **The arrangement:** Pay for the first month.
 
@@ -1961,34 +1965,34 @@ The court must decide who bears the loss.
 
 **A colleague who agrees:**
 
-- “A storm, a dark deck, and one sailor. Let [the merchant who sailed] swear to it, and be done.”
-- “If [the merchant who sailed] is lying, that is between [the merchant who sailed] and Someone else.”
+- “It was dark, and there was a storm, and there is one sailor. I cannot ruin [the merchant who sailed] on that.”
+- “I have been on a ship in weather like that. I could not have told you afterwards who pointed at what.”
 
 **A colleague who objects:**
 
-- “The sailor saw an arm go out. Nobody is paying him to say so.”
-- “[The merchant who sailed]’s own cloth came home dry. I keep looking at it.” *(when both object)*
+- “The sailor saw an arm go out. He has to find work on that wharf again tomorrow, and he said it all the same.”
+- “[The merchant who sailed]’s own cloth came home dry. I have tried to think of an honest reason for it, and I suppose that there may be one.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let the sailor stand there while [the merchant who sailed] swears. I want to see whether [the merchant who sailed] can do it.”
-- *Unmoved:* “One of those two is lying, and you have picked the one with the cloth to swear.”
-- *Angered:* “Anyone who can recite, it seems, is to be believed.”
+- *Won over:* “Let the sailor stand there while [the merchant who sailed] swears. If [the merchant who sailed] can say it with him looking on, I will be satisfied.”
+- *Unmoved:* “If [the merchant who sailed] did it, then we are asking [the merchant who sailed] to swear falsely as well. I do not want that on my head.”
+- *Angered:* “[The pepper’s owner] is ruined by this. You might have said so, instead of talking about oaths.”
 
 **The arrangement:** Question the rest of the crew.
 
 You go down to the harbor and talk to the others who were on deck. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went down to the harbor and talked to the rest of the crew. They had all been looking at the waves, and [the judge] gave up on the sailor.
-- *It does not:* I went down to the harbor and talked to the rest of the crew. They had all been looking at the waves, except one, who would not talk to me. [The judge] wanted that one.
+- *It works:* I went down to the harbor and talked to the rest of the crew. Two of them said that they had thrown over whatever they could reach. [The judge] asked no more.
+- *It does not:* I went down to the harbor and talked to the rest of the crew. One of them turned his back when I said [the merchant who sailed]’s name, and [the judge] wanted to know why.
 
 **The verdict:**
 
-- *What happened:* [The merchant who sailed] took the oath with a hand on the scroll, an arm’s length from [the pepper’s owner]. It was over in the time it takes to lift a sack.
-- *[The pepper’s owner] accepts it:* [The pepper’s owner] answered amen.
-- *They are reconciled:* [The merchant who sailed] has offered to carry [the pepper’s owner]’s next cargo for nothing.
-- *Or you make a friend:* When the other traders talk, [the pepper’s owner] tells them that an oath is an oath.
-- *If the grudge stays:* [The pepper’s owner] leaves a peppercorn on [the merchant who sailed]’s doorstep now and then.
+- *What happened:* [The merchant who sailed] swore with a hand on the scroll, and had to stop once and begin again. [The pepper’s owner] went out to tell the people who had lent the money for the pepper.
+- *[The pepper’s owner] accepts it:* [The pepper’s owner] said amen to the oath, and afterwards shook hands with the sailor.
+- *They are reconciled:* [The merchant who sailed] has offered to carry [the pepper’s owner]’s next cargo for nothing, and [the pepper’s owner] has not said no.
+- *Or you make a friend:* [The pepper’s owner] asked me to come and tell the lenders that it had been an honest loss, and we walked over there together.
+- *If the grudge stays:* [The pepper’s owner] has sold the beds and the good table to pay for that pepper. Nobody may say [the merchant who sailed]’s name in the house.
 
 ### 2. The Cloth Pays Too
 
@@ -1996,34 +2000,34 @@ You go down to the harbor and talk to the others who were on deck. Tests your Di
 
 **A colleague who agrees:**
 
-- “The pepper went over so that the cloth could float. It can say thank you.”
-- “By weight. Good. I was afraid that we were going to talk about the sailor again.”
+- “The pepper went over so that the ship could come home. [The merchant who sailed] came home on it.”
+- “By weight, yes. I would sooner go by a scale than by what one man thinks he saw in the dark.”
 
 **A colleague who objects:**
 
-- “Cloth is heavy and pepper is dear. You are going to weigh the one against the other?”
-- “There was a captain on that ship, and other people’s goods. Are they all coming in to be weighed?” *(when both object)*
+- “[The merchant who sailed] was on that deck too, and thought it was the end. Now we send in a bill for having lived?”
+- “It is not only the cloth. There were other people’s goods on that ship, and the captain’s. I do not know where we are to stop.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “By weight, then. And let it be weighed dry.”
-- *Unmoved:* “Find me a merchant who would sell his pepper by that scale.”
-- *Angered:* “It is a fine rule for a dry room.”
+- *Won over:* “By weight, then. But leave [the merchant who sailed] enough to trade with, or [the pepper’s owner] will never see the rest of it.”
+- *Unmoved:* “It was the sea that took it. I cannot find it in me to charge [the merchant who sailed] for the sea.”
+- *Angered:* “You did the sum very well. I was waiting for you to ask whether [the merchant who sailed] could pay it.”
 
 **The arrangement:** Do the weighing myself.
 
 You stand at the scales and do the reckoning in front of both. Tests your Stewardship. Costs some of your prestige.
 
-- *It works:* I took off my cloak and did the weighing myself, in front of both of them. [The judge] went over it twice, and found me out by an ounce.
-- *It does not:* I took off my cloak and did the weighing myself, in front of both of them. The scales were honest, [the judge] granted, and the pepper was still at the bottom of the sea.
+- *It works:* I did the weighing myself, in front of both of them. [The merchant who sailed]’s hands shook, and [the pepper’s owner] took the other end of the cloth. [The judge] accepted the figure.
+- *It does not:* I did the weighing myself, in front of both of them. [The judge] did not dispute the scales, only that [the merchant who sailed] should be standing at them.
 
 **The verdict:**
 
-- *What happened:* They weighed the cloth on the wool scales and reckoned the pepper from the bill, and [the merchant who sailed] paid for his/her part of the storm.
-- *[The merchant who sailed] accepts it:* [The merchant who sailed] paid it in cloth, good cloth, and measured it generously.
-- *They are reconciled:* [The pepper’s owner] sold [the merchant who sailed] the next pepper at the old price.
+- *What happened:* They weighed the cloth on the wool scales and reckoned the pepper from the bill. When [the merchant who sailed] had paid, there was not much of the cloth left to carry home.
+- *[The merchant who sailed] accepts it:* [The merchant who sailed] paid it in cloth, and measured it generously.
+- *They are reconciled:* [The pepper’s owner] sold [the merchant who sailed] the next pepper on trust.
 - *Or you make a friend:* [The merchant who sailed] has talked the other traders into sharing losses by the same rule, before they sail.
-- *If the grudge stays:* [The merchant who sailed] says that next time the cloth can go over, and see who weighs it.
+- *If the grudge stays:* [The merchant who sailed] had promised some of that cloth for a niece’s wedding, and has told the whole wharf where it went.
 
 ### 3. Half the Pepper
 
@@ -2031,34 +2035,34 @@ You stand at the scales and do the reckoning in front of both. Tests your Stewar
 
 **A colleague who agrees:**
 
-- “My brother and I lost a mule that way once. We each paid for half of it.”
-- “Half and half. My grandmother could have told them.”
+- “My brother and I lost a mule that way once. We each paid for half of it, and we are still speaking.”
+- “They went into it together. I would have them come out of it together.”
 
 **A colleague who objects:**
 
-- “[The merchant who sailed] was to have a share of the profit. When did that become half of the pepper?”
-- “If [the merchant who sailed] pointed, five sacks is too little, and if [the merchant who sailed] did not, it is five too many.” *(when both object)*
+- “[The merchant who sailed] was promised a share of the profit. I do not believe that anybody ever said a word about half of the loss.”
+- “If [the merchant who sailed] pointed, then half is too little. If [the merchant who sailed] did not, it is too much. I have gone back and forth on it all morning.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “It was an odd sort of bargain, and they never said what it was. Half, then.”
-- *Unmoved:* “I have asked them both what they agreed. There was no five in it.”
-- *Angered:* “You wanted a round number.”
+- *Won over:* “They never said what the bargain was, and that is the fault of both of them. Half, then.”
+- *Unmoved:* “I have asked them both what they agreed, and neither of them said half.”
+- *Angered:* “You have made it even, so that neither can complain of us. I wanted to know what happened on that deck.”
 
 **The arrangement:** Back their next voyage.
 
 The chest puts money into the next cargo that the two of them send. Tests your Stewardship. Costs gold from the community chest.
 
-- *It works:* I had the chest put money into their next cargo, if they would send it together. [The judge] wanted to see the ship.
-- *It does not:* I had the chest put money into their next cargo, if they would send it together. [The judge] wanted to know who would be standing next to the rail.
+- *It works:* I had the chest put money into their next cargo, if they would send it together. They looked at each other for the first time that day, and [the judge] saw it.
+- *It does not:* I had the chest put money into their next cargo, if they would send it together. [The judge] would not send the widows’ money to sea.
 
 **The verdict:**
 
-- *What happened:* Five sacks were [the merchant who sailed]’s loss and five were [the pepper’s owner]’s, and neither would say which five.
+- *What happened:* Five sacks were [the merchant who sailed]’s loss and five were [the pepper’s owner]’s. They stood at the two ends of our table while it was written, and neither looked at the paper.
 - *[The merchant who sailed] accepts it:* [The merchant who sailed] paid for the five that same day, and did not bargain.
 - *They are reconciled:* They have been to look at another ship, and [the merchant who sailed] has agreed to load his/her own things on top.
 - *Or you make a friend:* [The merchant who sailed] gave [the pepper’s owner] a length of the dry cloth as well, the red.
-- *If the grudge stays:* [The merchant who sailed] tells it as the story of how ten sacks fell in and five of them were his/her.
+- *If the grudge stays:* [The merchant who sailed] does not go to sea any more, and says that it was we who put an end to it.
 
 ## The Reader’s Disputed Accent
 
@@ -2080,13 +2084,13 @@ The court must decide how the Torah is read.
 **A colleague who objects:**
 
 - “He taught half of this bench its letters. How do you think you sound to that rabbi?”
-- “How many more years does he have? Three? I have waited longer for a roof.” *(when both object)*
+- “He is an old man. I would wait, and let him finish.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “I will be the one to tell him. He should hear it from a pupil.”
 - *Unmoved:* “I still say the alphabet in his voice. I will not vote him out of it.”
-- *Angered:* “Twice, while I was speaking, you corrected me. I hope that you enjoyed it.”
+- *Angered:* “You were correcting his vowels while he sat there. He heard you.”
 
 **The arrangement:** Ask him to train the new man.
 
@@ -2110,17 +2114,17 @@ You go to the old reader and ask him to teach the man who will take his place. T
 **A colleague who agrees:**
 
 - “God has been listening to him for fifty years, and has not complained to me.”
-- “I learned my letters from that man’s finger on the page. He stays.”
+- “I learned my letters from that man’s finger on the page, and I am not going to be the one to send him down.”
 
 **A colleague who objects:**
 
 - “There are forty children in this town, and every one of them will say it wrong until the day they die.”
-- “We could at least be honest, and say that we are doing it because we are fond of him.” *(when both object)*
+- “We could at least be honest, and say that we are doing it for his sake.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let him read. But when my grandson asks me which way is right, I shall tell him.”
-- *Unmoved:* “The words were written one way. I do not see what his age has to do with it.”
+- *Unmoved:* “I love him too. That is no reason to teach forty children wrong.”
 - *Angered:* “If I say one word against him, I am a monster. You saw to that.”
 
 **The arrangement:** Stand at his elbow.
@@ -2167,11 +2171,11 @@ You go to the schoolroom and tell the children how to sit through an old man’s
 
 **The verdict:**
 
-- *What happened:* [The old reader] read on the Sabbath, and the front row corrected him aloud, all nine of them.
+- *What happened:* [The old reader] read on the Sabbath. In the front row the children moved their lips along with him, and some of them were saying it the other way.
 - *[The rabbi’s spokesman] accepts it:* [The rabbi’s spokesman] drew up the lessons, and began with the easy letters.
 - *They are reconciled:* [The reader’s friend] sits in on [the rabbi’s spokesman]’s lessons, at the back, and has been heard joining in.
 - *Or you make a friend:* [The rabbi’s spokesman] visits [the old reader] of an evening, and writes down the old way before it is lost.
-- *If the grudge stays:* [The rabbi’s spokesman] says that the rabbi will be dead first.
+- *If the grudge stays:* [The rabbi’s spokesman] still says that it was the wrong ruling, and says it to [the old reader] as well.
 
 ## The Old Synagogue Sold
 
@@ -2188,12 +2192,12 @@ The court must decide whether the sale stands.
 **A colleague who agrees:**
 
 - “My father carried stones for that house. I would have liked to be asked.”
-- “It could have been cried on any Sabbath. It was not.”
+- “It could have been cried on any Sabbath since Passover, and nobody would have had to be angry.”
 
 **A colleague who objects:**
 
-- “[The carter] paid what was asked and got the key. What has he done, that we should take it back?”
-- “And what pays for the new roof? That money is already up there, keeping the rain out.” *(when both object)*
+- “[The carter] paid what was asked of him. We cannot just go to him and say that it was a mistake.”
+- “That money is in the new roof already. I do not know where we are to find it again.” *(when both object)*
 
 **His reply:**
 
@@ -2223,7 +2227,7 @@ You find the money that the new building will be short of, from your own purse. 
 **A colleague who agrees:**
 
 - “They are stones. The scrolls are up the hill, and so are we.”
-- “He has paid, and the new roof is on. Let it be.”
+- “He has paid, and the new roof is on, and I do not see what good it would do anyone to undo it.”
 
 **A colleague who objects:**
 
@@ -2234,13 +2238,13 @@ You find the money that the new building will be short of, from your own purse. 
 
 - *Won over:* “Somebody goes in first and takes down whatever is left on those walls. I will do it. Then he can have it.”
 - *Unmoved:* “I know where the Ark stood. I would see it every time he led a horse out.”
-- *Angered:* “I was married in that shed, as you call it.”
+- *Angered:* “I was married in that house. You might have let me finish.”
 
 **The arrangement:** Speak to the carter.
 
 You ask the carter to keep the horses from the end where the Ark stood. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I spoke to [the carter], and he said that he would keep his hay at the end where the Ark stood, and no horses. [The judge] said that hay was clean.
+- *It works:* I spoke to [the carter], and he said that he would keep his hay at the end where the Ark stood, and no horses. [The judge] went to look at the place, and came back satisfied.
 - *It does not:* I spoke to [the carter], and he said that he would keep his hay at the end where the Ark stood, and no horses. [The judge] wondered what he would do in a wet year.
 
 **The verdict:**
@@ -2263,25 +2267,25 @@ You ask the carter to keep the horses from the end where the Ark stood. Tests yo
 **A colleague who objects:**
 
 - “We sell it, we buy it, we sell it again. They will be telling this one in the market.”
-- “The merchant will have it three years and sell it to a tanner. Then what, do we buy it again?” *(when both object)*
+- “And when that merchant is tired of it? He can sell it to anyone, and we shall have paid twice to be where we were.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Do it all in one afternoon, before anyone has time to make a song of it.”
-- *Unmoved:* “They will be laughing at us as far as the river.”
-- *Angered:* “You would sell your own boots twice, I think.”
+- *Unmoved:* “We have been to that man once already. I will not go to him again and say that we have changed our minds.”
+- *Angered:* “We prayed in that house, and you talk about it as if it were a cow.”
 
 **The arrangement:** Find the carter a stable.
 
 You find the carter another building before he is asked to give up this one. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I found [the carter] an empty barn by the river gate, and showed him round it. [The judge] heard that he preferred it, and there was no more talk.
-- *It does not:* I found [the carter] an empty barn by the river gate, and showed him round it. [The judge] heard that he wanted the synagogue more than ever, because it was dry.
+- *It works:* I found [the carter] an empty barn by the river gate, and showed him round it. [The judge] came with us, and saw that he liked it.
+- *It does not:* I found [the carter] an empty barn by the river gate, and showed him round it. He would sooner keep what he had, because it was dry, and [the judge] could not blame him.
 
 **The verdict:**
 
 - *What happened:* [The carter] took his money and a little over, and bought a shed nearer the river. There is cloth in the old house now, up to the windows.
-- *[The treasurer] accepts it:* [The treasurer] paid out, took in, and paid out again, and it came to less than we had feared.
+- *[The treasurer] accepts it:* [The treasurer] paid out, took in, and paid out again, and told us that it had cost less than we feared.
 - *They are reconciled:* [The synagogue’s bookkeeper] liked the merchant who paid more, and [the objector] the one who swept his shop. They settled on the one with the broom.
 - *Or you make a friend:* [The treasurer] got the merchant to promise that he would keep up the roof.
 - *If the grudge stays:* [The treasurer] has it in the accounts under follies.
@@ -2300,18 +2304,18 @@ The court must decide whether the wine may be drunk.
 
 **A colleague who agrees:**
 
-- “Nobody marked the jars, so nobody can say which. Pour them.”
-- “I would have liked a cup as well as anyone. Pour it out.”
+- “Nobody marked the jars, so nobody can say which they were, and I am not going to guess at it before a festival.”
+- “I would have liked a cup as well as anyone, and I am sorry for [the wine’s owner]. Pour it out.”
 
 **A colleague who objects:**
 
-- “He pulled a stopper and smelled it. I do that with my neighbor’s soup.”
-- “Forty jars is [the wine’s owner]’s year. What do we pour out next, the boat?” *(when both object)*
+- “[The wine’s owner] has put a whole year into those jars. I looked over just now, and had to look away again.”
+- “Most of them he may never have touched. Is there nothing to be done about those?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I shall say the blessing over bread, and try not to think of it. Pour.”
-- *Unmoved:* “He smelled it. That is all that anybody saw him do.”
+- *Won over:* “Pour it, then. I do not want to watch.”
+- *Unmoved:* “Forty jars, because one man put his nose to some of them. I cannot vote for that.”
 - *Angered:* “I suppose that you have a cask of your own at home.”
 
 **The arrangement:** Bear half of the loss.
@@ -2319,7 +2323,7 @@ The court must decide whether the wine may be drunk.
 The chest bears half of what the jars were worth. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest bear half of [the wine’s owner]’s loss. [The judge] drew the first stopper.
-- *It does not:* I had the chest bear half of [the wine’s owner]’s loss. [The judge] asked what I would live on, if somebody paid me for half a year.
+- *It does not:* I had the chest bear half of [the wine’s owner]’s loss. Half was still enough to finish [the wine’s owner], as [the judge] saw it.
 
 **The verdict:**
 
@@ -2340,21 +2344,21 @@ The chest bears half of what the jars were worth. Tests your Stewardship. Costs 
 
 **A colleague who objects:**
 
-- “We may not drink it, and we may make money on it. Say that again slowly, and tell me how it sounds.”
-- “Three days. The vintner is a day down the river, and the river runs one way.” *(when both object)*
+- “I am uneasy about taking money for it. If it is no good to us, I would sooner that we did not gain by it.”
+- “The vintner is a day down the river, and it is slow coming back against the stream. We may end with no wine at all.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Every penny goes into the cask, and nothing into anyone’s purse.”
-- *Unmoved:* “I know how it sounds to me.”
-- *Angered:* “There is a merchant’s answer for everything. I came here for the other kind.”
+- *Unmoved:* “It troubles me to take the money. I cannot tell you more than that.”
+- *Angered:* “You have thought of everything except whether we ought to.”
 
 **The arrangement:** Send my own horses.
 
 You lend your own horses and driver to fetch the new wine in time. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I sent my own horses down the river road for the cask. [The judge] saw who was paying for it, and left off about the money.
-- *It does not:* I sent my own horses down the river road for the cask. [The judge] had never been worried about the road.
+- *It does not:* I sent my own horses down the river road for the cask. [The judge] was glad of the horses, and still would not touch the money.
 
 **The verdict:**
 
@@ -2371,18 +2375,18 @@ You lend your own horses and driver to fetch the new wine in time. Tests your St
 **A colleague who agrees:**
 
 - “A whole seal is a whole seal. I would trust it on a letter.”
-- “That will take until dark. Bring a lamp.”
+- “It will take us until dark, and somebody will have to hold a lamp, but I think that it can be done.”
 
 **A colleague who objects:**
 
 - “Wax can be warmed and pressed down again. He had the whole morning.”
-- “I have looked at a jar in this light. I could not swear to my own thumb in it.” *(when both object)*
+- “I have looked at a jar in this light, and I could not be sure of it. I would be afraid of making a mistake.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “[The witness] holds the lamp, and any jar that he/she does not like the look of is sold.”
-- *Unmoved:* “I can do it myself, with a candle and a thumb. Shall I show you?”
-- *Angered:* “You are thirsty. I understand it. I do not call it law.”
+- *Unmoved:* “I have pressed wax down again with my own thumb, and nobody noticed. I cannot rely on a seal.”
+- *Angered:* “You want there to be wine. So do I, and that is why I do not trust it.”
 
 **The arrangement:** Talk to the porter.
 
@@ -2395,7 +2399,7 @@ You go down to the dock and have the porter show you what he did. Tests your Dip
 
 - *What happened:* We turned the jars in the light one at a time. Twenty-six went to the festival, and fourteen to the market.
 - *[The witness] accepts it:* [The witness] would not drink, and passed the cup along to the next without a word.
-- *They are reconciled:* [The wine’s owner] made [the witness] a jug of raisin wine, so that he/she could say the blessing with the rest.
+- *They are reconciled:* [The wine’s owner] had a good loaf sent to [the witness], to say the blessing over, so that he/she could sit down with the rest.
 - *Or you make a friend:* [The witness] cut a stamp for the stoppers, so that next year there will be nothing to argue about.
 - *If the grudge stays:* [The witness] asks after the health of everyone who drank.
 
@@ -2425,7 +2429,7 @@ The court must decide whether the horn may be blown again.
 
 - *Won over:* “Then he chooses who blows in his place. Nobody else knows who is any good.”
 - *Unmoved:* “He stopped a crack with pitch. He did not steal the horn.”
-- *Angered:* “Blow it yourself tomorrow, since you are so sure what it should sound like.”
+- *Angered:* “Twenty years he has stood up there for us, and you had it settled before he sat down.”
 
 **The arrangement:** Go and tell him myself.
 
@@ -2449,12 +2453,12 @@ You go to his house tonight, and tell him before the town hears of it. Tests you
 **A colleague who agrees:**
 
 - “I heard it at the back, and I am a little deaf.”
-- “An old crack, and the voice had not changed. Let him blow.”
+- “It is an old crack, and he has blown that horn through it for years, and we were all glad to hear him.”
 
 **A colleague who objects:**
 
 - “He stopped it with pitch and said nothing until [the accuser] held it to the window.”
-- “Would you buy that horn? At the price of a whole one?” *(when both object)*
+- “People will be listening for the crack tomorrow. I know that I shall, God forgive me.” *(when both object)*
 
 **His reply:**
 
@@ -2467,7 +2471,7 @@ You go to his house tonight, and tell him before the town hears of it. Tests you
 You go to the oldest members and ask whether the horn’s voice has changed. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to the four oldest men in the town and asked whether the horn had changed its voice. They said that we had, and [the judge] laughed and let it go.
-- *It does not:* I went to the four oldest men in the town and asked whether the horn had changed its voice. Three said no and one could not hear me, and [the judge] counted that one.
+- *It does not:* I went to the four oldest men in the town and asked whether the horn had changed its voice. Three said no. The fourth would not say, and [the judge] went by the fourth.
 
 **The verdict:**
 
@@ -2475,7 +2479,7 @@ You go to the oldest members and ask whether the horn’s voice has changed. Tes
 - *[The accuser] accepts it:* Afterwards [the accuser] put it away in its cloth, as always.
 - *They are reconciled:* [The shofar blower] showed [the accuser] how old the pitch was, with his thumbnail, and [the accuser] said that it was very old.
 - *Or you make a friend:* [The accuser] has bought a new horn for next year, and gave it to [the shofar blower] to break in.
-- *If the grudge stays:* The horn is kept in the window now, with the crack to the light. That is [the accuser]’s doing.
+- *If the grudge stays:* [The accuser] stopped both ears on the second day, and a good many people saw it.
 
 ### 3. Find a Whole Horn
 
@@ -2483,26 +2487,26 @@ You go to the oldest members and ask whether the horn’s voice has changed. Tes
 
 **A colleague who agrees:**
 
-- “Nobody is shamed, and everybody hears a horn. Go and find one.”
+- “Nobody is shamed by it, and everybody hears a horn. I wish that every case were like that.”
 - “I know a house with one. They use it to call in the goats.”
 
 **A colleague who objects:**
 
-- “He knew about the crack, and the answer to that is to bring him a better one?”
-- “It is dark, it is a holiday, and you want to go from door to door asking for people’s horns.” *(when both object)*
+- “If that horn is good, let him blow it. If it is not, let us say so.”
+- “It is dark, and people are at their tables. I would be ashamed to go knocking tonight.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Bring him one. But let him tell the town why it is a different horn.”
-- *Unmoved:* “He knew. I keep coming back to that.”
-- *Angered:* “There was pitch in that horn. I listened for a word about it, and there was none.”
+- *Unmoved:* “We were asked about the horn that he blew this morning. Finding another one is not an answer.”
+- *Angered:* “I asked you for a ruling, and you want to send the beadle out in the dark.”
 
 **The arrangement:** Knock on the doors myself.
 
 You go out tonight and ask for a horn at each house. Tests your Stewardship. Costs some of your prestige.
 
 - *It works:* I went out with the beadle and asked at every door. At the ninth there was a horn, and [the judge] came out into the street to look at it.
-- *It does not:* I went out with the beadle and asked at every door. At the ninth there was a horn. “It was [the shofar blower] you should have been asking,” said [the judge].
+- *It does not:* I went out with the beadle and asked at every door. At the ninth there was a horn. [The judge] said that I had spoken to everybody that night except [the shofar blower].
 
 **The verdict:**
 
@@ -2532,11 +2536,11 @@ The court must decide whether the stall may stay open.
 **A colleague who objects:**
 
 - “The same cloth, on the same boards, with [the stallholder]’s sign over it. Who walking past will know whose day it is?”
-- “And if the partner has a good Sabbath and [the stallholder] a poor Tuesday, will nobody mention it over supper?” *(when both object)*
+- “They share everything else. I do not see how they will keep that one day apart, even if they mean to.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “On Friday, before the candles, [the stallholder]’s sign comes down. I want that in.”
+- *Won over:* “If [the stallholder]’s sign comes down on Friday, before the candles, then I can agree to it.”
 - *Unmoved:* “I walked past it last Sabbath. It looked like [the stallholder]’s stall to me.”
 - *Angered:* “It is always other people’s Sabbaths that one can be so clever with.”
 
@@ -2545,7 +2549,7 @@ The court must decide whether the stall may stay open.
 You go over the new terms with the gentile partner yourself, until they are understood. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to [the partner] and explained it, twice, until we had it the same way. [The judge] had it repeated to the bench, and was content.
-- *It does not:* I went to [the partner] and explained it, twice, until we had it the same way. [The judge] had it repeated to the bench, and by then it had turned back into halves.
+- *It does not:* I went to [the partner] and explained it, twice, until we had it the same way. [The judge] had it repeated to the bench, and it was not what we had ruled.
 
 **The verdict:**
 
@@ -2561,17 +2565,17 @@ You go over the new terms with the gentile partner yourself, until they are unde
 
 **A colleague who agrees:**
 
-- “Part of it is [the stallholder]’s, and that part is open on the Sabbath. Shut it.”
+- “Part of that stall is [the stallholder]’s, and it stands open on the Sabbath, and I do not know how to call that anything else.”
 - “I know what it will cost. We have all paid it.”
 
 **A colleague who objects:**
 
-- “There is one market in the week, and that is the day. [The stallholder] may as well sell off the boards.”
+- “That is the one market in the week. If [the stallholder] cannot sell then, [the stallholder] cannot sell.”
 - “[The rival]’s customers come back, I see. Did nobody else notice who brought this?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Shut it, and shut every other one like it. I know of two.”
+- *Won over:* “Then we should shut every other one like it as well, and I am sorry to say that I know of two.”
 - *Unmoved:* “And what is [the stallholder] to do with forty ells of cloth?”
 - *Angered:* “It is easily said in a room full of scholars. Cloth has to be sold.”
 
@@ -2580,7 +2584,7 @@ You go over the new terms with the gentile partner yourself, until they are unde
 The chest buys cloth from the stall, for the winter coats of the poor. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest take ten lengths of [the stallholder]’s cloth, for winter coats. [The judge] felt it, said that it was good cloth, and came round.
-- *It does not:* I had the chest take ten lengths of [the stallholder]’s cloth, for winter coats. [The judge] bought a length as well, and still voted against me.
+- *It does not:* I had the chest take ten lengths of [the stallholder]’s cloth, for winter coats. [The judge] asked what [the stallholder] was to live on when the ten were paid for.
 
 **The verdict:**
 
@@ -2601,14 +2605,14 @@ The chest buys cloth from the stall, for the winter coats of the poor. Tests you
 
 **A colleague who objects:**
 
-- “Now the widows are in business on the Sabbath too.”
+- “The poor keep the Sabbath too. I do not want them fed from what was sold on it.”
 - “Who is going to tell us what a half comes to? [The stallholder] was not there to see.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Give it to the poor, then, and do not tell them which day it came from.”
-- *Unmoved:* “I do not want the chest looking forward to the Sabbath trade.”
-- *Angered:* “With a tongue like that, you should be selling cloth yourself.”
+- *Won over:* “Give it to the poor, then. I would be easier if they were told where it comes from.”
+- *Unmoved:* “If it is wrong, it does not come right because we give it away.”
+- *Angered:* “You let [the stallholder] off very gently. [The rival] has kept that stall shut every week, and lost by it.”
 
 **The arrangement:** Go through the accounts.
 
@@ -2623,7 +2627,7 @@ You look over the stall’s accounts yourself, and answer for them. Tests your S
 - *[The stallholder] accepts it:* [The stallholder] tied up the first bag, and said that it was only cloth money.
 - *They are reconciled:* [The stallholder] had [the rival] count the first bag, and it came out a little over.
 - *Or you make a friend:* [The stallholder] has been putting in the odd pennies from the weekdays as well.
-- *If the grudge stays:* Every bad coin that the stall takes in ends up in that bag.
+- *If the grudge stays:* [The stallholder] pays it over without a word, and gives nothing else to the poor now.
 
 ## The Cantor’s Old Ban
 
@@ -2640,7 +2644,7 @@ The court must decide whether [the cantor] may lead the prayers.
 **A colleague who agrees:**
 
 - “I have signed bans myself. I would want them to hold past the first river.”
-- “Let him ask them. It is a letter. It costs him a little pride.”
+- “Let him ask them. It is only a letter, though I know that it will not be easy for him to write.”
 
 **A colleague who objects:**
 
@@ -2662,7 +2666,7 @@ You pay the cantor his fee for the festival, although he may not lead it. Tests 
 
 **The verdict:**
 
-- *What happened:* Another man led the prayers, and lost his place twice. [The cantor] sat by himself, four cubits from the nearest bench.
+- *What happened:* Another man led the prayers, and lost his place twice. [The cantor] sat by himself near the door, and nobody spoke to him.
 - *[The cantor] accepts it:* He left his book open on the desk for the other man to use.
 - *They are reconciled:* [The returning trader] had a table set for him across the courtyard, and they talked through the window.
 - *Or you make a friend:* He wrote to [the other town] himself, and began by asking their pardon.
@@ -2675,7 +2679,7 @@ You pay the cantor his fee for the festival, although he may not lead it. Tests 
 **A colleague who agrees:**
 
 - “Three years, and they never sent so much as a note. They have forgotten him.”
-- “Thirty days is thirty days. Let the man sing.”
+- “He has waited three years on the word of people who never think of him. I would let the man sing.”
 
 **A colleague who objects:**
 
@@ -2684,7 +2688,7 @@ You pay the cantor his fee for the festival, although he may not lead it. Tests 
 
 **His reply:**
 
-- *Won over:* “If they come and ask, you will answer them. I will be at home.”
+- *Won over:* “If they come and ask, I will say that I agreed to it. I do not like it, but I will say so.”
 - *Unmoved:* “It is a ban where it was made. I cannot act as if nobody had told me.”
 - *Angered:* “I like his voice as well as you do. I kept it out of my ruling.”
 
@@ -2710,17 +2714,17 @@ You have him tell the quarrel before the congregation, and you answer for him. T
 **A colleague who agrees:**
 
 - “It is good manners, and he can sing in the meantime.”
-- “Send something handsome with it. They are proud people.”
+- “They are proud people over there. If we send something handsome with it, they may even answer us.”
 
 **A colleague who objects:**
 
 - “If he needs their release, he cannot sing until it comes. If he does not, why are we asking?”
-- “A gift, to a court that may have wronged him. I wonder what they will ban him for next.” *(when both object)*
+- “They may have wronged that man. It sticks in my throat to send them silver for it.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Let him sing, and let the letter say that he is singing. I will not have them find it out.”
-- *Unmoved:* “Either he is banned this week or he is not.”
+- *Unmoved:* “I cannot have him up there while we are still waiting to hear whether he may be.”
 - *Angered:* “I asked a plain question about the man, and you have told me about the present.”
 
 **The arrangement:** Send a better gift.
@@ -2728,7 +2732,7 @@ You have him tell the quarrel before the congregation, and you answer for him. T
 The chest adds to the gift, so that it cannot be taken for a slight. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest send something better than we could afford. [The judge] held it up to the light, and thought that it would do.
-- *It does not:* I had the chest send something better than we could afford. [The judge] held it up to the light, and called it a bribe.
+- *It does not:* I had the chest send something better than we could afford. [The judge] said that it was too much, and that they would think that we had something to hide.
 
 **The verdict:**
 
@@ -2736,7 +2740,7 @@ The chest adds to the gift, so that it cannot be taken for a slight. Tests your 
 - *[The treasurer] accepts it:* [The treasurer] wrapped it in three cloths, and told the messenger to sleep on top of it.
 - *They are reconciled:* [The returning trader] told the messenger which inn to avoid, and [the cantor] gave him a song to pass the time.
 - *Or you make a friend:* [The treasurer] paid [the cantor] the wages that [the other town] had kept back, and has not mentioned it since.
-- *If the grudge stays:* [The treasurer] wonders aloud what the cantor would have cost without the letter.
+- *If the grudge stays:* [The treasurer] did not come to hear him sing.
 
 ## The Paschal Oven
 
@@ -2752,26 +2756,26 @@ The court must decide whether the matzah may be eaten.
 
 **A colleague who agrees:**
 
-- “Crumbs in the wall, and everyone in this town eating from it tonight. No. Bake again.”
+- “There may be crumbs in that wall, and everyone in this town would be eating from it tonight. We have to bake again.”
 - “We have until dark. My house can start now.”
 
 **A colleague who objects:**
 
-- “Do you know what it is to bake for a whole town between now and sunset? Something will be left too long, and then it is leaven for certain.”
-- “[The baker] fired that oven all morning. I stood at the door, and it singed my eyebrows.” *(when both object)*
+- “A whole town, baking between now and sunset. Somebody’s dough will stand too long, and I am frightened of that.”
+- “And where is the flour to come from? There are houses here with none left. I went round some of them yesterday.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “What am I doing sitting here? Who has a rolling pin?”
-- *Unmoved:* “In that hurry, somebody’s dough will sit. I would sooner eat what we have.”
-- *Angered:* “And you will be in the study house, I suppose, while it is done.”
+- *Unmoved:* “You give the order very easily. It is a great deal to ask of them today.”
+- *Angered:* “It is the women who will have to do this, and not one of them was asked.”
 
 **The arrangement:** Give out flour at the door.
 
 The chest gives flour and wood to every household at once. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest open the flour store and give it out at the door. [The judge] was handed a sack, and went home with it.
-- *It does not:* I had the chest open the flour store and give it out at the door. [The judge] asked who was going to knead it.
+- *It does not:* I had the chest open the flour store and give it out at the door. [The judge] had counted the hours, and there were not enough of them.
 
 **The verdict:**
 
@@ -2783,7 +2787,7 @@ The chest gives flour and wood to every household at once. Tests your Stewardshi
 
 ### 2. The Matzah Is Fit
 
-**The answer:** “[the baker] fired it all morning. The matzah is fit.”
+**The answer:** “[The baker] fired it all morning. The matzah is fit.”
 
 **A colleague who agrees:**
 
@@ -2797,16 +2801,16 @@ The chest gives flour and wood to every household at once. Tests your Stewardshi
 
 **His reply:**
 
-- *Won over:* “I asked [the baker] about the color of the stones, and got a baker’s answer, which was a long one. It is fit.”
+- *Won over:* “I asked [the baker] what color the stones had been, and was told white. That is enough for me.”
 - *Unmoved:* “Nobody has said the word glow. I have been listening for it.”
-- *Angered:* “All the while I was speaking, you were looking at the sun.”
+- *Angered:* “You kept looking at the sun while I was speaking. I know how late it is. It frightens me too.”
 
 **The arrangement:** Look into the oven myself.
 
 You climb in with a lamp and look at the walls. Tests your Stewardship. Costs some of your prestige.
 
 - *It works:* I took off my coat and went into the oven with a lamp. [The judge] ran a finger down my sleeve when I came out, found only ash, and gave way.
-- *It does not:* I took off my coat and went into the oven with a lamp. [The judge] thought that I had come out again very quickly.
+- *It does not:* I took off my coat and went into the oven with a lamp. All that I could swear to was that the walls were black, and [the judge] wanted more than that.
 
 **The verdict:**
 
@@ -2823,25 +2827,25 @@ You climb in with a lamp and look at the walls. Tests your Stewardship. Costs so
 **A colleague who agrees:**
 
 - “[The baker] knew about the winter’s bread. A baker is the one person who should.”
-- “There is flour to be bought, and it is not the widows who spoiled it.”
+- “There is flour to be bought, and there are people who cannot buy it twice.”
 
 **A colleague who objects:**
 
 - “[The baker] swept that oven and fired it from dawn. What is the fine for, getting up early?”
-- “Fine the baker, by all means, and see who wants to be the baker next year.” *(when both object)*
+- “If [the baker] gives it up after this, I do not know who will bake for us next year.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Half now and half after the holiday, then. [The baker] has to eat tonight as well.”
+- *Won over:* “[The baker] pays, then. But [the baker] has to sit down to a seder tonight as well, so leave enough for that.”
 - *Unmoved:* “I saw the soot on [the baker]’s arms. I cannot call that carelessness.”
-- *Angered:* “Somebody had to pay, I suppose, and [the baker] was standing nearest.”
+- *Angered:* “Everybody is frightened about tonight, and you have let them be angry at [the baker].”
 
 **The arrangement:** Pay for the wood myself.
 
 You pay for the wood, and leave the baker only the flour. Tests your Stewardship. Costs gold of your own.
 
-- *It works:* I paid for the wood myself, and left [the baker] the flour. [The judge] called that a fair day’s damage.
-- *It does not:* I paid for the wood myself, and left [the baker] the flour. [The judge] asked what I meant to pay for [the baker]’s good name.
+- *It works:* I paid for the wood myself, and left [the baker] the flour. [The judge] thought that [the baker] could bear that much, and agreed.
+- *It does not:* I paid for the wood myself, and left [the baker] the flour. [The judge] said that [the baker] had been called careless in front of the whole town all the same.
 
 **The verdict:**
 
@@ -2870,28 +2874,28 @@ The court must decide who pays for the spoiled sheet.
 
 **A colleague who objects:**
 
-- “A year of letters, and one of them went wrong. How many have you got wrong since this morning?”
-- “A month is a long time to eat nothing. I would not want that sheet written by someone hungry.” *(when both object)*
+- “A month’s work for nothing. I would not ask that of anyone, and I would not trust the sheet when it came.”
+- “It is [the scribe] who would have to write the Name again, with all of us knowing. I would be afraid of my own hand.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Give him/her my room to write in, at least. It has the light.”
-- *Unmoved:* “A whole year, and then one letter. I would have been proud of that.”
-- *Angered:* “Show me a page of yours. Any page.”
+- *Won over:* “Then give him/her my room to write in, because it has the light, and I can sit anywhere.”
+- *Unmoved:* “We shall not get a good sheet out of a month like that. I cannot vote for it.”
+- *Angered:* “You have never had to sit and write one. I tried to learn it once, and gave it up.”
 
 **The arrangement:** Buy the parchment myself.
 
 You buy the new parchment, so that the scribe gives only the work. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I bought the parchment myself, so that it was only the work that [the scribe] gave. [The judge] picked out the skin.
-- *It does not:* I bought the parchment myself, so that it was only the work that [the scribe] gave. [The judge] priced the month for me, and it came to rather more than the skin.
+- *It does not:* I bought the parchment myself, so that it was only the work that [the scribe] gave. [The judge] said that the skin was the small part of it.
 
 **The verdict:**
 
 - *What happened:* [The scribe] wrote the sheet again by the window of the study house, a month of mornings, unpaid. The spoiled one is in the ground.
 - *[The scribe] accepts it:* [The scribe] washed before each Name, and said it aloud before the ink went on.
 - *They are reconciled:* [The fund’s keeper] sat across from him/her and checked each line as it dried.
-- *Or you make a friend:* [The scribe] went through the other columns again as well, and mended three small letters that nobody had seen.
+- *Or you make a friend:* [The scribe] went through the other columns again as well, and brought us every letter that anyone might doubt.
 - *If the grudge stays:* [The scribe] writes for other towns now, and for ours when there is time.
 
 ### 2. The Fund Pays
@@ -2906,11 +2910,11 @@ You buy the new parchment, so that the scribe gives only the work. Tests your St
 **A colleague who objects:**
 
 - “That money was collected in pennies, from people who wanted one scroll. They have paid for it once and a half already.”
-- “If I paid for every mistake that was brought to this table, I would have no coat.” *(when both object)*
+- “I have always had to pay for my own mistakes. Perhaps that is why I mind it.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “The skin, then, and nothing else. The hours are [the scribe]’s.”
+- *Won over:* “I will agree to the skin, and to nothing else. The hours are [the scribe]’s to give.”
 - *Unmoved:* “I would have to stand up and tell them where their pennies went.”
 - *Angered:* “When my tailor cuts the cloth wrong, I shall send him to you.”
 
@@ -2918,8 +2922,8 @@ You buy the new parchment, so that the scribe gives only the work. Tests your St
 
 You go back to those who gave for the scroll and ask their leave. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went back to the ones who had given for it, and asked their leave. [The judge] heard that only one had grumbled, and knew which.
-- *It does not:* I went back to the ones who had given for it, and asked their leave. [The judge] had already heard what the baker said, word for word.
+- *It works:* I went back to the ones who had given for it, and asked their leave. All but one said yes at once, and [the judge] was content with that.
+- *It does not:* I went back to the ones who had given for it, and asked their leave. The baker had refused me to my face, and [the judge] had heard about it already.
 
 **The verdict:**
 
@@ -2936,7 +2940,7 @@ You go back to those who gave for the scroll and ask their leave. Tests your Dip
 **A colleague who agrees:**
 
 - “I could not read from it now without looking for the next one.”
-- “Let someone else finish. It happens with houses too.”
+- “I am sorry about it. But let someone else finish. [The scribe] will never look at that column again without seeing it.”
 
 **A colleague who objects:**
 
@@ -2945,16 +2949,16 @@ You go back to those who gave for the scroll and ask their leave. Tests your Dip
 
 **His reply:**
 
-- *Won over:* “Then it is your task to find the next one, and I will not hear about it at every meeting.”
-- *Unmoved:* “We shall have most of a scroll and no scribe. I can count that far.”
-- *Angered:* “One bad letter, and you are done with a person. I will keep my pen in its case around you.”
+- *Won over:* “If that is the ruling, I will sign it. I would like to go and tell [the scribe]’s household myself.”
+- *Unmoved:* “Nobody will want to finish it. I have seen a scroll lie in its box for ten years, waiting.”
+- *Angered:* “[The scribe] sat at that desk for a year. I had thought that it would count for something.”
 
 **The arrangement:** Write round for a scribe.
 
 You write to every court you know for a scribe who can finish the scroll. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I wrote to four courts for a scribe, there at the table. [The judge] gave me a fifth name.
-- *It does not:* I wrote to four courts for a scribe, there at the table. “The good ones do not come for finishing,” [The judge] told me, while the ink dried.
+- *It does not:* I wrote to four courts for a scribe, there at the table. [The judge] did not think that a good one would come so far to finish another man’s work.
 
 **The verdict:**
 
@@ -2984,11 +2988,11 @@ The court must decide whether the sukkah stands.
 **A colleague who objects:**
 
 - “[The neighbor] has to climb through a hedge to get to bed. Suppose there were a fire.”
-- “If ground cannot be stolen, I should like to use some of [the builder]’s.” *(when both object)*
+- “[The neighbor] came to us before sunset because there was still time to do something about it.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let it stand. But [the builder] cuts a gap that a person can walk through upright.”
+- *Won over:* “Let it stand. But [the builder] ties the branches back from that door, before anything else is done tonight.”
 - *Unmoved:* “You have walled up a neighbor for a week, and told him/her that nothing was taken.”
 - *Angered:* “Climb in and out of there once yourself, before the sun goes down. Then tell me.”
 
@@ -2997,11 +3001,11 @@ The court must decide whether the sukkah stands.
 You have the neighbor’s household to eat in your own sukkah all week. Tests your Diplomacy. Costs gold of your own.
 
 - *It works:* I asked [the neighbor]’s household to eat in my own sukkah for the week. [The judge] said that [the neighbor] had the better of it.
-- *It does not:* I asked [the neighbor]’s household to eat in my own sukkah for the week. “They will have to get out of the door first,” said [the judge].
+- *It does not:* I asked [the neighbor]’s household to eat in my own sukkah for the week. [The judge] went to look at the door, and [the builder]’s wall was where it had been.
 
 **The verdict:**
 
-- *What happened:* The sukkah stood for the seven days. [The neighbor] went in and out through the branches, and came to prayers with leaves in his/her hair.
+- *What happened:* The sukkah stood for the seven days. [The neighbor] went in and out under the branches, bent double.
 - *[The neighbor] accepts it:* By the third day [the neighbor] had stopped ducking.
 - *They are reconciled:* [The builder] hung a lamp at [the neighbor]’s end, so that nobody should trip over the poles.
 - *Or you make a friend:* On the last night [the neighbor] helped to take it down, and stacked the poles by his/her own wall for next year.
@@ -3014,25 +3018,25 @@ You have the neighbor’s household to eat in your own sukkah all week. Tests yo
 **A colleague who agrees:**
 
 - “One roof and two tables. It will be warmer that way.”
-- “I was not going to measure that yard in the dark, so yes.”
+- “If they can bear it, so can I. My mother always said that a sukkah should be crowded.”
 
 **A colleague who objects:**
 
 - “They could not agree about a door, and you want them to agree about the soup.”
-- “Move one wall now, and the whole thing comes down. Have you seen how [the builder] builds?” *(when both object)*
+- “If [the builder] moves a wall now, it may all come down, and then nobody has a sukkah tonight.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let them try it. If there is shouting, I live within earshot.”
-- *Unmoved:* “Put those two at one table, and we shall be sitting here again on the second day.”
-- *Angered:* “You see it all in your head, with a lamp. I see those two.”
+- *Won over:* “Let them try it. I live close by, and I will look in.”
+- *Unmoved:* “They will be back here on the second day, and it will be worse than it is now.”
+- *Angered:* “You would like them to be friends. I only want [the neighbor] to have the use of a door.”
 
 **The arrangement:** Sit between them.
 
 You eat the first night’s meal with them, in the middle. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I said that I would sit between them on the first night. [The judge] wished to see that, and wanted to know what time.
-- *It does not:* I said that I would sit between them on the first night. [The judge] asked about the other six.
+- *It works:* I said that I would sit between them on the first night. [The judge] said that somebody had better, and agreed.
+- *It does not:* I said that I would sit between them on the first night. It was the other six that worried [the judge].
 
 **The verdict:**
 
@@ -3048,31 +3052,31 @@ You eat the first night’s meal with them, in the middle. Tests your Diplomacy.
 
 **A colleague who agrees:**
 
-- “Half of that yard is [the neighbor]’s. People pay for less.”
+- “Half of that yard is [the neighbor]’s, and I think that people take these things better when they have been paid something.”
 - “Set the price quickly. I have my own branches to tie down.”
 
 **A colleague who objects:**
 
 - “Rent, for a sukkah? Next they will be charging each other for the shade.”
-- “[The neighbor] will still be climbing through the leaves, but with money in his/her hand.” *(when both object)*
+- “[The neighbor] did not ask us for money. [The neighbor] asked to be able to get in at the door.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “A small price, then. One that [the neighbor] will be ashamed to count.”
+- *Won over:* “A small price, then, and let it be paid before the holiday comes in.”
 - *Unmoved:* “My father built against the neighbor’s wall for thirty years, and the neighbor brought the nails.”
-- *Angered:* “There will be a toll on the path to the well before you are done.”
+- *Angered:* “There are poorer yards than that one, where they share and say nothing. What are we teaching them?”
 
 **The arrangement:** Pace out the yard myself.
 
 You measure the two halves and name a price for the ground it covers. Tests your Stewardship. Costs some of your prestige.
 
 - *It works:* I paced out the yard with my robe tucked up, and named a price by the cubit. It was so small that [the judge] had no quarrel with it.
-- *It does not:* I paced out the yard with my robe tucked up, and named a price by the cubit. [The judge] watched from the gate, and said that I looked like a landlord.
+- *It does not:* I paced out the yard with my robe tucked up, and named a price by the cubit. [The judge] was afraid that now it had a price, it would be asked for every year.
 
 **The verdict:**
 
 - *What happened:* The price was agreed with the sun already on the rooftops. [The builder] paid it, and lit the lamp.
-- *[The builder] accepts it:* [The builder] said that it was cheaper than a new wall.
+- *[The builder] accepts it:* [The builder] paid it, and wished [the neighbor] a good holiday.
 - *They are reconciled:* [The neighbor] spent it on a melon, and brought the melon.
 - *Or you make a friend:* [The builder] cut the branches back from the door as well, though nobody had put that in the price.
 - *If the grudge stays:* [The builder] had the exact ground marked off with string, and nobody of [the neighbor]’s might lean on it.
@@ -3110,7 +3114,7 @@ The court must decide whose custom the fast keeps.
 You pay a scribe to copy the refugees’ laments into the community’s book. Tests your Stewardship. Costs gold of your own.
 
 - *It works:* I paid a scribe to take down their laments and put them in our book. [The judge] read the first page through before voting, and then voted with me.
-- *It does not:* I paid a scribe to take down their laments and put them in our book. [The judge] asked who was ever going to read them aloud.
+- *It does not:* I paid a scribe to take down their laments and put them in our book. [The judge] said that they had not asked us for paper.
 
 **The verdict:**
 
@@ -3138,14 +3142,14 @@ You pay a scribe to copy the refugees’ laments into the community’s book. Te
 
 - *Won over:* “We begin earlier, and the old ones may go home after the first.”
 - *Unmoved:* “There were people carried out last year, and that was with one set of laments.”
-- *Angered:* “Not everyone who fasts has your stomach.”
+- *Angered:* “I have sat on that floor every year since I was a boy. Do not talk to me as if I did not want to mourn.”
 
 **The arrangement:** Ask the elders to shorten ours.
 
 You go to the elders and ask them to leave out some of the town’s laments. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went to the elders and asked them to leave out four of ours. They gave me three, and [the judge] took that for a wonder.
-- *It does not:* I went to the elders and asked them to leave out four of ours. Before I got back, [the judge] had heard that I was cutting out their grandfathers.
+- *It does not:* I went to the elders and asked them to leave out four of ours. The eldest told me to leave his house, and [the judge] took his part.
 
 **The verdict:**
 
@@ -3162,25 +3166,25 @@ You go to the elders and ask them to leave out some of the town’s laments. Tes
 **A colleague who agrees:**
 
 - “Each can weep as he was taught, and nobody has to take a vote about it.”
-- “The study house is empty that night in any case. Give them the key.”
+- “The study house is empty that night in any case, and I would be glad to think of somebody sitting in it.”
 
 **A colleague who objects:**
 
 - “On that day of all days, you want to send half of us across the yard.”
-- “It is never for one night. They will have their own reader by the New Year, and their own quarrels by Passover.” *(when both object)*
+- “They will want their own reader after this, and their own ark. I shall be sorry. I have got used to seeing them there.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Leave the doors open between. I do not want it looking like a wall.”
 - *Unmoved:* “They have been put out of one synagogue already.”
-- *Angered:* “That was a very quick way to find them a room. It is what one does with relatives.”
+- *Angered:* “They came to us with nothing, and before the year is out we have shown them another door.”
 
 **The arrangement:** Sit in both rooms.
 
 You spend the first half of the fast in one room and the second in the other. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I said that I would sit the first half of it in one room and the second in the other. [The judge] would do the same, the other way about, so that we should meet in the yard.
-- *It does not:* I said that I would sit the first half of it in one room and the second in the other. [The judge] asked which of them I would be late for.
+- *It does not:* I said that I would sit the first half of it in one room and the second in the other. [The judge] said that both rooms would see me leave.
 
 **The verdict:**
 
@@ -3204,34 +3208,34 @@ The court must decide what [the witness]’s word is worth.
 
 **A colleague who agrees:**
 
-- “A witness gets to say it once. After dinner anybody can remember anything.”
+- “He swore to one day, and then he went to eat, and then he swore to another. I can only go by the first.”
 - “[The borrower] was not there that day. I do not see how to go on from that.”
 
 **A colleague who objects:**
 
-- “I gave the wrong date for my own wedding last week, and I was there.”
-- “[The witness] saw silver. Where else would [the witness] have seen twenty pieces of it?” *(when both object)*
+- “He is frightened. I have known him since he was a boy, and he never could keep a date in his head.”
+- “He saw silver counted out. I believe that much, whatever day it was.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I was corrected about the wedding, yes. But nobody fed me first. Hold the witness to it.”
-- *Unmoved:* “People lose a day. I lose one every week.”
-- *Angered:* “It was a mistake, and a frightened one, and you have made a whole ruling of it.”
+- *Won over:* “I am sorry for him. But he swore to it with his hand on the scroll, and I have to hold him to that.”
+- *Unmoved:* “He made a mistake, and he came back by himself to say so, and I will not punish a man for that.”
+- *Angered:* “You have as good as called him a bought man. He has to go on living in this town.”
 
 **The arrangement:** Question the witness alone.
 
 You take the witness into the back room, without either party. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I took [the witness] into the back room and heard it a third time. It was a third day, and [the judge] had no more to say.
-- *It does not:* I took [the witness] into the back room and heard it a third time. [The judge] asked through the door whether [the witness] had been given anything to eat.
+- *It works:* I took [the witness] into the back room and heard it again. This time he named a third day, and then he wept. [The judge] did not ask me to go on.
+- *It does not:* I took [the witness] into the back room and heard it again. He told it to me twice over, without a word changed, and [the judge] believed him.
 
 **The verdict:**
 
-- *What happened:* [The witness] was held to the first day, and on the first day [the borrower] was in another town. [The lender] went home without the silver.
-- *[The lender] accepts it:* [The lender] said that a witness ought to have a better memory, and so ought a lender.
+- *What happened:* [The witness] was held to the first day, and on the first day [the borrower] was in another town. He asked whether he might say something more, and we had to tell him no.
+- *[The lender] accepts it:* [The lender] said that it was a hard way to lose twenty pieces, and that [the witness] was not to be blamed for it.
 - *They are reconciled:* [The borrower] paid the beadle’s fee for both of them.
-- *Or you make a friend:* [The lender] has stopped asking [the witness] about it in the street, and has told others to stop.
-- *If the grudge stays:* [The lender] has crossed [the witness] off the list for the holidays.
+- *Or you make a friend:* [The lender] still has [the witness] to dinner, so that nobody can say that he was only asked the once.
+- *If the grudge stays:* [The lender] has not spoken to [the witness] since. He sits at the end of the bench now, and nobody asks him to witness anything.
 
 ### 2. He Saw the Silver
 
@@ -3239,19 +3243,19 @@ You take the witness into the back room, without either party. Tests your Diplom
 
 **A colleague who agrees:**
 
-- “It was the new moon, or the day after. The silver was there on both of them.”
-- “A liar would have had the day right this morning. I believe it.”
+- “He saw the silver. I have mistaken a day myself, and I was not lying.”
+- “A liar would have had the day right this morning. I believe him.”
 
 **A colleague who objects:**
 
-- “What was on the table at [the lender]’s house? I would like that in the record next to the oath.”
-- “[The borrower] proved where he/she was. We asked him/her to, and he/she did it, and now the day has moved.” *(when both object)*
+- “He ate at [the lender]’s table between the one oath and the other. He may be honest. I can no longer be sure of it.”
+- “[The borrower] went to the trouble of proving it, and it was true. And then the day was moved.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I went and asked what was on the table. It was lentils. Nobody lies for lentils.”
-- *Unmoved:* “Between one oath and the next there was a meal. I cannot see past it.”
-- *Angered:* “I expect that we shall hear from [the witness] again after supper.”
+- *Won over:* “I asked him what was said at that dinner, and he looked me in the face and told me. I will take his word.”
+- *Unmoved:* “I would like to believe him. But there was a meal in between, and I cannot see past it.”
+- *Angered:* “[The borrower] was accused of something this morning, and answered it. What more did you want?”
 
 **The arrangement:** Go through the lender’s books.
 
@@ -3262,10 +3266,10 @@ You look in the lender’s accounts for the day in question. Tests your Stewards
 
 **The verdict:**
 
-- *What happened:* [The borrower] paid all twenty. People in the street still want to know what [the lender] gave [the witness] to eat.
+- *What happened:* [The borrower] paid all twenty, and had to borrow some of it. When [the witness] goes by, people still ask one another what he was given to eat.
 - *[The borrower] accepts it:* [The borrower] did not say a word about the dinner.
 - *They are reconciled:* [The lender] lent [the borrower] five of them back on the spot, until the next fair.
-- *Or you make a friend:* The next morning [the borrower] left the price of a good dinner in the poor box, in [the witness]’s name.
+- *Or you make a friend:* [The borrower] went up to [the witness] at the well and told him that it was over, and that he need not go home by the back lane.
 - *If the grudge stays:* Whenever they meet, [the borrower] asks [the witness] what day it is.
 
 ### 3. Ten Pieces of Silver
@@ -3274,34 +3278,34 @@ You look in the lender’s accounts for the day in question. Tests your Stewards
 
 **A colleague who agrees:**
 
-- “One of them is lying, and I have stopped hoping to find out which.”
-- “Ten will hurt either of them about equally. Write it down.”
+- “One of those two is lying, and I have stopped hoping to find out which. Let it be ten.”
+- “I do not want to say before the whole town that [the witness] swore falsely. This way nobody has to.”
 
 **A colleague who objects:**
 
 - “If [the borrower] owes it, [the borrower] owes twenty. If not, nothing. I never heard of anyone who borrowed ten.”
-- “We had an oath in this room this morning. What was it for, practice?” *(when both object)*
+- “And what do we say to [the witness]? He swore in this room, and he will want to know what we made of it.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Ten, if they will both say yes to it. I want to hear each of them say it.”
 - *Unmoved:* “It is the one sum that we know to be wrong.”
-- *Angered:* “Later in the day, I dare say, it would have been five.”
+- *Angered:* “You have settled it for the two who have money. I was thinking of [the witness].”
 
 **The arrangement:** Go between the two of them.
 
 You carry offers from one room to the other until their figures meet. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I went back and forth between them until the one had come down and the other up. [The judge] saw that it had come to ten by itself, and left off.
-- *It does not:* I went back and forth between them until the one had come down and the other up. “You have worn out a good pair of shoes,” [The judge] told me, “and you are where you started.”
+- *It works:* I went back and forth between them until the one had come down and the other up. [The judge] saw that they had come to it by themselves, and let it be.
+- *It does not:* I went back and forth between them until the one had come down and the other up. [The judge] said that it was a price, and that we had been asked for the truth.
 
 **The verdict:**
 
-- *What happened:* [The borrower] put down ten pieces, [the lender] signed, and they left by the two doors.
-- *[The lender] accepts it:* [The lender] counted the ten, and said that it was ten more than last week.
+- *What happened:* [The borrower] put down ten pieces, and [the lender] signed. [The witness] was still sitting there when they had gone, and asked us whether we had believed him.
+- *[The lender] accepts it:* [The lender] counted the ten, and said that it would have to do.
 - *They are reconciled:* [The borrower] held the inkwell for [the lender].
 - *Or you make a friend:* [The lender] has told people that [the borrower] is good for a loan.
-- *If the grudge stays:* [The lender] is telling people that this court halves things.
+- *If the grudge stays:* [The lender] lends to nobody now without two witnesses, and will not have [the witness] for one of them.
 
 ## The Judge’s Brother-in-Law
 
@@ -3323,11 +3327,11 @@ The court must decide what becomes of the house.
 **A colleague who objects:**
 
 - “[The loser of the house] knew about the marriage that day, and said so, and went on. We all do it when we think that we are winning.”
-- “There is a new roof on that house. Who is going to pay [the owner of the new roof] for it, [the first judge]?” *(when both object)*
+- “[The owner of the new roof] did nothing wrong. [The owner of the new roof] was given a house by a judge, and mended it.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I have thought about what [the loser of the house] said that day. People say such things to be polite. Strike it out.”
+- *Won over:* “I have thought about what [the loser of the house] said that day, and I believe that people say such things to be polite. Strike it out.”
 - *Unmoved:* “[The loser of the house] could have got up and left, and sat down.”
 - *Angered:* “I wonder who will be sitting here one day, reading over our rulings.”
 
@@ -3348,12 +3352,12 @@ The chest pays for the new roof, so that only the house changes hands. Tests you
 
 ### 2. It Cannot Be Unsaid
 
-**The answer:** “[the loser of the house] trusted him. That cannot be unsaid.”
+**The answer:** “[The loser of the house] trusted him. That cannot be unsaid.”
 
 **A colleague who agrees:**
 
 - “[The loser of the house] was asked, and said yes out loud. We cannot give everyone a second throw.”
-- “If people may come back for a house after a winter, nobody here will ever mend a roof.”
+- “If a house can be taken back after a winter, none of us can sleep quietly in his own. I would leave it alone.”
 
 **A colleague who objects:**
 
@@ -3364,7 +3368,7 @@ The chest pays for the new roof, so that only the house changes hands. Tests you
 
 - *Won over:* “We write that it holds because [the loser of the house] agreed, and that [the first judge] should have stood up.”
 - *Unmoved:* “Nobody tells a judge to his face that he does not trust him.”
-- *Angered:* “I believe that [the first judge] keeps a good table.”
+- *Angered:* “I know [the first judge], and I like him. I still could not have looked at [the loser of the house] and said that.”
 
 **The arrangement:** Rebuke the judge by name.
 
@@ -3388,25 +3392,25 @@ You rebuke the first judge in front of the benches. Tests your Diplomacy. Costs 
 **A colleague who agrees:**
 
 - “I do not want to hear about that house again as long as I live. Sell it.”
-- “Let each of them name an appraiser. It gives them somebody to shout at.”
+- “Let each of them name somebody. They may believe a price, if their own man has set it.”
 
 **A colleague who objects:**
 
-- “One of them owns that house. I came here this morning to find out which.”
+- “One of them owns that house, and we were asked which. I do not think that we are allowed to be tired of it.”
 - “[The owner of the new roof] put the roof on. Does [the loser of the house] get half of the roof?” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “Sell it, then. I suppose that neither of them would sleep well in it now.”
-- *Unmoved:* “The house belongs to somebody. We have not said to whom.”
+- *Unmoved:* “You would put them both out, so as not to have to choose between them.”
 - *Angered:* “If I lose my hat, do not find it for me. You will sell it.”
 
 **The arrangement:** Settle the appraisers.
 
 You sit with the two appraisers until they name one price. Tests your Stewardship. Costs some of your prestige.
 
-- *It works:* I sat in the kitchen with the two appraisers until they had one price between them. [The judge] had expected to wait until Thursday, and was in a good mood.
-- *It does not:* I sat in the kitchen with the two appraisers until they had one price between them. [The judge] asked the two of them whose house it was, and they did not know either.
+- *It works:* I sat in the kitchen with the two appraisers until they had one price between them. It took two days. [The judge] looked at the figure, and thought that it was honest.
+- *It does not:* I sat in the kitchen with the two appraisers until they had one price between them. [The judge] would not sign for the sale of a house that belonged to one of them.
 
 **The verdict:**
 
@@ -3414,7 +3418,7 @@ You sit with the two appraisers until they name one price. Tests your Stewardshi
 - *[The loser of the house] accepts it:* [The loser of the house] took the money, and had a last look at the well.
 - *They are reconciled:* [The owner of the new roof] and [the loser of the house] carried the big chest out between them, because it would not go through the door with one.
 - *Or you make a friend:* [The loser of the house] gave [the owner of the new roof] something toward the roof, which nobody had made him/her do.
-- *If the grudge stays:* [The loser of the house] tells the new owner whose house it is.
+- *If the grudge stays:* [The loser of the house] will not take the money, and it is still in our chest.
 
 ## Before the Lord’s Court
 
@@ -3436,7 +3440,7 @@ The court must decide what [the creditor] owes for it.
 **A colleague who objects:**
 
 - “Twice we called [the debtor]’s name in this room, and nobody answered. I was here both times.”
-- “[The lord] gave that judgment. Which of us goes up to the castle to say that it did not count?” *(when both object)*
+- “That was [the lord]’s judgment. If we undo it, somebody has to go up there and say so, and I am afraid that it will be me.” *(when both object)*
 
 **His reply:**
 
@@ -3461,7 +3465,7 @@ You pledge your own money for what the debtor still owes. Tests your Stewardship
 
 ### 2. The Seizure Stands
 
-**The answer:** “[the debtor] refused this court twice. [The creditor] keeps what the lord gave him/her.”
+**The answer:** “[The debtor] refused this court twice. [The creditor] keeps what the lord gave him/her.”
 
 **A colleague who agrees:**
 
@@ -3476,7 +3480,7 @@ You pledge your own money for what the debtor still owes. Tests your Stewardship
 **His reply:**
 
 - *Won over:* “This time, because we were made fools of twice. Put both dates in the book.”
-- *Unmoved:* “Then we may as well send our benches up to the castle.”
+- *Unmoved:* “They will all go up that hill now. We may as well shut the book and go home.”
 - *Angered:* “[The debtor] did not come when you called, and for that you have given away the court.”
 
 **The arrangement:** Have a warning cried.
@@ -3496,7 +3500,7 @@ You have it cried that nobody goes to the lord’s court without our leave. Test
 
 ### 3. Keep What Was Owed
 
-**The answer:** “[the creditor] keeps what he/she was owed. The rest goes back.”
+**The answer:** “[The creditor] keeps what he/she was owed. The rest goes back.”
 
 **A colleague who agrees:**
 
@@ -3505,21 +3509,21 @@ You have it cried that nobody goes to the lord’s court without our leave. Test
 
 **A colleague who objects:**
 
-- “So [the creditor] went to the lord, and got paid, and nothing was said about it. I would have said something.”
+- “You count it out very evenly. But the question was whether [the creditor] did right to go there, and you have not said.”
 - “What did [the lord]’s fine come to? Does that go back as well, or had you forgotten it?” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Somebody says it to [the creditor] while the money is being counted. I want it heard.”
-- *Unmoved:* “There were three of us at this table, and we were walked past. I cannot sell that with the cart.”
-- *Angered:* “You did very well with the cart. I was asking about the court.”
+- *Won over:* “I will sign if somebody says it to [the creditor] while the money is being counted, so that everybody hears it.”
+- *Unmoved:* “We were asked whether [the creditor] might go to the lord. Until we answer that, I am not dividing anything.”
+- *Angered:* “Then [the creditor] was right to walk past us, and the next one will be too.”
 
 **The arrangement:** Sell the cart myself.
 
 You see to the sale in person, so that neither can complain of the price. Tests your Stewardship. Costs some of your prestige.
 
 - *It works:* I stood in the square and sold the cart myself. [The judge] thought the price better than [the debtor] deserved, and let it pass.
-- *It does not:* I stood in the square and sold the cart myself. [The judge] admired my voice, and voted no.
+- *It does not:* I stood in the square and sold the cart myself. [The judge] thought it a fair price, and still wanted to know whether [the creditor] had done right.
 
 **The verdict:**
 
@@ -3543,7 +3547,7 @@ The court must decide what to do about [the accused woman].
 
 **A colleague who agrees:**
 
-- “A quarrel over a drain, and an old prayer through a wall. There is nothing here.”
+- “There was a quarrel over a drain, and somebody heard an old prayer through a wall, and that is all there is.”
 - “My grandmother had words like that for toothache. Nobody nailed her door.”
 
 **A colleague who objects:**
@@ -3561,7 +3565,7 @@ The court must decide what to do about [the accused woman].
 
 You go to the accused woman’s house and eat with her, where the street can see. Tests your Diplomacy. Costs some of your prestige.
 
-- *It works:* I said that I would eat at [the accused woman]’s table that night, with the shutters open. [The judge] asked what she cooked, and then was for it.
+- *It works:* I said that I would eat at [the accused woman]’s table that night, with the shutters open. [The judge] offered to come too, and to bring the bread.
 - *It does not:* I said that I would eat at [the accused woman]’s table that night, with the shutters open. They would only think me brave, [the judge] told me, and her no better.
 
 **The verdict:**
@@ -3578,7 +3582,7 @@ You go to the accused woman’s house and eat with her, where the street can see
 
 **A colleague who agrees:**
 
-- “Let them hear the words from close by. It is much worse through a wall.”
+- “Let them hear the words from close by. It was the wall that made them frightful.”
 - “I would let anyone pray for me, if I could not move my hand.”
 
 **A colleague who objects:**
@@ -3590,7 +3594,7 @@ You go to the accused woman’s house and eat with her, where the street can see
 
 - *Won over:* “Tell them first that it is a prayer, and that God may say no.”
 - *Unmoved:* “I will not put her beside that bed. If he is worse tomorrow, they will not stop at nails.”
-- *Angered:* “If you must try something, I would rather that you tried it on somebody else.”
+- *Angered:* “She found her door nailed up this morning, and now she is to go to them and be of use.”
 
 **The arrangement:** Pay for a physician too.
 
@@ -3609,12 +3613,12 @@ You pay a physician to see the hand as well, whatever the prayer does. Tests you
 
 ### 3. Across the Town
 
-**The answer:** “[the accused woman] moves across the town tonight.”
+**The answer:** “[The accused woman] moves across the town tonight.”
 
 **A colleague who agrees:**
 
 - “It is unjust, and I would still sleep better if she were out of that street tonight.”
-- “Put some streets between them, and by summer it will be about somebody else’s drain.”
+- “Put some streets between them for a while. I have seen a crowd like that once, and I do not want to see it again.”
 
 **A colleague who objects:**
 
@@ -3631,7 +3635,7 @@ You pay a physician to see the hand as well, whatever the prayer does. Tests you
 
 You pay for a better room than the one she is leaving. Tests your Stewardship. Costs gold of your own.
 
-- *It works:* I said that I would pay for the new room myself, and that it should have a garden. [The judge] went to see the garden.
+- *It works:* I said that I would pay for the new room myself, and that it should have a garden. [The judge] went to see it first, and tried the bolt on the door.
 - *It does not:* I said that I would pay for the new room myself, and that it should have a garden. [The judge] asked what I would tell the street, when it wanted to know who was paying.
 
 **The verdict:**
@@ -3662,7 +3666,7 @@ The court must decide who raises [the boy], and who works his vines.
 **A colleague who objects:**
 
 - “Five years [the uncle] kept those vines, for a boy that nobody else expected to see again.”
-- “[The aunt] is kind, I am sure. Has she ever pruned anything?” *(when both object)*
+- “[The aunt] has a kind heart. But I do not know that she has ever pruned a vine, and one day he will need that vineyard.” *(when both object)*
 
 **His reply:**
 
@@ -3674,7 +3678,7 @@ The court must decide who raises [the boy], and who works his vines.
 
 The chest pays someone honest to work the vines for the aunt. Tests your Stewardship. Costs gold from the community chest.
 
-- *It works:* I had the chest hire a vinedresser for the first year. [The judge] knew the man, and knew that he drank only in winter.
+- *It works:* I had the chest hire a vinedresser for the first year. [The judge] knew the man for an honest one, and gave way.
 - *It does not:* I had the chest hire a vinedresser for the first year. [The uncle] had done it for nothing, and [the judge] did not let me forget it.
 
 **The verdict:**
@@ -3687,12 +3691,12 @@ The chest pays someone honest to work the vines for the aunt. Tests your Steward
 
 ### 2. Home With His Uncle
 
-**The answer:** “[the uncle] kept the vines alive for him. He raises the boy.”
+**The answer:** “[The uncle] kept the vines alive for him. He raises the boy.”
 
 **A colleague who agrees:**
 
 - “He kept the place up for five years. A thief would have sold it in two.”
-- “The boy ought to grow up on that hill. It is his.”
+- “The boy ought to grow up on that hill, with his father’s people buried at the foot of it.”
 
 **A colleague who objects:**
 
@@ -3703,7 +3707,7 @@ The chest pays someone honest to work the vines for the aunt. Tests your Steward
 
 - *Won over:* “Somebody looks in on him every week, then, and it had better be somebody who notices things.”
 - *Unmoved:* “I would not let my own brother stand there, and I am fond of him.”
-- *Angered:* “You like a man with dirt on his hands. It proves that he has been digging.”
+- *Angered:* “You liked what he said about the vines. I was listening for what he said about the boy.”
 
 **The arrangement:** Count the vines and the barrels.
 
@@ -3738,14 +3742,14 @@ You write down the vineyard and its wine, before the uncle takes them on. Tests 
 
 - *Won over:* “Let him hear both of them, then. He has had nobody at all since he was four.”
 - *Unmoved:* “He has been pulled about enough.”
-- *Angered:* “Put him on the scales with the grapes, why not.”
+- *Angered:* “You have shared him out like the grapes. He is nine years old.”
 
 **The arrangement:** Have them all to supper.
 
 You bring the aunt and the uncle to one table, with the boy between them. Tests your Diplomacy. Costs gold of your own.
 
 - *It works:* I had the two of them to supper, with [the boy] in the middle. He ate everything, and [the judge] said that it was the first thing all day that had gone well.
-- *It does not:* I had the two of them to supper, with [the boy] in the middle. [The judge] was there, and saw them both try to cut up his meat.
+- *It does not:* I had the two of them to supper, with [the boy] in the middle. He did not say a word, and [the judge] said that we had only shown him what it would be like.
 
 **The verdict:**
 
@@ -3774,14 +3778,14 @@ The court must decide whose house it is.
 
 **A colleague who objects:**
 
-- “[The buyer] bought a house from a woman who owned it, with two witnesses looking on. Which of them was the robber?”
-- “There is a family in that house tonight. They did not hold anybody at a door.” *(when both object)*
+- “[The buyer] did not hold anybody at a door. [The buyer] bought a house from a woman who owned it, with two witnesses looking on.”
+- “There is a family in that house now, and their beds are in it. They will want to know what they did.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “I have been trying to imagine that guard. I suppose that he was quite polite. Give it back to her.”
+- *Won over:* “I have been trying to imagine that guard, and now I cannot stop. Give it back to her.”
 - *Unmoved:* “If a deed with two names on it is worth nothing, I should like to know what mine is worth.”
-- *Angered:* “The one that you want is forty miles off. You have made do with [the buyer].”
+- *Angered:* “You are angry at the men who took her. So am I, but they are not here, and [the buyer] is.”
 
 **The arrangement:** House the buyer myself.
 
@@ -3804,7 +3808,7 @@ You take the buyer’s family in until they find another house. Tests your Diplo
 
 **A colleague who agrees:**
 
-- “Nobody likes that price. But she took it.”
+- “Nobody here likes that price, and I do not like it either, but she took it and put her name to it.”
 - “If we open this one, every deed signed in a bad year will be on this table.”
 
 **A colleague who objects:**
@@ -3835,29 +3839,29 @@ You have the buyer promise that if the house is ever sold, she is asked first. T
 
 ### 3. Pay Her More
 
-**The answer:** “[the buyer] keeps the house, and pays her another quarter of its worth.”
+**The answer:** “[The buyer] keeps the house, and pays her another quarter of its worth.”
 
 **A colleague who agrees:**
 
 - “It is a good deal of silver, and she has nothing.”
-- “[The buyer] had the purse out before you had finished speaking. Take it.”
+- “[The buyer] was willing before you had finished speaking. We should take it for her while we can.”
 
 **A colleague who objects:**
 
-- “A third and a quarter. I was never quick at sums, but that is not a house.”
-- “So they steal it, and [the buyer] buys it cheap, and pays a little more to feel better.” *(when both object)*
+- “Either that deed is good or it is not. I do not understand what the quarter is for.”
+- “She will pass that door every day with our silver in her purse. I would not know what to say to her.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “If she will take it, I will sign. I asked her, and she said that she was tired.”
-- *Unmoved:* “Where is the rest of it? There are five parts in twelve that nobody is talking about.”
-- *Angered:* “I have seldom seen anything weighed so carefully.”
+- *Unmoved:* “If she was wronged, this is too little. If she was not, we have no business asking it of [the buyer].”
+- *Angered:* “You named the sum so carefully. She was sitting there with her hands in her lap, and you never looked round.”
 
 **The arrangement:** Add to it from the chest.
 
 The chest gives her something too, as it would for any captive come home. Tests your Stewardship. Costs gold from the community chest.
 
-- *It works:* I had the chest add to it, as it would have paid to bring her home. She had saved us the ransom, as [the judge] put it, and this was not half of it.
+- *It works:* I had the chest add to it, as it would have paid to bring her home. [The judge] said that we had owed her that before she ever came to us.
 - *It does not:* I had the chest add to it, as it would have paid to bring her home. [The judge] counted it, and it still did not come to a house.
 
 **The verdict:**
@@ -3892,8 +3896,8 @@ The court must decide whether [the convert] may marry as a Jew.
 
 **His reply:**
 
-- *Won over:* “I have thought back, and I have never once seen him late for prayers. Let them marry.”
-- *Unmoved:* “A letter would be so easy to bring, if there were one.”
+- *Won over:* “I have thought back over the two years, and I cannot remember him late for prayers once. Let them marry.”
+- *Unmoved:* “He has had two years to send for a letter. I cannot stop wondering why he did not.”
 - *Angered:* “We all like a wedding. Some of us will have to answer for the children.”
 
 **The arrangement:** Ask his neighbors.
@@ -3923,24 +3927,24 @@ You go along his street and ask what they have seen of him in two years. Tests y
 **A colleague who objects:**
 
 - “Two years of Sabbaths, and now he is to go down to the water like a stranger off the road.”
-- “What will he be saying the blessing over, if he was a Jew all along?” *(when both object)*
+- “And if he was a Jew all along? Then we shall have shamed him in front of her family for nothing.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “I am going down with him, and he is told that it is for the doubters.”
-- *Unmoved:* “I have eaten at his table. What did I eat, if you are right?”
-- *Angered:* “Is there anything that you would believe without a paper to it?”
+- *Unmoved:* “It is not the water that troubles me. We are putting him to shame, and leaving the question where it was.”
+- *Angered:* “He has prayed beside you for two years. You did not look at him when you said it.”
 
 **The arrangement:** Give the wedding feast.
 
-You pay for the wedding feast, at your own house, the same evening. Tests your Stewardship. Costs gold of your own.
+You pay for the wedding feast, at your own house, and ask the whole quarter. Tests your Stewardship. Costs gold of your own.
 
-- *It works:* I said that the feast would be at my house the same evening, so that people would talk about that and forget the water. [The judge] offered to see to the music.
-- *It does not:* I said that the feast would be at my house the same evening, so that people would talk about that and forget the water. [The judge] thought them quite able to talk about both.
+- *It works:* I said that the wedding feast would be at my house, and that everyone was asked. [The judge] said that he would bring [the bride’s kinsman] himself, and agreed.
+- *It does not:* I said that the wedding feast would be at my house, and that everyone was asked. [The judge] said that a good dinner would not make him forget how he had come by it.
 
 **The verdict:**
 
-- *What happened:* [The convert] went down into the water before the three of us, and came up with his teeth chattering, and answered. He was married the same day.
+- *What happened:* [The convert] went down into the water before the three of us, and came up with his teeth chattering, and answered what he was asked. After that nobody stood in the way of the wedding.
 - *[The convert] accepts it:* He said that the water had been colder the first time.
 - *They are reconciled:* [The bride’s kinsman] was waiting at the top of the steps with the towel.
 - *Or you make a friend:* He has offered to sit with the next one who comes to us, and tell him what the questions are.
@@ -3952,8 +3956,8 @@ You pay for the wedding feast, at your own house, the same evening. Tests your S
 
 **A colleague who agrees:**
 
-- “He knew her first, and then he found God. I would have liked it the other way about.”
-- “If he stays a Jew without her, I will dance at his next wedding.”
+- “He knew her first, and the rest came after. I believe [the bride’s kinsman] about that, and I wish that I did not.”
+- “Let him stay a Jew without her. Then we shall all know, and so will he.”
 
 **A colleague who objects:**
 
@@ -3995,12 +3999,12 @@ The court must decide whether the priest’s portions are given.
 
 **A colleague who agrees:**
 
-- “It is written, and he has been patient. Thirty years.”
+- “It is written, and he has waited thirty years for someone to say so.”
 - “My butcher will cry about it. He cries about everything.”
 
 **A colleague who objects:**
 
-- “Living memory is a long time. Do we send to every butcher for what he did not give last year as well?”
+- “Nobody ever asked for them in my time. I do not see how [the slaughterer] can be blamed for that.”
 - “It comes out of the poor man’s pot in the end. The butchers are not going to pay for it.” *(when both object)*
 
 **His reply:**
@@ -4014,7 +4018,7 @@ The court must decide whether the priest’s portions are given.
 You go round the butchers’ stalls and ask them to hold their prices for a season. Tests your Diplomacy. Costs some of your prestige.
 
 - *It works:* I went round the butchers’ stalls, and they said that they would hold their prices until the autumn. [The judge] had them say it again.
-- *It does not:* I went round the butchers’ stalls, and they said that they would hold their prices until the autumn. [The judge] sent out for a pound of beef, and showed me what it had cost.
+- *It does not:* I went round the butchers’ stalls, and they said that they would hold their prices until the autumn. [The judge] had heard them promise such things before, and did not believe it.
 
 **The verdict:**
 
@@ -4022,7 +4026,7 @@ You go round the butchers’ stalls and ask them to hold their prices for a seas
 - *[The slaughterer] accepts it:* [The slaughterer] had wrapped them in clean leaves.
 - *They are reconciled:* [The kohen] sends the shins back to [the slaughterer]’s house, because he cannot eat so much alone.
 - *Or you make a friend:* [The slaughterer] has told him which days to come, and cuts generously.
-- *If the grudge stays:* [The slaughterer] sends a boy to shout up at his window when there is a cow, at any hour.
+- *If the grudge stays:* [The slaughterer] leaves them on his step, and does not knock.
 
 ### 2. The Custom Stands
 
@@ -4031,18 +4035,18 @@ You go round the butchers’ stalls and ask them to hold their prices for a seas
 **A colleague who agrees:**
 
 - “I never heard of its being given here. Neither did my father, and he knew everybody’s business.”
-- “He will not starve. Leave the prices alone.”
+- “He has managed without it for thirty years, and there are people here who can hardly buy meat as it is.”
 
 **A colleague who objects:**
 
 - “The Torah says to give it to him. I am waiting to hear what this town has that is older.”
-- “He has put up with it for thirty years, and this is how we thank him for being quiet.” *(when both object)*
+- “He put up with it for thirty years and never raised his voice. I do not like what we are telling him.” *(when both object)*
 
 **His reply:**
 
 - *Won over:* “If it has always been so, then let it be so. But I want him told that he was right to ask.”
 - *Unmoved:* “So we forgot something for a hundred years, and now it is a custom.”
-- *Angered:* “Go and read him the verse, then, and tell him about the butchers.”
+- *Angered:* “He waited thirty years to ask us, and you answered him with the price of beef.”
 
 **The arrangement:** Have him to my own table.
 
@@ -4066,25 +4070,25 @@ You have the old man to eat meat at your table every week. Tests your Diplomacy.
 **A colleague who agrees:**
 
 - “He gets it, they get paid, and I can still afford tongue.”
-- “An old man, and a few cuts of meat. The chest has done sillier things.”
+- “He is an old man, and it is a few cuts of meat. Let him have them.”
 
 **A colleague who objects:**
 
 - “It is supposed to be a gift to him. You have made it a purchase from us.”
-- “He is not the only kohen in this town. There are four more, and two of them eat a good deal.” *(when both object)*
+- “He is not the only kohen in this town. If we buy it for one, the others may come, and I do not know what we would tell them.” *(when both object)*
 
 **His reply:**
 
-- *Won over:* “Let the butchers carry it to him with their own hands, at least, whoever has paid.”
-- *Unmoved:* “He asked for what is his. We are giving him charity and calling it a leg of beef.”
-- *Angered:* “I see that the butchers are to be paid for obeying the Torah.”
+- *Won over:* “Let a butcher put it into his hands, at least, whoever has paid.”
+- *Unmoved:* “That chest is for people who have nothing. I will not open it for this.”
+- *Angered:* “So [the slaughterer] is to be paid for doing it. I do not know what [the kohen] has been asking us for, all these years.”
 
 **The arrangement:** Pay a season ahead.
 
 The chest pays the butchers for the whole season at once, at a better price. Tests your Stewardship. Costs gold from the community chest.
 
 - *It works:* I had the chest pay for the whole season at once, and got the cuts for less. [The judge] ran down the figures, and they were good figures.
-- *It does not:* I had the chest pay for the whole season at once, and got the cuts for less. [The judge] wanted to know what the priests of old would have made of a discount.
+- *It does not:* I had the chest pay for the whole season at once, and got the cuts for less. [The judge] would not have a gift to the priests bargained over.
 
 **The verdict:**
 
@@ -4108,7 +4112,7 @@ The court must decide whether [the kohen] may marry [the bride].
 
 **A colleague who agrees:**
 
-- “There is a bill, written by a scribe. I cannot make it not be there.”
+- “I do not know what was said over that wine. But there is a bill, and I am afraid to pass over it.”
 - “He is a kohen. He did not choose it, and neither did I.”
 
 **A colleague who objects:**
@@ -4120,7 +4124,7 @@ The court must decide whether [the kohen] may marry [the bride].
 
 - *Won over:* “We say first that she did no wrong, and that goes into the record above everything else.”
 - *Unmoved:* “She was ten. I will not hang that paper round her neck.”
-- *Angered:* “What a fine clear hand that bill is in. I thought that you would never stop reading it.”
+- *Angered:* “You read that paper aloud three times. She is standing by the door, and she heard it every time.”
 
 **The arrangement:** Walk her home myself.
 
@@ -4144,7 +4148,7 @@ You walk home beside her afterwards, through the middle of the quarter. Tests yo
 **A colleague who agrees:**
 
 - “Two fathers and a jug of wine. I have been betrothed to half the town, by that reckoning.”
-- “He had it written to be safe. Poor man.”
+- “Her father was careful, and had it written to be safe. I do not think that it ought to cost her this.”
 
 **A colleague who objects:**
 
@@ -4178,7 +4182,7 @@ You search the dead man’s papers for a deed of betrothal. Tests your Stewardsh
 
 **A colleague who agrees:**
 
-- “Somebody in that town is still alive who was at the table. Ask.”
+- “There must be somebody still alive in that town who sat at the table that night, and I would like to ask them.”
 - “If it is true, better now than after there is a child.”
 
 **A colleague who objects:**
@@ -4188,9 +4192,9 @@ You search the dead man’s papers for a deed of betrothal. Tests your Stewardsh
 
 **His reply:**
 
-- *Won over:* “Write it so that whoever opens the letter learns nothing from it. Then send it.”
+- *Won over:* “Write it so that whoever opens the letter on the way learns nothing about her, and then I will agree to it.”
 - *Unmoved:* “Once a letter like that is on the road, there is no calling it back.”
-- *Angered:* “Go along with the messenger, why not. You would be out of it for a month.”
+- *Angered:* “You would have us wait, as if it were nothing. She has sewn her linen.”
 
 **The arrangement:** Hire a faster rider.
 
