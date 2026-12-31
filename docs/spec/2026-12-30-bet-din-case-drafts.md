@@ -214,7 +214,7 @@ You write to a judge elsewhere, in your own name, to receive her kindly. Tests y
 - *[The wife] accepts it:* [The wife] thanked us for not shutting every door.
 - *They are reconciled:* [The brother-in-law] came to tell her that nobody in his family would shame her, whatever she did.
 - *Or you make a friend:* [The wife] baked for the whole bench that Friday, and for the boatman.
-- *If the grudge stays:* At the well [the wife] does the three of us, each in his own voice.
+- *If the grudge stays:* At the well [the wife] mocks the three of us, each in his own voice.
 
 ## The Recalcitrant Husband
 
@@ -544,7 +544,7 @@ You sell your own silver, so that the tax falls lighter on the poorer houses. Te
 - *[The householders’ spokesman] accepts it:* [The householders’ spokesman] was the first to pay the tax, and asked how old [the captive] was.
 - *They are reconciled:* [The family’s spokesman] came to [the householders’ spokesman]’s house to say what the money had meant, and was made to sit down and eat.
 - *Or you make a friend:* [The householders’ spokesman] went round to the houses that had not paid, so that we did not have to.
-- *If the grudge stays:* [The householders’ spokesman] says that the next boat is already on its way.
+- *If the grudge stays:* [The householders’ spokesman] says that the raiders will bring us more captives, now that they know we pay.
 
 ### 2. The Usual Price
 
@@ -1372,7 +1372,7 @@ You go to the donor’s family that night and ask their leave. Tests your Diplom
 - *[The fund’s keeper] accepts it:* [The fund’s keeper] gave him the second helping.
 - *They are reconciled:* In the morning [the traveler] swept the step, and [the fund’s keeper] showed him the right road.
 - *Or you make a friend:* [The fund’s keeper] has written a new line into the book, for travelers, and put in the first coin.
-- *If the grudge stays:* [The fund’s keeper] has hung the donor’s letter on the lid of the fund, with three words underlined.
+- *If the grudge stays:* [The fund’s keeper] has hung the donor’s letter on the lid of the fund, so that everyone can read what we ignored.
 
 ### 2. The Judges Will Pay
 
@@ -1510,7 +1510,7 @@ You go to those who walked out, house by house, and ask them back. Tests your Di
 - *[The old member] accepts it:* [The old member] came back the next week, and sat where he/she had always sat.
 - *They are reconciled:* [The scholar] had [the old member] sing the old poems over one evening, to write down the words.
 - *Or you make a friend:* [The old member] sings the poems at weddings now, and has taught them to half the young people.
-- *If the grudge stays:* [The old member] hums through the silent prayer.
+- *If the grudge stays:* [The old member] hums the poems through the silent prayer, and will not stop when asked.
 
 ### 2. Sing Them as Always
 
@@ -2146,7 +2146,7 @@ You keep the two of them at a table until they have agreed on a day and an hour.
 - *[The new keeper] accepts it:* [The new keeper] oiled both of the locks.
 - *They are reconciled:* [The new keeper] and [the man who was not asked] come up the steps together now, so that neither is seen waiting.
 - *Or you make a friend:* [The new keeper] has found the money for a store of flour beside the chest, and that needs no key.
-- *If the grudge stays:* [The new keeper] turns his/her key, and stands back as if [the man who was not asked] might be a long time.
+- *If the grudge stays:* [The new keeper] complains every Friday that [the man who was not asked] is slow with the second key.
 
 ## Two Congregations, One Synagogue
 
@@ -3898,7 +3898,7 @@ You go back to those who gave for the scroll and ask their leave. Tests your Dip
 - *[The fund’s keeper] accepts it:* [The fund’s keeper] had picked out the skin, and it was a good one.
 - *They are reconciled:* [The scribe] let [the fund’s keeper] fill in the last letter, with a hand to steady the pen.
 - *Or you make a friend:* [The fund’s keeper] added the money for proper rollers.
-- *If the grudge stays:* [The fund’s keeper] tells visitors what each column cost, and stops at the third.
+- *If the grudge stays:* [The fund’s keeper] tells every visitor that the fund had to pay for [the scribe]’s mistake.
 
 ### 3. Find Another Scribe
 
@@ -4216,7 +4216,7 @@ You spend the first half of the fast in one room and the second in the other. Te
 - *[The treasurer] accepts it:* [The treasurer] trimmed the lamps, and sat down on the floor with them to listen.
 - *They are reconciled:* When it was over [the refugee] and [the elder] came out into the yard at the same time, and stood there for a while.
 - *Or you make a friend:* [The treasurer] paid their reader twice what was agreed.
-- *If the grudge stays:* [The treasurer] has put the oil down in the accounts as two towns’ worth.
+- *If the grudge stays:* [The treasurer] complains that we now burn oil for two towns.
 
 ## The Witness Who Changed His Story
 
@@ -4546,7 +4546,7 @@ You pledge your own money for what the debtor still owes. Tests your Stewardship
 - *[The creditor] accepts it:* [The creditor] led the horses back, and they had been brushed.
 - *They are reconciled:* [The debtor] brought the first part of the debt that same week, in the same cart.
 - *Or you make a friend:* [The creditor] went up to the castle and asked for [the debtor]’s fine to be lifted as well.
-- *If the grudge stays:* [The creditor] says that next time he/she will go straight up the hill.
+- *If the grudge stays:* [The creditor] says that next time he/she will go to the lord, and not tell us.
 
 ### 2. The Seizure Stands
 
@@ -4768,7 +4768,7 @@ You pay for a better room than the one she is leaving. Tests your Stewardship. C
 - *[The accused woman] accepts it:* [The accused woman] found the new street quieter, and nearer to her sister.
 - *They are reconciled:* [The weaver’s wife] came across the town on the third day, with a pot that had been left behind.
 - *Or you make a friend:* [The accused woman] still sends across to ask about [the weaver]’s hand.
-- *If the grudge stays:* [The accused woman] left the nails in the door.
+- *If the grudge stays:* [The accused woman] left the nails in her door, so that everyone who passes can see what was done to her.
 
 ## The Child Returned from Captivity
 
@@ -5278,7 +5278,7 @@ You have the old man to eat meat at your table every week. Tests your Diplomacy.
 - *[The kohen] accepts it:* [The kohen] had wanted to hear it from a court once, he told us, either way.
 - *They are reconciled:* [The slaughterer] saved him a piece of brisket for the Sabbath, and charged him what it cost.
 - *Or you make a friend:* [The kohen] has taught the butchers’ children the verse, since nobody else was going to use it.
-- *If the grudge stays:* [The kohen] recites that verse, very slowly, whenever [the slaughterer] is in the room.
+- *If the grudge stays:* [The kohen] recites the verse about the priests’ portions whenever [the slaughterer] is in the room.
 
 ### 3. The Community Pays
 
@@ -5320,7 +5320,7 @@ The chest pays the butchers for the whole season at once, at a better price. Tes
 - *[The treasurer] accepts it:* [The treasurer] picked out the first foreleg, and took some trouble over it.
 - *They are reconciled:* [The slaughterer] showed [the kohen] how to dress the maw, which nobody living had ever cooked.
 - *Or you make a friend:* [The treasurer] went and ate it with him, so that he should not have to eat alone.
-- *If the grudge stays:* [The treasurer] has asked to be told the names of all the cows.
+- *If the grudge stays:* [The treasurer] complains whenever a cow is slaughtered, because the chest has to pay again.
 
 ## The Funeral Under the Priest’s Window
 
@@ -5416,7 +5416,7 @@ The chest pays the stallholders to shut for an hour. Tests your Stewardship. Cos
 - *[The burial society’s head] accepts it:* [The burial society’s head] says that he has seen richer men buried worse.
 - *They are reconciled:* That evening [the kohen] came down to the lane to thank [the burial society’s head] for the trouble.
 - *Or you make a friend:* [The burial society’s head] had the whole society walk behind the bier, as they do for one of their own.
-- *If the grudge stays:* [The burial society’s head] will not talk about the fair, except to say that somebody whistled.
+- *If the grudge stays:* [The burial society’s head] is still angry that we sent the dead man through the fair, where somebody whistled at the bier.
 
 ### 3. Open the Lane
 

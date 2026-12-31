@@ -553,7 +553,7 @@ CASES = [
                                 accept="[kbd_litigant_b.GetFirstName] found the new street quieter, and nearer to her sister.",
                                 peace=f"{A} came across the town on the third day, with a pot that had been left behind.",
                                 more="[kbd_litigant_b.GetFirstName] still sends across to ask about [kbd_husband.GetFirstName]’s hand.",
-                                grief="[kbd_litigant_b.GetFirstName] left the nails in the door.",
+                                grief="[kbd_litigant_b.GetFirstName] left the nails in her door, so that everyone who passes can see what was done to her.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The court finds {B} guilty of nothing, and moves her across the town all the same. The watch carries her chest through the streets.",
                  gain=[gain("stability"), likes(LA)],
