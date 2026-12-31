@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 LETTER = {"diplomacy": "a", "learning": "b", "stewardship": "c"}
 POS_KEY = {1: "a", 2: "b", 3: "c"}
+# On a button a name must not open that person's own hover over the button's.
+NAME, PLAIN_NAME = ".GetFirstName]", ".GetFirstNameNoTooltip]"
 # How an answer is argued, and the kind of source that carries it (None: he cites nothing).
 WAYS = {"law": "grounded", "reading": "innovative", "arrangement": None}
 TRAITS = {
@@ -143,7 +145,7 @@ def answer_options(c, seat):
     b1 = ev(c, 1)
     out = []
     for pos, a in enumerate(c["answers"], 1):
-        lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
+        lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}{'.label' if NAME in a['line'] else ''}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
                  f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {letter(a)} }}"]
         if WAYS[a["way"]]:
             lines.append(f"\t\tkehillah_din_cite_answer_effect = {{ ANSWER = {pos} SLOT = {WAYS[a['way']]} }}")
@@ -321,6 +323,7 @@ def ruling_event(c, old_body):
             "\t\t}", "\t}",
             "\toption = {", "\t\tname = kehillah_din_record",
             "\t\tkehillah_din_ruling_strength_tt_effect = yes",
+            "\t\tkehillah_din_ruling_settles_tt_effect = yes",
             f"\t\tshow_as_tooltip = {{ kehillah_din_case{n}_outcome_effect = yes }}",
             "\t\tai_chance = { base = 30 }", "\t}"]
     o = c.get("ordinance")
@@ -400,6 +403,8 @@ def loc_lines(c):
     for p, a in enumerate(c["answers"], 1):
         k = POS_KEY[p]
         L[f"{b1}.{k}"] = a["line"]
+        if NAME in a["line"]:
+            L[f"{b1}.{k}.label"] = a["line"].replace(NAME, PLAIN_NAME)
         if "[kbd_" in a["line"]:
             L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]

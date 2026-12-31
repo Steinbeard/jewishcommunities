@@ -901,18 +901,9 @@ kehillah_din_flow_carrier_effect = {
 	}
 }
 
-# What the case leaves behind, beside the ruling's own gains and costs. Runs hidden when the verdict opens, and again
-# in show_as_tooltip on its button, so nothing here may read what it has itself changed.
+# What the case leaves behind, beside the ruling's own gains and costs. Runs once, hidden, as the verdict opens; its button
+# tells it in rows (scripts/kehillah_generate_din_screens.py, flow_details).
 kehillah_din_flow_aftermath_effect = {
-	if = {
-		limit = { var:kehillah_din_flow_mine ?= 1 var:kehillah_din_flow_legit ?= 1 }
-		custom_tooltip = kehillah_din_flow_after_legit_tt
-	}
-	if = {
-		limit = { var:kehillah_din_flow_status ?= 0 }
-		custom_tooltip = kehillah_din_flow_after_soured_tt
-		var:kehillah_din_flow_listener ?= { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
-	}
 	# What he has studied.
 	if = {
 		limit = { var:kehillah_din_flow_acts ?= 1 }
@@ -926,14 +917,6 @@ kehillah_din_flow_aftermath_effect = {
 		kehillah_din_flow_iyyun_effect = { GRADE = 1 }
 		kehillah_din_flow_iyyun_effect = { GRADE = 2 }
 		kehillah_din_flow_iyyun_effect = { GRADE = 3 }
-	}
-	if = {
-		limit = { var:kehillah_din_flow_acts ?= 1 var:kehillah_din_flow_grade_aggadah >= 2 }
-		kehillah_din_flow_reconcile_effect = yes
-		if = {
-			limit = { var:kehillah_din_flow_grade_aggadah >= 3 }
-			kehillah_din_flow_befriend_effect = yes
-		}
 	}
 	# The book.
 	if = {
@@ -949,36 +932,40 @@ kehillah_din_flow_aftermath_effect = {
 		else = {
 			if = {
 				limit = { var:kehillah_din_flow_mine ?= 1 }
-				custom_tooltip = kehillah_din_flow_after_between_tt
-				hidden_effect = { kehillah_din_flow_between_effect = yes }
+				kehillah_din_flow_between_effect = yes
 			}
 			kehillah_din_flow_book_stake_effect = { KIND = between }
 		}
 	}
 	if = {
-		limit = { has_variable = kehillah_din_flow_relief var:kehillah_din_flow_relief >= 0.5 }
-		custom_tooltip = kehillah_din_flow_after_relief_tt
+		limit = { kehillah_din_flow_yielded_trigger = yes }
+		add_prestige = kehillah_din_flow_yield_prestige
 	}
-	else = { custom_tooltip = kehillah_din_flow_after_no_relief_tt }
+	kehillah_din_flow_parties_effect = yes
+}
+# What it does between the people of the case. Runs again in show_as_tooltip on the verdict's button, so nothing here may
+# read what it has itself changed.
+kehillah_din_flow_parties_effect = {
 	if = {
-		limit = { has_variable = kehillah_din_flow_gave_authority var:kehillah_din_flow_gave_authority > 0 }
-		custom_tooltip = kehillah_din_flow_after_authority_tt
+		limit = { var:kehillah_din_flow_status ?= 0 }
+		var:kehillah_din_flow_listener ?= { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
 	}
 	if = {
-		limit = { has_variable = kehillah_din_flow_gave_xp var:kehillah_din_flow_gave_xp > 0 }
-		custom_tooltip = kehillah_din_flow_after_xp_tt
+		limit = { var:kehillah_din_flow_acts ?= 1 var:kehillah_din_flow_grade_aggadah >= 2 }
+		kehillah_din_flow_reconcile_effect = yes
+		if = {
+			limit = { var:kehillah_din_flow_grade_aggadah >= 3 }
+			kehillah_din_flow_befriend_effect = yes
+		}
 	}
 	if = {
 		limit = { kehillah_din_flow_yielded_trigger = yes }
-		custom_tooltip = kehillah_din_flow_after_yield_tt
-		add_prestige = kehillah_din_flow_yield_prestige
 		var:kehillah_din_flow_listener ?= { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
 	}
 }
 kehillah_din_flow_pesak_effect = {
 	if = {
 		limit = { var:kehillah_din_flow_grade_pesak ?= $GRADE$ }
-		custom_tooltip = kehillah_din_flow_pesak_$GRADE$_tt
 		hidden_effect = {
 			# What it really gave: the charter may stop it.
 			set_variable = { name = kehillah_din_flow_pesak_gain value = { value = 0 subtract = kehillah_court_authority_value } }
@@ -995,7 +982,6 @@ kehillah_din_flow_pesak_effect = {
 kehillah_din_flow_iyyun_effect = {
 	if = {
 		limit = { var:kehillah_din_flow_grade_iyyun ?= $GRADE$ }
-		custom_tooltip = kehillah_din_flow_iyyun_$GRADE$_done_tt
 		hidden_effect = {
 			if = {
 				limit = { NOT = { has_trait = kehillah_rabbi_trait } kehillah_is_karaite_character_trigger = yes has_trait = lifestyle_scholar }
@@ -1040,12 +1026,10 @@ kehillah_din_flow_befriend_effect = {
 kehillah_din_flow_book_stake_effect = {
 	if = {
 		limit = { var:kehillah_din_flow_carried ?= 1 }
-		custom_tooltip = kehillah_din_flow_after_book_rises_tt
 		add_prestige = kehillah_din_flow_$KIND$_gain_prestige
 		hidden_effect = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = var:kehillah_din_flow_book AMOUNT = kehillah_din_flow_$KIND$_gain_reception } }
 	}
 	else = {
-		custom_tooltip = kehillah_din_flow_after_book_falls_tt
 		add_prestige = kehillah_din_flow_$KIND$_loss_prestige
 		hidden_effect = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = var:kehillah_din_flow_book AMOUNT = kehillah_din_flow_$KIND$_loss_reception } }
 	}

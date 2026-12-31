@@ -134,7 +134,8 @@ class Generated(unittest.TestCase):
                 used.add(key)
         self.assertEqual({k for k in used if k not in loc and not k.startswith("kehillah_bet_din_")}, set())
         text = "\n".join(code(p) for p in SCRIPT + [flow.CUSTOM]) + "\n".join(flow.read(p) for p in GUI) + "\n".join(texts.values())
-        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|study|casework|move|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_price|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_modifier(_desc)?$", k)], [])
+        text += flow.read("localization/english/kehillah_din_screens_l_english.yml")  # the rows under Details
+        self.assertEqual([k for k in texts if not re.search(rf"\b{k}\b", text) and re.sub(r"_[123]_", "_$GRADE$_", k) not in text and not k.endswith("_title_tt") and not re.search(r"_strength_\d$|_(?:depths|reads|acts|study|casework|move|style|style_why|band|band_lower|quality|capped|rests|bench|mark|panel_votes|how|how_word|how_note|gives_\w+|row|chance|ruling_moves|docket_moves)_-?\d+$|_(?:topics|topic|mark|marked|first|cover|says|answer|tip|arrange_tip|arrange_price|arrange_answer|tip_\w+)(?:_\d+)+$|_side_(?:32|61|116)_\d$|_d_(?:aggadah|arrange_\w+|price|price_v)(?:_\d+)+$|_modifier(_desc)?$", k)], [])
 
     def test_the_first_level_of_a_hover_has_the_chance_and_the_price_only(self):
         """What feeds a chance is under Details. No likelihood is told in a word: the percentage stands there."""
@@ -324,7 +325,6 @@ class Script(unittest.TestCase):
             for i in range(4):
                 for a in range(4):
                     self.assertIn(f"kehillah_din_flow_depths_{p * 100 + i * 10 + a}", texts)
-                    self.assertIn(f"kehillah_din_flow_reads_{p * 100 + i * 10 + a}", texts)
                     self.assertIn(f"kehillah_din_flow_acts_{p * 100 + i * 10 + a}", texts)
         for c in flow.flow_cases():
             for bits in range(1, 8):
@@ -332,18 +332,22 @@ class Script(unittest.TestCase):
             for k in (1, 2, 3):
                 for seat in (2, 3):
                     self.assertIn(f"kehillah_din_flow_says_{c['n']}_{k}_{seat}", texts)
-        for what, last in (("band", range(1, 5)), ("style", range(9)), ("style_why", range(9)), ("bench", range(4)), ("rests", range(2)), ("capped", range(3))):
+        for what, last in (("band", range(1, 5)), ("style", range(9)), ("style_why", range(9)), ("bench", range(4)), ("rests", range(2))):
             for i in last:
                 self.assertIn(f"kehillah_din_flow_{what}_{i}", texts)
 
     def test_every_answer_has_both_levels_of_its_hover(self):
         picker = flow.read(PICKER)
         tip = picker.split("type kehillah_din_flow_answer_tooltip")[1].split("\n\ttype ")[0]
-        self.assertIn('tooltip = "EVENT_TOOLTIP_SHORTCUT"', tip)  # the second level is the option's own
+        self.assertIn('block "details_link"', tip)
+        self.assertNotIn("EVENT_TOOLTIP_SHORTCUT", tip)  # the second level is rows, not the game's list of effects
+        details = flow.read("gui/kehillah_din_screens_generated.gui")
         texts = flow.loc_texts()
         for k in range(1, 5):
             self.assertIn(f'text = "kehillah_din_flow_tip_{k}"', picker)
             self.assertIn(f"kehillah_din_flow_tip_{k}", texts)
+            self.assertIn(f"kehillah_din_flow_details_link_{k} = {{}}", picker)
+            self.assertIn(f"type kehillah_din_flow_details_link_{k} = hbox", details)
 
     def test_a_broad_book_counts_for_less(self):
         self.assertLess(Rules.N["depth_points_broad"], Rules.N["depth_points"])
@@ -370,8 +374,10 @@ class Script(unittest.TestCase):
         b = body(code(SHARED), "kehillah_din_flow_aftermath_effect")
         for r in ("pesak", "iyyun"):
             self.assertEqual(re.findall(rf"kehillah_din_flow_{r}_effect = \{{ GRADE = (\d) \}}", b), ["1", "2", "3"])
-        self.assertIn("grade_aggadah >= 2", b)
-        self.assertIn("grade_aggadah >= 3", b)
+        self.assertIn("kehillah_din_flow_parties_effect = yes", b)
+        parties = body(code(SHARED), "kehillah_din_flow_parties_effect")
+        self.assertIn("grade_aggadah >= 2", parties)
+        self.assertIn("grade_aggadah >= 3", parties)
 
     def test_the_bet_din_pays_dayyanut(self):
         for path in ("common/scripted_effects/kehillah_bet_din_scripted_effects.txt", "common/scripted_effects/kehillah_bet_din_benches_effects.txt"):

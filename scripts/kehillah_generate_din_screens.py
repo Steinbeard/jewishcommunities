@@ -7,6 +7,7 @@ common/scripted_effects/kehillah_din_screen_effects.txt. The window is gui/kehil
 
     python scripts/kehillah_generate_din_screens.py
 """
+import re
 from pathlib import Path
 
 import kehillah_generate_din_flow as flow
@@ -85,6 +86,32 @@ def hover_line(key, condition=None, book=None):
     if book:
         condition = both(condition, isset(book)) if condition else isset(book)
     return block("text_multi", shown(condition) if condition else "", f'datacontext = "[{var(book)}]"' if book else "", "layoutpolicy_horizontal = expanding", "autoresize = yes", "max_width = 400", "align = left", f'text = "{K}{key}"')
+
+
+def row(key, condition=None, book=None, own=None, inset=False):
+    """A row under Details, as in the game's own breakdowns: what it is on the left, <key>, and what it gives on the right,
+    <key>_v. book: the variable that holds the book it names. own: a datacontext of its own. inset: a part of the row above."""
+    if book:
+        condition = both(condition, isset(book)) if condition else isset(book)
+    context = own or (f"[{var(book)}]" if book else None)
+    return block("hbox", shown(condition) if condition else "", f'datacontext = "{context}"' if context else "", "layoutpolicy_horizontal = expanding", "margin_left = 14" if inset else "",
+                 *row_cells(f'"{K}{key}"', f'"{K}{key}_v"'))
+
+
+def row_cells(name, value):
+    return [block("text_multi", "layoutpolicy_horizontal = expanding", "autoresize = yes", "min_width = 190", "max_width = 330", "margin_right = 14", "align = left|nobaseline", f"text = {name}"), "expand = {}",
+            block("text_single", "align = right|nobaseline", f"text = {value}")]
+
+
+def parts_of(context, inset=True):
+    """The rows of a script value, as the game breaks it down: they cannot fall out of step with the number."""
+    return block("vbox", f'datacontext = "[{context}]"', 'datamodel = "[ValueBreakdown.GetSubValues]"', "layoutpolicy_horizontal = expanding", "spacing = 2", "margin_left = 14" if inset else "",
+                 block("item", block("hbox", "layoutpolicy_horizontal = expanding", *row_cells('"[ValueBreakdown.GetName]"', '"[ValueBreakdown.GetFixedPointValue|=+0]"'))))
+
+
+def group(key):
+    """A heading between groups of rows."""
+    return block("text_single", "layoutpolicy_horizontal = expanding", "margin_top = 6", "align = left|nobaseline", f'text = "{K}{key}"')
 
 
 def box(name, *lines):
@@ -177,51 +204,219 @@ def hovers():
     for i in RULINGS:
         first = [hover_line(f"recap_title_{i}"), hover_line(f"recap_answer_{i}", who(i, "final")), hover_line(f"recap_kind_{i}", who(i, "step")), hover_line(f"recap_vote_why_{i}", who(i, "votes")), hover_line(f"recap_cited_{i}", None, f"recap_book_{i}"), hover_line(f"recap_all_settled_{i}", who(i, "settled_all")),
                  hover_line(f"recap_people_{i}", who(i, "aggadah"))]
-        details = [hover_line(f"recap_title_{i}"), hover_line(f"recap_own_settled_{i}", who(i, "settled")), hover_line(f"recap_legit_{i}", who(i, "legit"), f"recap_book_{i}"), hover_line("recap_soured", who(i, "soured")),
-                   hover_line(f"recap_plain_{i}", both(who(i, "plain"), f"Not( {who(i, 'short')} )")), hover_line("recap_short", who(i, "short")), hover_line(f"recap_between_{i}", who(i, "between"), f"recap_book_{i}"),
-                   hover_line(f"recap_own_authority_{i}", who(i, "authority")), hover_line(f"recap_pesak_{i}", who(i, "pesak_gain"), f"recap_book_{i}"),
-                   hover_line(f"recap_own_xp_{i}", who(i, "xp")), hover_line(f"recap_iyyun_{i}", who(i, "iyyun"), f"recap_book_{i}"), *marks(i),
-                   hover_line(f"recap_accepted_{i}", who(i, "loser")),
-                   hover_line(f"recap_peace_{i}", both(who(i, "side_a"), f"GreaterThan_CFixedPoint( {var(f'recap_aggadah_{i}')}.GetValue, '(CFixedPoint)1' )")),
-                   hover_line(f"recap_friend_{i}", both(who(i, "friend"), who(i, "loser")))]
+        cited = f"recap_book_{i}"
+        details = [hover_line(f"recap_title_{i}"), group("recap_group_waiting"), row(f"recap_own_settled_{i}", who(i, "settled")), row(f"recap_legit_{i}", who(i, "legit"), cited, inset=True), row("recap_soured", who(i, "soured"), inset=True),
+                   row(f"recap_plain_{i}", both(who(i, "plain"), f"Not( {who(i, 'short')} )"), inset=True), row("recap_short", who(i, "short"), inset=True), row(f"recap_between_{i}", who(i, "between"), cited),
+                   group("recap_group_authority"), row(f"recap_own_authority_{i}", who(i, "authority")), row(f"recap_pesak_{i}", who(i, "pesak_gain"), cited),
+                   group("recap_group_judge"), row(f"recap_own_xp_{i}", who(i, "xp")), row(f"recap_no_xp_{i}", f"Not( {who(i, 'xp')} )"), row(f"recap_iyyun_{i}", who(i, "iyyun"), cited), *marks(i),
+                   block("vbox", shown(who(i, "aggadah")), "layoutpolicy_horizontal = expanding", "spacing = 4", group("recap_group_people"),
+                         hover_line(f"recap_accepted_{i}", who(i, "loser")),
+                         hover_line(f"recap_peace_{i}", both(who(i, "side_a"), f"GreaterThan_CFixedPoint( {var(f'recap_aggadah_{i}')}.GetValue, '(CFixedPoint)1' )")),
+                         hover_line(f"recap_friend_{i}", both(who(i, "friend"), who(i, "loser"))))]
         out += hover(f"recap_ruling_{i}", first, details)
     # The court's authority. First the way it went and its main cause (kehillah_din_recap_main_effect).
     first = [hover_line("recap_authority_said"), hover_line("recap_authority_change", isset("recap_open")), *[hover_line(f"recap_authority_why_{i}", main("authority", i)) for i in RULINGS], *[hover_line(f"recap_pesak_why_{i}", main("authority", 3 + i), f"recap_book_{i}") for i in RULINGS],
              hover_line("recap_authority_why_7", main("authority", 7)), hover_line("recap_authority_why_8", main("authority", 8)), *[hover_line(f"recap_pesak_also_{i}", main("pesak", i), f"recap_book_{i}") for i in RULINGS]]
-    lines = [hover_line("recap_authority_title")]
+    lines = [hover_line("recap_authority_title"), row("recap_authority_base", isset("recap_open"))]
     for i in RULINGS:
-        lines += [hover_line(f"recap_authority_{i}", who(i, "authority")), hover_line(f"recap_pesak_{i}", who(i, "pesak_gain"), f"recap_book_{i}")]
-    lines += [hover_line("recap_authority_session", isset("recap_auth_session")), hover_line("recap_authority_rest", isset("recap_auth_rest")), hover_line("recap_authority_sum", isset("recap_open")), hover_line("recap_authority_tiers")]
+        lines += [row(f"recap_authority_{i}", who(i, "authority")), row(f"recap_pesak_{i}", who(i, "pesak_gain"), f"recap_book_{i}")]
+    lines += [row("recap_authority_session", isset("recap_auth_session")), row("recap_authority_rest", isset("recap_auth_rest")), hover_line("recap_authority_tiers")]
     out += hover("recap_authority", first, lines)
-    # The waiting cases: the ruling that settled most, and what gave it its strength.
+    # The pressure on the court: the ruling that eased it most, and what gave it its strength.
     first = [hover_line("recap_waiting_said"), hover_line("recap_waiting_change", isset("recap_pres_open"))]
     for i in RULINGS:
         first += [hover_line(f"recap_settled_why_{i}", main("settled", i)), hover_line(f"recap_vote_why_{i}", both(main("settled", i), who(i, "votes"))), hover_line(f"recap_legit_why_{i}", both(main("settled", i), who(i, "legit")), f"recap_book_{i}")]
-    lines = [hover_line("recap_waiting_title")]
+    lines = [hover_line("recap_waiting_title"), row("recap_waiting_base", isset("recap_pres_open"))]
     for i in RULINGS:
-        lines += [hover_line(f"recap_settled_{i}", who(i, "settled")), hover_line(f"recap_vote_{i}", who(i, "votes")),
-                  hover_line(f"recap_legit_{i}", who(i, "legit"), f"recap_book_{i}"), hover_line("recap_soured", who(i, "soured")),
-                  hover_line(f"recap_plain_{i}", both(who(i, "plain"), f"Not( {who(i, 'short')} )")), hover_line("recap_short", who(i, "short")),
-                  hover_line(f"recap_between_{i}", who(i, "between"), f"recap_book_{i}")]
-    lines += [hover_line("recap_waiting_session", isset("recap_pres_session")), hover_line("recap_waiting_rest", isset("recap_pres_rest")), hover_line("recap_waiting_sum", isset("recap_pres_open"))]
+        lines += [row(f"recap_settled_{i}", who(i, "settled")), hover_line(f"recap_vote_{i}", who(i, "votes")),
+                  row(f"recap_legit_{i}", who(i, "legit"), f"recap_book_{i}", inset=True), row("recap_soured", who(i, "soured"), inset=True),
+                  row(f"recap_plain_{i}", both(who(i, "plain"), f"Not( {who(i, 'short')} )"), inset=True), row("recap_short", who(i, "short"), inset=True),
+                  row(f"recap_between_{i}", who(i, "between"), f"recap_book_{i}")]
+    lines += [row("recap_waiting_session", isset("recap_pres_session")), row("recap_waiting_rest", isset("recap_pres_rest"))]
     out += hover("recap_waiting", first, lines)
     # The judge: where most of the experience came from, the name, and the books that raised or cost him.
     first = [hover_line("recap_judge_title"), hover_line("recap_xp_why", main("xp", 1)), *[hover_line(f"recap_iyyun_why_{i}", main("xp", 1 + i), f"recap_book_{i}") for i in RULINGS], hover_line("recap_xp_none", main("xp", 0)),
              hover_line("recap_name_why", isset("recap_name")), hover_line("recap_toward_why", isset("recap_toward")), *[hover_line(f"recap_book_{way}_{i}", both(main("book", i), test(isset(f"recap_carried_{i}"))), f"recap_book_{i}") for i in RULINGS for way, test in (("up", str), ("down", lambda x: f"Not( {x} )"))]]
-    lines = [hover_line("recap_judge_title")]
+    lines = [hover_line("recap_judge_details_title")]
     for i in RULINGS:
-        lines += [hover_line(f"recap_judge_{i}", who(i, "case")), hover_line(f"recap_xp_{i}", who(i, "xp")), hover_line(f"recap_no_xp_{i}", both(who(i, "case"), f"Not( {who(i, 'xp')} )")), hover_line(f"recap_iyyun_{i}", who(i, "iyyun"), f"recap_book_{i}"), *marks(i)]
-    out += hover("recap_judge", first, [*lines, hover_line("recap_judge_sum")])
+        lines += [row(f"recap_xp_{i}", who(i, "xp")), row(f"recap_iyyun_{i}", who(i, "iyyun"), f"recap_book_{i}")]
+    for i in RULINGS:  # only a ruling of the new flow has a style, and moves a name or a book
+        lines.append(block("vbox", shown(who(i, "style")), "layoutpolicy_horizontal = expanding", "spacing = 4", group(f"recap_judge_{i}"), *marks(i)))
+    out += hover("recap_judge", first, lines)
     return out
 
 
 def marks(i):
     """What a ruling did for the judge's name, and what its book brought him or cost him."""
     carried = isset(f"recap_carried_{i}")
-    return [hover_line(f"recap_mark_{kind}_{i}", isset(f"recap_mark_{kind}_{i}"), f"recap_book_{i}") for kind in flow.NAMES] + [
-        hover_line("recap_fell", isset(f"recap_fell_{i}")),
-        hover_line(f"recap_named_{i}", isset(f"recap_named_{i}")), hover_line(f"recap_rose_{i}", both(isset(f"recap_prestige_{i}"), carried), f"recap_book_{i}"),
-        hover_line(f"recap_sank_{i}", both(isset(f"recap_prestige_{i}"), f"Not( {carried} )"), f"recap_book_{i}")]
+    return [row(f"recap_mark_{kind}_{i}", isset(f"recap_mark_{kind}_{i}"), f"recap_book_{i}") for kind in flow.NAMES] + [
+        row("recap_fell", isset(f"recap_fell_{i}")), row(f"recap_named_{i}", isset(f"recap_named_{i}")),
+        row(f"recap_rose_{i}", both(isset(f"recap_prestige_{i}"), carried), f"recap_book_{i}"), row(f"recap_sank_{i}", both(isset(f"recap_prestige_{i}"), f"Not( {carried} )"), f"recap_book_{i}")]
+
+
+# ---- Details in the new case flow --------------------------------------------------------------------------------------
+# The game's own list of effects is left to say what a ruling does; what a chance, a strength or a gain is made of is told in rows.
+
+F = "flow_"  # the texts of these rows are kehillah_din_flow_d_*, in this script's file
+
+
+def fset(name):
+    return isset(F + name)
+
+
+def fis(name, n):
+    return both(fset(name), equal(F + name, n))
+
+
+def fpos(name):
+    return both(fset(name), f"GreaterThan_CFixedPoint( {var(F + name)}.GetValue, '(CFixedPoint)0' )")
+
+
+def fvalue(name, n):
+    return f"EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( '{flow.V}{name}' ), '(CFixedPoint){n}' )"
+
+
+def no(condition):
+    return f"Not( {condition} )"
+
+
+def d(key, condition=None, **more_):
+    return row(f"flow_d_{key}", condition, **more_)
+
+
+def dtitle(key):
+    return hover_line(f"flow_d_{key}")
+
+
+CASE_ROWS = "GuiScope.SetRoot( {} ).GetScriptValueBreakdown( 'kehillah_din_flow_case_value' )"
+
+
+def source_rows(is_class):
+    """What the book itself gives, by its standing. is_class(n): 1 accepted by everyone, 2 in between, 3 little known."""
+    return [d("step", is_class(1)), d("more_settled", is_class(2)), *[d(f"{way}_{kind}", is_class(n)) for n, kind in ((2, "between"), (3, "obscure")) for way in ("gain", "loss")], d("name_obscure", is_class(3)),
+            *[d(f"convince_{n}", is_class(n)) for n in (1, 2, 3)]]
+
+
+def flow_details():
+    panel = lambda name, *lines: box(f"flow_{name}_details", *lines)
+    out = []
+    for k in RULINGS:
+        covers = both(fset("book"), fis(f"bears_{k}", 1))
+        acts = lambda reading: both(covers, fpos(f"grade_{reading}"))
+        out.append(panel(f"answer_{k}", dtitle(f"answer_{k}"), group("flow_d_study"), *[d(f"acts_{r}", acts(r)) for r in ("pesak", "iyyun")], hover_line(f"flow_d_acts_aggadah_{k}", acts("aggadah")),
+                         d("style", both(covers, fpos("quality"))), d("unread", both(covers, fis("quality", 0))), d("other_book", both(fset("book"), no(fis(f"bears_{k}", 1)))), d("no_book", no(fset("book"))),
+                         d(f"count_{k}", both(no(covers), fset(f"count_{k}"))),
+                         block("vbox", shown(covers), "layoutpolicy_horizontal = expanding", "spacing = 4", group("flow_d_source"), row("flow_d_book", None, "flow_book"), *source_rows(lambda n: fvalue("source_class_value", n)),
+                               d("own", fis("own", 1)), d("teacher", fis("teacher", 1))),
+                         group("flow_d_ruled"), hover_line("flow_d_ruled_note"), RULED))
+    out.append(panel("press", dtitle("press"), d("base"), d("mine"), parts_of(CASE_ROWS.format("GetPlayer.MakeScope")), d("his"),
+                     *[d(f"win_{end}", f"{test}_CFixedPoint( GetPlayer.MakeScope.ScriptValue( '{flow.V}win_limit_value' ), '(CFixedPoint)0' )") for end, test in (("most", "LessThan"), ("least", "GreaterThan"))]))
+    # The two terms come to 65 at the most, so no limit is ever reached (test_kehillah_din_flow.py).
+    out.append(panel("arrange", dtitle("arrange"), d("arrange_base"), d("arrange_skill")))
+    out.append(panel("stand", dtitle("stand"), d("stand_votes"), d("not_mine", fis("prospect", 0)), d("step", both(no(fis("prospect", 0)), fpos("legit")))))
+    out.append(panel("yield", dtitle("yield"), d("yield_votes"), d("not_mine"), group("flow_d_cost"), d("yield_prestige"), d("yield_opinion"), d("yield_study", fset("book"))))
+    mine, yielded = fis("mine", 1), fis("act", 4)
+    stake = lambda n, carried: both(fset("book"), no(yielded), fvalue("source_class_value", n), fis("carried", 1) if carried else no(fis("carried", 1)))
+    below = lambda kind: f"LessThan_CFixedPoint( {var(F + 'mark_' + kind)}.GetValue, GetPlayer.MakeScope.ScriptValue( 'kehillah_din_name_needed' ) )"
+    out.append(panel("verdict", dtitle("verdict"), group("flow_d_court"), d("votes"), d("step", both(mine, fpos("legit")), inset=True), d("not_mine", no(mine), inset=True), d("soured", fis("status", 0), inset=True),
+                     d("settled"), d("settled_between", both(mine, fset("book"), fvalue("source_class_value", 2)), inset=True), d("authority", fpos("gave_authority")), d("authority_pesak", both(fis("acts", 1), fpos("grade_pesak"))),
+                     d("docket"), d("docket_ruling", inset=True), d("docket_case", both(fset("score_case"), no(fis("score_case", 0))), inset=True), d("docket_limit", no(fvalue("score_limit_value", 0)), inset=True),
+                     group("flow_d_you"), d("xp", fpos("gave_xp")), d("xp_iyyun", both(fset("book"), no(yielded), fpos("grade_iyyun"))),
+                     *[d(f"book_{'rose' if c else 'sank'}_{kind}", stake(n, c)) for n, kind in ((2, "between"), (3, "obscure")) for c in (True, False)], d("yield_prestige", yielded), d("price", fis("act", 2)),
+                     *[x for kind in flow.NAMES for x in (d(f"mark_{kind}", both(fset(f"mark_{kind}"), below(kind))), d(f"earned_{kind}", both(fset(f"mark_{kind}"), no(below(kind)))))], d("fell", fset("names_fell")),
+                     group("flow_d_parties"), RULED))
+    # A book in the list or in the slot. Scope: the book.
+    of_book = lambda name, n: f"EqualTo_int32( FixedPointToInt( {BOOK_SCOPE}.ScriptValue( Concatenate( '{flow.V}{name}_', Scope.GetFlagName ) ) ), '(int32){n}' )"
+    studied = lambda r: no(f"StringIsEmpty( Localize( {flow.chain(repr(f'{flow.V}d_of_{r}_'), flow.book_value(flow.V + 'depths'))} ) )")
+    out.append(panel("book", dtitle("of_title"), group("flow_d_study"), *[d(f"of_{r}", studied(r)) for r in ("pesak", "iyyun")], hover_line("flow_d_of_aggadah", studied("aggadah")), d("unread", of_book("depths", 0)), d("broad", of_book("broad", 1)),
+                     group("flow_d_source"), *source_rows(lambda n: of_book("class", n))))
+    # Which of them opens from the word Details: the answer's place in the list, then the screen.
+    for place, names in {1: {1: "answer_1", 2: "press", 3: "verdict"}, 2: {1: "answer_2", 2: "arrange"}, 3: {1: "answer_3", 2: "stand"}, 4: {2: "yield"}}.items():
+        out.append(block(f"type {K}flow_details_link_{place} = hbox",
+                         *[block("text_single", shown(fis("screen", at)), "align = left|nobaseline", f'text = "{flow.V}details"', f"tooltipwidget = {{ {K}flow_{name}_details = {{}} }}", "using = tooltip_ws") for at, name in names.items()]))
+    return out
+
+
+BOOK_SCOPE = "GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_bk', Scope.Title.MakeScope )"
+RULED = block("text_multi", "layoutpolicy_horizontal = expanding", "autoresize = yes", "max_width = 420", "align = left", 'text = "[EventOption.GetTooltip]"')
+
+
+def flow_detail_texts():
+    n, plain, number_ = lambda x: constant(flow.V + x), lambda x: constant(flow.V + x, False), lambda x, sign=False: number(F + x, sign)
+    fchoose, now = flow.choose, flow.now
+    of_depths = flow.book_value(flow.V + "depths")
+    step = lambda by: f"#P +{by} step#!" if by > 0 else f"#N {by} step#!"
+    opinion = re.search(r"^kehillah_din_ruling_grateful_opinion = \{\s*opinion = (\d+)", flow.read("common/opinion_modifiers/kehillah_opinion_modifiers.txt"), re.M)[1]
+    prestige = lambda kind, way: n(f"{kind}_{way}_prestige")
+    pairs = {  # what it is, and what it gives
+        "acts_pesak": (fchoose("d_pesak_", now("grade_pesak")), fchoose("d_pesak_v_", now("grade_pesak"))),
+        "acts_iyyun": (fchoose("d_iyyun_", now("grade_iyyun")), fchoose("d_iyyun_v_", now("grade_iyyun"))),
+        "style": ("Style of the ruling", fchoose("style_", now("quality"))),
+        "unread": ("You have studied none of its readings", "#weak nothing acts#!"),
+        "other_book": ("Your book does not cover this", "#weak nothing acts#!"), "no_book": ("No book cited", "#weak nothing acts#!"),
+        **{f"count_{k}": ("Books you have read that cover this", number_(f"count_{k}")) for k in RULINGS},
+        "book": ("$kehillah_din_flow_face_name$", "$kehillah_din_flow_face_standing$"),
+        "step": ("Accepted by everyone", step(1)), "not_mine": ("Not your own answer", step(-1)), "soured": ("A colleague was put off", step(-1)),
+        "more_settled": ("Pressure on the court", f"#P -{plain('between_settles_value')}#!"),
+        **{f"gain_{kind}": ("Prestige, if it carries the ruling #weak (the book’s standing rises)#!", prestige(kind, "gain")) for kind in ("between", "obscure")},
+        **{f"loss_{kind}": ("Prestige, if it does not #weak (the book’s standing falls)#!", prestige(kind, "loss")) for kind in ("between", "obscure")},
+        "name_obscure": (f"Toward the name {flow.NAMES['obscure'][0]}", constant("kehillah_din_name_obscure_mark")),
+        "convince_1": ("Strength of your case", n("source_known_points")),
+        **{f"convince_{i}": (f"Strength of your case #weak ({n('source_known_points')} against one who has read it)#!", n(f"source_{kind}_points")) for i, kind in ((2, "between"), (3, "obscure"))},
+        "own": ("You wrote it: strength of your case", n("personal_points")), "teacher": ("Your teacher mastered it: strength of your case", n("personal_points")),
+        # The bench
+        "base": ("Base", f"{n('even_points')}"), "mine": ("Your case", number_("my_case", True)), "his": (f"{flow.L_PLAIN}’s case", f"#N -{number_('his_case')}#!"),
+        **{f"win_{end}": (f"#weak The {end} an argument can reach: {plain('win_' + limit)}%#!", f"#weak [GetPlayer.MakeScope.ScriptValue('{flow.V}win_limit_value')|+0]#!") for end, limit in (("most", "ceiling"), ("least", "floor"))},
+        "arrange_base": ("Base", n("arrange_base_points")), "arrange_skill": (fchoose("d_arrange_skill_", now("ready"), "_", now("pos")), fchoose("d_arrange_points_", now("ready"), "_", now("pos"))),
+        "stand_votes": (fchoose("d_stand_why_", now("prospect")), fchoose("d_by_votes_", now("prospect"))), "yield_votes": (fchoose("d_yield_why_", now("prospect")), fchoose("d_yield_by_votes_", now("prospect"))),
+        "yield_prestige": ("Prestige, for giving way", n("yield_prestige")), "yield_opinion": (f"{flow.L_PLAIN}’s opinion of you", f"#P +{opinion}#!"), "yield_study": ("What you have studied", "#weak nothing acts#!"),
+        # The verdict
+        "votes": (fchoose("d_votes_why_", flow.mine("votes_step")), fchoose("d_step_word_", flow.mine("votes_step"))),
+        "settled": ("Pressure on the court", f"#P -{number_('settled')}#!"), "settled_between": ("Of this, through your book", f"#P -[Subtract_CFixedPoint( {var('flow_settled')}.GetValue, {var('flow_relief')}.GetValue )|0]#!"),
+        "authority": (f"Court authority, for {flow.strength('step')}", number_("gave_authority", True)), "authority_pesak": (fchoose("d_pesak_short_", now("grade_pesak")), fchoose("d_pesak_v_", now("grade_pesak"))),
+        "docket": (f"The docket, now at {number_('score_total')}", number_("score", True)), "docket_ruling": (flow.strength("step").replace("strength_", "d_ruling_"), number_("score_ruling", True)),
+        "docket_case": (fchoose("d_case_", flow.mine("carry_band")), number_("score_case", True)), "docket_limit": ("#weak The limit for one ruling#!", f"#weak [GetPlayer.MakeScope.ScriptValue('{flow.V}score_limit_value')|+0]#!"),
+        "xp": (f"{flow.DAYYANUT}, for {flow.strength('step')}", number_("gave_xp", True)), "xp_iyyun": (fchoose("d_iyyun_short_", now("grade_iyyun")), fchoose("d_iyyun_v_", now("grade_iyyun"))),
+        **{f"book_rose_{kind}": ("Prestige: your book carried the ruling", prestige(kind, "gain")) for kind in ("between", "obscure")},
+        **{f"book_sank_{kind}": ("Prestige: your book did not carry the ruling", prestige(kind, "loss")) for kind in ("between", "obscure")},
+        "price": (fchoose("d_price_", now("ready"), "_", now("pos")), fchoose("d_price_v_", now("ready"), "_", now("pos"))),
+        **{f"mark_{kind}": (f"Toward the name {words[0]}", f"{number_('mark_' + kind)} of {constant('kehillah_din_name_needed', False)}") for kind, words in flow.NAMES.items()},
+        **{f"earned_{kind}": (f"The name {words[0]}", "#P earned#!") for kind, words in flow.NAMES.items()},
+        "fell": ("Toward any other name", "#N -1#!"),
+        # A book
+        **{f"of_{r}": (fchoose(f"d_of_{r}_", of_depths), fchoose(f"d_of_{r}_v_", of_depths)) for r in ("pesak", "iyyun")},
+        "broad": ("It covers nearly every matter: each depth of study, in an argument", f"{n('depth_points_broad')} #weak (not {plain('depth_points')})#!"),
+    }
+    t = {}
+    for k, (name, gives) in pairs.items():
+        t[k], t[f"{k}_v"] = name, gives
+    t |= {"study": "#bold Your Study#!", "source": "#bold Your Source#!", "ruled": "#bold If the Court Rules This Way#!", "ruled_note": "#weak A strong ruling lowers the cost, a weak one lowers the gain#!",
+          "court": "#bold The Court#!", "you": "#bold You#!", "parties": "#bold The Parties and the Outcome#!", "cost": "#bold What It Costs#!",
+          "press": f"#T Success Chance: {number_('win')}%#!", "arrange": fchoose("d_arrange_title_", now("ready"), "_", now("pos")),
+          "stand": flow.strength("step_stand").replace("strength_", "d_title_"), "yield": flow.strength("step_yield").replace("strength_", "d_title_"), "verdict": flow.strength("step").replace("strength_", "d_title_"),
+          "of_title": "#T $kehillah_din_flow_face_name$#!\n#color_yellow $kehillah_din_flow_face_covers_live$#!", "of_aggadah": fchoose("d_of_aggadah_", of_depths)}
+    for k in RULINGS:
+        t[f"answer_{k}"] = f"#T {fchoose('side_', now('ready'), f'_{k}')}#!"
+        t[f"acts_aggadah_{k}"] = fchoose("d_aggadah_", now("ready"), f"_{k}_", now("grade_aggadah"))
+    for i, words in flow.STRENGTH.items():
+        plain_words = words[0].upper() + words[1:]
+        t[f"title_{i}"], t[f"ruling_{i}"], t[f"step_word_{i}"] = f"#T {' '.join(w[0].upper() + w[1:] for w in words.split())}#!", plain_words, STRENGTHS[i]
+    for i, (why, word, yields, yield_word) in enumerate((("Two votes to one, against you", 3, "All three agree", 4), ("The three judges do not agree", 1, "Two votes to one", 3), ("Two votes to one", 3, "Two votes to one", 3))):
+        t[f"stand_why_{i}"], t[f"by_votes_{i}"], t[f"yield_why_{i}"], t[f"yield_by_votes_{i}"] = why, STRENGTHS[word], yields, STRENGTHS[yield_word]
+    t |= {"votes_why_1": "The three judges did not agree", "votes_why_3": "Two votes to one", "votes_why_4": "All three agreed"}
+    for i, word in flow.BANDS.items():
+        t[f"case_{i}"] = f"The strongest case for it: {word.lower()}"
+    for g, roman in ROMAN.items():
+        up = lambda x: f" #weak (at {ROMAN[g + 1]}: {n(f'{x}_{g + 1}')})#!" if g < 3 else ""
+        t[f"pesak_short_{g}"], t[f"iyyun_short_{g}"] = f"Court authority, {flow.READING['pesak']} {roman}", f"{flow.DAYYANUT}, {flow.READING['iyyun']} {roman}"
+        t[f"pesak_{g}"], t[f"pesak_v_{g}"] = f"{flow.READING['pesak']} {roman}: court authority{up('pesak_authority')}", n(f"pesak_authority_{g}")
+        t[f"iyyun_{g}"], t[f"iyyun_v_{g}"] = f"{flow.READING['iyyun']} {roman}: {flow.DAYYANUT}, even if you are outvoted{up('iyyun_xp')}", n(f"iyyun_xp_{g}")
+    for three in (p * 100 + i * 10 + a for p in range(4) for i in range(4) for a in range(4)):
+        for r, g in zip(flow.READINGS, (three // 100, three // 10 % 10, three % 10)):
+            t[f"of_{r}_{three}"] = "" if not g else f"$kehillah_din_flow_d_book_aggadah_{g}$" if r == "aggadah" else f"$kehillah_din_flow_d_{r}_{g}$"
+            if r != "aggadah":
+                t[f"of_{r}_v_{three}"] = f"$kehillah_din_flow_d_{r}_v_{g}$" if g else ""
+    return {f"flow_d_{k}": v for k, v in t.items()}
 
 
 def ruling_row(i):
@@ -249,7 +444,7 @@ def recap_panel():
 
 
 def gui_text():
-    parts = [court_panel(), *hovers(), recap_panel()]
+    parts = [court_panel(), *hovers(), recap_panel(), *flow_details()]
     return f"### {HEADER}\n### The third column of a Bet Din sitting's window (gui/kehillah_din_event_frame.gui). Everything here is read from variables on the\n### player (common/scripted_effects/kehillah_din_screen_effects.txt).\ntypes KehillahDinScreens\n{{\n" + "\n\n".join(tab(p, 1) for p in parts) + "\n}\n"
 
 
@@ -267,21 +462,21 @@ def next_words(t):
 def texts():
     book = "$kehillah_din_flow_face_name$"
     t = {
-        "person": "[Character.GetFirstNameNoTooltip]", "bench": "The Bench", "others": "Also Here", "authority": "Court Authority", "waiting": "Waiting Cases",
+        "person": "[Character.GetFirstNameNoTooltip]", "bench": "The Bench", "others": "Also Here", "authority": "Court Authority", "waiting": "Court Pressure",
         **{f"tier_{i}": w for i, w in enumerate(TIERS)}, **{f"band_{i}": w for i, w in enumerate(BANDS)},
         **{f"role_{i}": w for i, w in ROLES.items()}, **{f"seat_{i}": choose("role_", f"@screen_role_{i}") for i in RULINGS},
         "tier_now": choose("tier_", "@screen_tier"), "band_shown": choose("band_", "@screen_band"),
-        "authority_tt": f"#T Court Authority: {choose('tier_', '@screen_tier')}#!\nThe higher it is, the more waiting cases each ruling settles.\nIt is {number('screen_authority')} of 100. {choose('next_', '@screen_next')}{more('authority_details')}",
-        "authority_details": f"#T What a Ruling Settles at This Tier#!\n" + "\n".join(f"$BULLET_WITH_TAB${word}: {number('screen_settles_' + s)} waiting cases" for s, word in SETTLES)
+        "authority_tt": f"#T Court Authority: {choose('tier_', '@screen_tier')}#!\nThe higher it is, the more each ruling eases the pressure on the court.\nIt is {number('screen_authority')} of 100. {choose('next_', '@screen_next')}{more('authority_details')}",
+        "authority_details": f"#T How Far a Ruling Eases Pressure at This Tier#!\n" + "\n".join(f"$BULLET_WITH_TAB${word}: {number('screen_settles_' + s)}" for s, word in SETTLES)
                              + f"\n\nCourt authority: {number('screen_authority')} of 100\n${K}recap_authority_tiers$",
         **{f"next_{t_ * 10 + i}": w for t_ in range(4) for i, w in next_words(t_).items()},
-        "waiting_tt": f"#T Waiting Cases: {choose('band_', '@screen_band')}#!\n{number('screen_waiting')} cases wait for this court. Each ruling settles some of them.\nThe more that wait, the more Stability falls.{more('waiting_details')}",
-        "waiting_details": f"#T Waiting Cases: {number('screen_waiting')}#!\n#weak Mounting from {constant('kehillah_court_pressure_mounting', False)}, Heavy from {constant('kehillah_court_pressure_heavy', False)}, Severe from {constant('kehillah_court_pressure_overwhelming', False)}#!",
+        "waiting_tt": f"#T Court Pressure: {choose('band_', '@screen_band')}#!\nIt is {number('screen_waiting')} of 100. Each ruling eases it, and it builds between sittings.\nThe higher it is, the more Stability falls.{more('waiting_details')}",
+        "waiting_details": f"#T Court Pressure: {number('screen_waiting')}#!\n#weak Mounting from {constant('kehillah_court_pressure_mounting', False)}, Heavy from {constant('kehillah_court_pressure_heavy', False)}, Severe from {constant('kehillah_court_pressure_overwhelming', False)}#!",
         "docket": choose("docket_", "@screen_grade"),
         **{f"docket_{i}": f"$kehillah_din_bar_{w}$" for i, w in enumerate(("none", "failing", "adequate", "strong", "landmark"))},
         "docket_tt": f"#T {choose('docket_', '@screen_grade')}#!\n${flow.V}docket_about${more('docket_details')}",
         "docket_details": f"#T The Docket#!\nScore: {number('screen_score')} #weak (adequate from -1, strong from 3, landmark from 5)#!\n\n#bold What each ruling does:#!\n"
-                     + "\n".join(f"{constant('kehillah_bet_din_case_score_' + s)} #V {word}#!: settles {number('screen_settles_' + s)} waiting cases" for s, word in SETTLES),
+                     + "\n".join(f"{word}: {constant('kehillah_bet_din_case_score_' + s)}, eases pressure by {number('screen_settles_' + s)}" for s, word in SETTLES),
         # The closing
         "recap_grade": choose("grade_", "@recap_grade"), **{f"grade_{i}": f"{'#N' if i == 1 else '#high' if i in (0, 2) else '#P'} {w}#!" for i, w in enumerate(GRADES)},
         "recap_rulings": "The Rulings", "recap_you": "You as a Judge",
@@ -292,22 +487,23 @@ def texts():
         "recap_known": f"Known as a {choose('name_', '@recap_name')}", "recap_nearer": f"On the way to a name: {choose('name_', '@recap_toward')}",
         **{f"name_{i}": words[0] for i, words in enumerate(flow.NAMES.values(), 1)},
         "recap_books_up": "#P The books you cited brought you prestige#!", "recap_books_down": "#N The books you cited cost you prestige#!",
-        "recap_authority_title": "#T What Moved the Court’s Authority#!", "recap_waiting_title": "#T What Became of the Waiting Cases#!", "recap_judge_title": "#T What You Gained as a Judge#!",
-        "recap_authority_session": f"#high The docket as a whole#! #weak ({choose('grade_', '@recap_grade')})#!: {number('recap_auth_session', True)}",
-        "recap_authority_rest": f"Our charter’s limit, and the time that passed: {number('recap_auth_rest', True)}",
-        "recap_authority_sum": f"\n#bold From {number('recap_open')} to {number('recap_now')}, of 100#!",
+        "recap_authority_title": f"#T Court Authority: {number('recap_now')}#!", "recap_waiting_title": f"#T Court Pressure: {number('recap_pres_now')}#!", "recap_judge_details_title": f"#T $trait_track_dayyanut$ Experience: {number('recap_xp', True)}#!",
+        "recap_authority_base": "When the court opened", "recap_authority_base_v": number("recap_open"), "recap_waiting_base": "When the court opened", "recap_waiting_base_v": number("recap_pres_open"),
+        "recap_group_waiting": "#bold Court Pressure#!", "recap_group_authority": "#bold Court Authority#!", "recap_group_judge": "#bold You as a Judge#!", "recap_group_people": "#bold The Parties#!",
+        "recap_judge_title": "#T What You Gained as a Judge#!",
+        "recap_authority_session": f"#high The docket as a whole#! #weak ({choose('grade_', '@recap_grade')})#!", "recap_authority_session_v": number("recap_auth_session", True),
+        "recap_authority_rest": f"Our charter’s limit, and the time that passed", "recap_authority_rest_v": number("recap_auth_rest", True),
         "recap_authority_tiers": f"#weak Heeded from {constant('kehillah_court_authority_heeded', False)}, Respected from {constant('kehillah_court_authority_respected', False)}, Revered from {constant('kehillah_court_authority_revered', False)}#!",
-        "recap_authority_change": f"From {number('recap_open')} to {number('recap_now')}, of 100", "recap_waiting_change": f"From {number('recap_pres_open')} waiting to {number('recap_pres_now')}",
-        "recap_waiting_session": f"#high The landmark docket#!: {number('recap_pres_session')} more settled", "recap_waiting_rest": f"New cases, and rulings refused: {number('recap_pres_rest')} more waiting",
-        "recap_waiting_sum": f"\n#bold From {number('recap_pres_open')} waiting to {number('recap_pres_now')}#!",
+        "recap_authority_change": f"From {number('recap_open')} to {number('recap_now')}, of 100", "recap_waiting_change": f"From {number('recap_pres_open')} to {number('recap_pres_now')}, of 100",
+        "recap_waiting_session": "#high The landmark docket#!", "recap_waiting_session_v": f"#P -{number('recap_pres_session')}#!", "recap_waiting_rest": "The time that passed, and rulings refused", "recap_waiting_rest_v": f"[{var('recap_pres_rest')}.GetValue|=-0]",
         # The first level of the closing's hovers
-        "recap_authority_said": f"#T Court Authority: {choose('tier_', '@recap_tier')}#!\n${K}recap_story$", "recap_waiting_said": f"#T Waiting Cases: {choose('band_', '@recap_band_now')}#!\n${K}recap_moved$",
+        "recap_authority_said": f"#T Court Authority: {choose('tier_', '@recap_tier')}#!\n${K}recap_story$", "recap_waiting_said": f"#T Court Pressure: {choose('band_', '@recap_band_now')}#!\n${K}recap_moved$",
         "recap_authority_why_7": f"Above all, the docket as a whole: {choose('grade_', '@recap_grade')}", "recap_authority_why_8": "The largest part: our charter’s limit, and the time that passed",
         "recap_xp_why": f"Experience {number('recap_xp', True)}, the largest part from the strength of the rulings", "recap_xp_none": f"{choose('learned_', '@recap_xp_word')}",
         "recap_name_why": f"Known as a {choose('name_', '@recap_name')}: {choose('path_', '@recap_name')}", "recap_toward_why": f"On the way to the name {choose('name_', '@recap_toward')}: {choose('path_', '@recap_toward')}",
         **{f"path_{i}": f"your rulings rest on {flow.READING[kind] if kind in flow.READING else 'little-known books'}" for i, kind in enumerate(flow.NAMES, 1)},
-        "recap_soured": "   A colleague was put off: one step weaker", "recap_short": "   No more were waiting",
-        "recap_judge_sum": f"\n#bold Experience in all: {number('recap_xp', True)}#!",
+        "recap_soured": "A colleague was put off", "recap_soured_v": "#N -1 step#!", "recap_short": "#weak No pressure was left to ease#!", "recap_short_v": "",
+        "recap_fell": "Toward any other name", "recap_fell_v": "#N -1#!",
         **{f"votes_{i}": f"   {w}" for i, w in {3: "All three judges agreed", 2: "Two judges to one", 1: "The three judges never agreed", 4: "It was not your own answer: one step weaker"}.items()},
     }
     for i, w in STRENGTHS.items():
@@ -319,11 +515,11 @@ def texts():
     for i, tier in enumerate(TIERS):
         higher = TIERS[i + 1] if i < 3 else None
         for n, words in enumerate((f"The court is {tier}", "As it was", f"#P Closer to {higher}#!" if higher else "#P More firmly Revered#!", f"#P Rose to {tier}#!",
-                                   "#N Slipped while cases piled up#!", f"#N Fell to {tier} while cases piled up#!", "#N Slipped because of weak rulings#!", f"#N Fell to {tier} because of weak rulings#!")):
+                                   "#N Slipped under the pressure of cases#!", f"#N Fell to {tier} under the pressure of cases#!", "#N Slipped because of weak rulings#!", f"#N Fell to {tier} because of weak rulings#!")):
             t[f"story_{n * 10 + i}"] = words
     for a, before in enumerate(BANDS):
         for b, after in enumerate(BANDS):
-            for way, words in enumerate(("As many as before", "#P Fewer than before#!", "#N More than before#!")):
+            for way, words in enumerate(("As it was", "#P Lower than before#!", "#N Higher than before#!")):
                 colour = (None, "#P", "#N")[way]
                 t[f"moved_{way}_{a}{b}"] = f"{colour} From {before} to {after}#!" if a != b and way else words
     for i in RULINGS:
@@ -341,38 +537,37 @@ def texts():
         t[f"recap_vote_{i}"] = choose("votes_", f"@recap_votes_{i}")
         t[f"recap_cited_{i}"] = f"You cited {cited}"
         t[f"recap_people_{i}"] = f"{flow.READING['aggadah']}: {choose('peace_', f'@recap_aggadah_{i}')}"
-        t[f"recap_accepted_{i}"] = f"   {person('loser')} accepted the ruling"
-        t[f"recap_peace_{i}"] = f"   {person('side_a')} and {person('side_b')} were reconciled"
-        t[f"recap_friend_{i}"] = f"   {person('loser')} became your friend"
-        t[f"recap_all_settled_{i}"] = f"#high Waiting cases#!: {number(f'recap_settled_all_{i}')} settled"
-        t[f"recap_own_settled_{i}"] = f"#high Waiting cases#!: {number(f'recap_settled_{i}')} settled"
-        t[f"recap_own_authority_{i}"] = f"#high Court authority#! #weak ({choose('a_strength_', f'@recap_step_{i}')})#!: {number(f'recap_authority_{i}', True)}"
-        t[f"recap_own_xp_{i}"] = f"#high You as a judge#!: {number(f'recap_xp_{i}', True)} experience"
+        t[f"recap_accepted_{i}"] = f"{person('loser')} accepted the ruling"
+        t[f"recap_peace_{i}"] = f"{person('side_a')} and {person('side_b')} were reconciled"
+        t[f"recap_friend_{i}"] = f"{person('loser')} became your friend"
+        t[f"recap_all_settled_{i}"] = f"#high Court pressure#!: #P -{number(f'recap_settled_all_{i}')}#!"
+        t[f"recap_own_settled_{i}"], t[f"recap_own_settled_{i}_v"] = f"For {choose('a_strength_', f'@recap_step_{i}')}", f"#P -{number(f'recap_settled_{i}')}#!"
+        t[f"recap_own_authority_{i}"], t[f"recap_own_authority_{i}_v"] = f"For {choose('a_strength_', f'@recap_step_{i}')}", number(f'recap_authority_{i}', True)
+        t[f"recap_own_xp_{i}"], t[f"recap_own_xp_{i}_v"] = f"Experience, for {choose('a_strength_', f'@recap_step_{i}')}", number(f'recap_xp_{i}', True)
         t[f"recap_authority_why_{i}"] = f"Above all, {name}: {choose('a_strength_', f'@recap_step_{i}')}"
         t[f"recap_pesak_why_{i}"] = f"Above all, {flow.READING['pesak']} in {cited}"
         t[f"recap_pesak_also_{i}"] = f"{flow.READING['pesak']} in {cited} helped too"
-        t[f"recap_settled_why_{i}"] = f"The largest part was settled by {name}: {choose('a_strength_', f'@recap_step_{i}')}"
+        t[f"recap_settled_why_{i}"] = f"{name} eased it the most: {choose('a_strength_', f'@recap_step_{i}')}"
         t[f"recap_vote_why_{i}"] = choose("why_votes_", f"@recap_votes_{i}")
         t[f"recap_legit_why_{i}"] = f"{cited} made it one step stronger: everyone accepts it"
         t[f"recap_iyyun_why_{i}"] = f"Experience {number('recap_xp', True)}, the largest part from {flow.READING['iyyun']} in {cited}"
         t[f"recap_book_up_{i}"], t[f"recap_book_down_{i}"] = f"{cited} carried the ruling: {number(f'recap_prestige_{i}', True)} prestige", f"{cited} did not carry the ruling: {number(f'recap_prestige_{i}', True)} prestige"
-        t[f"recap_authority_{i}"] = f"#high {name}#! #weak ({strong})#!: {number(f'recap_authority_{i}', True)}"
-        t[f"recap_pesak_{i}"] = f"   {flow.READING['pesak']} {grade('pesak')} in {cited}: {number(f'recap_pesak_gain_{i}', True)}"
-        t[f"recap_settled_{i}"] = f"#high {name}#! #weak ({strong})#!: {number(f'recap_settled_{i}')} settled"
-        t[f"recap_legit_{i}"] = f"   {cited} is accepted by everyone: one step stronger"
-        t[f"recap_plain_{i}"] = f"   The court was {choose('tier_', f'@recap_tier_{i}')}: a Respected court would have settled {number(f'recap_plain_{i}')}"
-        t[f"recap_between_{i}"] = f"   {cited}: {number(f'recap_between_{i}')} more settled"
-        t[f"recap_judge_{i}"] = f"#high {name}#!"
-        t[f"recap_no_xp_{i}"] = f"   {strong} ruling: no experience"
-        t[f"recap_xp_{i}"] = f"   {strong} ruling: {number(f'recap_xp_{i}', True)} experience"
-        t[f"recap_iyyun_{i}"] = f"   {flow.READING['iyyun']} {grade('iyyun')} in {cited}: {choose('iyyun_xp_', f'@recap_iyyun_{i}')} experience"
+        t[f"recap_authority_{i}"], t[f"recap_authority_{i}_v"] = f"#high {name}#! #weak ({strong})#!", number(f'recap_authority_{i}', True)
+        t[f"recap_pesak_{i}"], t[f"recap_pesak_{i}_v"] = f"{flow.READING['pesak']} {grade('pesak')} in {cited}", number(f'recap_pesak_gain_{i}', True)
+        t[f"recap_settled_{i}"], t[f"recap_settled_{i}_v"] = f"#high {name}#! #weak ({strong})#!", f"#P -{number(f'recap_settled_{i}')}#!"
+        t[f"recap_legit_{i}"], t[f"recap_legit_{i}_v"] = f"{cited}, accepted by everyone", "#P +1 step#!"
+        t[f"recap_plain_{i}"], t[f"recap_plain_{i}_v"] = f"#weak The court was {choose('tier_', f'@recap_tier_{i}')}; at a Respected court#!", f"#weak -{number(f'recap_plain_{i}')}#!"
+        t[f"recap_between_{i}"], t[f"recap_between_{i}_v"] = f"{cited}", f"#P -{number(f'recap_between_{i}')}#!"
+        t[f"recap_judge_{i}"] = f"#bold {name}#!"
+        t[f"recap_no_xp_{i}"], t[f"recap_no_xp_{i}_v"] = f"Experience, for {choose('a_strength_', f'@recap_step_{i}')}", "0"
+        t[f"recap_xp_{i}"], t[f"recap_xp_{i}_v"] = f"#high {name}#! #weak ({strong})#!", number(f'recap_xp_{i}', True)
+        t[f"recap_iyyun_{i}"], t[f"recap_iyyun_{i}_v"] = f"{flow.READING['iyyun']} {grade('iyyun')} in {cited}", choose('iyyun_xp_', f'@recap_iyyun_{i}')
         for kind, words in flow.NAMES.items():
             why = f"{cited}, a little-known book" if kind == "obscure" else flow.READING[kind]
-            t[f"recap_mark_{kind}_{i}"] = f"   Toward the name {words[0]}: {number(f'recap_mark_{kind}_{i}', True)}, for {why}"
-        t["recap_fell"] = "   Toward any other name: #N -1#!"
-        t[f"recap_named_{i}"] = f"   #P You earned the name {choose('name_', f'@recap_named_{i}')}#!"
-        t[f"recap_rose_{i}"] = f"   {cited} carried the ruling: {number(f'recap_prestige_{i}', True)} prestige, and the book’s standing rises"
-        t[f"recap_sank_{i}"] = f"   {cited} did not carry the ruling: {number(f'recap_prestige_{i}', True)} prestige, and the book’s standing falls"
+            t[f"recap_mark_{kind}_{i}"], t[f"recap_mark_{kind}_{i}_v"] = f"Toward the name {words[0]}, for {why}", number(f'recap_mark_{kind}_{i}', True)
+        t[f"recap_named_{i}"], t[f"recap_named_{i}_v"] = f"The name {choose('name_', f'@recap_named_{i}')}", "#P earned#!"
+        t[f"recap_rose_{i}"], t[f"recap_rose_{i}_v"] = f"Prestige: {cited} carried the ruling", number(f'recap_prestige_{i}', True)
+        t[f"recap_sank_{i}"], t[f"recap_sank_{i}_v"] = f"Prestige: {cited} did not carry the ruling", number(f'recap_prestige_{i}', True)
     for g, roman in ROMAN.items():
         t[f"roman_{g}"], t[f"iyyun_xp_{g}"] = roman, constant(f"kehillah_din_flow_iyyun_xp_{g}")
     for i in range(12):
@@ -383,7 +578,9 @@ def texts():
         t[f"case_{c['n']}"] = f"${cases_gen.ev(c, 1)}.t$"
         for k in RULINGS:
             t[f"answer_{c['n']}_{k}"] = cases_gen.VERDICTS[c["n"]][k - 1]
-    return {K + k: v for k, v in t.items()}
+    more_ = flow_detail_texts()
+    assert not set(t) & set(more_)
+    return {K + k: v for k, v in (t | more_).items()}
 
 
 def loc_text():

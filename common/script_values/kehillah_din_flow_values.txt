@@ -47,47 +47,47 @@ kehillah_din_flow_soured_obscure = 70
 # its hover, and what the chance is made of. Before a case has begun he has none of the variables.
 kehillah_din_flow_case_value = {
 	value = 0
-	add = { value = kehillah_din_flow_base_points desc = kehillah_din_flow_case_base format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
-	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+	add = { value = kehillah_din_flow_base_points desc = kehillah_din_flow_case_base }
+	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning }
 	# The head alone prepares a sitting.
 	if = {
 		limit = { has_variable = kehillah_din_flow_ready }
-		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared }
 	}
 	if = {
 		limit = { has_variable = kehillah_bet_din_lay_seat }
-		add = { value = kehillah_bet_din_lay_judge_penalty_value desc = kehillah_din_flow_case_lay format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = kehillah_bet_din_lay_judge_penalty_value desc = kehillah_din_flow_case_lay }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_source_kind has_variable = kehillah_din_flow_source_points }
 		if = {
 			limit = { var:kehillah_din_flow_source_kind = 1 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_known format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_known }
 		}
 		else_if = {
 			limit = { var:kehillah_din_flow_source_kind = 2 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_between format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_between }
 		}
 		else_if = {
 			limit = { var:kehillah_din_flow_source_kind = 3 }
-			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_obscure format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+			add = { value = var:kehillah_din_flow_source_points desc = kehillah_din_flow_case_obscure }
 		}
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_personal var:kehillah_din_flow_personal > 0 }
-		add = { value = var:kehillah_din_flow_personal desc = kehillah_din_flow_case_personal format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = var:kehillah_din_flow_personal desc = kehillah_din_flow_case_personal }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_pesak var:kehillah_din_flow_points_pesak > 0 }
-		add = { value = var:kehillah_din_flow_points_pesak desc = kehillah_din_flow_case_pesak format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = var:kehillah_din_flow_points_pesak desc = kehillah_din_flow_case_pesak }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_iyyun var:kehillah_din_flow_points_iyyun > 0 }
-		add = { value = var:kehillah_din_flow_points_iyyun desc = kehillah_din_flow_case_iyyun format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = var:kehillah_din_flow_points_iyyun desc = kehillah_din_flow_case_iyyun }
 	}
 	if = {
 		limit = { has_variable = kehillah_din_flow_points_aggadah var:kehillah_din_flow_points_aggadah > 0 }
-		add = { value = var:kehillah_din_flow_points_aggadah desc = kehillah_din_flow_case_aggadah format = "KEHILLAH_DIN_FLOW_TERM_FORMAT" }
+		add = { value = var:kehillah_din_flow_points_aggadah desc = kehillah_din_flow_case_aggadah }
 	}
 }
 # How strong that is, in a word (kehillah_din_flow_band_<n>): 1 weak, 2 fair, 3 strong, 4 compelling.
@@ -239,22 +239,42 @@ kehillah_din_flow_book_aggadah_value = {
 	}
 }
 
-# Whether the ruling's strength and the case behind it come to more (1) or less (2) than one ruling may add: the verdict says so.
-kehillah_din_flow_capped_value = {
+# For the rows under Details, so that they come to the total they stand under. Scope: the head.
+# What the limits of a chance add to it or take from it.
+kehillah_din_flow_win_limit_value = {
 	value = 0
 	if = {
-		limit = {
-			has_variable = kehillah_din_flow_score_ruling
-			has_variable = kehillah_din_flow_score_case
-			has_variable = kehillah_din_flow_score
-		}
-		if = {
-			limit = { var:kehillah_din_flow_score_case > 0 var:kehillah_din_flow_score = var:kehillah_din_flow_score_ruling }
-			value = 1
-		}
-		else_if = {
-			limit = { var:kehillah_din_flow_score_case < 0 var:kehillah_din_flow_score = var:kehillah_din_flow_score_ruling }
-			value = 2
-		}
+		limit = { has_variable = kehillah_din_flow_win has_variable = kehillah_din_flow_my_case has_variable = kehillah_din_flow_his_case }
+		value = var:kehillah_din_flow_win
+		subtract = kehillah_din_flow_even_points
+		subtract = var:kehillah_din_flow_my_case
+		add = var:kehillah_din_flow_his_case
+		round = yes
 	}
+}
+# The same for what one ruling may add to the docket.
+kehillah_din_flow_score_limit_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_din_flow_score has_variable = kehillah_din_flow_score_ruling has_variable = kehillah_din_flow_score_case }
+		value = var:kehillah_din_flow_score
+		subtract = var:kehillah_din_flow_score_ruling
+		subtract = var:kehillah_din_flow_score_case
+	}
+}
+# What the standing of the book in the slot gives: 0 no book, 1 accepted by everyone, 2 in between, 3 little known.
+kehillah_din_flow_source_class_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_din_flow_book has_variable = kehillah_din_flow_st }
+		value = 2
+		if = { limit = { var:kehillah_din_flow_st >= kehillah_din_flow_standing_everyone } value = 1 }
+		else_if = { limit = { var:kehillah_din_flow_st <= kehillah_din_flow_standing_least } value = 3 }
+	}
+}
+# How strong the ruling would be by its votes alone: 1 weak to 4 strong (kehillah_din_flow_strength_effect).
+kehillah_din_flow_votes_step_value = {
+	value = 1
+	if = { limit = { involved_activity ?= { var:kehillah_din_panel_winning_votes ?= 3 } } value = 4 }
+	else_if = { limit = { involved_activity ?= { var:kehillah_din_panel_winning_votes ?= 2 } } value = 3 }
 }

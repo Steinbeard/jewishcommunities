@@ -14,7 +14,7 @@ Extends [the case flow](2026-12-30-bet-din-argument-flow.md) and changes numbers
 | Heeded | 3 | 6 | 11 | 16 | 23 |
 | Revered | 4 | 9 | 15 | 23 | 31 |
 
-The court's authority is the only modifier, and never more is settled than is waiting. A landmark docket settles 10 more, as before. The amounts are `kehillah_court_relief_*`, and what a court settles now is `kehillah_court_settles_*_value`: the effects and every hover read those, so they cannot differ.
+The court's authority is the only modifier, and it never eases more pressure than there is. A landmark docket settles 10 more, as before. The amounts are `kehillah_court_relief_*`, and what a court settles now is `kehillah_court_settles_*_value`: the effects and every hover read those, so they cannot differ.
 
 **Is it enough?** The share was added on 2026-12-19 because a well-run court fell behind: 40 to 50 points came in three years and a strong sitting settled 30 to 40. `python scripts/kehillah_court_pressure_sim.py` works out ten years from the script's own numbers. Pressure before each sitting, from 20 at the start:
 
@@ -34,7 +34,8 @@ A strong court holds or gains in every case but the last: a large community unde
 - Nearly every hover has two levels. The first has the chance as a percentage and the final amounts; what they are made of is one level down, under Details. A button's second line may show its chance.
 - A text or a panel says the tier, the strength, the grade or the size in its one set of words. The number is in the hover, as the final amount.
 - The tier's word in a sentence opens `kehillah_din_authority_tt`: what each strength of ruling settles at this tier, and in words how far the next one is.
-- The hovers say "18 waiting cases", while the domain view calls the same scale a percentage. That was so before.
+- The scale (`kehillah_court_pressure`, 0 to 100) is Court Pressure everywhere the player sees it, and a ruling eases it by so many points. It was told as a number of waiting cases until the evening of 2026-12-30; Daniel: one ruling cannot resolve 47 cases. Internal names keep the old words.
+- Details are a total and rows that come to it, as in the base game's breakdowns (`row`, `flow_details` in `scripts/kehillah_generate_din_screens.py`). The parts of a case's strength are read from the script value itself.
 
 ## 3. The windows
 
@@ -50,7 +51,7 @@ In an ordinary case the two parties stand in the middle, the judge is on the ben
 
 ## 4. The closing screen
 
-The text is three short paragraphs: how the sitting ended, the court's authority, the waiting cases. The column has the grade, the rulings, and three outcomes, each with a hover that names its causes:
+The text is three short paragraphs: how the sitting ended, the court's authority, the pressure on it. The column has the grade, the rulings, and three outcomes, each with a hover that names its causes:
 
 - **Court Authority**: a bar with the four tiers. What was gained since the opening is green, what was lost red, and a line says which way it went and why. Hover: what each ruling added, what Pesak in the cited book added, the docket's own part.
 - **Waiting Cases**: the same bar for what waits. Hover: what each ruling settled, the vote behind its strength, the step an accepted book gave, the tier at the time.
