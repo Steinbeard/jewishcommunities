@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -35,6 +36,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 MOD_DIR = REPO.parent
 RELEASE_SLUG = "jewishcommunities_release"
+GAME = Path(os.environ.get("CK3_GAME", "E:/Program Files (x86)/Steam/steamapps/common/Crusader Kings III/game"))
 
 # Folders the game actually reads. Anything else stays out of the upload.
 GAME_DIRS = ["common", "events", "gfx", "gui", "history", "localization"]
@@ -65,12 +67,36 @@ def export(ref: str, target: Path) -> None:
                 tar.extract(member, target, filter="data")
 
 
+LOC_KEY = re.compile(r"^\s*([\w.\-]+):\d*\s*\"")
+
+
+def vanilla_keys() -> set[str]:
+    """Every text key the game itself has. The other languages have translations of these."""
+    keys = set()
+    for path in (GAME / "localization" / "english").rglob("*_l_english.yml"):
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if m := LOC_KEY.match(line):
+                keys.add(m.group(1))
+    if len(keys) < 100_000:
+        raise SystemExit(f"Only {len(keys)} texts found under {GAME}. Set CK3_GAME to the game folder.")
+    return keys
+
+
 def add_languages(target: Path) -> int:
-    """English text under every other language's name. Returns how many files were written."""
+    """English text under every other language's name. Returns how many files were written.
+
+    Texts of ours that replace a vanilla one are left out: a French player keeps the French line.
+    """
     n = 0
+    vanilla = vanilla_keys()
     for base in (target / "localization", target / "localization" / "replace"):
         for src in sorted((base / "english").rglob("*_l_english.yml")):
             text = src.read_text(encoding="utf-8-sig")
+            if "replace" in src.relative_to(target).parts:
+                lines = [x for x in text.splitlines() if not ((m := LOC_KEY.match(x)) and m.group(1) in vanilla)]
+                if not any(LOC_KEY.match(x) for x in lines):
+                    continue
+                text = "\n".join(lines) + "\n"
             for lang in OTHER_LANGUAGES:
                 body, hits = re.subn(r"^l_english:", f"l_{lang}:", text, count=1, flags=re.M)
                 if hits != 1:
