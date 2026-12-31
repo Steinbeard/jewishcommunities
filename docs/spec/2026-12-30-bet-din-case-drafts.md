@@ -20,8 +20,8 @@ Each case has one line of each kind, always the same one. First what you did, to
 
 ### No book
 
-- *He came over:* I argued it out with [the judge], with no book open between us, and was heard to the end. / I had no book to put in front of [the judge]. I gave my reasons, one after the other, and they were enough. / [the judge] asked what I was resting it on. I pointed to nothing but what we had all heard that morning.
-- *He was unmoved:* I argued it out with [the judge], with no book open between us, and we ended where we had begun. / [the judge] and I had heard the same people that morning. I cited nothing, and we could not agree about them. / I had no book to put in front of [the judge], only my own reasons, and they did not do it.
+- *He came over:* I argued it out with [the judge], with no book open between us, and was heard to the end. / I had no book to put in front of [the judge]. I gave my reasons, one after the other, and they were enough. / [the judge] asked what I was resting it on. I went back over what we had heard that morning, and that was enough.
+- *He was unmoved:* I argued it out with [the judge], with no book open between us, and we ended where we had begun. / [the judge] and I had heard the same people that morning. I cited nothing, and we could not agree about them. / I had no book to put in front of [the judge], only my own reasons, and they were not enough.
 - *He was angered:* I argued it out with [the judge], with no book open between us, and it went badly. / I gave [the judge] my reasons, and cited nothing for them. By the end neither of us was listening. / [the judge] asked me what I was resting it on, and I had no book to name.
 
 - *Angered, anybody:* “You cite nothing for it.” / “I asked what it rests on, and you told me again what you think.” / “Has nobody before us ever written a word about [the matter]? I do not believe it.” / “That is an opinion, and mine is a different one.”
@@ -30,9 +30,9 @@ Each case has one line of each kind, always the same one. First what you did, to
 
 ### A ruling (Pesak)
 
-- *He came over:* I read [the judge] the ruling in [the book], and there was no way round it. / I opened [the book] at the ruling. [the judge] read it through and gave way. / [the judge] asked where it was written. It was written in [the book], and I showed the place.
-- *He was unmoved:* I read [the judge] the ruling in [the book]. [the judge] did not dispute the words, only that they were meant for this. / I opened [the book] at the ruling. [the judge] read it through, and gave it back to me. / It is written plainly in [the book], and I showed the place. [the judge] had an answer all the same.
-- *He was angered:* I read [the judge] the ruling in [the book], and then I read it again. / I opened [the book] at the ruling, and [the judge] would not look at it. / I held [the judge] to the ruling in [the book], and it went badly.
+- *He came over:* I read [the judge] the ruling in [the book], and there was no way round it. / I opened [the book] at the ruling. [the judge] read it through and gave way. / [the judge] asked where it was written. I showed the place in [the book], and that settled it.
+- *He was unmoved:* I read [the judge] the ruling in [the book]. [the judge] did not dispute the words, only that they were meant for this. / I opened [the book] at the ruling. [the judge] read it through, and still disagreed. / It is written plainly in [the book], and I showed the place. [the judge] had an answer all the same.
+- *He was angered:* I read [the judge] the ruling in [the book], and it only made the quarrel worse. / I opened [the book] at the ruling, and [the judge] would not look at it. / I held [the judge] to the ruling in [the book], and it went badly.
 
 - *Angered, anybody:* “That settles some other case. I asked about [the matter].” / “The book is firm enough. It has not heard what we heard this morning.” / “A ruling copied out of a book does not answer me about [the matter].” / “You gave me the line, and no reason why it should be this line.”
 - *Angered, hot:* “I heard you the first time. Reading it louder does not answer me.” / “Whoever wrote that never sat here and heard about [the matter].” / “If it were enough to copy out a line, they would not need three of us.” / “You read me a ruling. I had asked you about [the matter].”
@@ -40,8 +40,8 @@ Each case has one line of each kind, always the same one. First what you did, to
 
 ### A distinction (Iyyun)
 
-- *He came over:* I went through the argument in [the book] with [the judge], one step at a time, until we came out at the same place. / [the judge] and I took a page of [the book] apart between us, and by the end we were on the same side of it. / There is a distinction in [the book] that decides it. I drew it for [the judge], and then drew it again more slowly.
-- *He was unmoved:* I went through the argument in [the book] with [the judge], one step at a time. We parted at the last step. / [the judge] and I took a page of [the book] apart between us, and could not agree on how it went together. / I drew a distinction out of [the book]. [the judge] followed it, and did not accept it.
+- *He came over:* I went through the argument in [the book] with [the judge], one step at a time, until we came out at the same place. / [the judge] and I took a page of [the book] apart between us, and by the end we were on the same side of it. / There is a distinction in [the book] that decides it. I explained it to [the judge], who accepted it.
+- *He was unmoved:* I went through the argument in [the book] with [the judge], one step at a time. [the judge] would not grant me the last step. / [the judge] and I took a page of [the book] apart between us, and could not agree on how it went together. / I drew a distinction out of [the book]. [the judge] followed it, and did not accept it.
 - *He was angered:* I took [the judge] through the argument in [the book], one step at a time, and it went badly. / I drew a distinction out of [the book], and [the judge] stopped me before I had finished. / [the judge] and I were an hour over one page of [the book], and parted worse than we began.
 
 - *Angered, anybody:* “It is a fine distinction, and it leaves us where we were with [the matter].” / “I could follow each step, and I do not like where they go.” / “You took the page apart very well. I still do not know what to do about [the matter].” / “If it takes an hour to explain, I cannot tell it to the people on those benches.”
@@ -50,7 +50,7 @@ Each case has one line of each kind, always the same one. First what you did, to
 
 ### A story (Aggadah)
 
-- *He came over:* I told [the judge] a story out of [the book], and it did more than I had expected. / [the judge] let me finish the story from [the book], and was quiet for some time after it. / I had a story from [the book] that fitted the people in front of us, and [the judge] saw whom I meant.
+- *He came over:* I told [the judge] a story out of [the book], and it did more than I had expected. / [the judge] listened to a story that I told from [the book], and was persuaded by it. / I had a story from [the book] that fitted the people in front of us, and [the judge] saw whom I meant.
 - *He was unmoved:* I told [the judge] a story out of [the book]. It was kindly listened to, and it changed nothing. / [the judge] heard me out, the whole story from [the book], and was still of the other mind. / I told a story from [the book]. [the judge] did not see what it had to do with the case.
 - *He was angered:* I told [the judge] a story out of [the book], and it was the wrong moment for it. / I began on a story from [the book], and [the judge] got up before the end. / I told [the judge] a story out of [the book], and it went badly.
 
@@ -62,7 +62,7 @@ Each case has one line of each kind, always the same one. First what you did, to
 
 - *He came over:* I brought out [the book], which [the judge] had never read. We went through the page together. / [the judge] did not know [the book], and would not give it back until the whole page was read. / What I had to show was in [the book]. [the judge] read it there at the table, for the first time.
 - *He was unmoved:* I brought out [the book], which [the judge] had never read. One page of a strange book was not enough. / [the judge] did not know [the book], and read the page twice, and would not rest a ruling on it. / What I had to show was in [the book]. [the judge] asked who else had read it, and I could not say.
-- *He was angered:* I brought out [the book], which [the judge] had never read, and it went badly. / I read to [the judge] out of [the book], which was a strange book to everyone on the bench but me. / [the judge] asked me what [the book] was, and I could not explain it quickly enough.
+- *He was angered:* I brought out [the book], which [the judge] had never read, and it went badly. / I read to [the judge] out of [the book], which nobody else on the bench had read, and they did not trust it. / [the judge] asked me what [the book] was, and I could not explain it quickly enough.
 
 - *Angered, anybody:* “I never heard of that book before today.” / “When they ask me why, I am to name a book that nobody can find?” / “It may say so. I do not know who wrote it, or whether anyone ever ruled by it.” / “One book, and nobody here has read it but you. It is not much to go by.”
 - *Angered, hot:* “I have never heard of that book, and neither has anyone else here.” / “Put that away, and show me one that people have read.” / “If that book were worth anything, I would have seen it before today.” / “Who wrote it? You pull out a book like that, about [the matter], and I am to nod?”
