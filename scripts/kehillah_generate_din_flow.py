@@ -305,7 +305,7 @@ def guis_text():
     for name, book, standing, depth, own in books():
         pick = f"{V}take_up_effect = {{ BOOK = {book} ST = {standing} {depths(depth)} OWN = {own} BROAD = {is_broad(book)} }}"
         lines = [pick] if name != "-" else ["if = {", "\tlimit = { exists = scope:kehillah_bk_shown }", "\tscope:kehillah_bk_shown = { save_scope_as = kehillah_bk }", f"\t{pick}", "}"]
-        out += [f"{V}pick_{name} = {{", "\tscope = character", "\tis_shown = { always = yes }", "\teffect = {"] + tab(lines, 2) + ["\t}", "}"]
+        out += [f"{V}pick_{name} = {{", "\tscope = character", "\tis_shown = { always = yes }", "\teffect = {" + (" scope:kehillah_bk_shown ?= { save_temporary_scope_as = kehillah_bk }" if name == "-" else "")] + tab(lines, 2) + ["\t}", "}"]
     return "\n".join(out) + "\n"
 
 
@@ -319,7 +319,10 @@ def values_text():
         out += [f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = {V}on_{k} target = {book} }} }} add = {2 ** (k - 1)} }}" for k in (1, 2, 3)] + ["}"]
         out += [f"{V}depths_{name} = {{", "\tvalue = 0"]
         out += [f"\tadd = {{ value = {depth[r]} max = {V}grade_cap multiply = {m} }}" for r, m in zip(READINGS, (100, 10, 1)) if depth[r] != "0"] + ["}"]
-        out.append(f"{V}cited_{name} = {{ value = 0 if = {{ limit = {{ var:{V}book ?= {book} }} add = 1 }} }}")
+        # A title is never compared with a flag: the engine writes an error each time (kehillah_open_book_first.py).
+        slot = (f"kehillah_is_this_book_trigger = {{ WORK = var:{V}book }}" if name == "-" else
+                f"NOT = {{ kehillah_is_book_trigger = {{ BOOK = var:{V}book }} }} var:{V}book ?= {book}")
+        out.append(f"{V}cited_{name} = {{ value = 0 if = {{ limit = {{ {slot} }} add = 1 }} }}")
         out.append(f"{V}broad_{name} = {is_broad(book)}")
         out.append(f"{V}class_{name} = {{ value = 2 if = {{ limit = {{ {standing} >= {V}standing_everyone }} value = 1 }} else_if = {{ limit = {{ {standing} <= {V}standing_least }} value = 3 }} }}")
     return "\n".join(out) + "\n"
@@ -930,7 +933,9 @@ def shared_texts():
         t[f"told_name_{kind}"] = f"\n\n{told}"
     for v in BOOKS:
         book = f"{var(v)}.Title"
-        t[f"{v}_flag"] = f"[Localize(Concatenate('kehillah_din_link_', {var(v)}.GetFlagName))]"
+        # As kehillah_open_book_gui.py writes it: a book written in play has '-' for its flag's name.
+        t[f"{v}_flag"] = (f"[Concatenate( Localize( Select_CString( EqualTo_string( {var(v)}.GetFlagName, '-' ), 'KEHILLAH_LIB_NOTHING', "
+                          f"Concatenate( 'kehillah_din_link_', {var(v)}.GetFlagName ) ) ), {book}.GetNameNoTierNoTooltip )]")
         t[f"{v}_title"] = f"#tooltip:{V}{v}_title_tt #L [{book}.GetNameNoTierNoTooltip]#!#!"
         t[f"{v}_title_tt"] = (f"#T [{book}.GetNameNoTierNoTooltip]#!\n#weak [{book}.Custom('KehillahBookKind')]#!\n\n[{book}.Custom('KehillahBookMatter')|U], "
                               f"written in this campaign by [{book}.MakeScope.Var('kehillah_bk_author').GetCharacter.GetShortUIName].")

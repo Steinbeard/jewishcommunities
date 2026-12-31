@@ -1,5 +1,7 @@
 # Uploading the pre-alpha privately to the Steam Workshop
 
+> **Replaced 2026-12-31 by [Publishing a release](publishing.md)**, except as a record. The item named below is public, not private or unlisted.
+
 **Status:** written 2026-11-16 for the first Discord pre-alpha. **First upload done
 2026-11-17**: Workshop item **3841299043**
 (`https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043`), built from

@@ -225,6 +225,9 @@ if VERBOSE:
     for k,n in sorted(stat.items(),key=str): print(n,*k)
     print('NOT ABOUT A BOOK, LEFT AS THEY ARE')
     for x,n in collections.Counter(left).most_common(): print(n,*x)
-bad=[x for x in left if x[0].endswith('?')]
+# Texts that a rule beside them keeps for the catalogue's works: a written book has its own text
+# (kehillah_library.0004.about_written), or is offered as a commentary only (kehillah_study_guidance_commentary_desc).
+GUARDED=('kehillah_commission_work_loc','kehillah_study_guidance_book')
+bad=[x for x in left if x[0].endswith('?') and not (x[1].startswith('kehillah_lib_desc_ ') and any(f"'{g}'" in x[1] for g in GUARDED))]
 assert not bad,bad
 if CHECK and tot: sys.exit(f'{tot} windows are not converted: run this without --check')

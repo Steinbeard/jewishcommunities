@@ -6,19 +6,28 @@ record of the first uploads and of the launcher's traps.
 
 ## The two Workshop items
 
-| Item | What it is | Who has it |
+| Item | What it is | Who can see it |
 |---|---|---|
-| [3841299043](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043) | Jewish Communities (Pre-Alpha), 0.2.0-prealpha, unlisted | The invited testers |
-| ITEM_ID_LINE | Jewish Communities, 0.9.0 | Hidden until Daniel makes it public |
+| [3841299043](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043) | Jewish Communities (Pre-Alpha), 0.2.0 of 26 November | **Everyone.** On 31 December it had 150 subscribers and 43 favorites |
+| [3867072903](https://steamcommunity.com/sharedfiles/filedetails/?id=3867072903) | Jewish Communities, 0.9.0, the draft of the Beta | Only Daniel: it is hidden |
 
-The Beta has an item of its own so that the testers' game does not change under them, and so that the
-public page starts without the old comments. When the Beta is public, put a line at the top of the old
-item that points to the new one.
+The older documents call the first item unlisted. It is public, so **an update to it goes out to every
+subscriber at once**. Steam has no draft of an update; that is why the Beta was drafted as an item of
+its own.
+
+There are two ways to go public. Daniel chooses:
+
+1. **Update the old item with the Beta** (recommended). It keeps the subscribers, the favorites and the
+   comments, and a search finds one mod, not two. Subscribers get the Beta by themselves, and their
+   0.2.0 campaigns will not carry over, so say that at the top of the change note. The hidden item then
+   serves as the place to try each later version before it goes out.
+2. **Make the new item public.** It starts clean, but everyone has to subscribe again, and the old item
+   needs a note that points to it.
 
 ## 1. Build
 
 ```
-python scripts/kehillah_build_release.py --out E:/agent-scratch/<task>/package --version 0.9.0
+python scripts/kehillah_build_release.py --out E:/agent-scratch/<task>/package --version 0.9.0 --remote-id <id>
 ```
 
 - It builds from a **commit** (`--ref`, by default the current one), so uncommitted work never ships.
@@ -41,14 +50,16 @@ python scripts/kehillah_build_release.py --out E:/agent-scratch/<task>/package -
 The Steam client must be running and signed in on this machine. Nobody types a password.
 
 ```
-python scripts/kehillah_steam_upload.py create  --package <package> --version 0.9.0
-python scripts/kehillah_steam_upload.py update  --item <id> --package <package> --note docs/release/<note>.txt
-python scripts/kehillah_steam_upload.py status  --item <id>
+python scripts/kehillah_steam_upload.py create
+python scripts/kehillah_steam_upload.py update --item <id> --package <package> --note <change note> --page --gallery docs/release/gallery
+python scripts/kehillah_steam_upload.py status --item <id>
 ```
 
-- `create` makes a new item, sets it to **hidden** before anything else, and only then sends the
-  content. `update` never touches who can see the item.
-- The script does not make an item public. That is done by hand on the item's page, under
+- `create` makes a new, empty item and hides it at once. It is needed only for a new item.
+- `update` sends what you name and never touches who can see the item. The package must be built with
+  `--remote-id <id>`, or the script stops: that keeps a package from landing on the wrong item.
+- `--gallery` adds pictures to those the item already has. Remove old ones by hand on the item's page.
+- The script cannot make an item public. That is done by hand on the item's page, under
   *Change Visibility*.
 - The page's text is `steam-workshop-description.bbcode.txt`, its picture `thumbnail.png`, and its
   gallery the files in `docs/release/gallery/`, in the order of their names.
@@ -59,9 +70,9 @@ The launcher's *Upload mod* button does the same by hand; see the older guide.
 
 ## 4. After it is public
 
-1. Put the item's address in the wiki (*Getting started*), in the README and in the table above.
-2. Point the old item to the new one.
-3. Tag the commit: `git tag v0.9.0 <commit>`.
+1. Put the item's address and version in the wiki (*Getting started*, *About this wiki*), in the README
+   and in the table above.
+2. Tag the commit: `git tag v0.9.0 <commit>`.
 
 ## Each update
 

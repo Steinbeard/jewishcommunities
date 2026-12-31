@@ -45,7 +45,7 @@ def build(root=ROOT):
     eff.append("}")
     val = [HEAD]
     for count in COUNTS:
-        val.append(f"kehillah_book_{count}_- = {{ value = 0 if = {{ limit = {{ exists = scope:kehillah_bk scope:kehillah_bk = "
+        val.append(f"kehillah_book_{count}_- = {{ value = 0 if = {{ limit = {{ exists = scope:kehillah_bk scope:kehillah_bk ?= "
                    f"{{ has_variable = kehillah_book_{count} }} }} add = scope:kehillah_bk.var:kehillah_book_{count} }} }}")
         for f in order:
             g = f"global_var:kehillah_book_{count}_{f}"
