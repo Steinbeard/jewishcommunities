@@ -429,9 +429,9 @@ def render(key, cfg, check_only=False):
         save(overlay(land, *seat_xy(cfg, city), sigma=(60 if in_inset else 95 * SCALE / 0.9)),
              f"{key}_{character}.dds")
 
-    save(button(bg, cfg["button"]), "start_buttons", key + ".dds")
+    # The tab and the Start button are drawn by scripts/kehillah_bookmark_buttons.py.
     icons = os.path.join(os.path.dirname(OUT), "icons")
-    for sub, size in (("bookmark_buttons", (580, 160)), ("bookmark_big", (336, 152))):
+    for sub, size in (("bookmark_big", (336, 152)),):
         path = os.path.join(icons, sub, key + ".dds")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         button(bg, cfg["button"], size=size).save(path)
