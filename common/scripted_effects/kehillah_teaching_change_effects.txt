@@ -60,6 +60,24 @@ kehillah_rite_teaching_gentler_effect = {
 	}
 }
 
+# Scope: the character who is about to change his rite's teaching. Saves him for the
+# news event (kehillah_teaching_news.0001), with his regent if one governs for him: the
+# outlook that moved the teaching is then the regent's. TURN: harder or softer. HOW:
+# head (the head of the rite decided alone) or council.
+kehillah_teaching_note_decider_effect = {
+	save_scope_as = kehillah_teaching_decider
+	save_scope_value_as = { name = kehillah_teaching_turn value = flag:$TURN$ }
+	save_scope_value_as = { name = kehillah_teaching_how value = flag:$HOW$ }
+	if = {
+		limit = { exists = diarch }
+		diarch = {
+			save_scope_as = kehillah_teaching_regent
+			save_scope_as = kehillah_teaching_mind
+		}
+	}
+	else = { save_scope_as = kehillah_teaching_mind }
+}
+
 # Scope: a rite whose teaching just changed (scope:kehillah_teaching_rite).
 # Sets the cooldown, and tells Kehillah players whose host follows it.
 kehillah_rite_teaching_changed_effect = {
@@ -108,6 +126,7 @@ kehillah_rite_teaching_yearly_effect = {
 		}
 		random = {
 			chance = head_of_rite.kehillah_teaching_head_hardens_chance_value
+			head_of_rite = { kehillah_teaching_note_decider_effect = { TURN = harder HOW = head } }
 			kehillah_rite_teaching_stricter_effect = yes
 			kehillah_rite_teaching_changed_effect = yes
 			debug_log = "KEHILLAH_TEACHING: a hostile head hardened his rite's teaching"
@@ -131,6 +150,7 @@ kehillah_rite_teaching_yearly_effect = {
 		}
 		random = {
 			chance = head_of_rite.kehillah_teaching_head_softens_chance_value
+			head_of_rite = { kehillah_teaching_note_decider_effect = { TURN = softer HOW = head } }
 			kehillah_rite_teaching_gentler_effect = yes
 			kehillah_rite_teaching_changed_effect = yes
 			debug_log = "KEHILLAH_TEACHING: a well-disposed head softened his rite's teaching"

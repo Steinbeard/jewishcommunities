@@ -6,6 +6,10 @@ After a cold playthrough of Worms (three and a half years) and Daniel's requests
 
 **Counts.** Feed messages, by row of the table below: 200 kept, 13 narrowed, 2 merged, 1 removed, 6 widened and 3 new (the rule for other communities); 46 have another icon. Alerts: 43 kept, 2 new; 35 have another icon. 480 toasts: all kept.
 
+## Addendum, 2026-12-31: why a teaching changed
+
+"A Teaching on the Jews Changes" (`kehillah_teaching_news.0001`) now says who changed the teaching (the head of the rite, the regent who governs for him, or a council) and gives the heaviest reason in that person's outlook. An attack on a Jewish quarter in the ruler's lands is added when it counted too. `kehillah_teaching_note_decider_effect` saves the decider; when a new source is added to `kehillah_outlook_values.txt`, give the event a line for it. The background is the house of prayer of the host's faith. The odds did not change (Daniel: the calculation is fine as it is, the regent's outlook included). Checked with xTiger, not played. Console, on a Kehillah leader: `event kehillah_outlook_debug.2`. It really makes the teaching of the host's rite one step stricter, so use a test save.
+
 ## The rule for what befalls another community
 
 `kehillah_grave_news_effect` (`common/scripted_effects/kehillah_grave_news_effects.txt`). For a player who leads a Kehillah, when the other community's leader is in his diplomatic range: a short event. Out of range: a line in the feed. The three kinds share one rest of sixty days; a second piece of news within it is a line. A player who leads no Kehillah hears nothing by this rule.
