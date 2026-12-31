@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 LETTER = {"diplomacy": "a", "learning": "b", "stewardship": "c"}
 POS_KEY = {1: "a", 2: "b", 3: "c"}
+# On a button a name must not open that person's own hover over the button's.
+NAME, PLAIN_NAME = ".GetFirstName]", ".GetFirstNameNoTooltip]"
 # How an answer is argued, and the kind of source that carries it (None: he cites nothing).
 WAYS = {"law": "grounded", "reading": "innovative", "arrangement": None}
 TRAITS = {
@@ -143,7 +145,7 @@ def answer_options(c, seat):
     b1 = ev(c, 1)
     out = []
     for pos, a in enumerate(c["answers"], 1):
-        lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
+        lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}{'.label' if NAME in a['line'] else ''}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
                  f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {letter(a)} }}"]
         if WAYS[a["way"]]:
             lines.append(f"\t\tkehillah_din_cite_answer_effect = {{ ANSWER = {pos} SLOT = {WAYS[a['way']]} }}")
@@ -152,9 +154,9 @@ def answer_options(c, seat):
         # The hover, in order: what kind of argument it is, how likely it is to persuade and why, what it does.
         lines.append(f"\t\tcustom_description_no_bullet = {{ text = kehillah_din_rests_{c['n']}_{pos} }}")
         if a["way"] == "arrangement":
-            lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} SKILL = {a['skill']} }}")
+            lines.append(f"\t\tkehillah_din_arrangement_preview_effect = {{ LETTER = {LETTER[a['skill']]} }}")
         else:
-            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SKILL = {a['skill']} SLOT = {WAYS[a['way']]} }}")
+            lines.append(f"\t\tkehillah_din_answer_preview_effect = {{ ANSWER = {pos} LETTER = {letter(a)} SLOT = {WAYS[a['way']]} }}")
         if a.get("minus"):
             lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
         lines += outcome_preview(c, pos, seat)
@@ -278,12 +280,15 @@ def rewrite_answer_event(s, c, k):
     return s[:a] + body + s[b:]
 
 
-# The third person a case is about, shown small beside the parties. The judges' three events
+# The third person a case is about, shown small in the window's third column. The judges' three events
 # (base+1 to +3) are edited by hand and carry the same portraits.
 THIRD_PEOPLE = {
     5: ("son",), 7: ("captive",), 16: ("girl1", "girl2"), 23: ("girl",), 28: ("lord",), 44: ("reader",), 47: ("carter",),
     68: ("partner",), 79: ("levi",), 80: ("levi",), 100: ("lord",), 105: ("husband",), 106: ("boy",), 114: ("bride",), 117: ("bride",),
 }
+
+
+WINDOW = "kehillah_din_court_event"  # every screen of a sitting is this large (gui/kehillah_din_event_frame.gui)
 
 
 def ruling_event(c, old_body):
@@ -296,11 +301,13 @@ def ruling_event(c, old_body):
     for p in (1, 2):
         out.append(f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = {ev(c, 4)}.outcome_{p} }}")
     out += [f"\t\t\tdesc = {ev(c, 4)}.outcome_3", "\t\t}", "\t\tdesc = kehillah_din_argument_panel_agreed", "\t\tdesc = kehillah_din_argument_panel_votes", "\t}",
-            "\ttheme = faith",
-            "\tleft_portrait = { character = root animation = thinking }"]
+            f"\twindow = {WINDOW}", "\ttheme = faith"]
+    # The two parties stand in the middle; the judge himself is on the bench, in the third column.
     if c.get("litigants", True):
-        out += ["\tright_portrait = { character = scope:kbd_litigant_a animation = worry }",
-                "\tlower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }"]
+        out += ["\tleft_portrait = { character = scope:kbd_litigant_a animation = worry }",
+                "\tright_portrait = { character = scope:kbd_litigant_b animation = disapproval }"]
+    else:
+        out += ["\tleft_portrait = { character = root animation = thinking }"]
     for slot, name in zip(("lower_left_portrait", "lower_center_portrait"), THIRD_PEOPLE.get(n, ())):
         out.append(f"\t{slot} = {{ trigger = {{ exists = scope:kbd_{name} }} character = scope:kbd_{name} }}")
     out += [f"\t{trig.strip()}",
@@ -312,9 +319,11 @@ def ruling_event(c, old_body):
             f"\t\t\tkehillah_din_count_argument_panel_effect = {{ CASE = {n} FACT = none }}",
             f"\t\t\tkehillah_din_ruling_close_effect = {{ CASE = {n} }}",
             f"\t\t\tkehillah_din_case{n}_outcome_effect = yes",
+            "\t\t\tkehillah_din_screen_effect = { KIND = 2 }",
             "\t\t}", "\t}",
             "\toption = {", "\t\tname = kehillah_din_record",
             "\t\tkehillah_din_ruling_strength_tt_effect = yes",
+            "\t\tkehillah_din_ruling_settles_tt_effect = yes",
             f"\t\tshow_as_tooltip = {{ kehillah_din_case{n}_outcome_effect = yes }}",
             "\t\tai_chance = { base = 30 }", "\t}"]
     o = c.get("ordinance")
@@ -394,6 +403,8 @@ def loc_lines(c):
     for p, a in enumerate(c["answers"], 1):
         k = POS_KEY[p]
         L[f"{b1}.{k}"] = a["line"]
+        if NAME in a["line"]:
+            L[f"{b1}.{k}.label"] = a["line"].replace(NAME, PLAIN_NAME)
         if "[kbd_" in a["line"]:
             L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]

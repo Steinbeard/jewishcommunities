@@ -1,6 +1,6 @@
-# The Bet Din case flow: what the judge has studied, a prototype for three cases
+# The Bet Din case flow: what the judge has studied, for all forty cases
 
-**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too.**
+**Status: rebuilt 2026-12-30, then given a book picker, the panel of the bench and a large window the same day, on the branch `bet-din-picker` (cut from `bet-din-dayyanut`). Linted: no new xTiger reports. Played in a test game. The case flow is reached only from the console; the Dayyanut track, the authority multiplier, the lines on the opening and closing screens and the domain view tag are in the ordinary game too. Changed again the same day on `bet-din-court-polish`: a wider window, words instead of numbers, fixed relief ([note](2026-12-30-court-large-windows.md)); played the same day: [walk through](../testing/2026-12-30-bet-din-sitting-playthrough.md).**
 
 The first version is recorded in [its play-test](../argument-flow/index.html). Daniel's verdict was that studying a reading only gave a better chance of convincing a colleague, if one disagreed. Then every reading you had studied on a case's topic did something visible in every case, and the game offered up to three books. Daniel's verdict on that: we lost some agency over choosing sources. Now you choose the book yourself, in a slot at the right, and the readings that act are the ones you have studied **in that book**.
 
@@ -35,22 +35,33 @@ What `.5` knows, one book each:
 
 ## The screens
 
-All three are one large window, the size of an activity's own events (1390 by 750). The case and the answers are on the left, the people in the middle, the book you cite at the top right, and under it the bench.
+All three are one large window, 1560 by 750, shared with the rest of the sitting ([the frame](2026-12-30-court-large-windows.md#3-the-windows)). The case and the answers are on the left, the people in the middle, the book you cite at the top right, and under it the bench.
 
 1. **Judgment.** The case and three answers. Each answer has its topic under it and a color, which its side on the bench has too.
    - **Your Source**: the empty slot is a dashed square with a grey book. A click opens *Books You Can Cite*, over the portraits: every book you have read that covers a topic of this case. A row gives the book's name, what you have studied in it, and which of the case's topics it covers, *closely* or *broadly*. Its hover says what each reading you have studied will do, and what the book itself gives: *For the ruling*, *For you*, and what it is worth against a colleague. *About this book* on that hover opens the Library's card.
    - A click on a row puts the book in the slot, with one line each for the ruling and for you. The answers that it covers turn gold and say so beside a small book: "Impurity: your book covers it closely". The cross, or *Cite no book*, empties the slot.
    - An answer's hover is short: what happens, whether your book covers it and what of your study acts, and which colleagues agree. *Details* on it opens the full list.
    - If you give an answer that the book in the slot does not cover, you cite no book.
-2. **Bench**, only if a colleague disagrees. Only his objection, and four buttons, each with its chance or its result under it: argue it out, an arrangement, stand by your answer, yield.
+2. **Bench**, only if a colleague disagrees. Only his objection, and four buttons, each with its chance in a word, or its result, under it: argue it out, an arrangement, stand by your answer, yield.
 3. **Verdict.** What happened, and what your study did, as a list. The button says what the ruling adds to the docket, and its hover why.
 
 **The Bench** has a bar with one cell for each vote, the answer that has a majority, and a side for each answer with the judges who stand with it.
 
 - The two colleagues are on it from the start of the case. That is honest: the script settles what each of them would rule when the case is drawn, before you choose anything.
 - You are under *Undecided* until you answer. After the bench screen, a colleague who came over has moved, and so have you if you yielded.
-- Each judge's case has a strength and a style: "Strong · Searching". Its hover names the book he argues from, says what he thinks if he agrees with you, and lists what the number is made of.
+- Each judge's case has a strength and a style: "Strong · Searching". Its hover names the book he argues from, says what he thinks if he agrees with you, gives the number and lists what it is made of.
 - At the foot is the docket, as the activity window shows it, and what this ruling added.
+
+## What the screens say
+
+*Added 2026-12-30 on the branch `bet-din-cases-draft`. All the forty cases that the court draws have text for the flow now. [The reading copy](../spec/2026-12-30-bet-din-case-drafts.md) has every line of it.*
+
+Daniel: "I noticed some events previously felt like they didn't have enough context … something that's hard to follow without remember the previous screen exactly."
+
+- **The bench opens with the case.** Its first paragraph is the dispute in a sentence or two (`recall`), then what you would have the court do and what each colleague would, made from one phrase for each answer (`would`). The objections follow. It covers one colleague against you, both for the same answer, and both for different ones.
+- **The verdict says what was ruled.** What you would have done and how you argued it, the colleague's answer, then "By two votes to one, we ruled that …" (`ruled`) and what came of it.
+- **A colleague's temperament** chooses among three lines when he is unmoved, when you stand by your answer, and when he is angered. Hot: wrathful, impatient, arrogant, stubborn, vengeful. Soft: compassionate, craven, shy, humble, forgiving. A colleague with as many of the one as of the other, or none, has the plain line. `kehillah_din_flow_temper_value` counts; `kehillah_din_flow_temper` keeps the answer. It changes words only.
+- **What you argued from** is in both halves of the story. `kehillah_din_flow_argued` has six values: no book; a book by the reading you have studied most deeply in it (Iyyun before Pesak where they are level, Aggadah only where it is the deepest); a little-known book new to him; a book you have studied no reading of. You tell how you argued, with the book's own name, and a colleague who was angered answers that first and then says the case's own line. The shared sentences are in `scripts/kehillah_din_flow_argued.py`; each case has one of each kind, always the same one, and `matter` is the case's own word in them.
 
 ## The rules
 
@@ -131,9 +142,9 @@ This was already so in the flow, through `kehillah_din_ruling_close_effect`, but
 
 | | Ignored | Heeded (25) | Respected (50) | Revered (75) |
 |---|---|---|---|---|
-| Of the usual number of waiting cases, a ruling settles | 80% | 90% | 100% | 125% |
+| A sound ruling settles, in waiting cases | 10 | 11 | 12 | 15 |
 
-This is one shared value, `kehillah_court_relief_scale_value`, so **ordinary sittings and off-screen courts use it too**. The authority before the ruling counts. The flat extra relief of a landmark sitting is not multiplied. The charter's limit is unchanged: 49 in the lord's courts, 74 with royal appeal or arbitration.
+The factor is 80, 90, 100 or 125 percent, one shared value, `kehillah_court_relief_scale_value`, so **ordinary sittings and off-screen courts use it too**. The authority before the ruling counts. The flat extra relief of a landmark sitting is not multiplied. The charter's limit is unchanged: 49 in the lord's courts, 74 with royal appeal or arbitration.
 
 It is shown on the opening screen (*The Court Is Seated*), on the closing screen, and in the domain view as a fourth square, Court, between Pressure and Danger, with a hover (the four squares are 62 px wide).
 
@@ -182,9 +193,9 @@ In `QUALITY` and `NAMES` at the top of `scripts/kehillah_generate_din_flow.py`.
 ## Files
 
 - By hand: `common/scripted_effects/kehillah_din_flow_effects.txt` (the rules), `common/scripted_triggers/kehillah_din_flow_triggers.txt`, `common/script_values/kehillah_din_flow_values.txt` (the numbers), `common/modifiers/kehillah_din_name_modifiers.txt`, `events/kehillah_din_flow_debug_events.txt`.
-- Case texts: `flow=dict(...)` on the nine answers in `scripts/kehillah_din_ruling_cases_data_d.py`, `_e.py` and `_f.py`.
+- Case texts: `flow=dict(...)` on every answer, and `recall` and `matter` on every case, in `scripts/kehillah_din_ruling_cases_data.py` and `_a.py` to `_f.py`. The sentences that all the cases share: `scripts/kehillah_din_flow_argued.py`. The reading copy: `scripts/kehillah_din_case_drafts_doc.py`.
 - Generated by `scripts/kehillah_generate_din_flow.py`, then `scripts/kehillah_din_headings.py`: the events, the generated effects, the custom localization, the texts, and for the picker `common/scripted_guis/kehillah_din_flow_generated_gui.txt` (one click per book) and `common/script_values/kehillah_din_flow_generated_values.txt` (what a row says).
-- The window by hand: `gui/event_windows/kehillah_din_flow_event.gui`, after the game's `big_event_window.gui`. Compare the two after an update.
+- The window by hand: `gui/kehillah_din_event_frame.gui`, with `gui/event_windows/kehillah_din_flow_event.gui` for this flow, after the game's `big_event_window.gui`. Compare the two after an update.
 - The picker by hand: `gui/kehillah_din_flow_picker.gui` (slot, list, the hover of a book, the answer buttons and their hover).
 - The bench by hand: `gui/kehillah_din_flow_bench_panel.gui`. It looks like the Synod's panel but shares nothing with it; that file is again as it was before the flow.
 - The empty slot's picture: `scripts/kehillah_din_source_slot_art.py`.

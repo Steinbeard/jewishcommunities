@@ -481,8 +481,10 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         triggers += [f"\t\tAND = {{ var:kehillah_study_depth_method ?= {ids[m]} rite ?= {{ kehillah_reading_{test}_{m}_trigger = yes }} }}" for m in ms]
         triggers += ["\t}", "}"]
     # Reader scope: the study partner knows the reading of the open course.
-    triggers += ["kehillah_reading_partner_knows_current_trigger = {", "\tOR = {"]
-    triggers += [f"\t\tAND = {{ kehillah_reading_current_method = {methods[m][0]} var:kehillah_study_chavrusa ?= {{ {known_trigger(m)} }} }}" for m in methods]
+    # The scheme's chance asks this every frame, and working out the open reading goes through every work: once, not once a reading.
+    triggers += ["kehillah_reading_partner_knows_current_trigger = {", "\thas_variable = kehillah_study_chavrusa",
+                 "\tsave_temporary_scope_value_as = { name = kehillah_open_reading value = kehillah_reading_current_method }", "\tOR = {"]
+    triggers += [f"\t\tAND = {{ scope:kehillah_open_reading = {methods[m][0]} var:kehillah_study_chavrusa ?= {{ {known_trigger(m)} }} }}" for m in methods]
     triggers += ["\t}", "}"]
 
     # ---- Character scope: what each multi-reading work offers -----------------

@@ -40,7 +40,7 @@ INPUTS = {
     ],
     'stability': [
         ('court', [(4, 'The court keeps the peace well'), (1, 'The court keeps the peace')], None),
-        ('cases', None, [(3, 'Cases wait unheard'), (1, 'A few cases wait to be heard')]),
+        ('cases', None, [(3, 'Pressure on the court is high'), (1, 'Pressure on the court is building')]),
         ('care', 'The poor and sick are cared for', [(3, 'No one tends the sick'), (1, 'Too few tend the poor and sick')]),
         ('gathering', 'Our synagogue draws us together', None),
         ('council', 'The [council|E] serves us well', None),

@@ -54,7 +54,7 @@ class Ways(unittest.TestCase):
                     if a["way"] != "arrangement":
                         self.assertLess(body.index("kehillah_din_choose_argument_effect"), body.index(cite), where)
                     # What kind of argument, how likely, what it does.
-                    odds = f"kehillah_din_arrangement_preview_effect = {{ LETTER = {letter(a)[-1]} SKILL = {a['skill']} }}" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SKILL = {a['skill']} SLOT = {WAYS[a['way']]} }}"
+                    odds = f"kehillah_din_arrangement_preview_effect = {{ LETTER = {letter(a)[-1]} }}" if a["way"] == "arrangement" else f"kehillah_din_answer_preview_effect = {{ ANSWER = {p} LETTER = {letter(a)} SLOT = {WAYS[a['way']]} }}"
                     order = [body.index(x) for x in (f"kehillah_din_rests_{c['n']}_{p} ", odds, "kehillah_din_if_ruled_", f"_answer_{p}_effect")]
                     self.assertEqual(order, sorted(order), where)
                     self.assertEqual(f"kehillah_din_note_{c['n']}_{p}\n" in body, "note" in a, where)
@@ -97,8 +97,19 @@ class Ways(unittest.TestCase):
         self.assertNotIn("random_list", effects[effects.index("kehillah_din_answer_preview_effect = {"):])
         for key in set(re.findall(r"(?:custom_tooltip|text) = (kehillah_din_ans_\$ANSWER\$_[\w$]+|kehillah_din_\w+)\s", effects)):
             for p in (1, 2, 3):
-                for line in ("tt", "half") if "$LINE$" in key else ("",):
-                    self.assertIn(f" {key.replace('$ANSWER$', str(p)).replace('$LINE$', line)}:0 ", self.loc)
+                for x in "abc" if "$LETTER$" in key and "_arr_" not in key else "a":
+                    self.assertIn(f" {key.replace('$ANSWER$', str(p)).replace('$LETTER$', x)}:0 ", self.loc)
+
+    def test_what_feeds_a_chance_is_one_level_down(self):
+        """The hover has the chances and what they bring; every part of them is a line of Details, and every line has its text."""
+        effects = read("common/scripted_effects/kehillah_din_ways_effects.txt")
+        self.assertNotRegex(effects, r"= kehillah_din_f_\w+_tt")
+        for name, lines in tooltips.parts().items():
+            for _, key in lines:
+                self.assertIn(f" {key}:0 ", self.loc, name)
+                self.assertIn(f" {key}_why:0 ", self.loc, name)
+        shown = {n for k, t in tooltips.details().items() if k.endswith("_details") for n in re.findall(r"Custom\('(KehillahDinWhy\w+)'\)", t)}
+        self.assertEqual(shown, set(tooltips.parts()) | {f"KehillahDinWhyExceptional{p}" for p in (1, 2, 3)})
 
     def test_the_generated_tooltips_are_current(self):
         for rel, text in (("common/customizable_localization/kehillah_din_answer_custom_loc.txt", tooltips.custom_loc()),

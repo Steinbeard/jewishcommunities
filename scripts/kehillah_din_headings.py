@@ -20,14 +20,14 @@ SOURCES = ("common/scripted_effects/kehillah_din_*.txt", "common/scripted_effect
 # Effects only: a custom_description in a trigger is looked up in common/trigger_localization.
 USE = re.compile(r"custom_description_no_bullet\s*=\s*\{\s*text\s*=\s*([A-Za-z0-9_$]+)")
 # What a scripted effect's parameters stand for in a heading's name.
-PARAMETERS = {"$ANSWER$": ("1", "2", "3"), "$LETTER$": ("a", "c")}
+PARAMETERS = {"$ANSWER$": ("1", "2", "3"), "$LETTER$": ("a", "b", "c")}
 
 
 def expand(key):
     keys = [key]
     for name, values in PARAMETERS.items():
         keys = [k.replace(name, v) for k in keys for v in (values if name in k else ("",))] if any(name in k for k in keys) else keys
-    return keys
+    return [k for k in keys if not k.startswith("kehillah_din_arr_b_")]  # an arrangement is made by Diplomacy or Stewardship
 
 
 def heading_keys():

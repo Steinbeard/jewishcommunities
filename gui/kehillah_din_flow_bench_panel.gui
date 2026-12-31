@@ -1,6 +1,7 @@
 ﻿### The bench, at the right of the Bet Din flow's window (gui/event_windows/kehillah_din_flow_event.gui): where the three judges
 ### stand and how strong each one's case is, after the Synod's panel (gui/activity_window_widgets/kehillah_sitting_sides_widget.gui)
-### and the game's law vote. Everything is read from the head of the court: kehillah_din_flow_sides_effect.
+### and the game's law vote. A judge's case is read as it was kept on him (kehillah_din_flow_keep_case_effect); only the hover
+### works it out. Everything is read from the head of the court: kehillah_din_flow_sides_effect.
 types KehillahDinFlowBench
 {
 	# A judge: his face, the strength and the style of his case, and what they are made of on the hover.
@@ -50,24 +51,16 @@ types KehillahDinFlowBench
 		}
 		progressbar_standard = {
 			position = { 70 48 }
-			size = { 206 9 }
+			size = { 246 9 }
 			min = 0
 			max = 100
-			value = "[FixedPointToFloat( GuiScope.SetRoot( Character.MakeScope ).ScriptValue( 'kehillah_din_flow_case_value' ) )]"
+			value = "[FixedPointToFloat( Character.MakeScope.Var( 'kehillah_din_flow_case_kept' ).GetValue )]"
 			alwaystransparent = yes
 			blockoverride "progress_textures"
 			{
 				progresstexture = "gfx/interface/progressbars/progress_standard.dds"
 				noprogresstexture = "gfx/interface/progressbars/progress_black.dds"
 			}
-		}
-		text_single = {
-			parentanchor = right|bottom
-			position = { -10 -4 }
-			align = right|nobaseline
-			default_format = "#high"
-			text = "kehillah_din_flow_case_score"
-			alwaystransparent = yes
 		}
 	}
 
@@ -104,9 +97,33 @@ types KehillahDinFlowBench
 				default_format = "#italic"
 				text = "kehillah_din_flow_judge_says"
 			}
-			text_single = {
+			hbox = {
 				layoutpolicy_horizontal = expanding
-				align = left|nobaseline
+				text_single = {
+					align = left|nobaseline
+					text = "kehillah_din_flow_details"
+					tooltipwidget = { kehillah_din_flow_judge_details = {} }
+					using = tooltip_ws
+				}
+				expand = {}
+			}
+		}
+	}
+
+	### Under Details: the number of his case, and its parts.
+	type kehillah_din_flow_judge_details = widget {
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 16 12 }
+			spacing = 6
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 380
+				align = left
 				text = "kehillah_din_flow_judge_points"
 			}
 			vbox = {
@@ -115,14 +132,31 @@ types KehillahDinFlowBench
 				datacontext = "[GuiScope.SetRoot( Character.MakeScope ).GetScriptValueBreakdown( 'kehillah_din_flow_case_value' )]"
 				datamodel = "[ValueBreakdown.GetSubValues]"
 				item = {
-					text_multi = {
+					hbox = {
 						layoutpolicy_horizontal = expanding
-						text = "[ValueBreakdown.GetName]"
-						autoresize = yes
-						max_width = 380
-						align = left
+						text_multi = {
+							layoutpolicy_horizontal = expanding
+							autoresize = yes
+							min_width = 190
+							max_width = 330
+							margin_right = 14
+							align = left|nobaseline
+							text = "[ValueBreakdown.GetName]"
+						}
+						expand = {}
+						text_single = {
+							align = right|nobaseline
+							text = "[ValueBreakdown.GetFixedPointValue|=+0]"
+						}
 					}
 				}
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 380
+				align = left
+				text = "kehillah_din_flow_judge_bands"
 			}
 		}
 	}
@@ -341,7 +375,7 @@ types KehillahDinFlowBench
 			widget = {
 				size = { 324 26 }
 				tooltip = "kehillah_din_flow_panel_docket_tt"
-				using = tooltip_ws
+				using = tooltip_above
 				text_single = {
 					parentanchor = left|vcenter
 					position = { 4 0 }
