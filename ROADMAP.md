@@ -16,6 +16,10 @@
 
 **Authors keep one modifier that grows with their books, 2026-12-30, Daniel's design. No real xTiger reports, not played; needs a restart.** *Posek*, *Darshan* and *Philosopher* join into one name as an author takes up new genres, scaled by how many books he wrote and how good they are. Historical great works don't count yet; their own modifiers and a dynasty legacy wait. [Note, with four things to look at](docs/implementation/2026-12-30-author-modifiers.md).
 
+**Interior of the Bet Din, 2026-12-30, Daniel's request. Not played; needs a restart.** European hearings show a furnished Rhineland courtroom with the judges' table closer to the viewer, a clerk's desk and a clear space for the characters. The picture follows the host's region, as in the activity window.
+
+**Exterior of the Bet Din, 2026-12-30, Daniel's request. Not played; needs a restart.** The European sitting's activity window looks onto a Rhineland communal entrance courtyard, with outdoor light and ambience. The Middle Eastern activity background and the indoor hearing scenes remain unchanged.
+
 **Communal taxes and study are merged modifiers, 2026-12-30, Daniel's request. One new xTiger report, a false one; not played; needs a restart.** One Communal Taxes modifier replaces the lines for each workplace, and six at most replace those for each book and reading. Skill totals are as before; study experience is now +3% in every lifestyle per level, was +5% in one. The rewards for writing a book come next. [Note, with six things to look at](docs/implementation/2026-12-30-merged-modifiers.md).
 
 **Goods by region and alerts for errands, 2026-12-30, Daniel's request. Not played; needs a restart.** A community's trader offers furs, amber, sugar, incense, spices, silk or gems where the land yields them, else wool, each with its own price and risk. Alerts show where letters and goods have to go and by when, and a message says when time has run out. [Note, with six things to look at](docs/implementation/2026-12-30-goods-and-errand-alerts.md).

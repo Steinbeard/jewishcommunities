@@ -32,7 +32,9 @@ HEADER = {
 SCENE = {"synod_hall": "synod", "sanhedrin_seats": "sanhedrin",
          "kallah_courtyard": "kallah", "mount_of_olives": "olives",
          "temple_court": "temple_court", "temple_altar": "temple_altar", "temple_hall": "temple_hall",
-         "bet_din_room": "bet_din_room", "synagogue_europe": "synagogue_europe",
+         "bet_din_room": "bet_din_room", "bet_din_exterior": "bet_din_exterior",
+         "bet_din_room_europe": "bet_din_room_europe",
+         "synagogue_europe": "synagogue_europe",
          "synagogue_mena": "synagogue_mena"}
 DECISION = {"restore_sanhedrin": "restore_sanhedrin", "petition_for_land": "petition_for_land",
             "temple_altar": "temple_altar", "temple_hall": "temple_hall", "gaon_academy": "gaon_academy"}
