@@ -1,0 +1,126 @@
+# =====================================================================
+# A FIRST CRISIS (2026-12-31, Daniel's request). Opens by itself the first time
+# the player's own community is in danger, once the event that opens the crisis
+# is closed. It opens the crisis window and says what its parts are.
+# Like the first steps (kehillah_welcome_advice.txt), progress is saved per
+# machine in tutorial.txt, and the game shows one lesson at a time: if another
+# is open, this one waits for it.
+# docs/implementation/2026-12-31-crisis-and-sefer-lessons.md
+# =====================================================================
+kehillah_first_crisis = {
+	chain = reactive_advice
+	start_automatically = yes
+	delay = 2
+	trigger = {
+		has_government = kehillah_government
+		is_adult = yes
+		is_imprisoned = no
+		# Set while the event that opens a crisis is on screen
+		# (kehillah_crisis_acknowledge_effect); its "after" removes it.
+		NOT = { has_variable = kehillah_crisis_intro_accepted }
+		primary_title ?= {
+			NOT = { has_variable = kehillah_crisis_intro_pending }
+			exists = var:kehillah_crisis_situation
+			has_variable = kehillah_crisis_stage
+			# 1 is Agitation, 2 the Armed host. Later stages are the aftermath.
+			var:kehillah_crisis_stage <= 2
+		}
+	}
+
+	kehillah_first_crisis_welcome = {
+		text = "kehillah_first_crisis_welcome_desc"
+		force_pause_game = yes
+		animation = center
+		interface_effect = { close_all_views = yes }
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_crisis_race
+		}
+	}
+
+	# Opens the crisis window, as a click on the red alert does
+	# (action_kehillah_active_crisis). The window is on the right, as the Realm is.
+	kehillah_first_crisis_race = {
+		text = "kehillah_first_crisis_race_desc"
+		animation = bottom_left
+		interface_effect = {
+			primary_title.var:kehillah_crisis_situation ?= { open_view_data = situation }
+		}
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_crisis_welcome
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_crisis_catalysts
+		}
+	}
+
+	kehillah_first_crisis_catalysts = {
+		text = "kehillah_first_crisis_catalysts_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_crisis_race
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_crisis_actions
+		}
+	}
+
+	kehillah_first_crisis_actions = {
+		text = "kehillah_first_crisis_actions_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "skip"
+			button_text = "tutorial_lesson_button_skip"
+			target = lesson_finish
+		}
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_crisis_catalysts
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_next"
+			target = kehillah_first_crisis_host
+		}
+	}
+
+	kehillah_first_crisis_host = {
+		text = "kehillah_first_crisis_host_desc"
+		animation = bottom_left
+		gui_transition = {
+			button_id = "back"
+			button_text = "tutorial_lesson_button_back"
+			target = kehillah_first_crisis_actions
+		}
+		gui_transition = {
+			button_id = "next"
+			button_text = "tutorial_lesson_button_complete"
+			target = lesson_finish
+		}
+	}
+}

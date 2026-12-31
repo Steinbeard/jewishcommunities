@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Lessons for a first crisis, for books and study, and for a first Bet Din, 2026-12-31, Daniel's request. One new xTiger warning, a false one; not played; needs a restart.** Three lessons open by themselves like the first steps: when your own community is first in danger (it opens the crisis window and names its parts), when a library or the Ledger of Sefarim is first on screen, and when a court you convened is first seated. The game shows one lesson at a time, so each waits while another is open. The Bet Din lesson says only what holds in both case flows; rewrite its page on hearing a case when the new flow becomes the ordinary one. [Note, with eight things to check in play](docs/implementation/2026-12-31-crisis-and-sefer-lessons.md).
+
 **Bookmark cards name the right rite, and the leaders wear hats, 2026-12-31, Daniel's request. Not seen in game; needs a restart.** Every Rabbinic card said Minhag Bavel; the rites in play were already right. [Note, with three things to look at](docs/implementation/2026-12-31-bookmark-rites-and-hats.md).
 
 **The first steps of a Kehillah leader, and a quiet first year, 2026-12-30, Daniel's request. Played at Worms 1066 only; for Daniel to read.** The eight-page welcome is now a lesson that opens by itself and has the player choose a style, fill the council, order a building and open a book. Lords offer a player no work in the first year, and less after it (30 in 100 a quarter, was 40). [Note, with what to look at](docs/implementation/2026-12-30-first-steps-lesson.md).
