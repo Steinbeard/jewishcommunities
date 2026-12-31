@@ -26,10 +26,11 @@ The unread book that stands highest in his rite, in catalog order among equals. 
 or less, and books that argue for a tenet his rite forbids, since reading those costs Piety or puts the reader under
 suspicion. The older random draw does not look at that, so it is not used here.
 
-A book he did not understand is set aside, not tried again. When only such books are left he is asked, and can try the
-last one again there.
+A book he did not understand is tried once more (2026-12-31, from Daniel's suggestion that the message say "Trying it
+again"; not played). After a second failure it is set aside: the odds do not rise with each try, so trying without end
+could hold him at one hard book for years. When only such books are left he is asked, and can try the last one again there.
 
-These choices are Claude's: the order, setting failed books aside, and leaving distrusted books alone.
+These choices are Claude's: the order, setting a book aside after a second failure, and leaving distrusted books alone.
 
 ## How it works
 
@@ -48,3 +49,5 @@ last book still gets its result window. The next course is started by hidden eve
 4. `event kehillah_study_flow_debug.6` writes to `debug.log` whether it is on and which book comes next.
 5. The decision "Choose My Own Books", then the end of the course: the windows are back.
 6. A yeshiva visit and back: it goes on at home.
+7. Fail a book: the message says "You are trying it again" and the same book starts. Fail it again: the message names
+   another book.

@@ -1043,25 +1043,27 @@ kehillah_arrival_refugee_work_effect = {
    variable = kehillah_refugees
    add_to_list = kh_arrival_waiting
   }
-  kehillah_arrival_next_refugee_effect = yes
+  kehillah_arrival_hear_refugee_effect = yes
  }
 }
 # Leader scope; kh_arrival_waiting holds those not yet heard. One audience at
 # a time: each sees the posts still empty, and the aptitude tooltip reads one
 # person (kehillah_arrival_candidate).
-kehillah_arrival_next_refugee_effect = {
- clear_saved_scope = kh_arrival_next
+kehillah_arrival_hear_refugee_effect = {
  random_in_list = {
   list = kh_arrival_waiting
   limit = {
    is_alive = yes
    is_courtier_of = scope:kh_ros_leader
+   NOT = { has_character_flag = kehillah_arrival_work_heard }
    kehillah_business_worker_trigger = yes
    NOT = { kehillah_employment_occupied_trigger = yes }
   }
-  save_scope_as = kh_arrival_next
- }
- scope:kh_arrival_next ?= {
+  # 2026-12-31: all inside the pick. It used to save the pick and act on the saved scope afterwards;
+  # with nobody left to pick, the last refugee was still saved, and came back after every answer.
+  # The flag is a second stop.
+  debug_log = "kehillah_arrival_hear_refugee_effect: the next refugee asks for work"
+  add_character_flag = { flag = kehillah_arrival_work_heard days = 30 }
   remove_from_list = kh_arrival_waiting
   save_scope_as = kh_note_head
   kehillah_arrival_rank_jobs_effect = yes

@@ -47,6 +47,14 @@ class WorkThrough(unittest.TestCase):
                                           "trigger_event = kehillah_study_guidance.0010")]
         self.assertEqual(order, sorted(order))
 
+    def test_a_failed_book_is_tried_once_more(self):
+        check = block(read(EFFECTS), "kehillah_study_through_check_effect")
+        self.assertLess(check.index("kehillah_study_through_again_effect = yes"), check.index("else = { kehillah_study_through_pick_effect = yes }"))
+        again = block(read("common/scripted_triggers/kehillah_study_through_triggers.txt"), "kehillah_study_through_again_trigger")
+        self.assertIn("NOT = { is_target_in_variable_list = { name = kehillah_study_through_tried", again)
+        self.assertIn("name = kehillah_study_through_tried", block(read(EFFECTS), "kehillah_study_through_again_effect"))
+        self.assertIn("clear_variable_list = kehillah_study_through_tried", block(read(EFFECTS), "kehillah_study_through_end_effect"))
+
     def test_a_decision_still_opens_its_window(self):
         quiet = block(read("common/scripted_triggers/kehillah_study_through_triggers.txt"), "kehillah_study_through_quiet_trigger")
         for need in ("kehillah_study_reading_offered_trigger = no", "NOT = { has_variable = kehillah_study_forbidden_result }",

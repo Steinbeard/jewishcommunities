@@ -86,3 +86,11 @@ Not loaded or played. To check in the next long run: invitations and foundings p
 ## Addendum, 2026-12-29: the news is also the neighbours' report
 
 The news of an attack comes on the ninth day, not the seventh, and a neighbour always gets it. It has replaced *Word from X* for a struck quarter, and can take in those who fled: see [neighbouring community crisis aid](../spec/2026-11-12-neighbouring-community-crisis-aid.md), second addendum.
+
+## Addendum, 2026-12-31: Granada answers less often
+
+In two starts on 31 December a computer-led Granada was spared by late November 1066 (once after two good answers, once after one), which closed its chain before the December night. Daniel: lower Granada only.
+
+`kehillah_crisis_ai_answer_chance_value` is now 20 for Granada while `kehillah_granada_chain_reserved_trigger` holds (its night has not come, it has not been spared, and it is before March 1067). Prominence does not raise it. Every other community keeps 60, 75 or 85, and a good answer still gives 40 points everywhere. A player leading Granada is unaffected.
+
+Not played. To check: `KEHILLAH_AI_TRY: answers the unrest, chance 20` in the log for a computer-led Granada.

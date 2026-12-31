@@ -77,6 +77,13 @@ class Rules:
 
 
 class CaseData(unittest.TestCase):
+    def test_an_answer_fits_its_button(self):
+        # About 70 letters fit on the button; past that the game shrinks the text and then cuts it off (Daniel, 2026-12-31).
+        for c in flow.flow_cases():
+            for a in c["answers"]:
+                shown = re.sub(r"\[[^\]]*Get(?:SheHe|HerHis|HerHim)[^\]]*\]", "his", a["line"])
+                self.assertLessEqual(len(re.sub(r"\[[^\]]*\]", "Yitzhak", shown)), 70, f"{c['n']}: {a['line']}")
+
     def test_every_case_of_the_draw_and_no_others(self):
         self.assertEqual([c["n"] for c in flow.flow_cases()], CASES)
         draw = body(code(flow.EFFECTS), "kehillah_din_flow_draw_list_effect")

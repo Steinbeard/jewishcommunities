@@ -1271,6 +1271,18 @@ def with_links(label):
     return re.sub(r"\$(tenet_\w+?)_name\$", lambda m: f"#tooltip:{m[1]}_desc #L ${m[1]}_name$#!#!", label)
 
 
+def asks_of(label):
+    """A historical work's condition: with_links, and any book it names that nobody has written yet says so
+    (2026-12-31, Daniel: the Maharam's responsa ask for Tosafot, which no one has written in 1066)."""
+    import re
+    def book(m):
+        if m[1] not in landmarks.FORMS:  # older than the earliest start, so always written
+            return m[0]
+        return (f"{m[0]}[Select_CString( GetGlobalVariable('kehillah_wk_{m[1]}_written').IsSet, '', "
+                "Localize('kehillah_spark_book_unwritten') )]")
+    return with_links(re.sub(r"\$kehillah_lib_name_(\w+?)\$", book, label))
+
+
 def linked(work):
     return f"#tooltip:kehillah_lib_tt_{work} #L $kehillah_lib_name_{work}$#!#!"
 
@@ -1287,7 +1299,8 @@ def book_line(work):
 
 
 def loc() -> str:
-    out = ["l_english:", ' kehillah_spark_form_unknown:0 "a new work"', ' kehillah_spark_book_super:0 "glosses on another\'s book"',
+    out = ["l_english:", ' kehillah_spark_book_unwritten:0 " #weak (not yet written)#!"',
+           ' kehillah_spark_form_unknown:0 "a new work"', ' kehillah_spark_book_super:0 "glosses on another\'s book"',
            ' kehillah_spark_card_super:0 "Glosses"', ' kehillah_spark_open_place:0 "No inspiration yet"', ' kehillah_spark_of_places:0 " of 2"',
            ' kehillah_spark_how_they_come:0 "A step deeper on a core text gives an inspiration for a book on it; finishing a book of thought or law gives one for another of its kind."', ' kehillah_spark_row_none:0 ""', ' kehillah_spark_could_none:0 ""',
            ' kehillah_title_a_super:0 "The Glosses of"', ' kehillah_title_b_super:0 ""']
@@ -1329,7 +1342,7 @@ def loc() -> str:
         out.append(f' kehillah_spark_could_{key}:0 "This could become #tooltip:kehillah_lib_tt_{key} #L {name_}#!#!."')
         out.append(f' kehillah_spark_could_short_{key}:0 "Could become #L {name_}#!"')
         out.append(f' kehillah_spark_could_tt_{key}:0 "#T {name_[0].upper() + name_[1:]}#!\\n{NICHE_HINT[key]}."')
-        out += [f' kehillah_spark_nc_{key}_{n}:0 "{with_links(label)}"' for n, (_, label) in enumerate(niche_conditions(key), 1)]
+        out += [f' kehillah_spark_nc_{key}_{n}:0 "{asks_of(label)}"' for n, (_, label) in enumerate(niche_conditions(key), 1)]
     out += [' kehillah_lib_name_deed_letter:0 "an answered she\'elah"', ' kehillah_lib_name_none:0 ""']
     for s in SLOTS:
         def flag(k):

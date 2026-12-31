@@ -109,7 +109,7 @@ CASES = [
         matter="a crack in a ram’s horn",
         desc=variants([A_CHAZZAN, B_GABBAI], desc67),
         answers=[
-            dict(line=f"“The horn is unfit. Tomorrow a whole horn is blown, and {A} does not blow it.”",
+            dict(line="“The horn is unfit. A younger man blows another tomorrow.”",
                  flavor="A horn is borrowed from another house in the quarter, and a younger man blows.",
                  skill="learning", way="law", topic="high_holy_days", plus=["zealous", "just"], minus=["compassionate"],
                  flow=dict(
@@ -167,7 +167,7 @@ CASES = [
                                 accept="Afterwards [kbd_litigant_b.GetFirstName] put the horn away in its cloth, as always.",
                                 peace=f"{A} showed {B} how old the pitch was, with his thumbnail, and {B} said that it was very old.",
                                 more=f"{B} has bought a new horn for next year, and gave it to {A} to break in.",
-                                grief=f"{B} stopped both ears on the second day, and a good many people saw it.",
+                                grief=f"{B} stopped both ears from the first note to the last, and a good many people saw it.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The horn is ruled fit. {A} blows it again on the second day, and the congregation listens closely.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -221,7 +221,7 @@ CASES = [
               "seder is tonight, and every family’s matzah came out of that oven.\n\n"
               "The court must decide whether the matzah may be eaten."),
         answers=[
-            dict(line="“The oven was not made fit. The matzah is given away, and the community bakes again before dark.”",
+            dict(line="“The oven was not made fit. All the matzah is baked again.”",
                  flavor="Every household kneads through the afternoon, and the seder starts late.",
                  # way: the plain rule: an oven used for leaven must glow
                  skill="learning", way="law", topic="pesach", plus=["zealous", "diligent"], minus=["lazy"],
@@ -248,7 +248,7 @@ CASES = [
                                 accept=f"{A} had the oven glowing by the second hour, and stood aside for anyone to look.",
                                 peace=f"{B} brought [kbd_litigant_b.GetHerHis] own dough to {A}’s oven, before any of the others.",
                                 more=f"{A} baked for the houses that had nobody to knead, and ate last.",
-                                grief=f"{A} sat on the step all that afternoon, and watched the others burn theirs.",
+                                grief=f"{A} sat on the step the whole time, and watched other people burn their matzah.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome="The oven is ruled unfit, and the matzah is given away. Every household kneads through the afternoon, and the seder starts late.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
@@ -296,7 +296,7 @@ CASES = [
                  flow=dict(
                      would="have the matzah baked again, and make [kbd_litigant_a.GetFirstName] pay for it",
                      ruled="the matzah must be baked again, and that [kbd_litigant_a.GetFirstName] should pay for the flour and the wood",
-                     outcome=f"Everything was baked again, and {A} stood at the court’s table and counted out the price of the flour and the wood.",
+                     outcome=f"Everything was baked again, and {A} stood at the court’s table and counted out the money.",
                      agrees=[f"{A} knew about the winter’s bread. A baker is the one person who should.",
                              "There is flour to be bought, and there are people who cannot buy it twice."],
                      objects=[f"{A} swept that oven and fired it from dawn. What is the fine for, getting up early?",
@@ -336,7 +336,7 @@ CASES = [
               f"nowhere else to build, and that {B} has no sukkah of {B_HIS} own.\n\n"
               "The court must decide whether the sukkah stands."),
         answers=[
-            dict(line="“Ground cannot be stolen. The sukkah stands for the seven days, and then it comes down.”",
+            dict(line="“Ground cannot be stolen. The sukkah stands for the seven days.”",
                  flavor=f"{B} goes in and out through the branches all week.",
                  # festivals: whether a sukkah on another's ground is fit (Sukkah 31a)
                  # way: the answer is its innovative passage: ground cannot be stolen
@@ -429,7 +429,7 @@ CASES = [
                                   yes="I paced out the yard with my robe tucked up, and named a price by the cubit. It was so small that JUDGE had no quarrel with it.",
                                   no="I paced out the yard with my robe tucked up, and named a price by the cubit. JUDGE was afraid that now it had a price, it would be asked for every year."),
                      party=dict(who="a", winner="b",
-                                accept=f"{A} paid it, and wished {B} a good holiday.",
+                                accept=f"{A} wished {B} a good holiday, and meant it.",
                                 peace="[kbd_litigant_b.GetFirstName] spent the money on a melon, and brought the melon.",
                                 more=f"{A} cut the branches back from the door as well, though nobody had put that in the price.",
                                 grief=f"{A} had the exact ground marked off with string, and nobody of {B}’s might lean on it.",
@@ -492,7 +492,7 @@ CASES = [
                  flow=dict(
                      would="read the refugees’ laments as well as our own",
                      ruled="both laments should be read, theirs after ours",
-                     outcome="Theirs came after ours, and it was past noon when their reader closed the book. The benches were half empty by then, and the floor was full.",
+                     outcome="It was past noon when their reader closed the book. The benches were half empty by then, and the floor was full.",
                      agrees=["Read them both. It is a fast. Nobody is going home to dinner.",
                              "I should like to hear them. I knew that town."],
                      objects=["My father is eighty, and fasting. You want another two hours of laments out of him.",
@@ -548,7 +548,7 @@ CASES = [
                                 accept="KEEPER trimmed the lamps, and sat down on the floor with them to listen.",
                                 peace=f"When it was over {A} and {B} came out into the yard at the same time, and stood there for a while.",
                                 more="KEEPER paid their reader twice what was agreed.",
-                                grief="KEEPER has put the oil down in the accounts as two towns’ worth.",
+                                grief="KEEPER complains that we now burn oil for two towns.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_flow_keeper }")),
                  outcome=f"The refugees keep their fast in the study house, with lamps and a reader paid for from the chest. {A} and {B} each keep their own way, in two rooms.",
                  gain=["kehillah_din_case76_elders_gain_effect = yes",
@@ -599,7 +599,7 @@ CASES = [
                                 accept="[kbd_litigant_a.GetFirstName] had wrapped the cuts in clean leaves.",
                                 peace=f"{B} sends the shins back to {A}’s house, because he cannot eat so much alone.",
                                 more="[kbd_litigant_a.GetFirstName] has told [kbd_litigant_b.GetFirstName] which days to come, and cuts generously.",
-                                grief="[kbd_litigant_a.GetFirstName] leaves the cuts on his step, and does not knock.",
+                                grief="[kbd_litigant_a.GetFirstName] leaves them on the block, and finds something to do in the back when the basket comes in.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The portions are given. From now on {A} sets aside the foreleg, the cheeks and the maw for {B}, and the butchers raise their prices.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
@@ -632,12 +632,12 @@ CASES = [
                                 accept="[kbd_litigant_b.GetFirstName] had wanted to hear it from a court once, he told us, either way.",
                                 peace=f"{A} saved him a piece of brisket for the Sabbath, and charged him what it cost.",
                                 more="[kbd_litigant_b.GetFirstName] has taught the butchers’ children the verse, since nobody else was going to use it.",
-                                grief="[kbd_litigant_b.GetFirstName] recites that verse, very slowly, whenever [kbd_litigant_a.GetFirstName] is in the room.",
+                                grief="[kbd_litigant_b.GetFirstName] recites the verse about the priests’ portions whenever [kbd_litigant_a.GetFirstName] is in the room.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The custom stands, and the portions are not given. {B} goes home with nothing, and {A} and the butchers keep their prices.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line=f"“The community buys the portions from the butchers, and gives them to {B}.”",
+            dict(line="“The community buys the portions, and gives them to [kbd_litigant_b.GetFirstName].”",
                  flavor="The butchers are paid from the chest.",
                  # charity: the community buys them for him
                  # way: the community buys the portions
@@ -665,7 +665,7 @@ CASES = [
                                 accept="KEEPER picked out the first foreleg, and took some trouble over it.",
                                 peace=f"{A} showed {B} how to dress the maw, which nobody living had ever cooked.",
                                 more="KEEPER went and ate it with him, so that he should not have to eat alone.",
-                                grief="KEEPER has asked to be told the names of all the cows.",
+                                grief="KEEPER complains whenever a cow is slaughtered, because the chest has to pay again.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_flow_keeper }")),
                  outcome=f"The community buys the portions, and {B} carries them home. The butchers are paid from the chest, and their prices hold.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
@@ -721,7 +721,7 @@ CASES = [
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line="“The long way, and the court asks the market’s warden to let it pass.”",
+            dict(line="“The long way. We ask the market’s warden to let it pass.”",
                  flavor="The bier crosses the fair, between the stalls.",
                  # way: another road, and a word with the warden
                  skill="diplomacy", way="arrangement", topic="impurity", plus=["gregarious", "brave"], minus=["craven"],
@@ -748,7 +748,7 @@ CASES = [
                                 accept=f"{A} says that he has seen richer men buried worse.",
                                 peace=f"That evening {B} came down to the lane to thank {A} for the trouble.",
                                 more=f"{A} had the whole society walk behind the bier, as they do for one of their own.",
-                                grief="[kbd_litigant_a.GetFirstName] will not talk about the fair, except to say that somebody whistled.",
+                                grief="[kbd_litigant_a.GetFirstName] is still angry that we sent the dead man through the fair, where somebody whistled at the bier.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man comes late to his grave.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
@@ -863,14 +863,14 @@ CASES = [
                                 accept="[kbd_litigant_a.GetFirstName] danced at the wedding, badly, like the rest of us.",
                                 peace=f"{B} poured {A}’s wine himself.",
                                 more=f"{A} stood up at the meal and said that [kbd_litigant_a.GetSheHe] had been wrong to bring it.",
-                                grief="[kbd_litigant_a.GetFirstName] did not come to the wedding, and had the shutters closed when they went by.",
+                                grief="[kbd_litigant_a.GetFirstName] was one of them, and had the shutters closed when the bride went by.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"{B} and {L} are married, and both thank the court. Some say that it bent the law for a kohen.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_bride }",
                        "kehillah_din_case117_marry_effect = yes"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
-            dict(line="“Write to her father’s town for the witnesses. The wedding waits until they answer.”",
+            dict(line="“Write for witnesses. The wedding waits until they answer.”",
                  flavor="A messenger leaves with a letter under the court’s seal.",
                  # witnesses: nothing is ruled until the witnesses are heard
                  # way: a letter for witnesses, and a delay

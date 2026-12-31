@@ -76,7 +76,7 @@ CASES = [
                                 accept="[kbd_litigant_b.GetFirstName] gave him the second helping.",
                                 peace="In the morning [kbd_litigant_a.GetFirstName] swept the step, and [kbd_litigant_b.GetFirstName] showed him the right road.",
                                 more="[kbd_litigant_b.GetFirstName] has written a new line into the book, for travelers, and put in the first coin.",
-                                grief="[kbd_litigant_b.GetFirstName] has hung the donor’s letter on the lid of the fund, with three words underlined.",
+                                grief="[kbd_litigant_b.GetFirstName] has hung the donor’s letter on the lid of the fund, so that everyone can read what we ignored.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome="The fund is opened, and [kbd_litigant_a.GetFirstName] eats tonight. The donor’s family says that it will not give again.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }"],

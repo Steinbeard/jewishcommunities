@@ -280,7 +280,7 @@ CASES = [
                          + A_HIS + " money, but some say that the court sold forbidden wine.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
-            dict(line="“Whatever jar still has its seal whole is drunk. The rest are sold.”",
+            dict(line="“Any jar with its seal whole is drunk. The rest are sold.”",
                  flavor="Each jar is turned in the light, one by one.",
                  # way: reasons that a whole seal proves the jar
                  skill="diplomacy", way="reading", topic="gentile_wine", plus=["trusting", "content"], minus=["paranoid"],
@@ -331,7 +331,7 @@ CASES = [
               "wages, and that nobody in " + TOWN + " has spoken of it since. The festival begins in a week.\n\n"
               "The court must decide whether " + A + " may lead the prayers."),
         answers=[
-            dict(line="“A ban there is a ban here. He does not lead us until they release him.”",
+            dict(line="“A ban there is a ban here. He waits until they release him.”",
                  flavor="Another man leads, and " + A + " sits apart.",
                  skill="learning", way="law", topic="cherem", plus=["just", "stubborn"], minus=["forgiving"],
                  flow=dict(
@@ -357,7 +357,7 @@ CASES = [
                                 accept="[kbd_litigant_a.GetFirstName] left his book open on the desk for the other man to use.",
                                 peace=f"{B} had a table set for him across the courtyard, and they talked through the window.",
                                 more="[kbd_litigant_a.GetFirstName] wrote to [kbd_othertown.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip] himself, and began by asking their pardon.",
-                                grief="[kbd_litigant_a.GetFirstName] sat by the door with his lips shut, all through the songs.",
+                                grief="[kbd_litigant_a.GetFirstName] went home before the last song, and has not sung a note since.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=A + " may not lead the prayers until the court in " + TOWN + " releases him. A lesser cantor leads the festival, and "
                          + A + " sits apart.",
@@ -450,7 +450,7 @@ CASES = [
                  flow=dict(
                      would="have [kbd_litigant_a.GetFirstName] write the sheet again for nothing",
                      ruled="[kbd_litigant_a.GetFirstName] had spoiled the sheet, and must write it again unpaid",
-                     outcome=f"{A} wrote the sheet again by the window of the study house, a month of mornings, unpaid. The spoiled one is in the ground.",
+                     outcome=f"It took {A} a month of mornings, by the window of the study house. The spoiled sheet is in the ground.",
                      agrees=["When the carpenter hung my door crooked, he came back and hung it again. I did not pay him twice.",
                              f"It is a hard thing, but it was {A}’s pen."],
                      objects=["A month’s work for nothing. I would not ask that of anyone, and I would not trust the sheet when it came.",
@@ -501,10 +501,10 @@ CASES = [
                                   yes="I went back to the ones who had given for it, and asked their leave. All but one agreed at once, and JUDGE was content with that.",
                                   no="I went back to the ones who had given for it, and asked their leave. The baker had refused me to my face, and JUDGE had heard about it already."),
                      party=dict(who="b", winner="a",
-                                accept="[kbd_litigant_b.GetFirstName] chose the new skin, and it was a good one.",
+                                accept="[kbd_litigant_b.GetFirstName] had picked out the skin, and it was a good one.",
                                 peace=f"{A} let {B} fill in the last letter, with a hand to steady the pen.",
                                 more=f"{B} added the money for proper rollers.",
-                                grief=f"{B} tells visitors what each column cost, and stops at the third.",
+                                grief=f"{B} tells every visitor that the fund had to pay for {A}’s mistake.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome="The fund pays for new parchment, and " + A + " starts work the next morning. The scroll is soon finished.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
@@ -560,7 +560,7 @@ CASES = [
               "here, and asks the court to punish " + A + " for going to the gentiles.\n\n"
               "The court must decide what " + A + " owes for it."),
         answers=[
-            dict(line="“Going to the gentiles’ court is forbidden. " + A_HE_U + " gives back what it took.”",
+            dict(line="“The gentiles’ court is forbidden. [kbd_litigant_a.GetSheHe|U] gives back what it took.”",
                  flavor="The cart and horses go back to " + B + ", and the debt stays unpaid.",
                  skill="learning", way="law", topic="kingdom", plus=["zealous", "brave"], minus=["craven"],
                  flow=dict(
@@ -586,7 +586,7 @@ CASES = [
                                 accept=f"{A} led the horses back, and they had been brushed.",
                                 peace=f"{B} brought the first part of the debt that same week, in the same cart.",
                                 more=f"{A} went up to the castle and asked for {B}’s fine to be lifted as well.",
-                                grief=f"{A} says that next time [kbd_litigant_a.GetSheHe] will go straight up the hill.",
+                                grief=f"{A} says that next time [kbd_litigant_a.GetSheHe] will go to the lord, and not tell us.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome="The cart and horses go back to " + B + ", and the debt stays unpaid. This court’s authority stands, but " + LORD + " is angry that [kbd_lord.GetHerHis] judgment was undone.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
@@ -594,7 +594,7 @@ CASES = [
                  cost=["kehillah_din_case100_goods_back_effect = yes",
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case100_lord_cost_effect = yes"]),
-            dict(line="“" + B + " refused this court twice. " + A + " keeps what the lord gave " + A_HIM + ".”",
+            dict(line="“[kbd_litigant_b.GetFirstName] refused us twice. [kbd_litigant_a.GetFirstName] keeps the cart and horses.”",
                  flavor=A + " keeps the cart and horses.",
                  # procedure: a man who will not answer a summons
                  skill="stewardship", way="law", topic="procedure", plus=["just", "impatient"], minus=["forgiving"],
@@ -712,7 +712,7 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case114_marry_effect = yes"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line="“Without three judges, nothing was done. Let him immerse again, before us.”",
+            dict(line="“It needed three judges. Let him immerse again, before us.”",
                  flavor=A + " goes to the mikvah before this court, and marries after.",
                  skill="stewardship", way="law", topic="converts", plus=["patient", "diligent"], minus=["trusting"],
                  flow=dict(
