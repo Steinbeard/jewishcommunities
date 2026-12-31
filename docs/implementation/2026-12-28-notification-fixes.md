@@ -321,7 +321,7 @@ Tutorial tips are included. The mod's copies of the base game's inheritance aler
 | `seat_soon_open` | take_decision, 230 | nominate_successor, 230 | kept |
 | `seek_semicha` | can_host_activity, 105 | lifestyle_learning, 105 | kept |
 | `spark_ready` | take_decision, 120 | inspiration, 120 | kept |
-| `spark_waits` | none | inspiration, 30 | new |
+| `spark_waits` | none | inspiration, 30 | new; since 2026-12-31 a click opens the Inspirations tab, through a button laid over the alert in `gui/hud_notification_templates.gui` (matched by its label) |
 | `welcome_advice` | generic_reactive_advice, - | same, - | kept |
 | `road_advice` | generic_reactive_advice, - | same, - | kept |
 
