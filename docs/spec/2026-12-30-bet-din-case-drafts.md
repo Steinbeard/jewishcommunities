@@ -4388,7 +4388,7 @@ The court must decide what becomes of the house.
 
 - *Won over:* “I have thought about what [the loser of the house] told him that day, and I believe that people say such things to be polite. Strike it out.”
 - *Unmoved:* “When it came out whose husband he was, [the loser of the house] could have got up and left, and sat down.”
-- *Unmoved, hot:* “[The loser of the house] took the chance and lost. If it had gone the other way, would anyone have brought us [the first judge]’s wife?”
+- *Unmoved, hot:* “[The loser of the house] let him judge it, and lost. If it had gone the other way, would anyone have brought us [the first judge]’s wife?”
 - *Unmoved, soft:* “[The owner of the new roof] has only just got the roof on. I saw them carrying the straw up, the whole household.”
 - *Angered:* “[The owner of the new roof] has done nothing, and has until the evening to be out of that house.”
 - *Angered, hot:* “Every ruling that was ever made here can be dug up now by whoever lost it. They may as well start with mine.”

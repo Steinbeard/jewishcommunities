@@ -366,7 +366,7 @@ CASES = [
                               "[kbd_litigant_a.GetFirstName] did nothing wrong. [kbd_litigant_a.GetFirstName] was given a house by a judge, and mended it."],
                      won="I have thought about what [kbd_litigant_b.GetFirstName] told him that day, and I believe that people say such things to be polite. Strike it out.",
                      held="When it came out whose husband he was, [kbd_litigant_b.GetFirstName] could have got up and left, and sat down.",
-                     held_hot="[kbd_litigant_b.GetFirstName] took the chance and lost. If it had gone the other way, would anyone have brought us [kbd_levi.GetFirstName]’s wife?",
+                     held_hot="[kbd_litigant_b.GetFirstName] let him judge it, and lost. If it had gone the other way, would anyone have brought us [kbd_levi.GetFirstName]’s wife?",
                      held_soft="[kbd_litigant_a.GetFirstName] has only just got the roof on. I saw them carrying the straw up, the whole household.",
                      soured="[kbd_litigant_a.GetFirstName] has done nothing, and has until the evening to be out of that house.",
                      soured_hot="Every ruling that was ever made here can be dug up now by whoever lost it. They may as well start with mine.",

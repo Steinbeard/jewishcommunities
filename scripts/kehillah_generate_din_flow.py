@@ -148,6 +148,11 @@ def study_lines(c):
     return [x.strip() for x in opening(c).splitlines() if x.strip().startswith("kehillah_din_study_")]
 
 
+def cast(c):
+    """The lines of that opening that name whoever else is in the case, for the two screens after it."""
+    return [x.strip() for x in opening(c).splitlines() if re.match(r"involved_activity\.var:kehillah_din_cast_\w+ \?= \{ save_scope_as", x.strip())]
+
+
 _CASES = {}
 
 
@@ -465,7 +470,7 @@ def stands(c, seat):
     says is on its hover."""
     n = c["n"]
     other = f"NOT = {{ {with_me(seat)} }}"
-    against = [desc_if(f"{other} var:{V}speaker ?= {seat} var:{V}pos ?= {k}", f"{n}_{k}_objects_{seat}", 1) for k in (1, 2, 3)]
+    against = [desc_if(f"{other} var:{V}speaker ?= {seat} var:{V}pos ?= {k}", f"{n}_{k}_objects_by_{seat}", 1) for k in (1, 2, 3)]
     if seat == 3:
         against += [desc_if(f"{other} var:{V}pos ?= {k}", f"{n}_{k}_objects_too", 1) for k in (1, 2, 3)]
     return ["first_valid = {"] + against + [f"\tdesc = {V}empty", "}"]
@@ -485,7 +490,7 @@ def bench(c):
     opts.append(option(f"{V}stand", to_verdict(3), ai=20))
     opts.append(option(f"{V}yield", to_verdict(4), ai=5))
     desc = where_we_stand(c) + stands(c, 2) + stands(c, 3)
-    measure = [f"{V}scopes_effect = yes", f"{V}measure_bench_effect = yes"]
+    measure = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}measure_bench_effect = yes"]
     return screen(c, 2, f"{V}bench_t", desc, measure, opts, JUDGES, never=2)  # one arrangement of three is his answer's
 
 
@@ -557,7 +562,7 @@ def verdict(c):
     for k, a in enumerate(c["answers"], 1):
         if a.get("minus"):
             lines += when(f"var:{V}pos ?= {k} kehillah_din_flow_yielded_trigger = no", stress(a))
-    done = [f"{V}scopes_effect = yes", f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
+    done = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
     done += [f"{V}case{n}_outcome_effect = yes", f"{V}marks_effect = yes", "kehillah_din_recap_flow_effect = yes"]
     after = [f"{V}clear_effect = yes", "kehillah_din_clear_argument_case_effect = yes", "kehillah_bet_din_advance_docket_effect = yes"]
     return screen(c, 3, title, story(c), done, [option("kehillah_din_record", lines, ai=30)], PARTIES, after=after)
@@ -920,7 +925,8 @@ def case_texts(c):
         for seat in (2, 3):
             t[f"{key}mine_{seat}"], t[f"{key}theirs_{seat}"] = f"I would {f['would']}, and so would {judge[seat]}.", f"{judge[seat]} would {f['would']}."
             t[f"says_{n}_{k}_{seat}"] = on_window(f"“{f['agrees'][seat - 2]}”")
-            t[f"{key}objects_{seat}"] = says(judge[seat], f["objects"][0])
+            # "_by_": the hash of ..._2_3_objects_2 is that of the game's fp1_yearly.2003.desc, and one would replace the other.
+            t[f"{key}objects_by_{seat}"] = says(judge[seat], f["objects"][0])
         t[key + "objects_too"] = says(judge[3], f["objects"][1])
         for x in ("won", "held", "held_hot", "held_soft"):
             t[key + x] = says(L_UP, f[x])
