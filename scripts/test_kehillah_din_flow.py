@@ -267,6 +267,12 @@ class Removed(unittest.TestCase):
                     text = re.sub(r"(?m)#[^!\n\"]*$|^\s*#.*$", "", p.read_text(encoding="utf-8-sig", errors="replace"))
                     self.assertEqual(gone & set(self.NAME.findall(text)), set(), p.name)
 
+    def test_what_was_ruled_is_read_where_it_is_kept(self):
+        """Each case had a variable of its own for its ruling. The town's rule and the closing read kehillah_din_panel_winner now."""
+        for path, text in Reach.everything(self):
+            self.assertNotRegex(text, r"kehillah_bet_din_case\S*_direction", path)
+        self.assertIn("var:kehillah_din_panel_winner ?= $POSITION$", code("common/scripted_triggers/kehillah_din_ordinance_triggers.txt"))
+
     def test_every_call_of_the_courts_has_what_it_calls(self):
         """Effects, triggers and events of the court that are called by name are defined somewhere."""
         script = [text for path, text in Reach.everything(self) if path.endswith(".txt")]
