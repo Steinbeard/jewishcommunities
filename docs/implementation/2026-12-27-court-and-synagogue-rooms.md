@@ -38,3 +38,14 @@ machine, converted by `scripts/kehillah_activity_art.py`. The three rooms were p
 1. A sitting of the Bet Din: the window, a hearing, a ruling. Faces lit, and nobody hides the judges' table.
 2. A holiday or sermon event at Worms, then at a community in Egypt or Iraq: the two synagogues.
 3. The seven decisions in the decisions window: the subject must show in the middle of the narrow row.
+
+## Synagogues repainted (2026-12-30)
+
+Daniel found our two synagogues "a little too sterile" beside vanilla's `gdp_jewish_temple`. Both were repainted
+with vanilla's picture as the reference for finish and light: the same architecture, now with benches, book stands,
+lamps, mats and carpets, a prayer shawl, and signs of wear. He chose Europe by lamplight and the Middle East by
+morning sun. Same file names, so every use picks them up. The first versions are the `_v1` sources on his machine.
+
+The sermon events (`kehillah_sermon.0001`, `.0007`, `.0010`, `.0020`-`.0022`) use `gdp_jewish_temple` everywhere.
+
+Not yet seen in the game: check that faces stay readable against the darker rooms.
