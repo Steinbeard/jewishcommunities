@@ -24,7 +24,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/wiki"
 REPO = "https://github.com/Steinbeard/jewishcommunities"
-REVIEWED = "2026-12-25"
+REVIEWED = "2026-12-31"
 BOOKMARKS = (867, 1066, 1178)
 # Static pages published beside the wiki. They are not articles: not in the nav or the search.
 # Articles may use their pictures (src="gatherings/img/...").
@@ -262,7 +262,7 @@ def render(page, pages, sha, dirty):
 <div class="layout"><aside class="sidebar"><details open><summary>Wiki navigation</summary><label for="wiki-search">Search the wiki</label>
 <input id="wiki-search" type="search" placeholder="Pages, books…" autocomplete="off" aria-controls="search-results">
 <p id="search-status" role="status"></p><div id="search-results"></div><nav aria-label="Wiki pages">{''.join(nav)}</nav></details></aside>
-<main id="main"><p class="eyebrow">{escape(page['section'])} · Pre-alpha development wiki</p><h1>{escape(page['title'])}</h1>
+<main id="main"><p class="eyebrow">{escape(page['section'])} · Player’s wiki</p><h1>{escape(page['title'])}</h1>
 <p class="summary">{escape(page['summary'])}</p>{toc}<article>{body}</article>
 <nav class="pager" aria-label="Previous and next page">{''.join(pager)}</nav>
 <details class="sources"><summary>Sources and verification</summary><p>Reviewed against the game on {REVIEWED}. Built from <a href="{REPO}/commit/{sha}">{sha[:8]}</a>.{working_note} Built does not always mean played: each guide page ends with how well its subject has been tested. <a href="status.html">About this wiki</a>.</p><ul>{sources}</ul></details>
