@@ -1,6 +1,6 @@
 ﻿# Roadmap
 
-**The first steps of a Kehillah leader, and a quiet first year, 2026-12-30, Daniel's request. PLAYSTATE** The eight-page welcome is now a lesson that opens by itself and has the player choose a style, fill the council, order a building and open a book. Lords offer a player no work in the first year, and less after it (30 in 100 a quarter, was 40). [Note, with what to look at](docs/implementation/2026-12-30-first-steps-lesson.md).
+**The first steps of a Kehillah leader, and a quiet first year, 2026-12-30, Daniel's request. Played at Worms 1066 only; for Daniel to read.** The eight-page welcome is now a lesson that opens by itself and has the player choose a style, fill the council, order a building and open a book. Lords offer a player no work in the first year, and less after it (30 in 100 a quarter, was 40). [Note, with what to look at](docs/implementation/2026-12-30-first-steps-lesson.md).
 
 **The Ri is Rashi's great-grandson, and is called the Ri, 2026-12-30, Daniel's request. Not played; needs a new game.** His mother Hannah, daughter of Rashi's daughter Yocheved, is in the history files, and Rabbenu Tam is Yocheved's son, with his brothers Rashbam, Rivam and Solomon the grammarian. [Note](docs/implementation/2026-12-30-documented-pedigrees.md#the-ri-and-rashi-2026-12-30).
 
