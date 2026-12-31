@@ -107,7 +107,7 @@ CASES = [
                  flow=dict(
                      would="forbid [kbd_litigant_a.GetFirstName] to marry here, and yet leave her in peace if she marries in some other town",
                      ruled="[kbd_litigant_a.GetFirstName] might not marry here, and that if she married elsewhere we would not part them",
-                     outcome=f"We forbade it, and wrote underneath that we would part nobody. {A} had it read to her twice.",
+                     outcome=f"{A} had the ruling read to her twice, and took a copy home with her.",
                      agrees=["It is not handsome. But she can live with it, and so can I.",
                              "Let some other town find her the husband. We will leave her be."],
                      objects=["So we tell her no, and point down the road with the other hand?",
@@ -677,7 +677,7 @@ CASES = [
                                   yes="I went to [kbd_reader.GetFirstName] and asked him to teach the new man the tunes. He began that same hour, and JUDGE had nothing left to say.",
                                   no="I went to [kbd_reader.GetFirstName] and asked him to teach the new man the tunes. “Yes,” he told me, “I suppose that somebody must.” JUDGE had come in behind me, and heard it."),
                      party=dict(who="b", winner="a",
-                                accept="[kbd_litigant_b.GetFirstName] sat down beside [kbd_reader.GetFirstName] at the back.",
+                                accept="[kbd_litigant_b.GetFirstName] went and sat beside him.",
                                 peace=f"{A} brought the old man his book, open at the place, and {B} made room for them both.",
                                 more="[kbd_litigant_b.GetFirstName] has the new reader to supper, and has told the children to stop imitating him.",
                                 grief="[kbd_litigant_b.GetFirstName] reads along half a word behind the new man, in the old way, and not quietly.",

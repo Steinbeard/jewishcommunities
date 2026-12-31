@@ -210,7 +210,7 @@ You write to a judge elsewhere, in your own name, to receive her kindly. Tests y
 **The verdict:**
 
 - *The ruling:* We ruled that [the wife] might not marry here, and that if she married elsewhere we would not part them.
-- *What happened:* We forbade it, and wrote underneath that we would part nobody. [The wife] had it read to her twice.
+- *What happened:* [The wife] had the ruling read to her twice, and took a copy home with her.
 - *[The wife] accepts it:* [The wife] thanked us for not shutting every door.
 - *They are reconciled:* [The brother-in-law] came to tell her that nobody in his family would shame her, whatever she did.
 - *Or you make a friend:* [The wife] baked for the whole bench that Friday, and for the boatman.
@@ -230,7 +230,7 @@ The court must decide how to answer her.
 
 ### 1. Turn Your Backs on Him
 
-**The answer:** “Nobody trades with him, eats with him or prays beside him until he writes it.”
+**The answer:** “Nobody trades, eats or prays with him until he writes it.”
 
 **What it would do:** have the whole town shun [the husband] until he writes [the wife] her bill of divorce
 
@@ -268,7 +268,7 @@ You sit an evening with the husband, alone, before the ban is cried. Tests your 
 - *[The husband] accepts it:* [The husband] said that in our place he might have done the same.
 - *They are reconciled:* [The wife] let it be known that she would wish him well, once it was written.
 - *Or you make a friend:* When boys threw mud at his door, he told them that the court had judged as it had to, and sent them home.
-- *If the grudge stays:* [The husband] sat by himself on the empty bench, and did not turn his head when [the wife] came in.
+- *If the grudge stays:* [The husband] still sits there by himself, and does not turn his head when [the wife] comes in.
 
 ### 2. Nobody May Force Him
 
@@ -1100,7 +1100,7 @@ The chest pays the masons double to work by torchlight. Tests your Stewardship. 
 
 ### 2. The Mikvah Stays Open
 
-**The answer:** “It was full this morning. It stays open, and [the mikvah keeper] measures it each night.”
+**The answer:** “It stays open, and [the mikvah keeper] measures the water every night.”
 
 **What it would do:** keep the mikvah open, and have [the mikvah keeper] measure the water every night
 
@@ -1196,7 +1196,7 @@ The court must decide who lives from the estate.
 
 ### 1. The Girls Are Fed
 
-**The answer:** “The estate is small. The girls are fed, and the son must fend for himself.”
+**The answer:** “The girls are fed first, and the son must fend for himself.”
 
 **What it would do:** feed the girls from the estate, and send [the son] out to earn his own bread
 
@@ -1238,7 +1238,7 @@ You ask a craftsman who owes you a kindness to take the son in. Tests your Diplo
 
 ### 2. The Son Inherits
 
-**The answer:** “It is enough for all three. [The son] inherits, and feeds his sisters from it.”
+**The answer:** “[The son] inherits, and feeds his sisters from the estate.”
 
 **What it would do:** let [the son] inherit, and have him feed his sisters from the vineyard
 
@@ -1694,7 +1694,7 @@ You go to the new wife, alone, and ask her to be good to the girl. Tests your Di
 
 ### 3. The Sabbath With Him
 
-**The answer:** “She lives with her mother, and spends the Sabbath with him. He pays half.”
+**The answer:** “She lives with her mother. He has her on the Sabbath, and pays half.”
 
 **What it would do:** have [the girl] live with her mother and spend the Sabbath with [the father], who pays half
 
@@ -1728,7 +1728,7 @@ You bring the girl to her father’s door yourself on the first Friday. Tests yo
 **The verdict:**
 
 - *The ruling:* We ruled that [the girl] should live with her mother and spend the Sabbath with [the father], and that he should pay half.
-- *What happened:* [The girl] lives with her mother. On Fridays [the father] comes for her before the candles, and half of her bread is his to pay.
+- *What happened:* On the first Friday [the father] came for [the girl] before the candles were lit, and she was waiting at the door with her things.
 - *[The father] accepts it:* [The father] is never late on a Friday.
 - *They are reconciled:* When he brings the girl back, [the mother] has him in as far as the stove.
 - *Or you make a friend:* The other half of her bread has started coming as well, and nobody has mentioned it.
@@ -1748,7 +1748,7 @@ The court must decide what [the borrower] pays.
 
 ### 1. Burn the Lord’s Deed
 
-**The answer:** “No interest between Jews. [The borrower] pays the forty, and the lord’s deed is burned.”
+**The answer:** “No interest between Jews. [The borrower] pays the forty, and no more.”
 
 **What it would do:** burn the lord’s deed, and have [the borrower] pay back the forty and nothing more
 
@@ -1886,7 +1886,7 @@ The court must decide whether [the lord’s lender] pays.
 
 ### 1. Pay the Share
 
-**The answer:** “The letter frees [the lord’s lender] from the lord, not from us. [The lord’s lender] pays the share.”
+**The answer:** “The lord’s letter does not bind us. [The lord’s lender] pays the share.”
 
 **What it would do:** have [the lord’s lender] pay the share, whatever the lord’s letter says
 
@@ -1966,7 +1966,7 @@ The chest pays what the five poorest houses would have to add. Tests your Stewar
 - *[The assessor] accepts it:* [The assessor] did the sums again that night, and moved two pennies from the widows’ shares to his/her own.
 - *They are reconciled:* [The lord’s lender] walked with [the assessor] to the first few doors, and told them himself/herself whose share it was.
 - *Or you make a friend:* [The assessor] brought me the whole list the next day, and we sat over it together until there was no house on it that could not pay.
-- *If the grudge stays:* At each door [the assessor] says whose share it is that they are paying.
+- *If the grudge stays:* At every door [the assessor] said whose share it was that they were paying.
 
 ### 3. Half Paid, Half Lent
 
@@ -2613,7 +2613,7 @@ You go down to the harbor and talk to the others who were on deck. Tests your Di
 - *What happened:* [The merchant who sailed] swore with a hand on the scroll, and had to stop once and begin again. [The pepper’s owner] went out to tell the people who had lent the money for the pepper.
 - *[The pepper’s owner] accepts it:* [The pepper’s owner] said amen to the oath, and afterwards shook hands with the sailor.
 - *They are reconciled:* [The merchant who sailed] has offered to carry [the pepper’s owner]’s next cargo for nothing, and [the pepper’s owner] has not said no.
-- *Or you make a friend:* [The pepper’s owner] asked me to come and tell the lenders that it had been an honest loss, and we walked over there together.
+- *Or you make a friend:* [The pepper’s owner] told the lenders that it had been an honest loss, and asked them not to hold it against [the merchant who sailed].
 - *If the grudge stays:* [The pepper’s owner] has sold the beds and the good table to pay for that pepper. Nobody may say [the merchant who sailed]’s name in the house.
 
 ### 2. The Cloth Pays Too
@@ -2749,7 +2749,7 @@ You go to the old reader and ask him to teach the man who will take his place. T
 
 - *The ruling:* We ruled that the Torah should be read correctly, by a new reader.
 - *What happened:* The new reader had a clear voice and made no mistakes. [The old reader] came, as he always has, and sat at the back.
-- *[The reader’s friend] accepts it:* [The reader’s friend] sat down beside [the old reader] at the back.
+- *[The reader’s friend] accepts it:* [The reader’s friend] went and sat beside him.
 - *They are reconciled:* [The rabbi’s spokesman] brought the old man his book, open at the place, and [the reader’s friend] made room for them both.
 - *Or you make a friend:* [The reader’s friend] has the new reader to supper, and has told the children to stop imitating him.
 - *If the grudge stays:* [The reader’s friend] reads along half a word behind the new man, in the old way, and not quietly.
@@ -3212,7 +3212,7 @@ You lend your own horses and driver to fetch the new wine in time. Tests your St
 
 ### 3. Keep the Sealed Jars
 
-**The answer:** “Whatever jar still has its seal whole is drunk. The rest are sold.”
+**The answer:** “Any jar with its seal whole is drunk. The rest are sold.”
 
 **What it would do:** drink from the jars whose seals are whole, and sell the rest
 
@@ -3266,7 +3266,7 @@ The court must decide whether the horn may be blown again.
 
 ### 1. The Horn Is Unfit
 
-**The answer:** “The horn is unfit. Tomorrow a whole horn is blown, and [the shofar blower] does not blow it.”
+**The answer:** “The horn is unfit. A younger man blows another tomorrow.”
 
 **What it would do:** have a whole horn blown tomorrow, and not by [the shofar blower]
 
@@ -3346,7 +3346,7 @@ You go to the oldest members and ask whether the horn’s voice has changed. Tes
 - *[The accuser] accepts it:* Afterwards [the accuser] put the horn away in its cloth, as always.
 - *They are reconciled:* [The shofar blower] showed [the accuser] how old the pitch was, with his thumbnail, and [the accuser] said that it was very old.
 - *Or you make a friend:* [The accuser] has bought a new horn for next year, and gave it to [the shofar blower] to break in.
-- *If the grudge stays:* [The accuser] stopped both ears on the second day, and a good many people saw it.
+- *If the grudge stays:* [The accuser] stopped both ears from the first note to the last, and a good many people saw it.
 
 ### 3. Find a Whole Horn
 
@@ -3404,7 +3404,7 @@ The court must decide whether the stall may stay open.
 
 ### 1. The Sabbath Is the Partner’s
 
-**The answer:** “The Sabbath is the partner’s. He/she keeps all its takings, and [the stallholder] takes another day.”
+**The answer:** “The Sabbath is the partner’s, and [the stallholder] takes another day.”
 
 **What it would do:** give the Sabbath’s takings to [the partner], and [the stallholder] another day in place of it
 
@@ -3488,7 +3488,7 @@ The chest buys cloth from the stall, for the winter coats of the poor. Tests you
 
 ### 3. Half for the Poor
 
-**The answer:** “It stays open, and [the stallholder]’s half of the Sabbath goes to the poor.”
+**The answer:** “It stays open. [The stallholder]’s half of the Sabbath goes to the poor.”
 
 **What it would do:** leave the stall open, and give [the stallholder]’s half of the Sabbath to the poor
 
@@ -3524,7 +3524,7 @@ You look over the stall’s accounts yourself, and answer for them. Tests your S
 - *The ruling:* We ruled that the stall might stay open, and that [the stallholder]’s half of the Sabbath must go to the poor.
 - *What happened:* The morning after every Sabbath, [the partner] brings a bag to the chest with [the stallholder]’s half in it.
 - *[The stallholder] accepts it:* [The stallholder] tied up the first bag, and said that it was only cloth money.
-- *They are reconciled:* [The stallholder] had [the rival] count the first bag, and it came out a little over.
+- *They are reconciled:* [The stallholder] had [the rival] count what was in it, and it came out a little over.
 - *Or you make a friend:* [The stallholder] has been putting in the odd pennies from the weekdays as well.
 - *If the grudge stays:* [The stallholder] pays it over without a word, and gives nothing else to the poor now.
 
@@ -3542,7 +3542,7 @@ The court must decide whether [the cantor] may lead the prayers.
 
 ### 1. The Ban Holds
 
-**The answer:** “A ban there is a ban here. He does not lead us until they release him.”
+**The answer:** “A ban there is a ban here. He waits until they release him.”
 
 **What it would do:** keep [the cantor] from leading us until [the other town] releases him
 
@@ -3580,7 +3580,7 @@ You pay the cantor his fee for the festival, although he may not lead it. Tests 
 - *[The cantor] accepts it:* [The cantor] left his book open on the desk for the other man to use.
 - *They are reconciled:* [The returning trader] had a table set for him across the courtyard, and they talked through the window.
 - *Or you make a friend:* [The cantor] wrote to [the other town] himself, and began by asking their pardon.
-- *If the grudge stays:* [The cantor] sat by the door with his lips shut, all through the songs.
+- *If the grudge stays:* [The cantor] went home before the last song, and has not sung a note since.
 
 ### 2. The Ban Has Lapsed
 
@@ -3680,7 +3680,7 @@ The court must decide whether the matzah may be eaten.
 
 ### 1. Bake It Again
 
-**The answer:** “The oven was not made fit. The matzah is given away, and the community bakes again before dark.”
+**The answer:** “The oven was not made fit. All the matzah is baked again.”
 
 **What it would do:** have all of the matzah baked again before dark
 
@@ -3718,7 +3718,7 @@ The chest gives flour and wood to every household at once. Tests your Stewardshi
 - *[The baker] accepts it:* [The baker] had the oven glowing by the second hour, and stood aside for anyone to look.
 - *They are reconciled:* [The doubter] brought his/her own dough to [the baker]’s oven, before any of the others.
 - *Or you make a friend:* [The baker] baked for the houses that had nobody to knead, and ate last.
-- *If the grudge stays:* [The baker] sat on the step all that afternoon, and watched the others burn theirs.
+- *If the grudge stays:* [The baker] sat on the step the whole time, and watched other people burn their matzah.
 
 ### 2. The Matzah Is Fit
 
@@ -3798,7 +3798,7 @@ You pay for the wood, and leave the baker only the flour. Tests your Stewardship
 **The verdict:**
 
 - *The ruling:* We ruled that the matzah must be baked again, and that [the baker] should pay for the flour and the wood.
-- *What happened:* Everything was baked again, and [the baker] stood at the court’s table and counted out the price of the flour and the wood.
+- *What happened:* Everything was baked again, and [the baker] stood at the court’s table and counted out the money.
 - *[The baker] accepts it:* [The baker] asked for the brooms back, and started on the oven again.
 - *They are reconciled:* [The doubter] put in for a sack of the flour, and told us that it was for his/her own household anyway.
 - *Or you make a friend:* [The baker] baked the second time for nothing, and it came out better than the first.
@@ -3852,7 +3852,7 @@ You buy the new parchment, so that the scribe gives only the work. Tests your St
 **The verdict:**
 
 - *The ruling:* We ruled that [the scribe] had spoiled the sheet, and must write it again unpaid.
-- *What happened:* [The scribe] wrote the sheet again by the window of the study house, a month of mornings, unpaid. The spoiled one is in the ground.
+- *What happened:* It took [the scribe] a month of mornings, by the window of the study house. The spoiled sheet is in the ground.
 - *[The scribe] accepts it:* [The scribe] washed before each Name, and said it aloud before the ink went on.
 - *They are reconciled:* [The fund’s keeper] sat across from him/her and checked each line as it dried.
 - *Or you make a friend:* [The scribe] went through the other columns again as well, and brought us every letter that anyone might doubt.
@@ -3895,7 +3895,7 @@ You go back to those who gave for the scroll and ask their leave. Tests your Dip
 
 - *The ruling:* We ruled that the sheet should be written again, and that the fund should pay for the parchment.
 - *What happened:* The fund bought a new skin, and [the scribe] had it ruled by the next evening. The scroll was whole again before the holidays.
-- *[The fund’s keeper] accepts it:* [The fund’s keeper] chose the new skin, and it was a good one.
+- *[The fund’s keeper] accepts it:* [The fund’s keeper] had picked out the skin, and it was a good one.
 - *They are reconciled:* [The scribe] let [the fund’s keeper] fill in the last letter, with a hand to steady the pen.
 - *Or you make a friend:* [The fund’s keeper] added the money for proper rollers.
 - *If the grudge stays:* [The fund’s keeper] tells visitors what each column cost, and stops at the third.
@@ -3956,7 +3956,7 @@ The court must decide whether the sukkah stands.
 
 ### 1. The Sukkah Stands
 
-**The answer:** “Ground cannot be stolen. The sukkah stands for the seven days, and then it comes down.”
+**The answer:** “Ground cannot be stolen. The sukkah stands for the seven days.”
 
 **What it would do:** let the sukkah stand where it is for the seven days
 
@@ -4075,7 +4075,7 @@ You measure the two halves and name a price for the ground it covers. Tests your
 
 - *The ruling:* We ruled that the sukkah should stand, and that [the builder] should pay [the neighbor] for the use of the ground.
 - *What happened:* The price was agreed with the sun already on the rooftops. [The builder] paid it, and lit the lamp.
-- *[The builder] accepts it:* [The builder] paid it, and wished [the neighbor] a good holiday.
+- *[The builder] accepts it:* [The builder] wished [the neighbor] a good holiday, and meant it.
 - *They are reconciled:* [The neighbor] spent the money on a melon, and brought the melon.
 - *Or you make a friend:* [The builder] cut the branches back from the door as well, though nobody had put that in the price.
 - *If the grudge stays:* [The builder] had the exact ground marked off with string, and nobody of [the neighbor]’s might lean on it.
@@ -4170,7 +4170,7 @@ You go to the elders and ask them to leave out some of the town’s laments. Tes
 **The verdict:**
 
 - *The ruling:* We ruled that both laments should be read, theirs after ours.
-- *What happened:* Theirs came after ours, and it was past noon when their reader closed the book. The benches were half empty by then, and the floor was full.
+- *What happened:* It was past noon when their reader closed the book. The benches were half empty by then, and the floor was full.
 - *[The elder] accepts it:* [The elder] stayed until the last line.
 - *They are reconciled:* [The elder] asked [the refugee] who their poet had been, and got the whole story, which took until evening.
 - *Or you make a friend:* [The elder] found their reader a low bench to put his book on.
@@ -4454,7 +4454,7 @@ You rebuke the first judge in front of the benches. Tests your Diplomacy. Costs 
 
 ### 3. The House Is Sold
 
-**The answer:** “Each names an appraiser. The house is sold, and they share the price.”
+**The answer:** “The house is appraised and sold, and they share the price.”
 
 **What it would do:** sell the house by the well, and let [the owner of the new roof] and [the loser of the house] share the price
 
@@ -4508,7 +4508,7 @@ The court must decide what [the creditor] owes for it.
 
 ### 1. Give It Back
 
-**The answer:** “Going to the gentiles’ court is forbidden. He/she gives back what it took.”
+**The answer:** “The gentiles’ court is forbidden. He/she gives back what it took.”
 
 **What it would do:** have [the creditor] give the cart and horses back to [the debtor]
 
@@ -4550,7 +4550,7 @@ You pledge your own money for what the debtor still owes. Tests your Stewardship
 
 ### 2. The Seizure Stands
 
-**The answer:** “[The debtor] refused this court twice. [The creditor] keeps what the lord gave him/her.”
+**The answer:** “[The debtor] refused us twice. [The creditor] keeps the cart and horses.”
 
 **What it would do:** let [the creditor] keep the cart and horses that the lord’s court gave
 
@@ -4726,7 +4726,7 @@ You pay a physician to see the hand as well, whatever the prayer does. Tests you
 - *[The weaver’s wife] accepts it:* [The weaver’s wife] had put out a chair for her.
 - *They are reconciled:* Before she began, [the accused woman] asked [the weaver’s wife] how he had slept.
 - *Or you make a friend:* [The weaver’s wife] would not let her walk home alone afterwards.
-- *If the grudge stays:* [The weaver’s wife] held the lamp very close to [the accused woman]’s face.
+- *If the grudge stays:* [The weaver’s wife] never took her eyes off [the accused woman]’s hands, and did not thank her.
 
 ### 3. Across the Town
 
@@ -4765,7 +4765,7 @@ You pay for a better room than the one she is leaving. Tests your Stewardship. C
 
 - *The ruling:* We ruled that [the accused woman] should move across the town that night.
 - *What happened:* The watch carried [the accused woman]’s chest, and she walked behind it with her bedding. There was a face at every window.
-- *[The accused woman] accepts it:* [The accused woman] found it quieter there, and nearer to her sister.
+- *[The accused woman] accepts it:* [The accused woman] found the new street quieter, and nearer to her sister.
 - *They are reconciled:* [The weaver’s wife] came across the town on the third day, with a pot that had been left behind.
 - *Or you make a friend:* [The accused woman] still sends across to ask about [the weaver]’s hand.
 - *If the grudge stays:* [The accused woman] left the nails in the door.
@@ -4868,7 +4868,7 @@ You write down the vineyard and its wine, before the uncle takes them on. Tests 
 
 ### 3. The Boy to Her, the Vines to Him
 
-**The answer:** “He sleeps at [the aunt]’s. [The uncle] works the vines, for a tenant’s share.”
+**The answer:** “He lives with [the aunt]. [The uncle] works the vines for a tenant’s share.”
 
 **What it would do:** have [the boy] sleep at [the aunt]’s, and [the uncle] work the vines for a share
 
@@ -4998,15 +4998,15 @@ You have the buyer promise that if the house is ever sold, she is asked first. T
 **The verdict:**
 
 - *The ruling:* We ruled that [the seller] had sold and been paid, and that the deed stood.
-- *What happened:* [The seller] is looking for a room. [The buyer] moved the last of her things into the yard, and covered them with a sheet.
+- *What happened:* [The seller] had to look for a room. [The buyer] moved the last of her things into the yard, and covered them with a sheet.
 - *[The seller] accepts it:* [The seller] asked for the key to her own chest, and left the one to the door.
 - *They are reconciled:* [The buyer] carried the things to the new room, and put up the bed.
 - *Or you make a friend:* [The seller] went back once, to show [the buyer] which step was rotten.
-- *If the grudge stays:* [The seller] has taken a room across the street, with the window on that side.
+- *If the grudge stays:* The room that [the seller] found is across the street, with the window on that side.
 
 ### 3. Pay Her More
 
-**The answer:** “[The buyer] keeps the house, and pays her another quarter of its worth.”
+**The answer:** “[The buyer] keeps the house, but pays her another quarter.”
 
 **What it would do:** leave [the buyer] the house, and have [the buyer] pay [the seller] a quarter of its worth
 
@@ -5040,11 +5040,11 @@ The chest gives her something too, as it would for any captive come home. Tests 
 **The verdict:**
 
 - *The ruling:* We ruled that [the buyer] should keep the house, and pay [the seller] another quarter of its worth.
-- *What happened:* The silver was weighed out on our table, a quarter of what the house is worth. [The seller] passes her own door every day on the way to the well.
+- *What happened:* The silver was weighed out on our table. [The seller] passes her own door every day on the way to the well.
 - *[The seller] accepts it:* [The seller] had the silver weighed twice, and told us that it would do.
 - *They are reconciled:* [The buyer] gave her the loom from the back room, which had been sold with the house.
 - *Or you make a friend:* [The seller] told [the buyer] about the loose stone in the cellar, and what her father had kept there.
-- *If the grudge stays:* When [the seller] goes past the house, she puts out a hand and tries the latch.
+- *If the grudge stays:* Every time, she puts out a hand and tries the latch.
 
 ## The Convert’s Betrothal
 
@@ -5102,7 +5102,7 @@ You go along his street and ask what they have seen of him in two years. Tests y
 
 ### 2. Immerse Again
 
-**The answer:** “Without three judges, nothing was done. Let him immerse again, before us.”
+**The answer:** “It needed three judges. Let him immerse again, before us.”
 
 **What it would do:** have [the convert] immerse again before us, and marry after that
 
@@ -5236,7 +5236,7 @@ You go round the butchers’ stalls and ask them to hold their prices for a seas
 - *[The slaughterer] accepts it:* [The slaughterer] had wrapped the cuts in clean leaves.
 - *They are reconciled:* [The kohen] sends the shins back to [the slaughterer]’s house, because he cannot eat so much alone.
 - *Or you make a friend:* [The slaughterer] has told [the kohen] which days to come, and cuts generously.
-- *If the grudge stays:* [The slaughterer] leaves the cuts on his step, and does not knock.
+- *If the grudge stays:* [The slaughterer] leaves them on the block, and finds something to do in the back when the basket comes in.
 
 ### 2. The Custom Stands
 
@@ -5282,7 +5282,7 @@ You have the old man to eat meat at your table every week. Tests your Diplomacy.
 
 ### 3. The Community Pays
 
-**The answer:** “The community buys the portions from the butchers, and gives them to [the kohen].”
+**The answer:** “The community buys the portions, and gives them to [the kohen].”
 
 **What it would do:** buy the priest’s cuts out of the chest, and give them to [the kohen]
 
@@ -5378,7 +5378,7 @@ You go to the kohen’s door and ask, with the whole lane looking on. Tests your
 
 ### 2. The Long Way
 
-**The answer:** “The long way, and the court asks the market’s warden to let it pass.”
+**The answer:** “The long way. We ask the market’s warden to let it pass.”
 
 **What it would do:** take the dead man the long way round, through the fair
 
@@ -5554,11 +5554,11 @@ You search the dead man’s papers for a deed of betrothal. Tests your Stewardsh
 - *[The accuser] accepts it:* [The accuser] danced at the wedding, badly, like the rest of us.
 - *They are reconciled:* [The kohen] poured [the accuser]’s wine himself.
 - *Or you make a friend:* [The accuser] stood up at the meal and said that he/she had been wrong to bring it.
-- *If the grudge stays:* [The accuser] did not come to the wedding, and had the shutters closed when they went by.
+- *If the grudge stays:* [The accuser] was one of them, and had the shutters closed when the bride went by.
 
 ### 3. Wait for the Witnesses
 
-**The answer:** “Write to her father’s town for the witnesses. The wedding waits until they answer.”
+**The answer:** “Write for witnesses. The wedding waits until they answer.”
 
 **What it would do:** write to her father’s town for witnesses, and have [the kohen] and [the bride] wait
 

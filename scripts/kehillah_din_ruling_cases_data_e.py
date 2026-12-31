@@ -76,7 +76,7 @@ CASES = [
               f"marry again.\n\n"
               f"The court must decide how to answer her."),
         answers=[
-            dict(line="“Nobody trades with him, eats with him or prays beside him until he writes it.”",
+            dict(line="“Nobody trades, eats or prays with him until he writes it.”",
                  flavor=f"The whole town turns its back on {B}.",
                  skill="diplomacy", way="law", topic="divorce", plus=["just", "brave"], minus=["forgiving"],
                  flow=dict(
@@ -102,7 +102,7 @@ CASES = [
                                 accept=f"{B} said that in our place he might have done the same.",
                                 peace=f"{A} let it be known that she would wish him well, once it was written.",
                                 more="When boys threw mud at his door, he told them that the court had judged as it had to, and sent them home.",
-                                grief=f"{B} sat by himself on the empty bench, and did not turn his head when {A} came in.",
+                                grief=f"{B} still sits there by himself, and does not turn his head when {A} comes in.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"The court bids the whole town turn its back on {B} until he writes the bill. Nobody will trade with him, eat with him or pray beside him.",
                  gain=[likes(LA)],
@@ -472,7 +472,7 @@ CASES = [
                  outcome=f"The court sends {who('girl')} home with {B} tonight. She will not miss supper there, and {A} walks home alone.",
                  gain=[likes(LB), does(23, "with_father")],
                  cost=[resents(LA)]),
-            dict(line="“She lives with her mother, and spends the Sabbath with him. He pays half.”",
+            dict(line="“She lives with her mother. He has her on the Sabbath, and pays half.”",
                  flavor=f"{B} comes for her every Friday.",
                  # divorce: how two divorced parents share a child, and what the father owes
                  # way: a compromise over days and bread; against its passage, which only says that he feeds her
@@ -480,7 +480,7 @@ CASES = [
                  flow=dict(
                      would="have [kbd_girl.GetFirstName] live with her mother and spend the Sabbath with [kbd_litigant_b.GetFirstName], who pays half",
                      ruled="[kbd_girl.GetFirstName] should live with her mother and spend the Sabbath with [kbd_litigant_b.GetFirstName], and that he should pay half",
-                     outcome=f"{who('girl')} lives with her mother. On Fridays {B} comes for her before the candles, and half of her bread is his to pay.",
+                     outcome=f"On the first Friday {B} came for {who('girl')} before the candles were lit, and she was waiting at the door with her things.",
                      agrees=["He gets to hear her say the blessing, and she gets fed, and nobody has to win. I am for it.",
                              "Let him walk over there every Friday. It will do him good."],
                      objects=["She will eat well one day in the week, and remember it the other six. I am thinking of what that does to a child.",

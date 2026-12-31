@@ -49,3 +49,14 @@ morning sun. Same file names, so every use picks them up. The first versions are
 The sermon events (`kehillah_sermon.0001`, `.0007`, `.0010`, `.0020`-`.0022`) use `gdp_jewish_temple` everywhere.
 
 Not yet seen in the game: check that faces stay readable against the darker rooms.
+
+## Middle Eastern courtroom repainted (2026-12-31)
+
+Daniel found the courtroom shown outside Europe "too sterile and not really MENA": it was the first, half-timbered
+room of 27 December, kept for the East when Europe got its own. `kehillah_bet_din_room.dds` is now a Maghrebi room:
+three judges' cushions on a dais under a carved stucco arch, a low table with the scales, a tiled dado, a lattice
+window, a book niche and a door to the courtyard. Painted with Codex from vanilla's `fp4_study_physician_mena` and our
+Middle Eastern synagogue. Same file name. The old source is `kehillah_scene_bet_din_room_v1.png` on his machine, and
+two other candidates (a Fustat alcove, an arcade by a courtyard) are in `bet_din_room_mena_candidates.png` there.
+
+Not yet seen in the game: needs a restart. Check that the judges' table shows between the two characters.

@@ -208,7 +208,7 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_group_effect = { TEXT = c15_women LIMIT = kehillah_din_group_women_trigger }",
                        "kehillah_din_case15_mikvah_closed_effect = { TEXT = channel DAYS = 30 }"]),
-            dict(line=f"“It was full this morning. It stays open, and {A} measures it each night.”",
+            dict(line="“It stays open, and [kbd_litigant_a.GetFirstName] measures the water every night.”",
                  flavor="A notched rod hangs by the pool.",
                  # way: reasons that a pool full in the morning was full in the night
                  skill="diplomacy", way="reading", topic="niddah", plus=["trusting", "content"], minus=["paranoid"],
@@ -299,7 +299,7 @@ CASES = [
               f"{A} is nineteen, and has nothing else.\n\n"
               "The court must decide who lives from the estate."),
         answers=[
-            dict(line="“The estate is small. The girls are fed, and the son must fend for himself.”",
+            dict(line="“The girls are fed first, and the son must fend for himself.”",
                  flavor=f"{A} leaves the house to find work.",
                  # way: the plain rule for a small estate
                  skill="learning", way="law", topic="maintenance", plus=["just", "compassionate"], minus=["callous"],
@@ -334,7 +334,7 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case16_girls_fed_effect = yes"]),
-            dict(line=f"“It is enough for all three. {A} inherits, and feeds his sisters from it.”",
+            dict(line="“[kbd_litigant_a.GetFirstName] inherits, and feeds his sisters from the estate.”",
                  flavor=f"The girls stay in the house, at {A}’s table.",
                  # way: reads the estate as large enough for the son to inherit
                  skill="diplomacy", way="reading", topic="inheritance", plus=["trusting", "content"], minus=["paranoid"],
@@ -421,7 +421,7 @@ CASES = [
               f"and asked for the lord’s seal {P('b', 'GetHerselfHimself')}.\n\n"
               f"The court must decide what {B} pays."),
         answers=[
-            dict(line=f"“No interest between Jews. {B} pays the forty, and the lord’s deed is burned.”",
+            dict(line="“No interest between Jews. [kbd_litigant_b.GetFirstName] pays the forty, and no more.”",
                  flavor=f"{A} must drop {P('a', 'GetHerHis')} suit in the lord’s court.",
                  skill="learning", way="law", topic="loans", plus=["just", "zealous"], minus=["cynical"],
                  flow=dict(
@@ -557,7 +557,7 @@ CASES = [
               "fall on everyone else, and the poorest will go without their winter’s wood.\n\n"
               f"The court must decide whether {A} pays."),
         answers=[
-            dict(line=f"“The letter frees {A} from the lord, not from us. {A} pays the share.”",
+            dict(line="“The lord’s letter does not bind us. [kbd_litigant_a.GetFirstName] pays the share.”",
                  flavor=f"{A} pays, and says nothing.",
                  # way: the plain rule: a levy falls on every householder
                  skill="learning", way="law", topic="taxes", plus=["just", "brave"], minus=["craven"],
@@ -621,7 +621,7 @@ CASES = [
                                 accept=f"{B} did the sums again that night, and moved two pennies from the widows’ shares to [kbd_litigant_b.GetHerHis] own.",
                                 peace=f"{A} walked with {B} to the first few doors, and told them [kbd_litigant_a.GetHerselfHimself] whose share it was.",
                                 more=f"{B} brought me the whole list the next day, and we sat over it together until there was no house on it that could not pay.",
-                                grief=f"At each door {B} says whose share it is that they are paying.",
+                                grief=f"At every door {B} said whose share it was that they were paying.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }")),
                  outcome=f"{LORD}’s letter stands, and {A} pays nothing. Every other share rises, "
                          f"as {B} warned.",
@@ -688,7 +688,7 @@ CASES = [
               "customers.\n\n"
               "The court must decide whether the stall may stay open."),
         answers=[
-            dict(line=f"“The Sabbath is the partner’s. [kbd_partner.GetSheHe|U] keeps all its takings, and {A} takes another day.”",
+            dict(line="“The Sabbath is the partner’s, and [kbd_litigant_a.GetFirstName] takes another day.”",
                  flavor="The partners divide the week instead of the money.",
                  # trade: how two partners divide their time
                  # way: reads the partnership as separate days
@@ -758,7 +758,7 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_household_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_partner }"]),
-            dict(line=f"“It stays open, and {A}’s half of the Sabbath goes to the poor.”",
+            dict(line="“It stays open. [kbd_litigant_a.GetFirstName]’s half of the Sabbath goes to the poor.”",
                  flavor="Every week, a share of the takings goes into the chest.",
                  # charity: what is earned goes to the chest
                  # way: a payment to the poor
@@ -784,7 +784,7 @@ CASES = [
                                   no="I promised to go through the stall’s accounts myself, and answer for them. JUDGE asked me the price of hemp, and I did not know it."),
                      party=dict(who="a", winner="b",
                                 accept=f"{A} tied up the first bag, and said that it was only cloth money.",
-                                peace=f"{A} had {B} count the first bag, and it came out a little over.",
+                                peace=f"{A} had {B} count what was in it, and it came out a little over.",
                                 more=f"{A} has been putting in the odd pennies from the weekdays as well.",
                                 grief=f"{A} pays it over without a word, and gives nothing else to the poor now.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }")),

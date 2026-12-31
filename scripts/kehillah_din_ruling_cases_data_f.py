@@ -43,7 +43,7 @@ CASES = [
                      party=dict(who="a", winner="b",
                                 accept=f"{A} said amen to the oath, and afterwards shook hands with the sailor.",
                                 peace=f"{B} has offered to carry {A}’s next cargo for nothing, and {A} has not said no.",
-                                more=f"{A} asked me to come and tell the lenders that it had been an honest loss, and we walked over there together.",
+                                more=f"{A} told the lenders that it had been an honest loss, and asked them not to hold it against {B}.",
                                 grief=f"{A} has sold the beds and the good table to pay for that pepper. Nobody may say {B}’s name in the house.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"{B} swears in front of {A} that [kbd_litigant_b.GetSheHe] never pointed at the pepper, and owes nothing. {A} bears the whole loss.",
@@ -415,7 +415,7 @@ CASES = [
                  outcome=f"{B} trusted {who('levi')} aloud, and the court rules that it cannot be unsaid. {A} keeps the house, and it looks like favor among judges.",
                  gain=[gain("stability"), likes(LA)],
                  cost=[resents(LB), piety("cost")]),
-            dict(line="“Each names an appraiser. The house is sold, and they share the price.”",
+            dict(line="“The house is appraised and sold, and they share the price.”",
                  flavor="A third buyer moves in by the well.",
                  # trade: the house is appraised and sold
                  # way: a sale and a division; against its passage, which only says how appraisers are chosen
@@ -521,7 +521,7 @@ CASES = [
                                 accept=f"{A} had put out a chair for her.",
                                 peace=f"Before she began, {B} asked {A} how he had slept.",
                                 more=f"{A} would not let her walk home alone afterwards.",
-                                grief=f"{A} held the lamp very close to {B}’s face.",
+                                grief=f"{A} never took her eyes off {B}’s hands, and did not thank her.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The court asks {B} to pray for {who('husband')}’s hand. {A} walks home beside her, and the neighbors follow to see.",
                  gain=[does(105, "prayer")],
@@ -550,7 +550,7 @@ CASES = [
                                   yes="I promised to pay for [kbd_litigant_b.GetFirstName]’s new room myself, and that it should have a garden. JUDGE went to see it first, and tried the bolt on the door.",
                                   no="I promised to pay for [kbd_litigant_b.GetFirstName]’s new room myself, and that it should have a garden. JUDGE asked what I would tell the street, when it wanted to know who was paying."),
                      party=dict(who="b", winner="a",
-                                accept="[kbd_litigant_b.GetFirstName] found it quieter there, and nearer to her sister.",
+                                accept="[kbd_litigant_b.GetFirstName] found the new street quieter, and nearer to her sister.",
                                 peace=f"{A} came across the town on the third day, with a pot that had been left behind.",
                                 more="[kbd_litigant_b.GetFirstName] still sends across to ask about [kbd_husband.GetFirstName]’s hand.",
                                 grief="[kbd_litigant_b.GetFirstName] left the nails in the door.",
@@ -636,7 +636,7 @@ CASES = [
                  outcome=f"{B} kept the vines alive for five years, and the court trusts him with the boy too. {who('boy')} goes home with his uncle.",
                  gain=[gain("prosperity"), likes(LB)],
                  cost=[does(106, "uncle"), resents(LA)]),
-            dict(line=f"“He sleeps at {A}’s. {B} works the vines, for a tenant’s share.”",
+            dict(line="“He lives with [kbd_litigant_a.GetFirstName]. [kbd_litigant_b.GetFirstName] works the vines for a tenant’s share.”",
                  flavor=f"The rest of the wine is {who('boy')}’s.",
                  # captives: the same law, on the keeper's share (Bava Metzia 39a)
                  # way: divides the boy's care and his vines; against its passage, which only sets a tenant's share
@@ -723,7 +723,7 @@ CASES = [
                  flow=dict(
                      would="let the deed stand, and [kbd_litigant_b.GetFirstName] keep the house",
                      ruled="[kbd_litigant_a.GetFirstName] had sold and been paid, and that the deed stood",
-                     outcome=f"{A} is looking for a room. {B} moved the last of her things into the yard, and covered them with a sheet.",
+                     outcome=f"{A} had to look for a room. {B} moved the last of her things into the yard, and covered them with a sheet.",
                      agrees=["Nobody here likes that price, and I do not like it either, but she took it and put her name to it.",
                              "If we open this one, every deed signed in a bad year will be on this table."],
                      objects=["Look at how [kbd_litigant_a.GetFirstName] signed that deed. I have seen her hand on other deeds, and it does not shake.",
@@ -743,12 +743,12 @@ CASES = [
                                 accept=f"{A} asked for the key to her own chest, and left the one to the door.",
                                 peace=f"{B} carried the things to the new room, and put up the bed.",
                                 more=f"{A} went back once, to show {B} which step was rotten.",
-                                grief=f"{A} has taken a room across the street, with the window on that side.",
+                                grief=f"The room that {A} found is across the street, with the window on that side.",
                                 effect="kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"The court rules that {A} sold her house and was paid for it, and that the deed stands. {B} stays, and she looks for a room.",
                  gain=[gain("prosperity"), likes(LB)],
                  cost=[piety("cost", "major"), resents(LA)]),
-            dict(line=f"“{B} keeps the house, and pays her another quarter of its worth.”",
+            dict(line="“[kbd_litigant_b.GetFirstName] keeps the house, but pays her another quarter.”",
                  flavor="The silver is weighed on the judges’ table.",
                  # captives: property bought from a captor (Gittin 55b)
                  # way: a further payment; against its passage, which only sets the quarter
@@ -756,7 +756,7 @@ CASES = [
                  flow=dict(
                      would="leave [kbd_litigant_b.GetFirstName] the house, and have [kbd_litigant_b.GetFirstName] pay [kbd_litigant_a.GetFirstName] a quarter of its worth",
                      ruled="[kbd_litigant_b.GetFirstName] should keep the house, and pay [kbd_litigant_a.GetFirstName] another quarter of its worth",
-                     outcome=f"The silver was weighed out on our table, a quarter of what the house is worth. {A} passes her own door every day on the way to the well.",
+                     outcome=f"The silver was weighed out on our table. {A} passes her own door every day on the way to the well.",
                      agrees=["It is a good deal of silver, and she has nothing.",
                              f"{B} was willing before you had finished speaking. We should take it for her while we can."],
                      objects=["Either that deed is good or it is not. I do not understand what the quarter is for.",
@@ -776,7 +776,7 @@ CASES = [
                                 accept="[kbd_litigant_a.GetFirstName] had the silver weighed twice, and told us that it would do.",
                                 peace=f"{B} gave her the loom from the back room, which had been sold with the house.",
                                 more=f"{A} told {B} about the loose stone in the cellar, and what her father had kept there.",
-                                grief="When [kbd_litigant_a.GetFirstName] goes past the house, she puts out a hand and tries the latch.",
+                                grief="Every time, she puts out a hand and tries the latch.",
                                 effect="kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }")),
                  outcome=f"{B} keeps the house, and pays {A} another quarter of its worth. The silver is weighed on the judges’ table, and she passes her own door every day.",
                  gain=[gain("stability"), pays(109, LB, LA, 0.5, "quarter")],
