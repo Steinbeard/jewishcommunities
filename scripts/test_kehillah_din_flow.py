@@ -418,11 +418,18 @@ class Script(unittest.TestCase):
                     self.assertLess(ruled.start(), outcome.start())
         # One who was put off answers and goes on in one breath: the opener begins the quotation, his own line ends it.
         for k, t in texts.items():
-            if re.search(r"_\d_soured(_\w+)?$", k):
+            if re.search(r"flow_\d+_\d_soured(_hot|_soft)?$", k):
                 self.assertEqual((t.count("“") - t.count("”"), t[-1]), (-1, "”"), k)
             elif re.search(r"_open_\d_\w+$", k):
                 self.assertEqual(t.count("“") - t.count("”"), 1, k)
                 self.assertNotIn("MATTER", t)
+
+    def test_every_screen_names_only_people_it_has_saved(self):
+        texts = flow.loc_texts()
+        ours = {"kbd_litigant_a", "kbd_litigant_b", "kbd_judge2", "kbd_judge3"}  # kehillah_din_flow_scopes_effect
+        for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
+            named = {s for k in set(re.findall(r"kehillah_din_flow_\w+", ev)) for s in re.findall(r"\[(kbd_\w+)\.", texts.get(k, ""))}
+            self.assertLessEqual(named, ours | set(re.findall(r"save_scope_as = (kbd_\w+)", ev)), ev[:30])
 
     def test_temperament_goes_by_real_traits(self):
         b = body(code(VALUES), "kehillah_din_flow_temper_value")

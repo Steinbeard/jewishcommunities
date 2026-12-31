@@ -148,6 +148,11 @@ def study_lines(c):
     return [x.strip() for x in opening(c).splitlines() if x.strip().startswith("kehillah_din_study_")]
 
 
+def cast(c):
+    """The lines of that opening that name whoever else is in the case, for the two screens after it."""
+    return [x.strip() for x in opening(c).splitlines() if re.match(r"involved_activity\.var:kehillah_din_cast_\w+ \?= \{ save_scope_as", x.strip())]
+
+
 _CASES = {}
 
 
@@ -485,7 +490,7 @@ def bench(c):
     opts.append(option(f"{V}stand", to_verdict(3), ai=20))
     opts.append(option(f"{V}yield", to_verdict(4), ai=5))
     desc = where_we_stand(c) + stands(c, 2) + stands(c, 3)
-    measure = [f"{V}scopes_effect = yes", f"{V}measure_bench_effect = yes"]
+    measure = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}measure_bench_effect = yes"]
     return screen(c, 2, f"{V}bench_t", desc, measure, opts, JUDGES, never=2)  # one arrangement of three is his answer's
 
 
@@ -557,7 +562,7 @@ def verdict(c):
     for k, a in enumerate(c["answers"], 1):
         if a.get("minus"):
             lines += when(f"var:{V}pos ?= {k} kehillah_din_flow_yielded_trigger = no", stress(a))
-    done = [f"{V}scopes_effect = yes", f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
+    done = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
     done += [f"{V}case{n}_outcome_effect = yes", f"{V}marks_effect = yes", "kehillah_din_recap_flow_effect = yes"]
     after = [f"{V}clear_effect = yes", "kehillah_din_clear_argument_case_effect = yes", "kehillah_bet_din_advance_docket_effect = yes"]
     return screen(c, 3, title, story(c), done, [option("kehillah_din_record", lines, ai=30)], PARTIES, after=after)
