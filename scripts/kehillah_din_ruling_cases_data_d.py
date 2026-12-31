@@ -98,7 +98,7 @@ MAKE_KOHEN_B = "kehillah_din_d_cast_make_kohen_effect = { ROLE = b }"
 
 CASES = [
     dict(
-        n=67, file="events/kehillah_bet_din_cracked_shofar_events.txt", base="067",
+        n=67,
         title="The Cracked Shofar",
         cast=[hidden("kehillah_din_d_cast_post_match_or_create_effect = { ROLE = a OTHER = b "
                      "POSITION = kehillah_office_chazzan_position POST_TRIGGER = kehillah_din_case67_older_man_trigger "
@@ -208,7 +208,7 @@ CASES = [
         ],
     ),
     dict(
-        n=72, file="events/kehillah_bet_din_paschal_oven_events.txt", base="072",
+        n=72,
         title="The Paschal Oven",
         cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
                      "POSITION = kehillah_office_master_baker_position FEMALE = 0 }"),
@@ -325,7 +325,7 @@ CASES = [
         ],
     ),
     dict(
-        n=75, file="events/kehillah_bet_din_festival_charity_events.txt", base="075",
+        n=75,
         title="The Sukkah in the Courtyard",
         cast=[hidden("kehillah_din_d_cast_b_other_house_effect = yes")],
         recall="[kbd_litigant_a.GetFirstName] had built a sukkah in the courtyard that [kbd_litigant_a.GetSheHe] shared with [kbd_litigant_b.GetFirstName], right across [kbd_litigant_b.GetFirstName]’s door. The festival began at sunset. [kbd_litigant_a.GetFirstName] told us that there was nowhere else to build, and [kbd_litigant_b.GetFirstName] that half of the ground was [kbd_litigant_b.GetHerHis] own.",
@@ -441,7 +441,7 @@ CASES = [
         ],
     ),
     dict(
-        n=76, file="events/kehillah_bet_din_fast_day_custom_events.txt", base="076",
+        n=76,
         title="Two Customs for One Fast",
         cast=[hidden("kehillah_din_case76_cast_refugee_effect = yes"),
               hidden("kehillah_din_d_cast_post_match_or_create_effect = { ROLE = b OTHER = a "
@@ -558,7 +558,7 @@ CASES = [
         ],
     ),
     dict(
-        n=115, file="events/kehillah_bet_din_priest_portion_events.txt", base="0115",
+        n=115,
         title="The Priest’s Portion",
         cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
                      "POSITION = shochet_kehillah_position FEMALE = 0 }"),
@@ -671,10 +671,9 @@ CASES = [
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
         ],
-        loc={"kehillah_bet_din.01154.t": "The Court Records Its Ruling"},
     ),
     dict(
-        n=116, file="events/kehillah_bet_din_funeral_priest_window_events.txt", base="0116",
+        n=116,
         title="The Funeral Under the Priest’s Window",
         cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
                      "POSITION = kehillah_office_chevra_kadisha_position FEMALE = 0 }"),
@@ -789,10 +788,9 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
         ],
-        loc={"kehillah_bet_din.01164.t": "The Court Records Its Ruling"},
     ),
     dict(
-        n=117, file="events/kehillah_bet_din_priest_bride_events.txt", base="0117",
+        n=117,
         title="The Priest’s Bride",
         extras=["bride"],
         cast=[hidden("kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a "
@@ -908,6 +906,5 @@ CASES = [
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_bride }"]),
         ],
-        loc={"kehillah_bet_din.01174.t": "The Court Records Its Ruling"},
     ),
 ]

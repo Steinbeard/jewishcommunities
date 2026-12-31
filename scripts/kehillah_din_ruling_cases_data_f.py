@@ -7,7 +7,7 @@ from kehillah_din_ruling_cases_data_e import (A, B, LA, LB, cast, cost, does, ga
 CASES = [
     # 37. Reuven (A), Shimon (B).
     dict(
-        n=37, file="events/kehillah_bet_din_pepper_sea_loss_events.txt", base="037",
+        n=37,
         title="The Pepper Cargo’s Sea Loss",
         cast=cast(37),
         recall="[kbd_litigant_b.GetFirstName] had taken [kbd_litigant_a.GetFirstName]’s ten sacks of pepper to sea. In a storm the crew threw cargo overboard, and the pepper went first, while [kbd_litigant_b.GetFirstName]’s own cloth came home dry. A sailor told us that he had seen [kbd_litigant_b.GetFirstName] pointing.",
@@ -118,7 +118,7 @@ CASES = [
     ),
     # 61. Reuven (A), the visitor Shimon (B).
     dict(
-        n=61, file="events/kehillah_bet_din_missing_scroll_events.txt", base="061",
+        n=61,
         title="The Missing Torah Scroll",
         cast=cast(61),
         recall="[kbd_litigant_b.GetFirstName] had come from a looted town to look for its scroll, and knew the mended tear in ours before we had unrolled it. [kbd_litigant_a.GetFirstName] had bought it at a fair, in good faith, for forty pieces of our silver.",
@@ -231,7 +231,7 @@ CASES = [
     ),
     # 79. Reuven (A), Shimon (B), the witness Levi (kbd_levi).
     dict(
-        n=79, file="events/kehillah_bet_din_changed_witness_events.txt", base="079",
+        n=79,
         title="The Witness Who Changed His Story",
         cast=cast(79), extras=["levi"],
         recall="[kbd_litigant_a.GetFirstName] was suing [kbd_litigant_b.GetFirstName] for twenty pieces of silver. The one witness, [kbd_levi.GetFirstName], had sworn to a day when [kbd_litigant_b.GetFirstName] was in another town. Then he ate dinner at [kbd_litigant_a.GetFirstName]’s table, came back, and told us that it was the day after.",
@@ -342,7 +342,7 @@ CASES = [
     ),
     # 80. Reuven (A), Shimon (B), the judge Levi (kbd_levi).
     dict(
-        n=80, file="events/kehillah_bet_din_judges_relative_events.txt", base="080",
+        n=80,
         title="The Judge’s Brother-in-Law",
         cast=cast(80), extras=["levi"],
         recall="Last winter [kbd_levi.GetFirstName] had judged a quarrel over the house by the well and given it to [kbd_litigant_a.GetFirstName]. He was married to [kbd_litigant_a.GetFirstName]’s sister. [kbd_litigant_b.GetFirstName], who lost, had known it that day, and had told him: “I trust you all the same.”",
@@ -452,7 +452,7 @@ CASES = [
     ),
     # 105. Leah (A), Dinah (B), Leah's husband Reuven (kbd_husband), Shimon (kbd_witness).
     dict(
-        n=105, file="events/kehillah_bet_din_sorcery_accusation_events.txt", base="0105",
+        n=105,
         title="The Accusation of Sorcery",
         cast=cast(105), extras=["husband", "witness"],
         recall="[kbd_litigant_a.GetFirstName]’s husband had woken and could not move his hand. She told us that [kbd_litigant_b.GetFirstName] had bewitched him, after a quarrel over a drain. [kbd_litigant_b.GetFirstName] had only been praying, she told us, and her neighbors had nailed her door shut.",
@@ -562,7 +562,7 @@ CASES = [
     ),
     # 106. The aunt Leah (A), the uncle Reuven (B), the boy (kbd_boy).
     dict(
-        n=106, file="events/kehillah_bet_din_returned_child_events.txt", base="0106",
+        n=106,
         title="The Child Returned from Captivity",
         cast=cast(106), extras=["boy"],
         recall="[kbd_boy.GetFirstName], nine years old, had been ransomed from raiders, and his parents were dead. [kbd_litigant_b.GetFirstName], his father’s brother, kept up the family vineyard, and would inherit it if the boy died. [kbd_litigant_a.GetFirstName] was his mother’s sister. Each wanted to raise him.",
@@ -673,7 +673,7 @@ CASES = [
     ),
     # 109. Dinah (A), Reuven (B).
     dict(
-        n=109, file="events/kehillah_bet_din_duress_conversion_events.txt", base="0109",
+        n=109,
         title="The Woman Converted Under Duress",
         cast=cast(109),
         recall="[kbd_litigant_a.GetFirstName] had been held captive since the spring, and had signed away her house there, with a guard at the door. [kbd_litigant_b.GetFirstName] had bought it for a third of its worth, before two witnesses, and had moved in. Now she had escaped and come home.",

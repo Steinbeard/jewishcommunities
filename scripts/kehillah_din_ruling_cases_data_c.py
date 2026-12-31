@@ -82,7 +82,7 @@ def desc114(kin):
 
 CASES = [
     dict(
-        n=47, file="events/kehillah_bet_din_synagogue_sale_events.txt", base="047",
+        n=47,
         title="The Old Synagogue Sold",
         cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_office_synagogue_gabbai_position }",
               "if = { limit = { NOT = { exists = scope:kbd_cast_pick } } kehillah_din_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_c_householder_trigger FEMALE = 0 } }",
@@ -203,7 +203,7 @@ CASES = [
         },
     ),
     dict(
-        n=66, file="events/kehillah_bet_din_holiday_wine_events.txt", base="066",
+        n=66,
         title="The Festival Wine at the Dock",
         cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_business_winery_position }",
               "if = { limit = { NOT = { exists = scope:kbd_cast_pick } } kehillah_din_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_merchant_trigger FEMALE = 0 } }",
@@ -316,7 +316,7 @@ CASES = [
         ],
     ),
     dict(
-        n=69, file="events/kehillah_bet_din_cantor_prior_ban_events.txt", base="069",
+        n=69,
         title="The Cantor’s Old Ban",
         cast=["kehillah_din_cast_create_effect = { ROLE = a OTHER = b FEMALE = 0 AGE_MIN = 25 AGE_MAX = 45 }",
               "kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_merchant_trigger FEMALE = 0 }",
@@ -433,7 +433,7 @@ CASES = [
         ],
     ),
     dict(
-        n=74, file="events/kehillah_bet_din_scribes_name_events.txt", base="074",
+        n=74,
         title="The Scribe’s Mistake in the Name",
         cast=["kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b POSITION = sofer_kehillah_position FEMALE = 0 }",
               "kehillah_din_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_synagogue_gabbai_position }"],
@@ -546,7 +546,7 @@ CASES = [
         ],
     ),
     dict(
-        n=100, file="events/kehillah_bet_din_merchant_qadi_events.txt", base="0100",
+        n=100,
         title="Before the Lord’s Court",
         cast=["if = { limit = { kehillah_din_cast_c_parties_one_household_trigger = yes } kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_c_not_a_household_trigger FEMALE = 50 } }",
               "kehillah_din_cast_extra_lord_effect = { NAME = lord }"],
@@ -666,7 +666,7 @@ CASES = [
         ],
     ),
     dict(
-        n=114, file="events/kehillah_bet_din_convert_betrothal_events.txt", base="0114",
+        n=114,
         title="The Convert’s Betrothal",
         cast=["kehillah_din_case114_cast_bride_effect = yes",
               "kehillah_din_case114_cast_convert_effect = yes",

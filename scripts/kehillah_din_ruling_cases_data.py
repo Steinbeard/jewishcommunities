@@ -5,7 +5,6 @@ every scripts/kehillah_din_ruling_cases_data*.py and rewrites each case's events
 
 Fields of a case:
   n          the case number (kehillah_din_case)
-  file       its events file; base is the event id stem: base+1..+3 are the three judges, +4 the ruling
   title      the event title
   desc       the case as the presiding judge reads it: the scene, a blank line, then the question.
              The parties are scope:kbd_litigant_a ("Reuven" in the doc) and scope:kbd_litigant_b ("Shimon").
@@ -32,7 +31,7 @@ Fields of a case:
 
 CASES = [
     dict(
-        n=18, file="events/kehillah_bet_din_stranger_aid_events.txt", base="018",
+        n=18,
         title="The Aid Refused to a Stranger",
         # Casting (2026-12-22, the doc's Cast: line): the traveler is made for the case; Shimon, who keeps the
         # fund, is someone here whose mother is living where there is one, and the line about her drops otherwise.

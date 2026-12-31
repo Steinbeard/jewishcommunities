@@ -1,6 +1,6 @@
-"""The Bet Din case flow, a prototype (2026-12-30, Daniel; rebuilt the same day, and given a book picker): two or three screens for a case.
+"""How the Bet Din hears a case (2026-12-30, Daniel; the only way since 2026-12-31): two or three screens for the player.
 
-docs/implementation/2026-12-30-bet-din-argument-flow.md. A case is in the flow when each of its three answers has
+docs/implementation/2026-12-30-bet-din-argument-flow.md, 2026-12-31-bet-din-case-flow-default.md. Each of a case's three answers has
 flow=dict(...) in scripts/kehillah_din_ruling_cases_data*.py:
 
     would        what this answer would have the court do, after "I would" or a colleague's name and "would": it opens the
@@ -25,13 +25,13 @@ In these texts JUDGE stands for the colleague who argues, and KEEPER for the tre
 
 It writes the events, the effects that differ from case to case and from book to book, the book picker's scripted GUIs and
 values (gui/event_windows/kehillah_din_flow_event.gui), the custom localization and the texts. The rules are in common/scripted_effects/kehillah_din_flow_effects.txt and their numbers in
-common/script_values/kehillah_din_flow_values.txt, by hand. Run it after kehillah_generate_ruling_cases.py, and
+common/script_values/kehillah_din_flow_values.txt, by hand. Run kehillah_generate_din_screens.py and
 kehillah_din_headings.py after it.
 """
 import re
 from pathlib import Path
 
-import kehillah_generate_ruling_cases as cases_gen
+import kehillah_din_cases as cases_gen
 from kehillah_din_flow_argued import ARGUED, HOW, OPEN, STATUS, TEMPERS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,7 @@ GUIS = "common/scripted_guis/kehillah_din_flow_generated_gui.txt"
 VALUES = "common/script_values/kehillah_din_flow_generated_values.txt"
 CUSTOM = "common/customizable_localization/kehillah_din_flow_custom_loc.txt"
 LOC = "localization/english/kehillah_din_flow_l_english.yml"
+GUESTS = "events/kehillah_din_guest_verdict_events.txt"
 
 NS = "kehillah_din_flow"
 V = "kehillah_din_flow_"
@@ -49,7 +50,7 @@ WINDOW = "kehillah_din_flow_event"  # as large as an activity's events, with the
 READINGS = ("pesak", "iyyun", "aggadah")
 BIT = {"pesak": 1, "iyyun": 2, "aggadah": 4}
 GRADES = {1: "I", 2: "II", 3: "III"}
-STEPS = {1: "judgment", 2: "bench", 3: "verdict"}
+STEPS = {1: "judgment", 2: "bench", 3: "verdict", 4: "hearing"}
 ORDINAL = {1: "first", 2: "second", 3: "third"}
 STRENGTH = {1: "a weak ruling", 2: "a narrow ruling", 3: "a sound ruling", 4: "a strong ruling", 5: "an excellent ruling"}
 FIELDS = {"would", "ruled", "outcome", "agrees", "objects", "won", "held", "held_hot", "held_soft", "soured", "soured_hot", "soured_soft", "arrange", "party"}
@@ -80,7 +81,7 @@ def read(path):
 
 
 def flow_cases():
-    out = [c for c in cases_gen.load_cases() if any("flow" in a for a in c["answers"])]
+    out = cases_gen.load_cases()
     for c in out:
         check(c)
     return sorted(out, key=lambda c: c["n"])
@@ -91,7 +92,7 @@ def check(c):
     for k, a in enumerate(c["answers"], 1):
         where = f"case {c['n']}, answer {k}"
         f = a.get("flow")
-        assert f, f"{where}: no flow, but another answer of the case has one"
+        assert f, f"{where}: no flow"
         assert set(f) == FIELDS, f"{where}: {sorted(f)}"
         assert all(f[x] for x in FIELDS) and len(f["agrees"]) == len(f["objects"]) == 2, where
         r, p = f["arrange"], f["party"]
@@ -122,44 +123,24 @@ def works():
     return out
 
 
-def draw_block(n):
-    """The case's place in the ordinary draw, with this flow's first screen in place of the ordinary one."""
-    s = read("common/scripted_effects/kehillah_bet_din_scripted_effects.txt")
-    # The older cases' places are indented with tabs, or have a note after the event.
-    fired = list(re.finditer(rf"trigger_event = {re.escape(cases_gen.ev(case(n), 1))}[ \t]*(?:#.*)?\n", s))
-    assert len(fired) == 1, n
-    at = fired[0].start()
-    start = [m.start() for m in re.finditer(r"^(?:\t\t| {8})10 = \{", s[:at], re.M)][-1]
-    end = re.compile(r"^(?:\t\t| {8})\}\n", re.M).search(s, at).end()
-    block = s[start:at] + f"trigger_event = {event(n, 1)}\n" + s[fired[0].end():end]
-    return re.sub(r"^ {4,}", lambda m: "\t" * (len(m.group(0)) // 4), block, flags=re.M)
+def draw_block(c):
+    """The case's place in the draw: what the community must have for it, and that it has not been heard."""
+    n, flag = c["n"], cases_gen.heard_flag(c["n"])
+    return [f"10 = {{ # {c['title']}", "\ttrigger = {", *tab(cases_gen.needs(c), 2), f"\t\t{V}unheard_trigger = {{ FLAG = {flag} }}", "\t}",
+            f"\t{V}call_effect = {{ CASE = {n} FLAG = {flag} }}", f"\ttrigger_event = {event(n, 4)}", "}"]
 
 
-def opening(c):
-    """What the ordinary first screen does to seat the bench, cast the parties and measure the judge's study."""
-    s = read(c["file"])
-    at = s.index(f"\n{cases_gen.ev(c, 1)} = {{")
-    start = s.index("\n\timmediate = {\n", at) + len("\n\timmediate = {\n")
-    return s[start:s.index("\n\t}\n", start)]
+def call(c):
+    """The case comes before the court: the parties are cast, and every judge the game plays makes up his mind."""
+    n = c["n"]
+    out = ["kehillah_bet_din_save_presiding_effect = yes", f"{cases_gen.LITIGANTS.get(n, 'kehillah_bet_din_pick_litigants_effect')} = yes", *c["cast"], f"{V}people_effect = yes", *cases_gen.extras(c), f"{V}open_effect = {{ CASE = {n} }}"]
+    for judge, seat in JUDGE_OF.items():
+        out.append(f"involved_activity.var:{judge} ?= {{ if = {{ limit = {{ is_ai = yes }} {V}case{n}_lean_effect = {{ SEAT = {seat} }} }} }}")
+    return out
 
 
-def study_lines(c):
-    """The lines of that opening that measure study, for a colleague's scope."""
-    return [x.strip() for x in opening(c).splitlines() if x.strip().startswith("kehillah_din_study_")]
-
-
-def cast(c):
-    """The lines of that opening that name whoever else is in the case, for the two screens after it."""
-    return [x.strip() for x in opening(c).splitlines() if re.match(r"involved_activity\.var:kehillah_din_cast_\w+ \?= \{ save_scope_as", x.strip())]
-
-
-_CASES = {}
-
-
-def case(n):
-    if not _CASES:
-        _CASES.update({c["n"]: c for c in cases_gen.load_cases()})
-    return _CASES[n]
+# The three judges of a sitting, by their seats. The first is its host, the head of the court.
+JUDGE_OF = {"kehillah_bet_din_av_beit_din": 1, "kehillah_bet_din_judge2": 2, "kehillah_bet_din_judge3": 3}
 
 
 def event(n, step):
@@ -216,23 +197,29 @@ def chosen(a):
     return [f"if = {{ limit = {{ exists = {s} }} set_variable = {{ name = {V}loser value = {s} }} }}"]
 
 
-def lean(c, seat):
-    out = ["random_list = {"]
+def lean(c):
+    """Scope: a judge the game plays, in seat $SEAT$. The answer he would give, kept on the sitting: by his temperament, and
+    by whether he has studied what the answer rests on."""
+    out = []
+    for k, a in enumerate(c["answers"], 1):
+        out += [f"kehillah_din_answer_on_{a['topic']}_effect = yes", f"{V}studied_effect = {{ ANSWER = {k} }}"]
+    out.append("random_list = {")
     for k, a in enumerate(c["answers"], 1):
         out += ["\t30 = {"]
         out += [f"\t\tmodifier = {{ add = 20 has_trait = {t} }}" for t in a.get("plus", [])]
-        if a["way"] != "arrangement":
-            out.append(f"\t\tmodifier = {{ add = kehillah_din_ai_study_weight has_variable = kehillah_din_ans_{k}_studied }}")
+        out.append(f"\t\tmodifier = {{ add = kehillah_din_ai_study_weight has_variable = {V}studied_{k} }}")
         out += [f"\t\tmodifier = {{ factor = 0.25 has_trait = {t} }}" for t in a.get("minus", [])]
-        out += [f"\t\troot = {{ set_variable = {{ name = {V}lean_{seat} value = {k} }} }}", "\t}"]
-    return out + ["}"]
+        out += [f"\t\tinvolved_activity = {{ set_variable = {{ name = {V}seat_$SEAT$ value = {k} }} }}", "\t}"]
+    return out + ["}"] + [f"remove_variable = {V}studied_{k}" for k in ORDINAL]
 
 
-def bench_leans(c):
-    out = []
-    for seat in (2, 3):
-        out += [f"scope:kbd_judge{seat} ?= {{"] + tab(study_lines(c) + lean(c, seat), 1) + ["}"]
-    return out
+def quiet(c):
+    """A sitting of three judges the game plays: no screens, so nothing is laid out for them. Scope: the head."""
+    n = c["n"]
+    out = [f"{V}quiet_votes_effect = {{ CASE = {n} }}"]
+    for k, a in enumerate(c["answers"], 1):
+        out.append(("if" if k == 1 else "else_if") + f" = {{ limit = {{ involved_activity.var:kehillah_din_panel_winner ?= {k} }} kehillah_din_answer_on_{a['topic']}_effect = yes }}")
+    return out + [f"{V}quiet_source_effect = yes", f"{V}quiet_ruling_effect = {{ CASE = {n} }}", f"{V}case{n}_outcome_effect = yes", f"{V}finish_effect = yes"]
 
 
 def answer_outcome(c, k):
@@ -241,7 +228,7 @@ def answer_outcome(c, k):
     a = c["answers"][k - 1]
     grudge = a["flow"]["party"]["effect"]
     out = list(a.get("gain", [])) + [x for x in a.get("cost", []) if x != grudge]
-    return out + ["if = {", f"\tlimit = {{ kehillah_din_flow_accepted_trigger = {{ POSITION = {k} }} }}", f"\tif = {{ limit = {{ has_variable = {V}pos }} custom_tooltip = {V}{c['n']}_{k}_accept_tt }}", "}",
+    return out + ["if = {", f"\tlimit = {{ scope:kbd_flow_centre ?= {{ kehillah_din_flow_accepted_trigger = {{ POSITION = {k} }} }} }}", f"\tif = {{ limit = {{ scope:kbd_flow_centre ?= {{ has_variable = {V}pos }} }} custom_tooltip = {V}{c['n']}_{k}_accept_tt }}", "}",
                   f"else = {{ {grudge} }}"]
 
 
@@ -310,7 +297,7 @@ def books():
 
 
 def guis_text():
-    out = [f"# {HEADER}", "# The book picker of the Bet Din case flow (gui/event_windows/kehillah_din_flow_event.gui). Scope: the head of the court.",
+    out = [f"# {HEADER}", "# The book picker of the Bet Din case flow (gui/event_windows/kehillah_din_flow_event.gui). Scope: the judge who reads.",
            "# A click on a book in the list puts it in the slot; kehillah_din_flow_pick_none empties the slot."]
     out += [f"{V}pick_none = {{", "\tscope = character", "\tis_shown = { always = yes }", f"\teffect = {{ if = {{ limit = {{ NOT = {{ has_variable = {V}pos }} }} {V}put_down_effect = yes }} }}", "}"]
     for name, book, standing, depth, own in books():
@@ -321,7 +308,7 @@ def guis_text():
 
 
 def values_text():
-    out = [f"# {HEADER}", "# What a row of the book picker shows. Scope: the head of the court; scope:kehillah_bk is a book written in play.",
+    out = [f"# {HEADER}", "# What a row of the book picker shows. Scope: the judge who reads; scope:kehillah_bk is a book written in play.",
            "# bears_<book>: which answers it covers, 1, 2 and 4 added up. depths_<book>: his Pesak, Iyyun and Aggadah in it, one digit each.",
            "# cited_<book>: 1 for the book in the slot. broad_<book>: 1 for one of the catalogue's Broad books.",
            "# class_<book>: what its standing gives, 1 accepted by everyone, 2 in between, 3 little known."]
@@ -339,12 +326,14 @@ def values_text():
 def effects_text():
     cs = flow_cases()
     out = [f"# {HEADER}", "# The Bet Din case flow: what differs from case to case, and from book to book.", "",
-           "# Scope: the convener, as in kehillah_bet_din_draw_case_effect, from which these places are copied."]
-    out += [f"{V}draw_list_effect = {{", "\trandom_list = {"] + "".join(draw_block(c["n"]) for c in cs).rstrip("\n").split("\n") + ["\t}", "}", ""]
+           "# Scope: the convener. The forty cases, each as likely as another."]
+    out += [f"{V}draw_list_effect = {{", "\trandom_list = {"] + tab([x for c in cs for x in draw_block(c)], 2) + ["\t}", "}", ""]
     for c in cs:
         n = c["n"]
         out.append(f"# {n}. {c['title']}")
-        out += effect(f"{V}case{n}_bench_effect", bench_leans(c))
+        out += effect(f"{V}case{n}_call_effect", call(c))
+        out += effect(f"{V}case{n}_lean_effect", lean(c))
+        out += effect(f"{V}case{n}_quiet_effect", quiet(c))
         out += effect(f"{V}case{n}_study_effect", study(c))
         out += effect(f"{V}case{n}_colleagues_effect", colleagues(c))
         out += effect(f"{V}case{n}_chosen_effect", if_answer([(k, chosen(a)) for k, a in enumerate(c["answers"], 1)]))
@@ -388,15 +377,14 @@ def hidden(*lines):
     return ["hidden_effect = {"] + tab(list(lines), 1) + ["}"]
 
 
-def screen(c, step, title, desc, hidden_, options, portraits, after=None, extra_immediate=(), never=0):
+def screen(c, step, title, desc, hidden_, options, portraits, after=None, never=0):
     """never: how many of the options cannot show together with the others."""
     assert len(options) - never <= 4, "the game hides a button beyond four"
     out = [f"# {c['n']}. {c['title']}: {step}. {STEPS[step]}", f"{event(c['n'], step)} = {{", "\ttype = character_event", f"\twindow = {WINDOW}"]
     out += tab(title if isinstance(title, list) else [f"title = {title}"], 1)
     out += ["\tdesc = {"] + tab(desc, 2) + ["\t}", "\ttheme = faith"] + tab(portraits, 1)
     out += [f"\ttrigger = {{ exists = involved_activity involved_activity.var:kehillah_din_case = {c['n']} }}", "\timmediate = {"]
-    out += list(extra_immediate)
-    out += ["\t\t# Hidden: the hover of an immediate block is built before the block runs.", "\t\thidden_effect = {", f"\t\t\tset_variable = {{ name = {V}screen value = {step} }}"] + tab(hidden_, 3) + ["\t\t}", "\t}"]
+    out += ["\t\t# Hidden: the hover of an immediate block is built before the block runs.", "\t\thidden_effect = {"] + tab(hidden_, 3) + [f"\t\t\tset_variable = {{ name = {V}screen value = {step} }}", "\t\t}", "\t}"]
     for o in options:
         out += tab(o, 1)
     if after:
@@ -426,30 +414,34 @@ def stress(a):
 NAME, PLAIN_NAME = cases_gen.NAME, cases_gen.PLAIN_NAME
 
 
+def of_head(*lines):
+    """What is the head's to gain and lose, on the hover of whoever reads."""
+    return ["if = {", f"\tlimit = {{ {V}heads_trigger = yes }}", *tab(list(lines), 1), "}", "else = {", "\tscope:kbd_flow_head ?= {", *tab(list(lines), 2), "\t}", "}"]
+
+
 def judgment(c):
-    n, ev1 = c["n"], cases_gen.ev(c, 1)
-    # The bench is seated, the parties cast and his books laid out once.
-    once = ["\t\tif = {", f"\t\t\tlimit = {{ NOT = {{ var:{V}ready ?= {n} }} }}"] + ["\t" + x for x in opening(c).splitlines()]
-    once += ["\t\t\thidden_effect = {", f"\t\t\t\t{V}scopes_effect = yes", f"\t\t\t\t{V}case{n}_bench_effect = yes", f"\t\t\t\t{V}case{n}_study_effect = yes",
-             f"\t\t\t\tset_variable = {{ name = {V}ready value = {n} }}", f"\t\t\t\t{V}case{n}_colleagues_effect = yes", "\t\t\t}", "\t\t}"]
+    n = c["n"]
+    # His books are laid out once; the parties are cast and the other judges asked already (hearing).
+    once = ["if = {", f"\tlimit = {{ NOT = {{ var:{V}ready ?= {n} }} }}", f"\t{V}take_seat_effect = yes", f"\t{V}scopes_effect = yes", f"\t{V}case{n}_study_effect = yes",
+            f"\tset_variable = {{ name = {V}ready value = {n} }}", f"\t{V}case{n}_colleagues_effect = yes", "}"]
     # An option says only what the ruling does: what his study and his source give stands above it, in rows
     # (kehillah_generate_din_screens.py, flow_details).
     opts = []
     for k, a in enumerate(c["answers"], 1):
-        key = cases_gen.POS_KEY[k]
         lines = hidden(f"{V}choose_effect = {{ ANSWER = {k} }}", f"{V}case{n}_chosen_effect = yes")
         if a.get("minus"):
             # Shown here, and charged at the verdict.
             lines.append(f"show_as_tooltip = {{ {stress(a)} }}")
         if a.get("note"):
-            lines.append(f"custom_tooltip = kehillah_din_note_{n}_{k}")
-        lines += ["show_as_tooltip = {", "\tsave_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }", f"\t{V}case{n}_answer_{k}_effect = yes", "}",
-                  f"if = {{ limit = {{ var:{V}prospect ?= 3 }} trigger_event = {event(n, 3)} }}", f"else = {{ trigger_event = {event(n, 2)} }}"]
+            lines.append(f"custom_tooltip = {cases_gen.key(n, f'note_{k}')}")
+        lines += ["show_as_tooltip = {", "\tsave_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }", *tab(of_head(f"{V}case{n}_answer_{k}_effect = yes"), 1), "}",
+                  # The head goes on to his colleagues. An ordinary judge has given his voice, and the head's part is the game's.
+                  f"if = {{ limit = {{ {V}heads_trigger = no }} hidden_effect = {{ {V}answered_effect = yes scope:kbd_flow_head ?= {{ trigger_event = {event(n, 4)} }} }} }}",
+                  f"else_if = {{ limit = {{ var:{V}prospect ?= 3 }} trigger_event = {event(n, 3)} }}", f"else = {{ trigger_event = {event(n, 2)} }}"]
         # A name on a button must not open that person's own hover over the button's.
-        label = f"{V}{n}_{k}_label" if NAME in a["line"] else f"{ev1}.{key}"
+        label = f"{V}{n}_{k}_label" if NAME in a["line"] else cases_gen.key(n, f"answer_{k}")
         opts.append(option(label, lines, ai=30))
-    desc = cases_gen.main_desc(c, "").rstrip("\n").split("\n") + ["desc = kehillah_din_bench_desc"]
-    return screen(c, 1, f"{ev1}.t", desc, [f"{V}scopes_effect = yes"], opts, PARTIES, extra_immediate=once)
+    return screen(c, 1, cases_gen.key(n, "title"), cases_gen.desc_lines(c), ["kehillah_din_screen_effect = { KIND = 2 }"] + once + [f"{V}scopes_effect = yes"] + cases_gen.extras(c), opts, PARTIES)
 
 
 def where_we_stand(c):
@@ -490,7 +482,7 @@ def bench(c):
     opts.append(option(f"{V}stand", to_verdict(3), ai=20))
     opts.append(option(f"{V}yield", to_verdict(4), ai=5))
     desc = where_we_stand(c) + stands(c, 2) + stands(c, 3)
-    measure = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}measure_bench_effect = yes"]
+    measure = [f"{V}scopes_effect = yes"] + cases_gen.extras(c) + [f"{V}measure_bench_effect = yes"]
     return screen(c, 2, f"{V}bench_t", desc, measure, opts, JUDGES, never=2)  # one arrangement of three is his answer's
 
 
@@ -520,7 +512,7 @@ def story(c):
     votes = "involved_activity.var:kehillah_din_panel_winning_votes"
     outvoted = f"kehillah_din_flow_yielded_trigger = no var:{V}mine ?= 0"
     # A paragraph of its own, unless it is the first.
-    out += first([desc_if(f"var:{V}act ?= 0", "ruled_first"), desc_if(f"NOT = {{ {votes} >= 2 }}", "told_alone"), desc_if(outvoted, "told_outvoted"), desc_if(f"{votes} >= 3", "ruled_one")], "ruled_two")
+    out += first([desc_if(f"var:{V}act ?= 0", "ruled_first"), desc_if(f"NOT = {{ {votes} >= 2 }} {V}heads_trigger = no", "told_alone_head"), desc_if(f"NOT = {{ {votes} >= 2 }}", "told_alone"), desc_if(outvoted, "told_outvoted"), desc_if(f"{votes} >= 3", "ruled_one")], "ruled_two")
     out += first([desc_if(f"var:{V}final ?= {k}", f"{n}_{k}_ruled") for k in (1, 2)], f"{n}_3_ruled")
     out.append(desc_if(f"{votes} >= 2 {outvoted}", "told_dissent"))
     out += first([desc_if(f"var:{V}final ?= {k}", f"{n}_{k}_outcome") for k in (1, 2)], f"{n}_3_outcome")
@@ -546,35 +538,104 @@ def did():
     for r in READINGS:
         for g in GRADES:
             when_ = f"{own} has_variable = {V}book" if r == "iyyun" else f"var:{V}acts ?= 1"
-            out.append(desc_if(f"{when_} var:{V}grade_{r} ?= {g}", f"did_{r}_{g}"))
+            # Unless the charter had let the court's authority rise as far as it may.
+            rose = f" has_variable = {V}pesak_gain var:{V}pesak_gain > 0" if r == "pesak" else ""
+            out.append(desc_if(f"{when_} var:{V}grade_{r} ?= {g}{rose}", f"did_{r}_{g}"))
+        if r == "pesak":
+            out.append(desc_if(f"{when_} has_variable = {V}pesak_gain var:{V}pesak_gain <= 0", "did_pesak_capped"))
     return out
 
 
 def verdict(c):
-    n, ev4 = c["n"], cases_gen.ev(c, 4)
+    n, verdict_ = c["n"], lambda k: cases_gen.key(c["n"], f"verdict_{k}")
     direction = f"involved_activity.var:kehillah_bet_din_case{n}_direction"
-    title = ["title = {", "\tfirst_valid = {"] + [f"\t\ttriggered_desc = {{ trigger = {{ {direction} ?= {k} }} desc = {ev4}.verdict_{k} }}" for k in (1, 2)] + [f"\t\tdesc = {ev4}.verdict_3", "\t}", "}"]
+    title = ["title = {", "\tfirst_valid = {"] + [f"\t\ttriggered_desc = {{ trigger = {{ {direction} ?= {k} }} desc = {verdict_(k)} }}" for k in (1, 2)] + [f"\t\tdesc = {verdict_(3)}", "\t}", "}"]
     prices = []
     for k, a in enumerate(c["answers"], 1):
         prices += when(f"var:{V}act ?= 2 var:{V}pos ?= {k}", f"{V}price_{a['flow']['arrange']['price']}_effect = yes")
     # The court and the judge himself are told in rows (kehillah_generate_din_screens.py, flow_details); here is the rest.
-    lines = ["show_as_tooltip = {", f"\t{V}parties_effect = yes", f"\t{V}case{n}_outcome_effect = yes", "}"]
+    lines = ["show_as_tooltip = {", f"\t{V}parties_effect = yes", *tab(of_head(f"{V}case{n}_outcome_effect = yes"), 1), "}"]
+    feels = []
     for k, a in enumerate(c["answers"], 1):
         if a.get("minus"):
-            lines += when(f"var:{V}pos ?= {k} kehillah_din_flow_yielded_trigger = no", stress(a))
-    done = [f"{V}scopes_effect = yes"] + cast(c) + [f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
-    done += [f"{V}case{n}_outcome_effect = yes", f"{V}marks_effect = yes", "kehillah_din_recap_flow_effect = yes"]
-    after = [f"{V}clear_effect = yes", "kehillah_din_clear_argument_case_effect = yes", "kehillah_bet_din_advance_docket_effect = yes"]
-    return screen(c, 3, title, story(c), done, [option("kehillah_din_record", lines, ai=30)], PARTIES, after=after)
+            feels += when(f"var:{V}pos ?= {k} kehillah_din_flow_yielded_trigger = no", stress(a))
+    # For an ordinary judge the court has ruled before he is told of it (hearing).
+    ruled = [f"{V}case{n}_roll_effect = yes", f"{V}rule_effect = {{ CASE = {n} }}", *prices, f"{V}case{n}_outcome_effect = yes"]
+    done = [f"{V}scopes_effect = yes"] + cases_gen.extras(c) + when(f"{V}heads_trigger = yes", *ruled) + [f"{V}sides_effect = yes", f"{V}aftermath_effect = yes", f"{V}marks_effect = yes"] + when(f"{V}heads_trigger = yes", "kehillah_din_recap_flow_effect = yes")
+    opts = [option("kehillah_din_record", lines + feels, ai=30)]
+    o = c.get("ordinance")
+    if o:
+        offered = f"{V}heads_trigger = yes kehillah_din_ordinance_offered_trigger = {{ CASE = {n} POSITION = {o['pos']} }}"
+        opts.append(option("kehillah_din_ordinance_option", [f"kehillah_din_ordinance_make_effect = {{ KEY = {o['key']} }}"] + feels, ai=20, greyed=offered,
+                           trigger=f"{offered} custom_description = {{ text = kehillah_din_ordinance_cannot_pay_tt prestige >= kehillah_din_ordinance_prestige_cost }}"))
+    after = [f"{V}clear_effect = yes", f"scope:kbd_flow_head ?= {{ {V}finish_effect = yes }}"]
+    return screen(c, 3, title, story(c), done, opts, PARTIES, after=after)
 
 
-SCREENS = (judgment, bench, verdict)
+def hearing(c):
+    """Every case begins here, unseen, with the head. A player on the bench is asked by the first screen; where there is none, the
+    court rules at once. It is come back to when an ordinary judge has answered."""
+    n = c["n"]
+    ask = lambda judge: f"involved_activity.var:{judge} = {{ trigger_event = {event(n, 1)} }}"
+    lines = when(f"NOT = {{ involved_activity.var:{V}called ?= {n} }}", f"{V}case{n}_call_effect = yes") + [f"{V}people_effect = yes"] + cases_gen.extras(c)
+    for i, judge in enumerate(("kehillah_bet_din_judge2", "kehillah_bet_din_judge3")):
+        lines.append(("if" if i == 0 else "else_if") + f" = {{ limit = {{ {V}to_ask_trigger = {{ SEAT = {i + 2} }} }} {ask(judge)} }}")
+    lines += [f"else_if = {{ limit = {{ is_ai = no }} trigger_event = {event(n, 1)} }}",
+              "else_if = {", f"\tlimit = {{ exists = involved_activity.var:{V}centre }}", f"\tinvolved_activity.var:{V}centre = {{ save_scope_as = kbd_flow_centre {V}argue_effect = yes }}",
+              f"\t{V}rule_effect = {{ CASE = {n} }}", f"\t{V}case{n}_outcome_effect = yes", f"\tscope:kbd_flow_centre = {{ trigger_event = {event(n, 3)} }}", "}",
+              # The guests who follow the case choose first (kehillah_bet_din_rows_open_case_effect).
+              f"else_if = {{ limit = {{ NOT = {{ involved_activity.var:{V}quiet ?= {n} }} }} involved_activity = {{ set_variable = {{ name = {V}quiet value = {n} }} }} trigger_event = {{ id = {event(n, 4)} days = {V}quiet_days }} }}",
+              f"else = {{ {V}case{n}_quiet_effect = yes }}"]
+    return ([f"# {n}. {c['title']}: 4. {STEPS[4]}", f"{event(n, 4)} = {{", "\ttype = character_event", "\thidden = yes", f"\ttrigger = {{ exists = involved_activity involved_activity.var:kehillah_din_case ?= {n} }}", "\timmediate = {"]
+            + tab(lines, 2) + ["\t}", "}", ""])
+
+
+SCREENS = (judgment, bench, verdict, hearing)
+
+
+# The persons of any case, by the names their scopes have.
+def persons():
+    return sorted({x for c in flow_cases() for x in c.get("extras", [])})
+
+
+def guest_events_text():
+    """What the court ruled, for a player who had none of its screens: he sat on the bench beside another player, watched, or
+    is a side in the case (kehillah_din_guest_verdict_effect). The ruling is quoted, for it is told by the head."""
+    told = lambda k, what: desc_if(f"scope:kbd_told_case ?= {k[0]} scope:kbd_told_ruling ?= {k[1]}", f"{k[0]}_{k[1]}_{what}")
+    every = [(c["n"], k) for c in flow_cases() for k in ORDINAL]
+    guest = lambda trigger, key: f"triggered_desc = {{ trigger = {{ {trigger} }} desc = kehillah_din_guest_verdict_{key} }}"
+    judge = lambda i: f"scope:kbd_told_judge_{i} ?= root"
+    differed = lambda i: f"scope:kbd_told_differed_{i} ?= 1"
+    desc = ["desc = kehillah_din_guest_verdict_ruled", *["first_valid = {"], *tab([told(k, "ruled") for k in every], 1), "}", "first_valid = {", *tab([told(k, "outcome") for k in every], 1), "}",
+            "first_valid = {", *tab([guest("scope:kbd_told_votes ?= 3", "one_voice"), guest("scope:kbd_told_votes ?= 1", "alone")], 1), "\tdesc = kehillah_din_guest_verdict_two_to_one", "}",
+            "# One who sat on the bench himself.", "first_valid = {", *tab([guest(f"{judge(i)} {differed(i)}", "differed") for i in ORDINAL] + [guest("OR = { " + " ".join(judge(i) for i in ORDINAL) + " }", "agreed")], 1), "\tdesc = kehillah_din_flow_empty", "}"]
+    return "\n".join([f"# {HEADER}", "namespace = kehillah_din_guest_verdict", "", "kehillah_din_guest_verdict.0001 = {", "\ttype = character_event", "\ttitle = kehillah_din_guest_verdict_title", "\twindow = kehillah_din_court_event", "\ttheme = faith",
+                      "\tleft_portrait = { character = root animation = thinking }", "\tdesc = {", *tab(desc, 2), "\t}", "\timmediate = { hidden_effect = { kehillah_din_screen_effect = { KIND = 2 } } }",
+                      "\toption = { name = kehillah_din_guest_verdict_close }", "}"]) + "\n"
+
+
+BENCHES = "events/kehillah_bet_din_benches_events.txt"
+
+
+def benches_text():
+    """The guest who follows the docket (kehillah_bet_din_benches.0010) reads the case as the judges do. The rest of that file is
+    written by hand."""
+    s = read(BENCHES)
+    cases = []
+    for c in flow_cases():
+        cases += [f"triggered_desc = {{", f"\ttrigger = {{ involved_activity.var:kehillah_din_case ?= {c['n']} }}", "\tdesc = {", *tab(cases_gen.desc_lines(c), 2), "\t}", "}"]
+    people = [f"involved_activity.var:kehillah_din_cast_{x} ?= {{ save_scope_as = kbd_{x} }}" for x in persons()]
+    for mark, lines in (("cases", cases), ("cast", people)):
+        s, times = re.subn(rf"(\t*)# {mark} \(generated by [^\n]*\n.*?\n\t*# end\n", lambda m: "\n".join(tab([f"# {mark} (generated by scripts/kehillah_generate_din_flow.py)", *lines, "# end"], len(m[1]))) + "\n", s, flags=re.S)
+        assert times == 1, mark
+    return s.lstrip("\ufeff")
 
 
 def events_text():
-    out = [f"# {HEADER}", "# The Bet Din case flow, a prototype: docs/implementation/2026-12-30-bet-din-argument-flow.md.",
-           "# Two screens for a case, or three: <case number><1 judgment, 2 bench, 3 verdict>. The bench comes only where",
-           "# a colleague disagrees, and has at most four buttons: one of its three arrangements belongs to his answer.", f"namespace = {NS}", ""]
+    out = [f"# {HEADER}", "# How the Bet Din hears a case: docs/implementation/2026-12-31-bet-din-case-flow-default.md.",
+           "# <case number><1 judgment, 2 bench, 3 verdict, 4 hearing>. The hearing comes first and is not seen. The head of the",
+           "# court has two screens or three: the bench comes only where a colleague disagrees, and has at most four buttons, for one",
+           "# of its three arrangements belongs to his answer. An ordinary judge has the first and the last.", f"namespace = {NS}", ""]
     for c in flow_cases():
         for build in SCREENS:
             out += build(c)
@@ -616,7 +677,7 @@ PARTY = {"a": "[kbd_litigant_a.GetFirstName]", "b": "[kbd_litigant_b.GetFirstNam
 
 
 def custom_text():
-    out = [f"# {HEADER}", "# Scope: the player, the head of the court. A book written in play is a title, every other book a flag."]
+    out = [f"# {HEADER}", "# Scope: the player, a judge of the court. A book written in play is a title, every other book a flag."]
     for v, word in BOOKS.items():
         out += [f"KehillahDinFlow{word} = {{", "\ttype = character",
                 f"\ttext = {{ trigger = {{ kehillah_is_book_trigger = {{ BOOK = var:{V}{v} }} }} localization_key = {V}{v}_title }}",
@@ -630,15 +691,17 @@ def custom_text():
     return "\n".join(out) + "\n"
 
 
-PEOPLE = {"kbd_litigant_a": "litigant_a", "kbd_litigant_b": "litigant_b", "kbd_judge2": "judge2", "kbd_judge3": "judge3"}
+IN_SITTING, ON_PLAYER = "GetPlayer.GetInvolvedActivity.MakeScope.Var('kehillah_bet_din_{}')", f"GetPlayer.MakeScope.Var('{V}{{}}')"
+# His two colleagues are kept on himself: which seats they have depends on his own.
+PEOPLE = {"kbd_litigant_a": IN_SITTING.format("litigant_a"), "kbd_litigant_b": IN_SITTING.format("litigant_b"), "kbd_judge2": ON_PLAYER.format("peer_2"), "kbd_judge3": ON_PLAYER.format("peer_3")}
 
 
 def on_window(text):
     """A text of the window itself has none of the event's saved scopes: the people are read from the sitting. Names
     without their hovers, because the text is on a hover already."""
     text = text.replace(NAME, PLAIN_NAME)
-    for scope, seat in PEOPLE.items():
-        text = text.replace(f"[{scope}.", f"[GetPlayer.GetInvolvedActivity.MakeScope.Var('kehillah_bet_din_{seat}').GetCharacter.")
+    for scope, kept in PEOPLE.items():
+        text = text.replace(f"[{scope}.", f"[{kept}.GetCharacter.")
     # The others of a case (a brother, a carter, a bride) are kept there too, under the names their scopes have.
     return re.sub(r"\[kbd_(\w+)\.", r"[GetPlayer.GetInvolvedActivity.MakeScope.Var('kehillah_din_cast_\1').GetCharacter.", text)
 
@@ -735,7 +798,7 @@ def window_texts():
         "panel_docket_tt": f"#T $kehillah_din_flow_panel_docket$#!\n$kehillah_din_flow_docket_about$\n\n#tooltip:{V}panel_docket_details $kehillah_din_flow_details$#!",
         "docket_about": "A sound ruling or better raises the docket. A weak one lowers it.\nA landmark docket adds to the court’s authority at the end. A failed one takes from it.",
         "panel_docket_details": f"#T The Docket#!\nScore: [{DOCKET}.GetValue|0] #weak (adequate from -1, strong from 3, landmark from 5)#!\n\n#bold What each ruling does:#!\n"
-                           + "\n".join(f"{word}: {value('kehillah_bet_din_case_score_' + s)}, eases pressure by {value(f'kehillah_court_settles_{s}_value', False)}" for s, word in (("excellent", "Excellent"), ("great", "Strong"), ("good", "Sound"), ("narrow", "Narrow"), ("poor", "Weak")))
+                           + "\n".join(f"{word}: {value('kehillah_bet_din_case_score_' + s)}, eases pressure by [GetPlayer.MakeScope.Var('kehillah_din_screen_settles_{s}').GetValue|0]" for s, word in (("excellent", "Excellent"), ("great", "Strong"), ("good", "Sound"), ("narrow", "Narrow"), ("poor", "Weak")))
                            + f"\nA compelling case behind it: {n('score_compelling')}\nA weak case behind it: {n('score_weak')}\n#weak Any one ruling: from {value('kehillah_bet_din_case_score_poor')} to {value('kehillah_bet_din_case_score_excellent')}#!",
         # The answers: a second line on the button, and the first level of the hover
         "details": "#L Details#!",
@@ -754,6 +817,8 @@ def window_texts():
     t["answer_2_4"] = f"Vote for: $kehillah_din_flow_other_name$"
     t["other_name"] = choose("side_", now("ready"), "_", now("other"))
     t["answer_3_1"] = choose("docket_moves_", now("score"))
+    t["answer_3_2"] = f"For {value('kehillah_din_ordinance_prestige_cost', False)} prestige, a rule of our own"
+    t["tip_3_2"] = "#T A Local Ordinance#!\nThe court makes its ruling a rule for the whole community from now on.\nOnly a strong ruling can carry one."
     for i, words in MOVES.items():
         t[f"docket_moves_{i}"] = f"The docket: this ruling {words}"
     # The bench. Two of the hovers differ where both colleagues are against him and of one mind: then he is outvoted.
@@ -784,6 +849,7 @@ def window_texts():
         t[f"style_{i}"], t[f"style_why_{i}"] = word, why[i]
     for i in range(4):
         t[f"bench_{i}"] = on_window({0: "Both colleagues disagree", 1: "[kbd_judge2.GetFirstName] agrees, [kbd_judge3.GetFirstName] does not", 2: "[kbd_judge3.GetFirstName] agrees, [kbd_judge2.GetFirstName] does not", 3: "Both colleagues agree"}[i])
+    t["bench_4"] = "The bench has not voted yet"
     return t
 
 
@@ -830,17 +896,18 @@ def shared_texts():
         "told_yield": f"In the end I put that aside, and voted with {L_}.", "told_stand": f"{L_} spoke against it, and I stood by my answer.",
         "ruled_first": "We ruled with one voice that", "ruled_one": "\n\nWe ruled with one voice that", "ruled_two": "\n\nBy two votes to one, we ruled that",
         "told_outvoted": "\n\nThey outvoted me, two to one, and ruled that", "told_dissent": "I had my dissent written down.",
+        "told_alone_head": "\n\nThe three of us never agreed. As head of the court, [kbd_flow_head.GetFirstName] ruled that",
         "told_alone": "\n\nThe three of us never agreed. As head of the court, I ruled that",
         **{f"how_{what}_{word}_{i}": fill(line).replace("BOOK", BOOK) for (what, word), lines in HOW.items() for i, line in enumerate(lines)},
         "after_peace_tt": f"{READING['aggadah']} II: the two parties are reconciled",
         "after_friend_tt": f"{READING['aggadah']} III: the one who lost did more than was asked, and becomes your friend",
         "after_more_tt": f"{READING['aggadah']} III: the one who lost did more than was asked",
         # The debug events
-        "debug_on": "Bet Din: the new case flow is on. Convene a sitting: its cases come from all forty",
-        "debug_off": "Bet Din: the new case flow is off", "debug_iyyun": "You are now a master of Iyyun, and of nothing else",
+        "did_pesak_capped": f"\n• {READING['pesak']}: our charter lets the court’s authority rise no higher",
+        "debug_rested": "Cheat: our community’s wait between sittings is over. If you hosted the last one yourself, your own wait still runs", "debug_iyyun": "You are now a master of Iyyun, and of nothing else",
         "debug_obscure": "You have now read a little-known book, the Tosefta", "debug_all": "You have now studied Pesak, Iyyun and Aggadah, each to a different depth",
         "debug_light": "You have now read a little, and studied almost nothing", "debug_names": "One more ruling of any kind now earns you a name",
-        "debug_authority": f"The court’s authority is now {value('kehillah_court_authority_value', False)}: [GetPlayer.Custom('KehillahCourtStanding')]",
+        "debug_authority": f"The court’s authority is now {value('kehillah_court_authority_value', False)}: [GetPlayer.Custom('KehillahCourtStanding')]. Our charter allows up to [GetPlayer.MakeScope.ScriptValue('kehillah_court_authority_cap_value')|0]",
     }
     for kind in ("between", "obscure"):
         t[f"you_{kind}_short"] = f"For you: {n(kind + '_gain_prestige')} prestige if it carries, {n(kind + '_loss_prestige')} if not"
@@ -909,14 +976,14 @@ PAYS = {"chest": "gold from the chest", "purse": "gold of your own", "name": "so
 
 
 def case_texts(c):
-    n, ev1, t = c["n"], cases_gen.ev(c, 1), {}
+    n, t = c["n"], {}
     says = lambda who, words: f"\n\n{who}: “{words}”"
     judge = {seat: f"[kbd_judge{seat}.GetFirstName]" for seat in (2, 3)}
     t[f"{n}_recall"] = c["recall"]
     for what, temper, words in openers(c):
         t[f"{n}_open_{what}_{temper}"] = f"\n\n{L_UP}: “{words}"
     for k, a in enumerate(c["answers"], 1):
-        f, key, line = a["flow"], f"{n}_{k}_", f"${ev1}.{cases_gen.POS_KEY[k]}$"
+        f, key = a["flow"], f"{n}_{k}_"
         r, p = f["arrange"], f["party"]
         t[f"side_{n}_{k}"] = answer_name(c, k)
         if NAME in a["line"]:
@@ -978,6 +1045,10 @@ def loc_texts():
             assert k not in t, k
             t[k] = v
     out = {V + k: v for k, v in t.items()}
+    for c in flow_cases():
+        own = cases_gen.own_texts(c)
+        assert not set(own) & set(out), c["n"]
+        out |= own
     for kind, (name, _, why) in NAMES.items():
         out[f"kehillah_din_name_{kind}_modifier"] = name
         out[f"kehillah_din_name_{kind}_modifier_desc"] = why
@@ -991,7 +1062,7 @@ def loc_text():
     return "\n".join(out) + "\n"
 
 
-OUTPUTS = {EVENTS: events_text, EFFECTS: effects_text, GUIS: guis_text, VALUES: values_text, CUSTOM: custom_text, LOC: loc_text}
+OUTPUTS = {EVENTS: events_text, GUESTS: guest_events_text, BENCHES: benches_text, EFFECTS: effects_text, GUIS: guis_text, VALUES: values_text, CUSTOM: custom_text, LOC: loc_text}
 
 
 def main():

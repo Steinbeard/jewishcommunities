@@ -37,7 +37,7 @@ def goose_desc(purpose, when):
 
 CASES = [
     dict(
-        n=14, file="events/kehillah_bet_din_barnacle_goose_events.txt", base="014",
+        n=14,
         title="The Needle in the Goose",
         # The slaughterer: the Shochet, or a new man. Leah: a woman who heads a poor household, or a new woman.
         # Her betrothed son, if she has one, is scope:kbd_son.
@@ -158,7 +158,7 @@ CASES = [
         ],
     ),
     dict(
-        n=15, file="events/kehillah_bet_din_mikvah_events.txt", base="015",
+        n=15,
         title="The Leaking Mikvah",
         # Leah: the Mikvah Attendant (a woman's post), or a woman of the community, or a new woman.
         # Shimon: a man who heads another household, or a new man.
@@ -283,7 +283,7 @@ CASES = [
         },
     ),
     dict(
-        n=16, file="events/kehillah_bet_din_inheritance_events.txt", base="016",
+        n=16,
         title="The Brother and His Half-Sisters",
         # New: the father (dead before the case), Reuven (nineteen) and the girls (twelve and nine).
         # Shimon: a man of another household, or a new man.
@@ -407,7 +407,7 @@ CASES = [
         ],
     ),
     dict(
-        n=27, file="events/kehillah_bet_din_bilingual_loan_events.txt", base="027",
+        n=27,
         title="The Loan Written Twice",
         # Reuven: one of the community's merchants (a business post), if there is one who can stand.
         # Shimon: the generic pick, of another household.
@@ -538,7 +538,7 @@ CASES = [
         },
     ),
     dict(
-        n=28, file="events/kehillah_bet_din_tax_exemption_events.txt", base="028",
+        n=28,
         # The doc's "The Richest Man’s Exemption" needs Reuven to be a man; the casting makes him the richest
         # adult who can stand, of either sex, so the title stays.
         title="The Letter Under the Lord’s Seal",
@@ -671,7 +671,7 @@ CASES = [
         },
     ),
     dict(
-        n=68, file="events/kehillah_bet_din_sabbath_stall_events.txt", base="068",
+        n=68,
         title="The Sabbath Market Stall",
         # Reuven: one of the community's merchants, if there is one who can stand. The partner: a gentile of the
         # host's faith in the community's county (the case is not drawn without one). Shimon: the generic pick.

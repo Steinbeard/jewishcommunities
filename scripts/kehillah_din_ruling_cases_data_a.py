@@ -20,7 +20,7 @@ CASES = [
     # 2. Cast: the case's own picker makes Leah (A, a woman) and her husband; the cast makes him dead
     # (lost from the ferry), keeps him as kbd_husband, and makes Shimon (B, a man) his brother.
     dict(
-        n=2, file="events/kehillah_bet_din_events.txt", base="001",
+        n=2,
         title="The Agunah’s Plea",
         cast=[hidden("kehillah_din_case2_cast_effect = yes")],
         extras=["husband"],
@@ -139,7 +139,7 @@ CASES = [
     # 5. Cast: Dinah (A, a woman) is a mother with a young son (kbd_son), real or made; Shimon (B, a man) is
     # the Sofer, or else a man of another household.
     dict(
-        n=5, file="events/kehillah_bet_din_events.txt", base="004",
+        n=5,
         title="The Amulet Against Fever",
         cast=[hidden("kehillah_din_case5_cast_effect = yes")],
         extras=["son"],
@@ -265,7 +265,7 @@ CASES = [
     # 7. Cast: the captive (kbd_captive, a young man) is a real prisoner of this community held by another
     # ruler, or else made for the case; Reuven (A) is his kin where one can stand before the court.
     dict(
-        n=7, file="events/kehillah_bet_din_events.txt", base="006",
+        n=7,
         title="A Captive’s Ransom",
         cast=["kehillah_bet_din_pick_litigants_effect = yes",
               hidden("kehillah_din_case7_cast_effect = yes")],
@@ -382,7 +382,7 @@ CASES = [
     # 13. Cast: the generic two parties, of different households; the beadle is the Shammash (kbd_beadle) when
     # there is one, else unnamed.
     dict(
-        n=13, file="events/kehillah_bet_din_expansion_events.txt", base="013",
+        n=13,
         title="The Marked Purse",
         cast=["if = { limit = { kehillah_din_casta_parties_share_house_trigger = yes } "
               "kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_casta_not_house_of_a_trigger FEMALE = 50 } }",
@@ -511,7 +511,7 @@ CASES = [
     # Shimon (B) is of another household. The doc's dyers', parchment and soap versions are not built: a case
     # has one title and one line per answer.
     dict(
-        n=33, file="events/kehillah_bet_din_tanner_courtyard_events.txt", base="033",
+        n=33,
         title="The Tanner and the Courtyard",
         draw=["kehillah_din_casta_has_tanner_trigger = yes"],
         cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_business_tanners_position }",
@@ -632,7 +632,7 @@ CASES = [
     # man of seventy; the rabbi (kbd_rabbi) is the Dayyan when he is not on the bench, else unnamed; Reuven (A)
     # the Darshan and Shimon (B) the Gabbai of the Synagogue or the Shammash, where there are such.
     dict(
-        n=44, file="events/kehillah_bet_din_reader_accent_events.txt", base="044",
+        n=44,
         title="The Reader’s Disputed Accent",
         cast=[hidden("kehillah_din_case44_cast_effect = yes")],
         extras=["reader", "rabbi"],

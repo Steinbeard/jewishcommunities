@@ -65,7 +65,7 @@ LA, LB = "litigant_a", "litigant_b"
 CASES = [
     # 4. Leah (A), Reuven (B), her brother Shimon (kbd_brother).
     dict(
-        n=4, file="events/kehillah_bet_din_events.txt", base="003",
+        n=4,
         title="The Recalcitrant Husband",
         cast=cast(4), extras=["brother"],
         recall="[kbd_litigant_a.GetFirstName] left her husband [kbd_litigant_b.GetFirstName] two years ago, and slept in her brother’s kitchen. She wanted a bill of divorce. He had done her no wrong that anyone could name, and he would not write it.",
@@ -175,7 +175,7 @@ CASES = [
     ),
     # 11. The slaughterer Reuven (A), Leah (B), the witness Shimon (kbd_witness).
     dict(
-        n=11, file="events/kehillah_bet_din_expansion_events.txt", base="011",
+        n=11,
         title="The Notched Knife",
         cast=cast(11), extras=["witness"],
         recall="[kbd_litigant_a.GetFirstName] had killed three calves for a wedding at [kbd_litigant_b.GetFirstName]’s house, and only afterwards found a notch in the knife. If the hide had made it the meat was forbidden. If a bone had, it was fit.",
@@ -285,7 +285,7 @@ CASES = [
     ),
     # 21. The scholar Reuven (A), Shimon (B).
     dict(
-        n=21, file="events/kehillah_bet_din_prayer_rite_events.txt", base="021",
+        n=21,
         title="The Scholar Who Changed the Prayers",
         cast=cast(21),
         recall="[kbd_litigant_a.GetFirstName] had come home from the academy with a corrected prayer book, and left out the poems that this congregation sings between the blessings. [kbd_litigant_b.GetFirstName] told us that forty people had walked out.",
@@ -397,7 +397,7 @@ CASES = [
     ),
     # 23. Leah (A), Reuven (B), their daughter (kbd_girl), his new wife (kbd_newwife).
     dict(
-        n=23, file="events/kehillah_bet_din_child_maintenance_events.txt", base="023",
+        n=23,
         title="The Child’s Maintenance After Divorce",
         cast=cast(23), extras=["girl", "newwife"],
         recall="[kbd_litigant_a.GetFirstName] and [kbd_litigant_b.GetFirstName] had been divorced since the autumn. Their daughter [kbd_girl.GetFirstName] lived with [kbd_litigant_a.GetFirstName], who was poor. [kbd_litigant_b.GetFirstName] would feed her only in his own house, where his new wife did not want her.",
@@ -509,7 +509,7 @@ CASES = [
     ),
     # 29. Reuven (A), Shimon (B).
     dict(
-        n=29, file="events/kehillah_bet_din_parnas_election_events.txt", base="029",
+        n=29,
         title="The Keeper of the Chest",
         cast=cast(29),
         recall="The old keeper of the charity chest had died. Seven rich householders had met behind a closed door and given the key to [kbd_litigant_a.GetFirstName], who found it empty and fed the widows anyway. [kbd_litigant_b.GetFirstName] told us that nobody else had been asked.",
@@ -627,7 +627,7 @@ CASES = [
     ),
     # 31. Reuven (A), Shimon (B).
     dict(
-        n=31, file="events/kehillah_bet_din_shared_synagogue_events.txt", base="031",
+        n=31,
         title="Two Congregations, One Synagogue",
         cast=cast(31),
         recall="[kbd_litigant_a.GetFirstName]’s people, the porters and dyers, prayed in the hall before dawn. [kbd_litigant_b.GetFirstName]’s came at sunrise and found the lamps burnt low. On Monday somebody had bolted the door from the inside. Each side told us that the hall was theirs.",
@@ -739,7 +739,7 @@ CASES = [
     ),
     # 32. Leah (A), Reuven (B), her child (kbd_child).
     dict(
-        n=32, file="events/kehillah_bet_din_refugee_families_events.txt", base="032",
+        n=32,
         title="The Community That Refuses Its Refugees",
         cast=cast(32), extras=["child"],
         recall="[kbd_litigant_a.GetFirstName] stood at the gate with six burned-out families. [kbd_litigant_b.GetFirstName] had counted the flour, and it would last to Passover without them, or to Purim with them. The gate was to be shut at dark.",

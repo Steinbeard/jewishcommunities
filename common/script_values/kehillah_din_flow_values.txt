@@ -1,6 +1,5 @@
-﻿# The Bet Din case flow, a prototype for three cases (2026-12-30; rebuilt the same day around what the judge has studied).
-# Every number of its rules is here. docs/implementation/2026-12-30-bet-din-argument-flow.md
-# Reached only from kehillah_din_flow_debug.1.
+﻿# How the Bet Din hears a case (2026-12-30; the only way since 2026-12-31). Every number of its rules is here.
+# docs/implementation/2026-12-30-bet-din-argument-flow.md
 
 # ---- What his study does. Three grades: Talmudic works are studied no deeper than III, and nothing counts above it.
 kehillah_din_flow_grade_cap = 3
@@ -17,7 +16,15 @@ kehillah_din_flow_standing_least = 4		# below this a book is not cited, as in ev
 kehillah_din_flow_standing_everyone = 8		# from here on a book makes the ruling one step stronger
 kehillah_din_flow_own_book_depth = 3		# how deeply an author knows his own book
 kehillah_din_flow_between_relief = 3		# a book in between: waiting cases, before the court's authority
-kehillah_din_flow_between_settles_value = { value = kehillah_din_flow_between_relief multiply = kehillah_court_relief_scale_value round = yes }	# and after it. Scope: the head
+# and after it. The court is the head's, whichever judge reads this.
+kehillah_din_flow_between_settles_value = {
+	value = kehillah_din_flow_between_relief
+	if = {
+		limit = { exists = involved_activity exists = involved_activity.var:kehillah_bet_din_av_beit_din }
+		multiply = involved_activity.var:kehillah_bet_din_av_beit_din.kehillah_court_relief_scale_value
+	}
+	round = yes
+}
 kehillah_din_flow_obscure_gain_prestige = 150
 kehillah_din_flow_obscure_loss_prestige = -100
 kehillah_din_flow_obscure_gain_reception = 10
@@ -51,7 +58,7 @@ kehillah_din_flow_case_value = {
 	add = { value = kehillah_din_flow_learning_points_value desc = kehillah_din_flow_case_learning }
 	# The head alone prepares a sitting.
 	if = {
-		limit = { has_variable = kehillah_din_flow_ready }
+		limit = { kehillah_din_flow_heads_trigger = yes }
 		add = { value = kehillah_bet_din_prepared_bonus_value desc = kehillah_din_flow_case_prepared }
 	}
 	if = {
@@ -121,7 +128,7 @@ kehillah_din_flow_case_style_value = {
 		}
 	}
 }
-# What a ruling adds to the docket's score. Scope: the head. By its strength, as in every case of the Bet Din:
+# What a ruling adds to the docket's score. Scope: the judge who reads. By its strength, as in every case of the Bet Din:
 kehillah_din_flow_score_ruling_value = {
 	value = kehillah_bet_din_case_score_poor
 	if = { limit = { var:kehillah_din_flow_step ?= 2 } value = kehillah_bet_din_case_score_narrow }
@@ -152,7 +159,7 @@ kehillah_din_flow_carry_band_value = {
 # The same, or 0 where no judge's own case carried it: the first level of the verdict's hover.
 kehillah_din_flow_carry_word_value = { value = 0 if = { limit = { exists = var:kehillah_din_flow_carrier } add = kehillah_din_flow_carry_band_value } }
 kehillah_din_flow_rests_value = { value = 0 if = { limit = { has_variable = kehillah_din_flow_book } add = 1 } }
-# What the window's texts are chosen by. Scope: the head. His three readings in the book in the slot, one digit each.
+# What the window's texts are chosen by. Scope: the judge who reads. His three readings in the book in the slot, one digit each.
 kehillah_din_flow_grades_value = {
 	value = 0
 	if = { limit = { has_variable = kehillah_din_flow_grade_pesak } add = { value = var:kehillah_din_flow_grade_pesak multiply = 100 } }
@@ -164,7 +171,7 @@ kehillah_din_flow_cover_1_value = {	# answer 1: 0 no book in the slot, 1 a book 
 	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
 	if = { limit = { var:kehillah_din_flow_bears_1 ?= 1 } add = 1 }
 }
-kehillah_din_flow_agree_1_value = {	# answer 1: which colleagues lean to it, 1 for the second seat and 2 for the third
+kehillah_din_flow_agree_1_value = {	# answer 1: which colleagues lean to it, 1 for the first colleague and 2 for the second
 	value = 0
 	if = { limit = { var:kehillah_din_flow_lean_2 ?= 1 } add = 1 }
 	if = { limit = { var:kehillah_din_flow_lean_3 ?= 1 } add = 2 }
@@ -174,7 +181,7 @@ kehillah_din_flow_cover_2_value = {	# answer 2: 0 no book in the slot, 1 a book 
 	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
 	if = { limit = { var:kehillah_din_flow_bears_2 ?= 1 } add = 1 }
 }
-kehillah_din_flow_agree_2_value = {	# answer 2: which colleagues lean to it, 1 for the second seat and 2 for the third
+kehillah_din_flow_agree_2_value = {	# answer 2: which colleagues lean to it, 1 for the first colleague and 2 for the second
 	value = 0
 	if = { limit = { var:kehillah_din_flow_lean_2 ?= 2 } add = 1 }
 	if = { limit = { var:kehillah_din_flow_lean_3 ?= 2 } add = 2 }
@@ -184,7 +191,7 @@ kehillah_din_flow_cover_3_value = {	# answer 3: 0 no book in the slot, 1 a book 
 	if = { limit = { has_variable = kehillah_din_flow_book } add = 1 }
 	if = { limit = { var:kehillah_din_flow_bears_3 ?= 1 } add = 1 }
 }
-kehillah_din_flow_agree_3_value = {	# answer 3: which colleagues lean to it, 1 for the second seat and 2 for the third
+kehillah_din_flow_agree_3_value = {	# answer 3: which colleagues lean to it, 1 for the first colleague and 2 for the second
 	value = 0
 	if = { limit = { var:kehillah_din_flow_lean_2 ?= 3 } add = 1 }
 	if = { limit = { var:kehillah_din_flow_lean_3 ?= 3 } add = 2 }
@@ -239,7 +246,7 @@ kehillah_din_flow_book_aggadah_value = {
 	}
 }
 
-# For the rows under Details, so that they come to the total they stand under. Scope: the head.
+# For the rows under Details, so that they come to the total they stand under. Scope: the judge who reads.
 # What the limits of a chance add to it or take from it.
 kehillah_din_flow_win_limit_value = {
 	value = 0
@@ -293,4 +300,22 @@ kehillah_din_flow_temper_value = {
 	if = { limit = { has_trait = shy } subtract = 1 }
 	if = { limit = { has_trait = humble } subtract = 1 }
 	if = { limit = { has_trait = forgiving } subtract = 1 }
+}
+
+# ---- A court without a player.
+kehillah_din_flow_quiet_days = 1	# the guests who follow the case choose first
+# How strong its ruling is (kehillah_din_flow_quiet_ruling_effect). Scope: the sitting.
+kehillah_din_flow_quiet_step_value = {
+	value = 1
+	if = { limit = { var:kehillah_din_panel_winning_votes ?= 3 } value = 4 }
+	else_if = { limit = { var:kehillah_din_panel_winning_votes ?= 2 } value = 3 }
+	if = {
+		limit = { has_variable = kehillah_din_panel_winner NOT = { var:kehillah_din_vote_1_position ?= var:kehillah_din_panel_winner } }
+		subtract = 1
+	}
+	if = {
+		limit = { NOR = { has_variable = kehillah_din_vote_1_cited has_variable = kehillah_din_vote_2_cited has_variable = kehillah_din_vote_3_cited } }
+		subtract = 1
+	}
+	min = 1
 }

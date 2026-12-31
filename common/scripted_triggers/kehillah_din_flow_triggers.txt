@@ -1,21 +1,48 @@
-﻿# The Bet Din case flow, a prototype for three cases (2026-12-30).
-# docs/implementation/2026-12-30-bet-din-argument-flow.md. Scope, unless said otherwise: the head of the court.
+﻿# How the Bet Din hears a case: docs/implementation/2026-12-31-bet-din-case-flow-default.md.
+# Scope, unless said otherwise: the judge who has the screens.
 
-# Scope: the convener, as a case is drawn (scope:activity, scope:host). The mark is set only from the console
-# (kehillah_din_flow_debug.1), so no ordinary game passes. A player in the second or third seat keeps today's
-# screens, so his court does not enter the flow.
-kehillah_din_flow_on_trigger = {
-	has_global_variable = kehillah_din_flow_on
-	exists = scope:host
-	exists = scope:activity
-	scope:host = { is_ai = no }
-	scope:activity = {
-		var:kehillah_bet_din_judge2 ?= { is_ai = yes is_alive = yes }
-		var:kehillah_bet_din_judge3 ?= { is_ai = yes is_alive = yes }
+# Scope: the convener, as a case is drawn. Neither this sitting nor, since it last ran out of cases, this community has heard
+# the case remembered as $FLAG$. The list is a tester's (kehillah_din_flow_debug.1): while it holds anything, only those cases come.
+kehillah_din_flow_unheard_trigger = {
+	NOT = { scope:activity = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:$FLAG$ } } }
+	NOT = { scope:activity.var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:$FLAG$ } } }
+	trigger_if = {
+		limit = { has_global_variable_list = kehillah_din_debug_only }
+		is_target_in_global_variable_list = { name = kehillah_din_debug_only target = flag:$FLAG$ }
+	}
+}
+# Is he the head of the court? If not, he is an ordinary judge of it, or its guest.
+kehillah_din_flow_heads_trigger = { var:kehillah_din_flow_heads ?= 1 }
+# Scope: the head, in the hearing. A player sits in seat $SEAT$ and has not been asked yet.
+kehillah_din_flow_to_ask_trigger = {
+	involved_activity = {
+		save_temporary_scope_as = kbd_flow_sitting
+		NOT = { has_variable = kehillah_din_flow_asked_$SEAT$ }
+		var:kehillah_bet_din_judge$SEAT$ ?= {
+			is_ai = no
+			is_alive = yes
+			involved_activity ?= scope:kbd_flow_sitting
+		}
+	}
+}
+# Scope: a judge. Has he studied, in any reading, what an answer rests on? Its topic is saved (kehillah_din_answer_on_<topic>_effect).
+kehillah_din_flow_studied_topic_trigger = {
+	OR = {
+		kehillah_din_topic_pesak_value >= 1
+		kehillah_din_code_pesak_value >= 1
+		kehillah_din_topic_iyyun_value >= 1
+		kehillah_din_topic_aggadah_value >= 1
+	}
+}
+# The ruling is not what the head of the court would have had: he yielded, or was outvoted.
+kehillah_din_flow_head_overruled_trigger = {
+	OR = {
+		kehillah_din_flow_yielded_trigger = yes
+		var:kehillah_din_flow_over_head ?= 1
 	}
 }
 
-# Does the judge in seat $SEAT$ stand with the head: from the start, or won over since?
+# Does colleague $SEAT$ (2 or 3, of his two) stand with him: from the start, or won over since?
 kehillah_din_flow_with_me_trigger = {
 	OR = {
 		var:kehillah_din_flow_won_$SEAT$ ?= 1
@@ -55,7 +82,7 @@ kehillah_din_flow_teacher_knows_trigger = {
 		}
 	}
 }
-# The reader is the head, or the colleague whose books are being weighed.
+# The reader is the judge himself, or the colleague whose books are being weighed.
 kehillah_din_flow_own_book_trigger = {
 	trigger_if = {
 		limit = { exists = scope:kehillah_din_flow_reader }
@@ -83,5 +110,13 @@ kehillah_din_flow_book_of_tales_trigger = {
 	OR = {
 		scope:kehillah_bk.var:kehillah_bk_form ?= flag:midrash
 		scope:kehillah_bk.var:kehillah_bk_form ?= flag:ethics
+	}
+}
+# Is he a player who had no verdict of his own? root is the head of the court.
+kehillah_din_told_trigger = {
+	is_ai = no
+	NOR = {
+		this = root
+		scope:kbd_flow_centre ?= this
 	}
 }
