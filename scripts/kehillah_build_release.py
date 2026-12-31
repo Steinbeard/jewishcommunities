@@ -1,47 +1,48 @@
-"""Stage a clean, player-facing copy of the mod for Steam Workshop upload.
+"""Build a clean, player-facing copy of the mod for Steam Workshop upload.
 
 Usage (from anywhere):
-    python scripts/kehillah_build_release.py [--version 0.1-prealpha] [--name "..."]
+    python scripts/kehillah_build_release.py --out E:/agent-scratch/release/package [--version 0.9.0] [--ref master]
 
 What it does
 ------------
-The Paradox launcher's "Upload mod" sends the *whole* mod folder. The dev
-checkout is ~270 MB, more than half of it `.git`, plus docs, build scripts,
-agent notes and BLOCKERS.md that players should never download. This script
-copies only what the game reads into a sibling folder:
+Uploads send the *whole* mod folder. The dev checkout holds `.git`, docs, art sources, build scripts and agent notes that
+players should never download. This script writes a folder with only what the game reads, a release descriptor and a
+thumbnail.
 
-    mod/jewishcommunities_prealpha/          <- upload THIS one
-    mod/jewishcommunities_prealpha.mod       <- launcher entry for it
+* It builds from a **commit** (--ref, default HEAD), never from the working tree, so another session's unfinished edits
+  cannot ship.
+* It copies the English text into every other language the game has. Without that, a player whose game is not in English
+  sees raw keys instead of text.
+* `--launcher` also writes a `.mod` entry beside the dev mod, so that the launcher can list and upload the folder.
+* Rebuilding keeps `remote_file_id`, so later uploads update the same Workshop item.
 
-and writes a release descriptor with a thumbnail.
+Do not enable the dev mod and a release copy in the same playset: they define the same things.
 
-Re-running it refreshes the game files but keeps `remote_file_id` (which the
-launcher writes after the first upload) so later uploads update the same
-Workshop item instead of creating a new one.
-
-Do not enable the dev mod and the pre-alpha copy in the same playset: they
-define the same things.
+docs/release/publishing.md has the whole procedure.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 MOD_DIR = REPO.parent
-RELEASE_SLUG = "jewishcommunities_prealpha"
-RELEASE_DIR = MOD_DIR / RELEASE_SLUG
-RELEASE_MOD_FILE = MOD_DIR / f"{RELEASE_SLUG}.mod"
+RELEASE_SLUG = "jewishcommunities_release"
 
 # Folders the game actually reads. Anything else stays out of the upload.
 GAME_DIRS = ["common", "events", "gfx", "gui", "history", "localization"]
+TAGS = ["Gameplay", "Religion", "Historical", "Events", "Character Focused", "Culture"]
 THUMBNAIL_SRC = REPO / "docs" / "release" / "thumbnail.png"
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "*.py", "*.md", "Thumbs.db", ".DS_Store")
+SKIP = re.compile(r"(\.svg|\.py|\.pyc|\.md|Thumbs\.db|\.DS_Store)$")
+# Every language of the game but English. The game shows a raw key, not the English text, where a language has no file.
+OTHER_LANGUAGES = ["french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish"]
 
 
 def read_remote_id(path: Path) -> str | None:
@@ -51,15 +52,35 @@ def read_remote_id(path: Path) -> str | None:
     return m.group(1) if m else None
 
 
-def git_commit() -> str:
-    try:
-        sha = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], text=True).strip()
-        branch = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"], text=True).strip()
-        # Untracked game files count too: they would ship without being in any commit.
-        dirty = subprocess.check_output(["git", "-C", str(REPO), "status", "--porcelain", "--", *GAME_DIRS], text=True).strip()
-        return f"{branch}@{sha}" + (" (uncommitted changes!)" if dirty else "")
-    except Exception:
-        return "unknown"
+def git(*args: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(REPO), *args])
+
+
+def export(ref: str, target: Path) -> None:
+    """Write the game folders of a commit to target."""
+    data = git("archive", "--format=tar", ref, "--", *GAME_DIRS)
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        for member in tar:
+            if member.isfile() and not SKIP.search(member.name):
+                tar.extract(member, target, filter="data")
+
+
+def add_languages(target: Path) -> int:
+    """English text under every other language's name. Returns how many files were written."""
+    n = 0
+    for base in (target / "localization", target / "localization" / "replace"):
+        for src in sorted((base / "english").rglob("*_l_english.yml")):
+            text = src.read_text(encoding="utf-8-sig")
+            for lang in OTHER_LANGUAGES:
+                body, hits = re.subn(r"^l_english:", f"l_{lang}:", text, count=1, flags=re.M)
+                if hits != 1:
+                    raise SystemExit(f"{src}: no l_english: line")
+                rel = src.relative_to(base / "english")
+                out = base / lang / rel.with_name(rel.name.replace("_l_english.yml", f"_l_{lang}.yml"))
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(body, encoding="utf-8-sig", newline="\n")
+                n += 1
+    return n
 
 
 def supported_version() -> str:
@@ -74,10 +95,7 @@ def descriptor(name: str, version: str, remote_id: str | None, path: Path | None
     lines = [
         f'version="{version}"',
         "tags={",
-        '\t"Religion"',
-        '\t"Gameplay"',
-        '\t"Events"',
-        '\t"Historical"',
+        *(f'\t"{t}"' for t in TAGS),
         "}",
         f'name="{name}"',
         'picture="thumbnail.png"',
@@ -97,39 +115,40 @@ def write_no_bom(path: Path, text: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", default="0.1-prealpha")
-    ap.add_argument("--name", default="Jewish Communities (Pre-Alpha)")
+    ap.add_argument("--version", default="0.9.0")
+    ap.add_argument("--name", default="Jewish Communities")
+    ap.add_argument("--ref", default="HEAD", help="the commit to build")
+    ap.add_argument("--out", type=Path, default=MOD_DIR / RELEASE_SLUG, help="the folder to write")
+    ap.add_argument("--remote-id", help="the Workshop item, when the folder does not say")
+    ap.add_argument("--launcher", action="store_true", help="also write the launcher's .mod entry")
     args = ap.parse_args()
 
-    if not THUMBNAIL_SRC.exists():
-        print(f"Missing {THUMBNAIL_SRC}", file=sys.stderr)
-        return 1
+    out = args.out.resolve()
+    mod_file = MOD_DIR / f"{RELEASE_SLUG}.mod"
+    if out == REPO or REPO in out.parents:
+        raise SystemExit("--out must lie outside the checkout")
+    if out.exists() and any(out.iterdir()) and not (out / "RELEASE_INFO.txt").exists():
+        raise SystemExit(f"{out} is not empty and was not made by this script")
+    remote_id = args.remote_id or read_remote_id(out / "descriptor.mod") or read_remote_id(mod_file)
+    sha = git("rev-parse", "--short", args.ref).decode().strip()
 
-    remote_id = read_remote_id(RELEASE_DIR / "descriptor.mod") or read_remote_id(RELEASE_MOD_FILE)
-
-    RELEASE_DIR.mkdir(exist_ok=True)
-    # Clear only the folders this script owns, so stale files never linger.
+    out.mkdir(parents=True, exist_ok=True)
     for d in GAME_DIRS:
-        target = RELEASE_DIR / d
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(REPO / d, target, ignore=IGNORE)
-    shutil.copy2(THUMBNAIL_SRC, RELEASE_DIR / "thumbnail.png")
+        if (out / d).exists():
+            shutil.rmtree(out / d)
+    export(args.ref, out)
+    copies = add_languages(out)
+    shutil.copy2(THUMBNAIL_SRC, out / "thumbnail.png")
 
-    write_no_bom(RELEASE_DIR / "descriptor.mod", descriptor(args.name, args.version, remote_id, None))
-    write_no_bom(RELEASE_MOD_FILE, descriptor(args.name, args.version, remote_id, RELEASE_DIR))
-    build = git_commit()
-    write_no_bom(RELEASE_DIR / "RELEASE_INFO.txt", f"{args.name} {args.version}\nBuilt from {build}\n")
+    write_no_bom(out / "descriptor.mod", descriptor(args.name, args.version, remote_id, None))
+    if args.launcher:
+        write_no_bom(mod_file, descriptor(args.name, args.version, remote_id, out))
+    write_no_bom(out / "RELEASE_INFO.txt", f"{args.name} {args.version}\nBuilt from {sha}\n")
 
-    size = sum(f.stat().st_size for f in RELEASE_DIR.rglob("*") if f.is_file())
-    thumb_kb = (RELEASE_DIR / "thumbnail.png").stat().st_size / 1024
-    print(f"Staged {args.name} {args.version} from {build}")
-    print(f"  folder:   {RELEASE_DIR}")
-    print(f"  launcher: {RELEASE_MOD_FILE}")
-    print(f"  size:     {size / 1_048_576:.0f} MB, thumbnail {thumb_kb:.0f} KB")
-    print(f"  remote_file_id: {remote_id or '(none yet: first upload creates the Workshop item)'}")
-    if "uncommitted" in build:
-        print("  WARNING: the dev checkout has uncommitted changes; this build includes them.")
+    size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
+    print(f"Built {args.name} {args.version} from {sha}: {size / 1_048_576:.0f} MB in {out}")
+    print(f"  English text copied into {len(OTHER_LANGUAGES)} languages: {copies} files")
+    print(f"  Workshop item: {remote_id or '(none yet)'}")
     return 0
 
 

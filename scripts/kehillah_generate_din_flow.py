@@ -567,7 +567,7 @@ def verdict(c):
     opts = [option("kehillah_din_record", lines + feels, ai=30)]
     o = c.get("ordinance")
     if o:
-        offered = f"{V}heads_trigger = yes kehillah_din_ordinance_offered_trigger = {{ CASE = {n} POSITION = {o['pos']} }}"
+        offered = f"{V}heads_trigger = yes kehillah_din_ordinance_offered_trigger = {{ POSITION = {o['pos']} }}"
         opts.append(option("kehillah_din_ordinance_option", [f"kehillah_din_ordinance_make_effect = {{ KEY = {o['key']} }}"] + feels, ai=20, greyed=offered,
                            trigger=f"{offered} custom_description = {{ text = kehillah_din_ordinance_cannot_pay_tt prestige >= kehillah_din_ordinance_prestige_cost }}"))
     after = [f"{V}clear_effect = yes", f"scope:kbd_flow_head ?= {{ {V}finish_effect = yes }}"]
