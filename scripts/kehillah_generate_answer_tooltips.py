@@ -37,17 +37,20 @@ FLOOR, CEILING = "kehillah_din_argument_chance_floor", "kehillah_din_argument_ch
 def parts():
     """Name of a custom localization: its lines, (trigger, key of the text without its bullet), the first that applies."""
     prepared = "kehillah_bet_din_prepared_bonus_value > 0"
-    out = {"KehillahDinWhyLay": [("has_variable = kehillah_bet_din_lay_seat", "kehillah_din_f_lay_judge_tt")],
+    lay = "has_variable = kehillah_bet_din_lay_seat"
+    out = {"KehillahDinWhyLay": [(lay, "kehillah_din_f_lay_judge_tt")],
            "KehillahDinWhyPrepared": [(prepared, "kehillah_din_f_prepared_tt")]}
     for x, skill in SKILLS.items():
         floor = f"kehillah_din_argument_{x}_uncapped_value < {FLOOR}"
         out[f"KehillahDinWhySkill_{x}"] = [(floor, "kehillah_din_f_start_floor_tt"), (f"kehillah_din_argument_{skill}_points_value > 0", f"kehillah_din_f_{skill}_tt")]
+        # Where the least a chance can start from stands in for the skill, it stands in for these two as well.
+        out[f"KehillahDinWhyLay_{x}"] = [(f"NOT = {{ {floor} }} {lay}", "kehillah_din_f_lay_judge_tt")]
         out[f"KehillahDinWhyPrepared_{x}"] = [(f"NOT = {{ {floor} }} {prepared}", "kehillah_din_f_prepared_tt")]
     for x, skill in ARRANGEMENTS.items():
         v = f"kehillah_din_argument_arr_{x}"
         out[f"KehillahDinWhyArranged_{x}"] = [(f"{v}_points_value > 0", f"kehillah_din_f_arr_{skill}_tt")]
-        out[f"KehillahDinWhyArrangedMost_{x}"] = [(f"{v}_uncapped_value > {CEILING}", "kehillah_din_f_ceiling_tt")]
-        out[f"KehillahDinWhyArrangedLeast_{x}"] = [(f"{v}_uncapped_value < {FLOOR}", "kehillah_din_f_floor_tt")]
+        out[f"KehillahDinWhyArrangedMost_{x}"] = [(f"{v}_uncapped_value > {CEILING}", f"kehillah_din_arr_{x}_ceiling_tt")]
+        out[f"KehillahDinWhyArrangedLeast_{x}"] = [(f"{v}_uncapped_value < {FLOOR}", f"kehillah_din_arr_{x}_floor_tt")]
     for p in (1, 2, 3):
         v = f"kehillah_din_ans_{p}"
         study = []
@@ -57,7 +60,7 @@ def parts():
         out[f"KehillahDinWhyStudy{p}"] = study
         out[f"KehillahDinWhyBook{p}"] = [(f"has_variable = {v}_work", f"{v}_book_tt")]
         out[f"KehillahDinWhyCom{p}"] = [(f"has_variable = {v}_com", f"{v}_com_tt")]
-        out[f"KehillahDinWhyMost{p}"] = [(f"has_variable = {v}_over", "kehillah_din_f_ceiling_tt")]
+        out[f"KehillahDinWhyMost{p}"] = [(f"has_variable = {v}_over", f"{v}_ceiling_tt")]
         # What he lacks, and so what would help. Studied, but in no book his rite would hear: another line.
         out[f"KehillahDinWhyLacks{p}"] = [(f"var:{v}_lacks ?= flag:{x}", f"kehillah_din_lacks_{x}_tt") for x in LACKS] + [
             (f"NOT = {{ has_variable = {v}_lacks }} NOT = {{ has_variable = {v}_work }}", "kehillah_din_study_unheeded")]
@@ -85,21 +88,23 @@ def custom_loc():
 
 
 def details():
-    """The second level: for each answer and way of arguing, and for an arrangement."""
+    """The second level, for each answer and way of arguing, and for an arrangement. As the game breaks a chance down: the
+    chance, then a row for each thing that adds to it or takes from it. The rows come to the chance."""
     show = lambda name: f"[GetPlayer.Custom('KehillahDinWhy{name}')]"
-    rest = "\\n• The rest of 100"
-    t = {"why_none": "", **{f"{k.removeprefix('kehillah_din_')}_why": f"\\n• ${k}$" for k in sorted({k for lines in parts().values() for _, k in lines})}}
+    title = lambda number: f"#T $kehillah_din_why_chance$: [{number}|0]%#!"
+    limit = lambda x: f"[Subtract_CFixedPoint( GetPlayer.MakeScope.ScriptValue('kehillah_din_argument_arr_{x}_chance_value'), GetPlayer.MakeScope.ScriptValue('kehillah_din_argument_arr_{x}_uncapped_value') )|+0]"
+    t = {"why_none": "", "why_chance": "Chance to Persuade", **{f"{k.removeprefix('kehillah_din_')}_why": f"\\n${k}$" for k in sorted({k for lines in parts().values() for _, k in lines})}}
     for p in (1, 2, 3):
         a = f"$kehillah_din_ans_{p}_"
-        t[f"ans_{p}_exceptional_why"] = f"\\n{a}exceptional_head$\\n• {a}exc_tt$"
+        t[f"ans_{p}_exceptional_why"] = f"\\n{a}exc_tt$"  # the exceptional share is a part of the chance: the first level tells it apart
+        t[f"ans_{p}_ceiling_tt"] = f"#weak The most an argument can reach, 95%: [{var(p, 'over')}.GetValue|+0]#!"
         for x in SKILLS:
-            t[f"ans_{p}_{x}_details"] = ("#T What Feeds the Chances#!" + show(f"Exceptional{p}") + f"\\n{a}held_head$" + show(f"Skill_{x}") + show(f"Prepared_{x}")
-                                         + show(f"Study{p}") + show(f"Book{p}") + show(f"Com{p}") + show(f"Most{p}")
-                                         + f"\\n{a}failed_head$" + rest + show("Lay") + show(f"Lacks{p}"))
+            t[f"ans_{p}_{x}_details"] = (title(f"{var(p, 'chance')}.GetValue") + show(f"Skill_{x}") + show(f"Prepared_{x}") + show(f"Lay_{x}")
+                                         + show(f"Study{p}") + show(f"Book{p}") + show(f"Com{p}") + show(f"Exceptional{p}") + show(f"Most{p}") + show(f"Lacks{p}"))
             t[f"ans_{p}_{x}_more"] = f"#tooltip:kehillah_din_ans_{p}_{x}_details $kehillah_din_flow_details$#!"
     for x in ARRANGEMENTS:
-        t[f"arr_{x}_details"] = ("#T What Feeds the Chances#!" + f"\\n$kehillah_din_arr_{x}_held_head$" + show(f"Arranged_{x}") + show("Prepared") + show(f"ArrangedMost_{x}")
-                                 + f"\\n$kehillah_din_arr_{x}_failed_head$" + rest + show("Lay") + show(f"ArrangedLeast_{x}"))
+        t[f"arr_{x}_details"] = (title(f"GetPlayer.MakeScope.ScriptValue('kehillah_din_argument_arr_{x}_chance_value')") + show(f"Arranged_{x}") + show("Prepared") + show("Lay") + show(f"ArrangedMost_{x}") + show(f"ArrangedLeast_{x}"))
+        t[f"arr_{x}_ceiling_tt"], t[f"arr_{x}_floor_tt"] = f"#weak The most an argument can reach, 95%: {limit(x)}#!", f"#weak The least an argument can fall to, 5%: {limit(x)}#!"
         t[f"arr_{x}_more"] = f"#tooltip:kehillah_din_arr_{x}_details $kehillah_din_flow_details$#!"
     return t
 
@@ -116,7 +121,7 @@ def loc():
             "exceptional_head": head("exc", "kehillah_din_outcome_exceptional"),
             "held_head": head("held", "kehillah_din_outcome_held"),
             "failed_head": head("failed", "kehillah_din_outcome_failed"),
-            "exc_tt": f"Your depth in the law of the case: {points(p, 'exc')}",
+            "exc_tt": f"Your depth in the law of the case, for an exceptional ruling: {points(p, 'exc')}",
             "book_tt": f"You cite {name['work']}, which you have read: {points(p, 'book')}",
             "com_tt": f"Read {name['com_work']}, a commentary on it: {points(p, 'com')}",
             "by_code_tt": f"{name['study']} sets out the law on this: {points(p, 'depth_points')}",

@@ -408,31 +408,7 @@ def stress(a):
     return "stress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }"
 
 
-FOR = {"known": ("ruling_known_tt", "you_known_tt", "convince_known_tt"), "between": ("ruling_between_tt", "you_between_tt", "convince_between_tt"),
-       "obscure": ("ruling_nothing_tt", "you_obscure_tt", "convince_obscure_tt")}
-
-
-def cites(n, k):
-    """What the book in the slot does for this answer: his readings in it, the ruling, himself, the bench. Read as the
-    hover opens, so everything is guarded."""
-    st = f"has_variable = {V}st var:{V}st"
-    kinds = {"known": f"{st} >= {V}standing_everyone", "between": f"{st} < {V}standing_everyone var:{V}st > {V}standing_least", "obscure": f"{st} <= {V}standing_least"}
-    good = [head("cites_head")] + when(f"var:{V}quality ?= 0", tip("cites_read_tt"))
-    for r in READINGS:
-        for g in GRADES:
-            good += when(f"var:{V}grade_{r} ?= {g}", tip(f"{n}_{k}_aggadah_{g}_tt" if r == "aggadah" else f"{r}_{g}_know_tt"))
-    for q in QUALITY:
-        good += when(f"var:{V}quality ?= {q}", tip(f"quality_{q}_tt"))
-    for kind, trigger in kinds.items():
-        good += when(trigger, *[tip(x) for x in FOR[kind]])
-    good += when(f"var:{V}own ?= 1", tip("own_tt")) + when(f"var:{V}teacher ?= 1", tip("teacher_tt"))
-    none = when(f"has_variable = {V}book", head("cites_other_head")) + ["else = {", "\t" + head("cites_none_head"), "}"]
-    none += [tip("ruling_nothing_tt"), tip("you_nothing_tt"), tip("study_nothing_tt")]
-    none += when(f"var:{V}count_{k} ?= 0", tip("count_none_tt")) + when(f"has_variable = {V}count_{k} var:{V}count_{k} >= 1", tip(f"count_{k}_tt"))
-    return ["if = {", f"\tlimit = {{ has_variable = {V}book var:{V}bears_{k} ?= 1 }}"] + tab(good, 1) + ["}", "else = {"] + tab(none, 1) + ["}"]
-
-
-NAME, PLAIN_NAME = ".GetFirstName]", ".GetFirstNameNoTooltip]"
+NAME, PLAIN_NAME = cases_gen.NAME, cases_gen.PLAIN_NAME
 
 
 def judgment(c):
@@ -441,14 +417,15 @@ def judgment(c):
     once = ["\t\tif = {", f"\t\t\tlimit = {{ NOT = {{ var:{V}ready ?= {n} }} }}"] + ["\t" + x for x in opening(c).splitlines()]
     once += ["\t\t\thidden_effect = {", f"\t\t\t\t{V}scopes_effect = yes", f"\t\t\t\t{V}case{n}_bench_effect = yes", f"\t\t\t\t{V}case{n}_study_effect = yes",
              f"\t\t\t\tset_variable = {{ name = {V}ready value = {n} }}", f"\t\t\t\t{V}case{n}_colleagues_effect = yes", "\t\t\t}", "\t\t}"]
+    # An option says only what the ruling does: what his study and his source give stands above it, in rows
+    # (kehillah_generate_din_screens.py, flow_details).
     opts = []
     for k, a in enumerate(c["answers"], 1):
         key = cases_gen.POS_KEY[k]
-        lines = hidden(f"{V}choose_effect = {{ ANSWER = {k} }}", f"{V}case{n}_chosen_effect = yes") + [head(f"{n}_{k}_judge_head")] + cites(n, k)
+        lines = hidden(f"{V}choose_effect = {{ ANSWER = {k} }}", f"{V}case{n}_chosen_effect = yes")
         if a.get("minus"):
             # Shown here, and charged at the verdict.
             lines.append(f"show_as_tooltip = {{ {stress(a)} }}")
-        lines.append("custom_description_no_bullet = { text = kehillah_din_if_ruled_head }")
         if a.get("note"):
             lines.append(f"custom_tooltip = kehillah_din_note_{n}_{k}")
         lines += ["show_as_tooltip = {", "\tsave_temporary_scope_value_as = { name = kbd_outcome_preview value = 1 }", f"\t{V}case{n}_answer_{k}_effect = yes", "}",
@@ -471,33 +448,19 @@ def stands(c, seat):
     return ["first_valid = {"] + against + [f"\tdesc = {V}empty", "}"]
 
 
-def feeds():
-    """The two numbers of the panel, set against each other. What each is made of is on the panel's hovers."""
-    out = [head("feeds_head"), tip("feeds_even_tt"), tip("feeds_mine_tt"), tip("feeds_his_tt")]
-    return out + when(f"has_variable = {V}win var:{V}win >= {V}win_ceiling", tip("feeds_capped_tt")) + when(f"has_variable = {V}win var:{V}win <= {V}win_floor", tip("feeds_floor_tt"))
-
-
 CAN_PAY = {"chest": f"kehillah_communal_funds_value >= {V}price_gold_value", "purse": f"gold >= {V}price_gold_value", "name": f"prestige >= {V}price_prestige"}
 
 
 def bench(c):
     n = c["n"]
     to_verdict = lambda act: hidden(f"set_variable = {{ name = {V}act value = {act} }}") + [f"trigger_event = {event(n, 3)}"]
-    out_, in_ = f"var:{V}prospect ?= 0", f"NOT = {{ var:{V}prospect ?= 0 }}"
-    lines = [head("press_won_head")] + when(in_, tip("press_held_tt"), tip("press_soured_tt")) + when(out_, tip("press_held_out_tt"), tip("press_soured_out_tt")) + feeds()
-    opts = [option(f"{V}press", lines + to_verdict(1), ai=30)]
+    # The window's own hovers say all there is to say of these (kehillah_generate_din_screens.py, flow_details).
+    opts = [option(f"{V}press", to_verdict(1), ai=30)]
     for k, a in enumerate(c["answers"], 1):
         r = a["flow"]["arrange"]
-        lines = [head(f"{n}_{k}_arrange_head"), head(f"arrange_{r['skill']}_won_head")] + when(in_, tip("arrange_held_tt")) + when(out_, tip("arrange_held_out_tt"))
-        lines += [tip(f"price_{r['price']}_tt"), head("feeds_head"), tip("feeds_arrange_base_tt"), tip(f"feeds_{r['skill']}_tt")]
-        opts.append(option(f"{V}{n}_{k}_arrange", lines + to_verdict(2), trigger=f"trigger_if = {{ limit = {{ var:{V}pos ?= {k} }} custom_tooltip = {{ text = {V}why_{n}_{k}_tt {CAN_PAY[r['price']]} }} }} trigger_else = {{ always = no }}", greyed=f"var:{V}pos ?= {k}", ai=15))
-    lines = when(in_, tip("stand_tt")) + when(out_, tip("stand_out_tt"))
-    opts.append(option(f"{V}stand", lines + to_verdict(3), ai=20))
-    lines = [head("yield_head")]
-    for seat in (2, 3):
-        for j in (1, 2, 3):
-            lines += when(f"var:{V}speaker ?= {seat} var:{V}lean_{seat} ?= {j}", tip(f"{n}_{j}_yield_tt"))
-    opts.append(option(f"{V}yield", lines + [tip("yield_step_tt"), tip("yield_nothing_tt"), tip("yield_cost_tt")] + to_verdict(4), ai=5))
+        opts.append(option(f"{V}{n}_{k}_arrange", to_verdict(2), trigger=f"trigger_if = {{ limit = {{ var:{V}pos ?= {k} }} custom_tooltip = {{ text = {V}why_{n}_{k}_tt {CAN_PAY[r['price']]} }} }} trigger_else = {{ always = no }}", greyed=f"var:{V}pos ?= {k}", ai=15))
+    opts.append(option(f"{V}stand", to_verdict(3), ai=20))
+    opts.append(option(f"{V}yield", to_verdict(4), ai=5))
     desc = stands(c, 2) + stands(c, 3)
     measure = [f"{V}scopes_effect = yes", f"{V}measure_bench_effect = yes"]
     return screen(c, 2, f"{V}bench_t", desc, measure, opts, JUDGES, never=2)  # one arrangement of three is his answer's
@@ -543,19 +506,6 @@ def did():
     return out
 
 
-def name_tips():
-    """What the ruling did for the judge's name."""
-    out = []
-    for i, kind in enumerate(NAMES, 1):
-        mark = f"has_variable = {V}mark_{kind}"
-        out += when(f"var:{V}named ?= {i}", tip(f"named_{kind}_tt"))
-        out += when(f"{mark} NOT = {{ var:{V}named ?= {i} }} var:kehillah_din_name_now ?= {i}", tip(f"name_{kind}_kept_tt"))
-        other = f"{mark} NOT = {{ var:kehillah_din_name_now ?= {i} }}"
-        out += when(f"{other} var:{V}mark_{kind} < kehillah_din_name_needed", tip(f"name_{kind}_toward_tt"))
-        out += when(f"{other} var:{V}mark_{kind} >= kehillah_din_name_needed", tip(f"name_{kind}_behind_tt"))
-    return out + when(f"has_variable = {V}names_fell", tip("names_fell_tt"))
-
-
 def verdict(c):
     n, ev4 = c["n"], cases_gen.ev(c, 4)
     direction = f"involved_activity.var:kehillah_bet_din_case{n}_direction"
@@ -563,14 +513,11 @@ def verdict(c):
     prices = []
     for k, a in enumerate(c["answers"], 1):
         prices += when(f"var:{V}act ?= 2 var:{V}pos ?= {k}", f"{V}price_{a['flow']['arrange']['price']}_effect = yes")
-    lines = when(f"has_variable = {V}book", tip("rests_book_tt")) + ["kehillah_din_ruling_strength_tt_effect = yes"]
-    for q in QUALITY:
-        lines += when(f"var:{V}acts ?= 1 var:{V}quality ?= {q}", tip(f"is_quality_{q}_tt"))
-    lines += ["show_as_tooltip = {", f"\t{V}aftermath_effect = yes"] + tab(prices, 1) + [f"\t{V}case{n}_outcome_effect = yes", "}"] + name_tips()
+    # The court and the judge himself are told in rows (kehillah_generate_din_screens.py, flow_details); here is the rest.
+    lines = ["show_as_tooltip = {", f"\t{V}parties_effect = yes", f"\t{V}case{n}_outcome_effect = yes", "}"]
     for k, a in enumerate(c["answers"], 1):
         if a.get("minus"):
             lines += when(f"var:{V}pos ?= {k} kehillah_din_flow_yielded_trigger = no", stress(a))
-    lines += [tip("score_ruling_tt")] + when(f"exists = var:{V}carrier", tip("score_case_tt")) + [tip("score_total_tt")]
     done = [f"{V}scopes_effect = yes", f"{V}case{n}_roll_effect = yes", f"{V}vote_effect = {{ CASE = {n} }}", f"{V}sides_effect = yes", f"{V}aftermath_effect = yes"] + prices
     done += [f"{V}case{n}_outcome_effect = yes", f"{V}marks_effect = yes", "kehillah_din_recap_flow_effect = yes"]
     after = [f"{V}clear_effect = yes", "kehillah_din_clear_argument_case_effect = yes", "kehillah_bet_din_advance_docket_effect = yes"]
@@ -710,29 +657,22 @@ def window_texts():
         "face_depths": choose("depths_", row("depths")), "face_depths_live": choose("depths_", book_value(V + "depths")),
         "face_covers": f"{choose('how_', book_value(V + 'broad'))} {choose('topics_', now('ready'), '_', row('bears'))}",
         "face_covers_live": f"{choose('how_', book_value(V + 'broad'))} {choose('topics_', now('ready'), '_', book_value(V + 'bears'))}",
-        "face_reads": choose("reads_", book_value(V + "depths")),
         "face_ruling": choose("gives_ruling_", row("class")), "face_you": choose("gives_you_", row("class")),
         "face_ruling_live": choose("gives_ruling_", book_value(V + "class")), "face_you_live": choose("gives_you_", book_value(V + "class")),
         "face_ruling_full": choose("gives_ruling_full_", book_value(V + "class")),
         "face_you_short": choose("gives_you_short_", book_value(V + "class")),
-        "face_you_full": choose("gives_you_full_", book_value(V + "class")), "face_convince": choose("gives_convince_", book_value(V + "class")),
         # The hover in two levels: what it would do, in words; under Details, every part of it with its number.
         "face_all": "#T $kehillah_din_flow_face_name$#!\n#weak $kehillah_din_flow_face_kind$#!\n\n$kehillah_din_flow_face_study$\n$kehillah_din_flow_face_ruling_full$\n$kehillah_din_flow_face_you_short$\n$kehillah_din_flow_face_argues$",
-        "face_details": "#T $kehillah_din_flow_face_name$#!\n#color_yellow $kehillah_din_flow_face_covers_live$#!\n$kehillah_din_flow_face_broad$"
-                        "\n#bold Your study of it:#!\n$kehillah_din_flow_face_reads$\n\n#bold What the book itself gives:#!\n$kehillah_din_flow_face_ruling_full$\n$kehillah_din_flow_face_you_full$\n$kehillah_din_flow_face_convince$",
         "face_study": choose("study_", book_value(V + "depths")), "face_argues": choose("gives_argue_", book_value(V + "class")),
         "gives_argue_1": "In an argument: some help", "gives_argue_2": "In an argument: more help, but more harm if it fails", "gives_argue_3": "In an argument: much help, but much harm if it fails",
-        "face_broad": choose("how_note_", book_value(V + "broad")),
         "face_card": "#L About this book#!",
         "how_word_0": "closely", "how_word_1": "broadly", "how_0": "Covers closely:", "how_1": "Covers broadly:",
-        "how_note_0": "", "how_note_1": f"#weak It covers nearly every matter, so each depth of study in it counts for less in an argument: {plain('depth_points_broad')}, not {plain('depth_points')}#!\n",
-        "gives_ruling_1": "$kehillah_din_flow_ruling_known_tt$", "gives_ruling_2": "For the ruling: a few more cases settled", "gives_ruling_3": "$kehillah_din_flow_ruling_nothing_tt$",
+        
+        "gives_ruling_1": "$kehillah_din_flow_ruling_known_tt$", "gives_ruling_2": "For the ruling: it eases the pressure on the court a little more", "gives_ruling_3": "$kehillah_din_flow_ruling_nothing_tt$",
         "gives_ruling_full_1": "$kehillah_din_flow_ruling_known_tt$", "gives_ruling_full_2": "$kehillah_din_flow_ruling_between_tt$", "gives_ruling_full_3": "$kehillah_din_flow_ruling_nothing_tt$",
         "gives_you_1": "$kehillah_din_flow_you_nothing_tt$",
         "gives_you_2": "For you: prestige if it carries, a loss if not", "gives_you_3": "For you: great prestige if it carries, or a great loss",
         "gives_you_short_1": "$kehillah_din_flow_you_nothing_tt$", "gives_you_short_2": "$kehillah_din_flow_you_between_short$", "gives_you_short_3": "$kehillah_din_flow_you_obscure_short$",
-        "gives_you_full_1": "$kehillah_din_flow_you_nothing_tt$", "gives_you_full_2": "$kehillah_din_flow_you_between_tt$", "gives_you_full_3": "$kehillah_din_flow_you_obscure_tt$",
-        **{f"gives_convince_{i}": f"$kehillah_din_flow_convince_{kind}_tt$" for i, kind in enumerate(("known", "between", "obscure"), 1)},
         "slot_title": "Your Source",
         # The panel
         "panel_votes_0": "", "panel_votes_1": "1 vote", "panel_votes_2": "2 votes", "panel_votes_3": "3 votes",
@@ -742,7 +682,8 @@ def window_texts():
         "judge_about": f"#T [Character.GetFirstNameNoTooltip]#!\n{choose('band_', judge_value('band'))} case ($kehillah_din_flow_case_score$), {choose('style_', judge_value('style'))}\n#weak {choose('style_why_', judge_value('style'))}#!",
         "judge_book": "Argues from: #high $kehillah_din_flow_face_name$#!",
         "judge_says": choose("says_", now("ready"), "_", now("pos"), "_", digits(f"Character.MakeScope.Var('{V}seat').GetValue")),
-        "judge_points": f"#T The Strength of the Case: $kehillah_din_flow_case_score$#!\n#weak Fair from {plain('band_fair')}, strong from {plain('band_strong')}, compelling from {plain('band_compelling')}#!",
+        "judge_points": f"#T Strength of the Case: $kehillah_din_flow_case_score$#!",
+        "judge_bands": f"#weak Fair from {plain('band_fair')}, strong from {plain('band_strong')}, compelling from {plain('band_compelling')}#!",
         "panel_docket": f"Docket: [Select_CString( LessThan_CFixedPoint( {HEARD}.GetValue, '(CFixedPoint)1' ), Localize( '{V}docket_none' ), Select_CString( {tier(-1)}, Localize( '{V}docket_failing' ), Select_CString( {tier(3)}, Localize( '{V}docket_adequate' ), Select_CString( {tier(5)}, Localize( '{V}docket_strong' ), Localize( '{V}docket_landmark' ) ) ) ) )]",
         "docket_none": "no rulings yet", "docket_failing": "#N failing#!", "docket_adequate": "#P adequate#!", "docket_strong": "#P strong#!", "docket_landmark": "#P landmark#!",
         "panel_this_ruling": choose("ruling_moves_", now("score")),
@@ -750,8 +691,8 @@ def window_texts():
         "panel_docket_tt": f"#T $kehillah_din_flow_panel_docket$#!\n$kehillah_din_flow_docket_about$\n\n#tooltip:{V}panel_docket_details $kehillah_din_flow_details$#!",
         "docket_about": "A sound ruling or better raises the docket. A weak one lowers it.\nA landmark docket adds to the court’s authority at the end. A failed one takes from it.",
         "panel_docket_details": f"#T The Docket#!\nScore: [{DOCKET}.GetValue|0] #weak (adequate from -1, strong from 3, landmark from 5)#!\n\n#bold What each ruling does:#!\n"
-                           + "\n".join(f"{value('kehillah_bet_din_case_score_' + s)} #V {word}#!: settles {value(f'kehillah_court_settles_{s}_value', False)} waiting cases" for s, word in (("excellent", "Excellent"), ("great", "Strong"), ("good", "Sound"), ("narrow", "Narrow"), ("poor", "Weak")))
-                           + f"\n\nA compelling case behind it adds {n('score_compelling')} to the score, a weak one {n('score_weak')}. No ruling adds more than {value('kehillah_bet_din_case_score_excellent')} or less than {value('kehillah_bet_din_case_score_poor')}.",
+                           + "\n".join(f"{word}: {value('kehillah_bet_din_case_score_' + s)}, eases pressure by {value(f'kehillah_court_settles_{s}_value', False)}" for s, word in (("excellent", "Excellent"), ("great", "Strong"), ("good", "Sound"), ("narrow", "Narrow"), ("poor", "Weak")))
+                           + f"\nA compelling case behind it: {n('score_compelling')}\nA weak case behind it: {n('score_weak')}\n#weak Any one ruling: from {value('kehillah_bet_din_case_score_poor')} to {value('kehillah_bet_din_case_score_excellent')}#!",
         # The answers: a second line on the button, and the first level of the hover
         "details": "#L Details#!",
         "cannot_pay": "#N You cannot pay for this.#!",
@@ -784,21 +725,15 @@ def window_texts():
         t[f"tip_press_{p}"] = f"#T Argue It Out#!\n{number('win')}%: {L_} comes over, and it is {strength('step_won')}\n{number('held')}%: $kehillah_din_flow_tip_held{o}$\n$kehillah_din_flow_tip_soured$"
         t[f"tip_arrange_{p}"] = f"{choose('arrange_tip_', now('ready'), '_', now('pos'))}$kehillah_din_flow_tip_held{o}$\n{choose('arrange_price_', now('ready'), '_', now('pos'))}"
         t[f"tip_stand_{p}"] = f"#T Stand Firm#!\n$kehillah_din_flow_stand{o}_tt$"
-    t["tip_3_1"] = f"#T The Judgment#!\nIt is {strength('step')}: {number('settled')} waiting cases settled\nIt {choose('move_', now('score'))}\n{choose('rests_', mine('rests'))}{choose('casework_', mine('carry_word'))}"
+    t["tip_3_1"] = f"#T The Judgment#!\nIt is {strength('step')}, and eases the pressure on the court by {number('settled')}\nIt {choose('move_', now('score'))}\n{choose('rests_', mine('rests'))}{choose('casework_', mine('carry_word'))}"
     for i, words in MOVES.items():
         t[f"move_{i}"] = "changes nothing on the docket" if i == 0 else words.replace(" it", " the docket", 1)
     t["casework_0"] = ""
     for i, word in BANDS.items():
         t[f"casework_{i}"] = f"\nThe strongest case for it was {word.lower()}"
     t["rests_0"], t["rests_1"] = "It rests on no book of yours", f"You cited {BOOK}"
-    t["rests_book_tt"] = t["rests_1"]
-    t["score_ruling_tt"] = f"It is {strength('step')}: {number('score_ruling', True)}"
-    t["score_case_tt"] = f"The strongest case for it, [Select_CString( {var('carrier')}.GetCharacter.IsLocalPlayer, Localize( '{V}carrier_you' ), Localize( '{V}carrier_other' ) )], was {choose('band_lower_', digits(f'GetPlayer.MakeScope.ScriptValue({chr(39)}{V}carry_band_value{chr(39)})'))}: {number('score_case', True)}"
-    t["carrier_you"], t["carrier_other"] = "yours", f"[{var('carrier')}.GetCharacter.GetFirstNameNoTooltip]’s"
-    t["capped_0"], t["capped_1"], t["capped_2"] = "", " (the most one ruling can add)", " (the least one ruling can add)"
-    t["score_total_tt"] = f"This ruling adds {number('score', True)}{choose('capped_', digits(f'GetPlayer.MakeScope.ScriptValue({chr(39)}{V}capped_value{chr(39)})'))} to the docket, which is now at {number('score_total')}"
     for i, word in BANDS.items():
-        t[f"band_{i}"], t[f"band_lower_{i}"] = word, word.lower()
+        t[f"band_{i}"] = word
     why = {0: "Argued from no book", 1: "Settles the matter: Pesak", 2: "Goes to the bottom of it: Iyyun", 4: "Something both sides can live with: Aggadah",
            3: "Pesak and Iyyun", 5: "Pesak and Aggadah", 6: "Iyyun and Aggadah", 7: "Pesak, Iyyun and Aggadah", 8: "Cites a book, and has studied none of its readings"}
     for i, word in STYLES.items():
@@ -817,19 +752,10 @@ def shared_texts():
         "keeper_name": f"[{var('keeper')}.GetCharacter.GetFirstName] the treasurer", "keeper_nobody": "the treasurer",
         "keeper_again_name": f"[{var('keeper')}.GetCharacter.GetFirstName]",
         "friend_reason": "Became friends after a ruling",
-        # 1. Judgment: the hover of an answer
-        "cites_head": f"#bold You cite {BOOK}. If this becomes the ruling:#!",
-        "cites_read_tt": "You have read this book, but studied none of its readings: no reading acts",
-        "cites_other_head": f"#bold {BOOK} does not cover this. The ruling would rest on no book:#!",
-        "cites_none_head": "#bold You cite no book:#!", "study_nothing_tt": "Your readings: none acts",
-        "count_none_tt": "You have read no book that covers this",
-        "ruling_known_tt": "For the ruling: one step stronger", "you_known_tt": "For you: nothing more",
-        "ruling_between_tt": f"For the ruling: {plain('between_settles_value')} more waiting cases settled", "ruling_nothing_tt": "For the ruling: nothing",
+        # What a book gives
+        "ruling_known_tt": "For the ruling: one step stronger",
+        "ruling_between_tt": f"For the ruling: it eases the pressure on the court by {plain('between_settles_value')} more", "ruling_nothing_tt": "For the ruling: nothing",
         "you_nothing_tt": "For you: nothing",
-        "convince_known_tt": f"To convince a colleague who disagrees: {n('source_known_points')}",
-        "convince_between_tt": f"To convince a colleague who disagrees: {n('source_between_points')}, but a failure does more harm #weak (if he has read it too: {n('source_known_points')})#!",
-        "convince_obscure_tt": f"To convince a colleague who disagrees: {n('source_obscure_points')}, but a failure does far more harm #weak (if he has read it too: {n('source_known_points')})#!",
-        "own_tt": f"You wrote it: {n('personal_points')} to convince a colleague", "teacher_tt": f"Your teacher mastered it: {n('personal_points')} to convince a colleague",
         # The book picker
         "slot_empty": "Cite a book", "slot_empty_why": "Click to choose a book you have read.",
         "slot_nothing_why": "You ruled from no book: nothing you have studied acts.",
@@ -842,16 +768,9 @@ def shared_texts():
         # 2. Bench
         "bench_t": "The Bench Disagrees",
         "press": f"Argue it out with {L_PLAIN}.",
-        "press_won_head": f"#bold {number('win')}%: {L_} comes over, and it is {strength('step_won')}#!",
-        "press_held_tt": f"{number('held')}%: {L_} does not, and it is {strength('step_stand')}", "press_held_out_tt": f"{number('held')}%: {L_} does not. You are outvoted: {strength('step_stand')}, and not yours",
-        "press_soured_tt": f"{number('soured')}%: {L_} is put off. It is {strength('step_soured')}, and {L_} thinks less of you",
-        "press_soured_out_tt": f"{number('soured')}%: {L_} is put off. You are outvoted: {strength('step_soured')}, and not yours, and {L_} thinks less of you",
-        "feeds_head": "#bold What feeds the chance:#!",
-        "feeds_even_tt": f"Two cases of the same strength: {plain('even_points')}%", "feeds_mine_tt": f"The strength of your case: {number('my_case', True)}",
-        "feeds_his_tt": f"The strength of {L_}’s case: -{number('his_case')}", "feeds_floor_tt": f"No chance is lower than {plain('win_floor')}%",
         # The panel: the number on a judge, and the lines of its hover
         "case_score": f"[GuiScope.SetRoot( Character.MakeScope ).ScriptValue( '{V}case_value' )|0]",
-        "case_base": "Any case", "case_learning": "Learning", "case_prepared": "Preparation for this sitting", "case_lay": "Not ordained",
+        "case_base": "Base", "case_learning": "Learning", "case_prepared": "Preparation for this sitting", "case_lay": "Not ordained",
         "case_known": "Cites a book that everyone accepts, or that the other side has read too", "case_between": "Cites a book new to the other side",
         "case_obscure": "Cites a little-known book, new to the other side", "case_personal": "The book is his teacher’s, or his own",
         "case_pesak": "Pesak in that book", "case_iyyun": "Iyyun in that book", "case_aggadah": "Aggadah in that book",
@@ -859,30 +778,16 @@ def shared_texts():
         "panel_lead": f"Majority: [Localize( Concatenate( Concatenate( '{V}side_', IntToString( FixedPointToInt( {var('ready')}.GetValue ) ) ), Concatenate( '_', IntToString( FixedPointToInt( {var('lead')}.GetValue ) ) ) ) )]",
         **{f"panel_side_{k}": f"[Localize( Concatenate( Concatenate( '{V}side_', IntToString( FixedPointToInt( {var('ready')}.GetValue ) ) ), '_{k}' ) )]" for k in (1, 2, 3)},
         "panel_no_lead": "No answer has two votes yet", "panel_none": "Undecided", "panel_none_tt": "You have not answered yet. Your case is shown as it would be for an answer that your book covers.",
-        "feeds_capped_tt": f"No chance is higher than {plain('win_ceiling')}%",
-        "arrange_held_tt": f"Otherwise {L_} votes against you, and it is {strength('step_stand')}", "arrange_held_out_tt": f"Otherwise you are outvoted: {strength('step_stand')}, and not yours",
-        "price_chest_tt": f"Price, whether or not it works: {plain('price_gold_value')} gold from the chest", "price_purse_tt": f"Price, whether or not it works: {plain('price_gold_value')} gold of your own",
-        "price_name_tt": f"Price, whether or not it works: {plain('price_prestige')} prestige",
-        "feeds_arrange_base_tt": f"Any arrangement: {n('arrange_base_points')}",
         "stand": "Stand by my answer.", "stand_tt": f"{L_UP} votes against you, and it is {strength('step_stand')}",
         "stand_out_tt": f"You are outvoted: {strength('step_stand')}, and not yours",
-        "yield": f"Yield to {L_PLAIN}.", "yield_head": "#bold You put your own answer aside.#!", "yield_step_tt": f"It is {strength('step_yield')}: one step weaker than its votes",
-        "yield_nothing_tt": "What you have studied does nothing in this case", "yield_cost_tt": f"You lose prestige ({n('yield_prestige')}), and {L_} is grateful",
+        "yield": f"Yield to {L_PLAIN}.", "yield_step_tt": f"It is {strength('step_yield')}: one step weaker than its votes",
+        "yield_cost_tt": f"You lose prestige ({n('yield_prestige')}), and {L_} is grateful",
         # 3. Verdict
         "told_yield": f"In the end I put my own answer aside, and voted with {L_}.",
         "told_outvoted": "\n\nThey outvoted me, two to one. I had my dissent written down.", "told_alone": "\n\nThe three of us never agreed. It stood on my word, as head of the court.",
-        "after_legit_tt": "It rests on a book that everyone accepts: one step stronger",
-        "after_soured_tt": f"{L_UP} was put off: one step weaker",
         "after_peace_tt": f"{READING['aggadah']} II: the two parties are reconciled",
         "after_friend_tt": f"{READING['aggadah']} III: the one who lost did more than was asked, and becomes your friend",
         "after_more_tt": f"{READING['aggadah']} III: the one who lost did more than was asked",
-        "after_between_tt": f"{BOOK}: {number('between_settles')} more waiting cases settled",
-        "after_relief_tt": f"The strength of the ruling: {number('relief')} waiting cases settled",
-        "after_authority_tt": f"The strength of the ruling: court authority {number('gave_authority', True)}", "after_xp_tt": f"The strength of the ruling: {DAYYANUT} {number('gave_xp', True)}",
-        "names_fell_tt": "Toward any other name: #N -1#!, because this ruling did nothing for it",
-        "after_no_relief_tt": "Cases waiting for the court: too few for this ruling to make a difference",
-        "after_yield_tt": "You put your own answer aside",
-        "after_book_rises_tt": f"{BOOK} carried the ruling: its standing rises, and you gain prestige", "after_book_falls_tt": f"{BOOK} did not carry the ruling: its standing falls, and you lose prestige",
         # The debug events
         "debug_on": "Bet Din: the new case flow is on. Convene a sitting: its cases come from all forty",
         "debug_off": "Bet Din: the new case flow is off", "debug_iyyun": "You are now a master of Iyyun, and of nothing else",
@@ -891,20 +796,13 @@ def shared_texts():
         "debug_authority": f"The court’s authority is now {value('kehillah_court_authority_value', False)}: [GetPlayer.Custom('KehillahCourtStanding')]",
     }
     for kind in ("between", "obscure"):
-        more = f", and {plain_name('kehillah_din_name_obscure_mark')} toward the name {NAMES['obscure'][0]}" if kind == "obscure" else ""
         t[f"you_{kind}_short"] = f"For you: {n(kind + '_gain_prestige')} prestige if it carries, {n(kind + '_loss_prestige')} if not"
-        t[f"you_{kind}_tt"] = f"For you: {n(kind + '_gain_prestige')} prestige if it carries, {n(kind + '_loss_prestige')} if not, and the book’s standing with it{more}"
     for i, words in STRENGTH.items():
         t[f"strength_{i}"] = words
     for g, roman in GRADES.items():
-        nxt = GRADES.get(g + 1)
         t[f"pesak_{g}_tt"] = f"{READING['pesak']} {roman}: court authority {n(f'pesak_authority_{g}')}"
-        t[f"pesak_{g}_know_tt"] = t[f"pesak_{g}_tt"] + (f" #weak (at {nxt}: {n(f'pesak_authority_{g + 1}')})#!" if nxt else "")
         t[f"iyyun_{g}_done_tt"] = f"{READING['iyyun']} {roman}: {DAYYANUT} {n(f'iyyun_xp_{g}')}"
-        t[f"iyyun_{g}_know_tt"] = t[f"iyyun_{g}_done_tt"] + ", even if you are outvoted" + (f" #weak (at {nxt}: {n(f'iyyun_xp_{g + 1}')})#!" if nxt else "")
     for q, name in QUALITY.items():
-        t[f"quality_{q}_tt"] = f"The style of your ruling: {name}"
-        t[f"is_quality_{q}_tt"] = t[f"quality_{q}_tt"]
         t[f"did_head_{q}"] = f"\n\n#bold What my study did#! #weak ({name})#!"
     t["did_head_out"] = "\n\n#bold What my study did#!"
     for g, roman in GRADES.items():
@@ -912,14 +810,7 @@ def shared_texts():
         t[f"did_pesak_{g}"] = f"\n• {READING['pesak']} {roman}: #tooltip:{V}pesak_{g}_tt #L {('the court’s authority rises a little', 'the court’s authority rises', 'the court’s authority rises a great deal')[g - 1]}#!#!"
         t[f"did_iyyun_{g}"] = f"\n• {READING['iyyun']} {roman}: #tooltip:{V}iyyun_{g}_done_tt #L {('I gain a little experience as a judge', 'I gain experience as a judge', 'I gain much experience as a judge')[g - 1]}#!#!"
         t[f"did_aggadah_{g}"] = f"\n• {READING['aggadah']} {roman}: " + ("the one who lost accepts the ruling", "the one who lost accepts it, and the parties are reconciled", "the one who lost accepts it and is grateful to me, and the parties are reconciled")[g - 1]
-    for skill in ("diplomacy", "stewardship"):
-        t[f"arrange_{skill}_won_head"] = f"#bold {number('arrange_' + skill)}%: {L_} comes over, and it is {strength('step_won')}#!"
-        t[f"feeds_{skill}_tt"] = f"Your {skill.capitalize()}: {n(f'arrange_{skill}_value')}"
     for kind, (name, told, _) in NAMES.items():
-        t[f"named_{kind}_tt"] = f"You are now known as a #high {name}#!"
-        t[f"name_{kind}_kept_tt"] = f"You are still known as a {name}"
-        t[f"name_{kind}_toward_tt"] = f"Toward the name {name}: {number('mark_' + kind)} of {plain_name('kehillah_din_name_needed')}"
-        t[f"name_{kind}_behind_tt"] = f"You have earned the name {name} too. You keep the one you have until this one is ahead of it"
         t[f"told_name_{kind}"] = f"\n\n{told}"
     for v in BOOKS:
         book = f"{var(v)}.Title"
@@ -927,8 +818,6 @@ def shared_texts():
         t[f"{v}_title"] = f"#tooltip:{V}{v}_title_tt #L [{book}.GetNameNoTierNoTooltip]#!#!"
         t[f"{v}_title_tt"] = (f"#T [{book}.GetNameNoTierNoTooltip]#!\n#weak [{book}.Custom('KehillahBookKind')]#!\n\n[{book}.Custom('KehillahBookMatter')|U], "
                               f"written in this campaign by [{book}.MakeScope.Var('kehillah_bk_author').GetCharacter.GetShortUIName].")
-    for k in ORDINAL:
-        t[f"count_{k}_tt"] = f"Books you have read that cover this: {number(f'count_{k}')}"
     for p in range(4):
         for i in range(4):
             for a in range(4):
@@ -938,14 +827,16 @@ def shared_texts():
                 t[f"acts_{three}"] = f"Your study of it acts: {', '.join(studied)}" if studied else "You have studied none of its readings, so none acts"
                 does = [w[g - 1] for g, w in zip((p, i, a), STUDY_DOES) if g]
                 t[f"study_{three}"] = f"Your study: {', '.join(does)}" if does else "Your study: none of its readings, so only the book itself counts"
-                lines = [f"$kehillah_din_flow_{x}$" for x, g in ((f"pesak_{p}_know_tt", p), (f"iyyun_{i}_know_tt", i), (f"does_aggadah_{a}", a)) if g]
-                t[f"reads_{three}"] = "\n".join(lines) if lines else "You have read it, but studied none of its readings: nothing acts"
     for g, roman in GRADES.items():
-        t[f"does_aggadah_{g}"] = f"{READING['aggadah']} {roman}: " + ("the one who loses accepts the ruling", "the one who loses accepts the ruling, and the parties are reconciled", "the one who loses accepts the ruling and becomes your friend, and the parties are reconciled")[g - 1]
+        t[f"d_book_aggadah_{g}"] = f"{READING['aggadah']} {roman}: " + ("the one who loses accepts the ruling", "the one who loses accepts the ruling, and the parties are reconciled", "the one who loses accepts the ruling and becomes your friend, and the parties are reconciled")[g - 1]
     for k, v in window_texts().items():
         assert k not in t, k
         t[k] = v
     return t
+
+
+def n_value(name):
+    return value(V + name)
 
 
 def plain_name(name):
@@ -974,8 +865,6 @@ def case_texts(c):
         t[f"side_{n}_{k}"] = answer_name(c, k)
         if NAME in a["line"]:
             t[key + "label"] = a["line"].replace(NAME, PLAIN_NAME)
-        t[key + "judge_head"] = f"#bold You rule for this answer.#! Its topic is {cases_gen.topic_name(a)}."
-        t[key + "yield_tt"] = f"The ruling becomes: {line}"
         for seat in (2, 3):
             t[f"says_{n}_{k}_{seat}"] = on_window(f"“{f['agrees'][seat - 2]}”")
             t[f"{key}objects_{seat}"] = says(judge[seat], f["objects"][0]).strip()  # it opens the screen
@@ -984,7 +873,7 @@ def case_texts(c):
             t[key + x] = says(L_UP, f[x]).lstrip("\n")
         # What he says when nothing was argued: his refusal, without the reproach that he has had no answer.
         t[key + "stood"] = t[key + "held"].replace(" You have not said.", "")
-        t[key + "arrange"], t[key + "arrange_head"] = r["label"], f"#bold {r['tip']}.#!"
+        t[key + "arrange"] = r["label"]
         pay = {"chest": f"{value(V + 'price_gold_value', False)} gold from the chest", "purse": f"{value(V + 'price_gold_value', False)} gold of your own", "name": f"{value(V + 'price_prestige', False)} prestige"}[r["price"]]
         t[f"why_{n}_{k}_tt"] = f"You cannot pay for this: {pay}. {r['tip']}. It would win {L_} over {number('arrange_' + r['skill'])}% of the time"
         t[key + "arrange_yes"], t[key + "arrange_no"] = fill(r["yes"]), fill(r["no"])
@@ -1008,9 +897,15 @@ def case_texts(c):
             who += ", who has to pay for it,"
         both = f"{PARTY['a']} and {PARTY['b']} are reconciled"
         t[key + "accept_tt"] = f"{agg} {depth('grade_aggadah')}: {who} accepts the ruling, and holds no grudge"
-        t[key + "aggadah_1_tt"] = f"{agg} I: {who} accepts the ruling, and holds no grudge #weak (at II: {both} too)#!"
-        t[key + "aggadah_2_tt"] = f"{agg} II: {who} accepts the ruling, and {both} #weak (at III: {PARTY[p['who']]} also becomes your friend)#!"
-        t[key + "aggadah_3_tt"] = f"{agg} III: {who} accepts the ruling, {both}, and {PARTY[p['who']]} becomes your friend"
+        # Under Details, on the window itself: by the case, the answer and the grade.
+        for g, what in ((1, f"{who} accepts the ruling"), (2, f"{who} accepts the ruling, and {both}"), (3, f"{who} accepts the ruling, {both}, and {PARTY[p['who']]} becomes your friend")):
+            t[f"d_aggadah_{n}_{k}_{g}"] = on_window(f"{agg} {GRADES[g]}: {what}")
+        # What the arrangement rests on, and what it costs whether or not it works.
+        icon = f"[{r['skill']}_i]"
+        t[f"d_arrange_title_{n}_{k}"] = f"#T Success Chance: {number('arrange_' + r['skill'])}%#!"
+        t[f"d_arrange_skill_{n}_{k}"], t[f"d_arrange_points_{n}_{k}"] = f"{icon}Your {r['skill'].capitalize()}", n_value(f"arrange_{r['skill']}_value")
+        t[f"d_price_{n}_{k}"] = {"chest": "The arrangement: gold from the chest", "purse": "The arrangement: gold of your own", "name": "The arrangement: prestige"}[r["price"]]
+        t[f"d_price_v_{n}_{k}"] = f"#N -{value(V + ('price_prestige' if r['price'] == 'name' else 'price_gold_value'), False)}#!"
     for on in range(1, 8):
         words = list(dict.fromkeys(topic_word(c["answers"][k - 1]) for k in bits(on)))
         t[f"topics_{n}_{on}"] = "all three topics" if len(words) == 3 else ", ".join(words)
@@ -1024,7 +919,6 @@ def loc_texts():
             assert k not in t, k
             t[k] = v
     out = {V + k: v for k, v in t.items()}
-    out["KEHILLAH_DIN_FLOW_TERM_FORMAT"] = "$KEY$: $VALUE|=+0$"
     for kind, (name, _, why) in NAMES.items():
         out[f"kehillah_din_name_{kind}_modifier"] = name
         out[f"kehillah_din_name_{kind}_modifier_desc"] = why

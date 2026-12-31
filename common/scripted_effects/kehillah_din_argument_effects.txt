@@ -543,43 +543,50 @@ kehillah_din_count_argument_panel_effect = {
 kehillah_din_set_ruling_step_effect = {
 	set_variable = { name = kehillah_din_ruling_step value = 1 }
 	if = {
-		limit = {
-			var:kehillah_din_panel_winning_persuaded >= 2
-			OR = {
-				var:kehillah_din_panel_winning_persuaded >= 3
+		limit = { # Unset while the game works out the hover of what leads here.
+			has_variable = kehillah_din_panel_winning_persuaded
+			has_variable = kehillah_din_panel_winning_exc
+			has_variable = kehillah_din_panel_winning_votes
+		}
+		if = {
+			limit = {
+				var:kehillah_din_panel_winning_persuaded >= 2
+				OR = {
+					var:kehillah_din_panel_winning_persuaded >= 3
+					var:kehillah_din_panel_winning_exc >= 1
+				}
+			}
+			set_variable = { name = kehillah_din_ruling_step value = 5 }
+		}
+		else_if = {
+			limit = { var:kehillah_din_panel_winning_persuaded >= 2 }
+			set_variable = { name = kehillah_din_ruling_step value = 4 }
+		}
+		# 2026-12-28 (Daniel): one judge persuaded with an exceptional argument is a strong ruling, as it
+		# was worth two points before the five steps.
+		else_if = {
+			limit = {
+				var:kehillah_din_panel_winning_persuaded = 1
 				var:kehillah_din_panel_winning_exc >= 1
 			}
+			set_variable = { name = kehillah_din_ruling_step value = 4 }
 		}
-		set_variable = { name = kehillah_din_ruling_step value = 5 }
-	}
-	else_if = {
-		limit = { var:kehillah_din_panel_winning_persuaded >= 2 }
-		set_variable = { name = kehillah_din_ruling_step value = 4 }
-	}
-	# 2026-12-28 (Daniel): one judge persuaded with an exceptional argument is a strong ruling, as it
-	# was worth two points before the five steps.
-	else_if = {
-		limit = {
-			var:kehillah_din_panel_winning_persuaded = 1
-			var:kehillah_din_panel_winning_exc >= 1
-		}
-		set_variable = { name = kehillah_din_ruling_step value = 4 }
-	}
-	else_if = {
-		limit = {
-			var:kehillah_din_panel_winning_persuaded = 1
-			OR = {
-				var:kehillah_din_panel_winning_votes >= 3
-				kehillah_din_seat_carried_by_book_trigger = { SEAT = 1 }
-				kehillah_din_seat_carried_by_book_trigger = { SEAT = 2 }
-				kehillah_din_seat_carried_by_book_trigger = { SEAT = 3 }
+		else_if = {
+			limit = {
+				var:kehillah_din_panel_winning_persuaded = 1
+				OR = {
+					var:kehillah_din_panel_winning_votes >= 3
+					kehillah_din_seat_carried_by_book_trigger = { SEAT = 1 }
+					kehillah_din_seat_carried_by_book_trigger = { SEAT = 2 }
+					kehillah_din_seat_carried_by_book_trigger = { SEAT = 3 }
+				}
 			}
+			set_variable = { name = kehillah_din_ruling_step value = 3 }
 		}
-		set_variable = { name = kehillah_din_ruling_step value = 3 }
-	}
-	else_if = {
-		limit = { var:kehillah_din_panel_winning_persuaded = 1 }
-		set_variable = { name = kehillah_din_ruling_step value = 2 }
+		else_if = {
+			limit = { var:kehillah_din_panel_winning_persuaded = 1 }
+			set_variable = { name = kehillah_din_ruling_step value = 2 }
+		}
 	}
 }
 
