@@ -256,7 +256,7 @@ class Script(unittest.TestCase):
         self.assertEqual(shared.count("random_list = {"), 1)
         events = code(flow.EVENTS)
         self.assertEqual(len(re.findall(r"kehillah_din_flow_case\d+_roll_effect = yes", events)), len(CASES))
-        # A first screen may roll who the case's people are; nothing after it rolls.
+        # A first screen may roll what is true in the case; nothing after it rolls.
         for id, rest in re.findall(r"^kehillah_din_flow\.(\d+) = \{(.*?)^\}", events, re.M | re.S):
             if not id.endswith("1"):
                 self.assertNotIn("random", rest, id)
