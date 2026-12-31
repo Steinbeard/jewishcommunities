@@ -23,7 +23,7 @@ def generate(root=ROOT):
                "  else = { add = kehillah_talmud_torah_rabbi_xp_repeat_mastery }", " }", "}",
                "kehillah_study_read_piety = {", " value = 0",
                " if = { limit = { kehillah_current_first_read_trigger = no } add = kehillah_reread_piety_value }",
-               " if = { limit = { kehillah_study_read_standing >= kehillah_study_sacred_standing } add = minor_piety_gain",
+               " if = { limit = { kehillah_study_read_standing >= kehillah_study_sacred_standing } add = kehillah_study_sacred_piety",
                "  if = { limit = { kehillah_talmud_torah_follower_trigger = yes }",
                "   if = { limit = { kehillah_current_first_read_trigger = yes } add = kehillah_talmud_torah_first_mastery_piety }",
                "   else = { add = kehillah_talmud_torah_repeat_mastery_piety }", "  }", " }"]

@@ -1348,3 +1348,21 @@ follows their own books of thought (Etz Hayyim, Memar Marqah).
 **Live check:** as Rashi in a new 1066 game, hover the subject line of a library card for the table;
 the Torah's Peshat track should say he learned it from Targum Onkelos; a Talmud volume's Pesak track
 should be closed.
+
+## Addendum, 2026-12-31: reading pays less Piety
+
+Daniel: "the book read piety reward is too high since you can finish a book every month or so now." This replaces the
+Piety amounts in A, B2, B4 and the Liturgy form. Experience, Fulfillment and the losses for contested and banned books
+are unchanged.
+
+| Piety for | Was | Now |
+|---|---|---|
+| Any course on a book Authoritative or higher (base) | 50 | 15 |
+| First Read, Authoritative to Prophetic, added | 25 | 10 |
+| First Read, Divine, added | 100 | 35 |
+| First Read, Esteemed | 10 | 5 |
+| First Read, Liturgy, added | 25 | 10 |
+| Talmud Torah followers, first Read / reread, added | 25 / 10 | 10 / 5 |
+| Reread, added | 30 | 5 |
+
+A step of depth still pays 25 x the depth (E): it costs up to 50 Piety to try, and Daniel spoke of finishing books.
