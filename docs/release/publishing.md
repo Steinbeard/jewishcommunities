@@ -8,14 +8,14 @@ record of the first uploads and of the launcher's traps.
 
 | Item | What it is | Who can see it |
 |---|---|---|
-| [3841299043](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043) | Jewish Communities (Pre-Alpha), 0.2.0 of 26 November | **Everyone.** On 31 December it had 150 subscribers and 43 favorites |
-| [3867072903](https://steamcommunity.com/sharedfiles/filedetails/?id=3867072903) | Jewish Communities, 0.9.0, the draft of the Beta | Only Daniel: it is hidden |
+| [3841299043](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043) | Jewish Communities, **0.9.0 since 31 December 2026** (before that 0.2.0, “Pre-Alpha”) | **Everyone.** On 31 December it had 151 subscribers |
+| [3867072903](https://steamcommunity.com/sharedfiles/filedetails/?id=3867072903) | The draft of the Beta, now the place to try later versions | Only Daniel: it is hidden |
 
 The older documents call the first item unlisted. It is public, so **an update to it goes out to every
 subscriber at once**. Steam has no draft of an update; that is why the Beta was drafted as an item of
 its own.
 
-There are two ways to go public. Daniel chooses:
+There were two ways to go public. Daniel chose the first on 31 December 2026:
 
 1. **Update the old item with the Beta** (recommended). It keeps the subscribers, the favorites and the
    comments, and a search finds one mod, not two. Subscribers get the Beta by themselves, and their

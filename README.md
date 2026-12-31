@@ -3,6 +3,7 @@
 A Crusader Kings III mod in which you lead a **Kehillah**: a Jewish community with its own council,
 court, library and money, inside a city that belongs to someone else.
 
+- **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043)**: subscribe and play
 - **[Player's wiki](https://steinbeard.github.io/jewishcommunities/)**: how each system works, and whole campaigns told in pictures
 - **[Getting started](https://steinbeard.github.io/jewishcommunities/getting-started.html)**: installing, and your first year step by step
 - **[What's new](https://steinbeard.github.io/jewishcommunities/whats-new.html)** since version 0.2.0
@@ -42,7 +43,10 @@ opens by itself. Dozens of other communities can be picked from the map.
 
 ## Install
 
-From the repository, for the newest build:
+Subscribe on the **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3841299043)**, then make a playset with Jewish
+Communities and nothing else.
+
+Or from the repository, for the newest build:
 
 1. Clone or download this repository into
    `Documents/Paradox Interactive/Crusader Kings III/mod/jewishcommunities`.
