@@ -76,25 +76,6 @@ kehillah_rabbi_loop_debug.2 = {
 	}
 }
 
-# Console-only case 7 probe on a disposable save during a fully staffed
-# Bet Din. It starts the real host -> co-judge -> resolution chain.
-kehillah_rabbi_loop_debug.3 = {
-	type = character_event
-	hidden = yes
-	immediate = {
-		if = {
-			limit = {
-				exists = involved_activity.var:kehillah_bet_din_convening_title
-				exists = involved_activity.var:kehillah_bet_din_judge2
-				exists = involved_activity.var:kehillah_bet_din_judge3
-			}
-			debug_log = "kehillah_rabbi_loop_debug.3: starting captive ransom case"
-			trigger_event = kehillah_bet_din.0061
-		}
-		else = { debug_log = "kehillah_rabbi_loop_debug.3: BLOCKED no fully staffed Bet Din activity" }
-	}
-}
-
 # V23 delayed-letter scope spike. Run .4 as a Kehillah leader. It stores
 # the sender's TITLE on a different living community leader, delivers .5
 # after two days, and sends .6 to whoever holds that title on receipt.
@@ -145,38 +126,6 @@ kehillah_rabbi_loop_debug.6 = {
 	type = character_event
 	hidden = yes
 	immediate = { debug_log = "kehillah_rabbi_loop_debug.6: reply reached current title holder" }
-}
-
-# Disposable-save case 7 integration probe. Make the seated bench lack
-# the two relevant mastered works, give the Baghdad leader semicha and
-# the Mishnah as an outside source, then open the real host event. This
-# exercises the no-local-source candidate and delayed-letter path.
-kehillah_rabbi_loop_debug.7 = {
-	type = character_event
-	hidden = yes
-	immediate = {
-		if = {
-			limit = {
-				exists = involved_activity.var:kehillah_bet_din_convening_title
-				exists = involved_activity.var:kehillah_bet_din_av_beit_din
-				exists = involved_activity.var:kehillah_bet_din_judge2
-				exists = involved_activity.var:kehillah_bet_din_judge3
-			}
-			involved_activity.var:kehillah_bet_din_av_beit_din = { clear_variable_list = kehillah_mastered_works }
-			involved_activity.var:kehillah_bet_din_judge2 = { clear_variable_list = kehillah_mastered_works }
-			involved_activity.var:kehillah_bet_din_judge3 = { clear_variable_list = kehillah_mastered_works }
-			title:d_kehillah_baghdad.holder = {
-				if = { limit = { NOT = { has_trait = kehillah_rabbi_trait } } add_trait = kehillah_rabbi_trait }
-				if = {
-					limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_mishnah } } }
-					add_to_variable_list = { name = kehillah_mastered_works target = flag:work_mishnah }
-				}
-			}
-			debug_log = "kehillah_rabbi_loop_debug.7: no-source bench and Baghdad correspondent prepared"
-			trigger_event = kehillah_bet_din.0061
-		}
-		else = { debug_log = "kehillah_rabbi_loop_debug.7: BLOCKED no fully staffed Bet Din activity" }
-	}
 }
 
 kehillah_rabbi_loop_debug.8 = {

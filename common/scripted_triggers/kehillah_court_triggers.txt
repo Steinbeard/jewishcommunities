@@ -179,68 +179,6 @@ kehillah_court_appeal_jurisdiction_trigger = {
 	}
 }
 
-# Scope: the Kehillah leader. The charter leaves the community's disputes
-# to the lord's courts: the Bet Din can advise, not compel.
-kehillah_court_lords_courts_trigger = {
-	NOT = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes }
-	NOT = { kehillah_court_appeal_jurisdiction_trigger = yes }
-}
-
-# Scope: an activity (the sitting). The current case is a civil dispute
-# between two parties -- money, property, contracts, inheritance or
-# marriage terms -- where the loser's response is rolled. Ritual
-# questions, communal policy and purely procedural cases are left out.
-kehillah_court_civil_case_trigger = {
-	exists = var:kehillah_din_case
-	OR = {
-		var:kehillah_din_case = 1
-		var:kehillah_din_case = 6
-		var:kehillah_din_case = 9
-		var:kehillah_din_case = 10
-		var:kehillah_din_case = 11
-		var:kehillah_din_case = 13
-		var:kehillah_din_case = 16
-		var:kehillah_din_case = 17
-		var:kehillah_din_case = 19
-		var:kehillah_din_case = 20
-		var:kehillah_din_case = 23
-		var:kehillah_din_case = 24
-		var:kehillah_din_case = 25
-		var:kehillah_din_case = 26
-		var:kehillah_din_case = 27
-		var:kehillah_din_case = 28
-		var:kehillah_din_case = 30
-		var:kehillah_din_case = 33
-		var:kehillah_din_case = 35
-		var:kehillah_din_case = 36
-		var:kehillah_din_case = 37
-		var:kehillah_din_case = 38
-		var:kehillah_din_case = 39
-		var:kehillah_din_case = 40
-		var:kehillah_din_case = 41
-		var:kehillah_din_case = 42
-		var:kehillah_din_case = 45
-		var:kehillah_din_case = 62
-		var:kehillah_din_case = 65
-		var:kehillah_din_case = 70
-		var:kehillah_din_case = 73
-		var:kehillah_din_case = 83
-		var:kehillah_din_case = 87
-		var:kehillah_din_case = 89
-		var:kehillah_din_case = 90
-		var:kehillah_din_case = 94
-		var:kehillah_din_case = 96
-		var:kehillah_din_case = 98
-		var:kehillah_din_case = 100
-		var:kehillah_din_case = 102
-		var:kehillah_din_case = 103
-		var:kehillah_din_case = 107
-		var:kehillah_din_case = 108
-		var:kehillah_din_case = 112
-		var:kehillah_din_case = 113
-	}
-}
-
 # =====================================================================
 # THE MOTHER COMMUNITY'S COURT (2026-11-29, court pressure spec 10).
 # Small communities sent hard cases to the court of a larger one, often the
@@ -271,16 +209,6 @@ kehillah_court_mother_leader_of_trigger = {
 		this = $HOST$.primary_title.var:kehillah_mother_community.holder
 	}
 	trigger_else = { always = no }
-}
-
-# 2026-12-19. Scope: a party cast for a case. Not of $LEADER$'s community:
-# not his courtier, vassal or guest, and not kept at his court.
-kehillah_court_outsider_to_trigger = {
-	NOT = { this = $LEADER$ }
-	NOT = { is_courtier_of = $LEADER$ }
-	NOT = { is_pool_guest_of = $LEADER$ }
-	NOT = { liege ?= $LEADER$ }
-	NOT = { court_owner ?= $LEADER$ }
 }
 
 # 2026-12-19 (pass 12): "The Butcher's Knife" named a communal slaughterer
@@ -340,36 +268,3 @@ kehillah_court_tied_to_judge_trigger = {
 	}
 }
 
-# 2026-12-19 (pass 17). Scope: a courtier of the convening leader. A widow
-# who can stand before the court: castable (never the leader's household, a
-# protected party, a judge's household or someone already cast), unmarried,
-# with a dead husband.
-kehillah_court_widow_party_trigger = {
-	is_female = yes
-	is_married = no
-	any_spouse = { even_if_dead = yes is_alive = no }
-	kehillah_court_own_litigant_trigger = yes
-	is_alive = yes
-	is_adult = yes
-	is_imprisoned = no
-	NOT = { this = $LEADER$ }
-	NOT = { kehillah_court_protected_party_trigger = yes }
-	trigger_if = {
-		limit = { exists = scope:kbd_cast_judge2 }
-		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge2 } }
-	}
-	trigger_if = {
-		limit = { exists = scope:kbd_cast_judge3 }
-		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge3 } }
-	}
-}
-
-# Scope: the convening leader. The court has such a widow.
-kehillah_court_has_widow_party_trigger = {
-	save_temporary_scope_as = kbd_post_leader
-	involved_activity ?= {
-		var:kehillah_bet_din_judge2 ?= { save_temporary_scope_as = kbd_cast_judge2 }
-		var:kehillah_bet_din_judge3 ?= { save_temporary_scope_as = kbd_cast_judge3 }
-	}
-	any_courtier = { kehillah_court_widow_party_trigger = { LEADER = scope:kbd_post_leader } }
-}

@@ -33,7 +33,7 @@ class CourtRecord(unittest.TestCase):
         self.assertEqual(set(re.findall(r"flag:(work_\w+)", log)), set(books()[1]))
 
     def test_the_panel_counts_and_the_card_shows(self):
-        panel = read("common/scripted_effects/kehillah_din_argument_effects.txt")
+        panel = read("common/scripted_effects/kehillah_din_flow_effects.txt")
         self.assertEqual(panel.count("kehillah_din_book_records_effect = yes"), 1)
         self.assertEqual(read("gui/kehillah_domicile_library.gui").count('text = "KEHILLAH_BOOK_CARRIED"'), 1)
 

@@ -7,7 +7,6 @@ import re
 import unittest
 
 import kehillah_din_flow_argued as argued
-import kehillah_din_headings as headings
 import kehillah_generate_din_flow as flow
 
 ROOT = flow.ROOT
@@ -203,12 +202,6 @@ class Generated(unittest.TestCase):
             self.assertRegex(texts[f"kehillah_din_flow_arrange_tip_{n}_{k}"], r"_arrange_\w+'\)\.GetValue\|0\]%")
             self.assertRegex(texts[f"kehillah_din_flow_arrange_price_{n}_{k}"], r"costs \[")
 
-    def test_every_heading_can_be_printed(self):
-        written = headings.text()
-        self.assertEqual(flow.read("common/effect_localization/kehillah_din_headings_generated_effect_localization.txt"), written.replace("\r\n", "\n"))
-        for key in set(re.findall(r"custom_description_no_bullet = \{ text = (\w+)", code(flow.EVENTS))):
-            self.assertIn(f"\n{key} = {{", written.replace("\r\n", "\n"))
-
     def test_a_greyed_button_says_why(self):
         for o in re.split(r"\n\toption = \{", code(flow.EVENTS))[1:]:
             if "show_as_unavailable" not in o:
@@ -249,13 +242,39 @@ class Reach(unittest.TestCase):
 
     def test_no_switch_is_left(self):
         """Until 2026-12-31 a global variable, set from the console, turned the flow on and lifted the charter's limit."""
+        clean_up = body(code(SHARED), "kehillah_din_flow_old_save_effect")
+        self.assertEqual(clean_up.count("kehillah_din_flow_on\n") + clean_up.count("kehillah_din_flow_on }"), 2)
         for path, text in self.everything():
-            self.assertNotRegex(text, r"\bkehillah_din_flow_on(?:_trigger)?\b", path)
+            self.assertNotRegex(text.replace(clean_up, ""), r"\bkehillah_din_flow_on(?:_trigger)?\b", path)
         self.assertNotIn("global_variable", body(code(COURT), "kehillah_court_authority_cap_value"))
 
     def test_the_wait_between_sittings_is_lifted_by_the_cheat_only(self):
         lifts = {path for path, text in self.everything() if re.search(r"remove_variable = kehillah_bet_din_sat_recently", text)}
         self.assertEqual(lifts, {DEBUG})
+
+
+class Removed(unittest.TestCase):
+    """What went with the old screens on 2026-12-31: kehillah_din_removed_names.txt, one name a line (events, effects, triggers,
+    values, custom localization and text keys). None of them may be named again without being written again."""
+    NAME = re.compile(r"\w+(?:\.\w+)*")
+
+    def test_nothing_removed_is_still_named(self):
+        gone = set((ROOT / "scripts/kehillah_din_removed_names.txt").read_text(encoding="utf-8").split())
+        self.assertGreater(len(gone), 4500)
+        for folder in ("common", "events", "gui", "localization", "history"):
+            for p in (ROOT / folder).rglob("*"):
+                if p.suffix in (".txt", ".gui", ".yml"):
+                    text = re.sub(r"(?m)#[^!\n\"]*$|^\s*#.*$", "", p.read_text(encoding="utf-8-sig", errors="replace"))
+                    self.assertEqual(gone & set(self.NAME.findall(text)), set(), p.name)
+
+    def test_every_call_of_the_courts_has_what_it_calls(self):
+        """Effects, triggers and events of the court that are called by name are defined somewhere."""
+        script = [text for path, text in Reach.everything(self) if path.endswith(".txt")]
+        defined = {n for t in script for n in re.findall(r"^([\w.]+) = ", t, re.M)}
+        for t in script:
+            calls = set(re.findall(r"\b(kehillah_(?:bet_din|din|court)_\w+_(?:effect|trigger)) = (?:yes|no|\{)", t))
+            calls |= set(re.findall(r"(?:trigger_event = |\bid = )(kehillah_(?:bet_din|din|court|sheelah)\w*\.\d+)", t))
+            self.assertEqual(calls - defined, set())
 
 
 class Script(unittest.TestCase):

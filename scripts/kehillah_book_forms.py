@@ -249,11 +249,11 @@ READING_ABOUT = {
     "mysticism": "Creation, the divine chariot and the Names, read for what lies behind them.",
     "remez": "The hint in the verse: an allegory pointing past its plain sense.",
 }
-# 2026-12-29: which kind of answer a reading carries in the Bet Din (common/game_concepts/kehillah_din_concepts.txt).
+# 2026-12-31: what a reading does for a ruling in the Bet Din (docs/implementation/2026-12-30-bet-din-argument-flow.md).
 READING_AT_COURT = {
-    "iyyun": "At court it carries [Concept('kehillah_din_another_reading','another reading')|E].",
-    "pesak": "At court it carries [Concept('kehillah_din_settled_law','settled law')|E].",
-    "aggadah": "At court it carries [Concept('kehillah_din_another_reading','another reading')|E].",
+    "iyyun": "At court, a ruling that rests on it teaches the judge.",
+    "pesak": "At court, a ruling that rests on it raises the authority of the court.",
+    "aggadah": "At court, a party who loses to a ruling that rests on it accepts it.",
 }
 SIZE_WORD = {S: "Small", M: "Medium", L: "Large"}
 

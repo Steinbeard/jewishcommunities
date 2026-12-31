@@ -121,7 +121,8 @@ def own_texts(c):
     t = {key(n, "title"): c["title"], key(n, "desc"): v[-1][1]}
     t |= {key(n, f"desc_{i}"): text for i, (_, text) in enumerate(v[:-1], 1)}
     for k, a in enumerate(c["answers"], 1):
-        t[key(n, f"answer_{k}")] = a["line"]
+        if NAME not in a["line"]:  # Such a line stands on a button, where a name must not link: <n>_<k>_label.
+            t[key(n, f"answer_{k}")] = a["line"]
         t[key(n, f"verdict_{k}")] = "Verdict: " + VERDICTS[n][k - 1]
         if a.get("note"):
             t[key(n, f"note_{k}")] = a["note"]

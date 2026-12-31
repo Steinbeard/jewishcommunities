@@ -5,7 +5,6 @@ import re
 import unittest
 
 import kehillah_generate_din_screens as screens
-import kehillah_generate_ruling_cases as cases
 from test_kehillah_din_flow import ROOT, body, code
 from kehillah_generate_din_flow import read
 
@@ -45,9 +44,7 @@ class Relief(unittest.TestCase):
 class Windows(unittest.TestCase):
     def test_every_screen_of_a_sitting_is_large(self):
         all_events = events()
-        sitting = {cases.ev(c, k): 2 for c in cases.load_cases() for k in (1, 2, 3, 4)}
-        self.assertEqual(len(sitting), 160)
-        sitting.update({f"kehillah_bet_din_benches.{n}": k for n, k in (("0002", 1), ("0003", 1), ("0010", 2), ("0021", 2), ("0030", 2), ("0031", 2))})
+        sitting = {f"kehillah_bet_din_benches.{n}": k for n, k in (("0002", 1), ("0003", 1), ("0010", 2), ("0021", 2), ("0030", 2), ("0031", 2))}
         sitting["kehillah_din_guest_verdict.0001"] = 2
         for name, kind in sitting.items():
             self.assertIn("window = kehillah_din_court_event\n", all_events[name], name)

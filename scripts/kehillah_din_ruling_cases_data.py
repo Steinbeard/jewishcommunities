@@ -1,7 +1,8 @@
 """The doc's Bet Din cases, as the game runs them (2026-12-22, the ruling rework, phase 6).
 
-Source: the "Forty Bet Din cases" doc (Daniel and Claude). scripts/kehillah_generate_ruling_cases.py reads
-every scripts/kehillah_din_ruling_cases_data*.py and rewrites each case's events and text from it.
+Source: the "Forty Bet Din cases" doc (Daniel and Claude). scripts/kehillah_din_cases.py reads
+every scripts/kehillah_din_ruling_cases_data*.py, and scripts/kehillah_generate_din_flow.py writes each case's events and text
+from it. The 77 older cases that no court hears are in scripts/kehillah_din_undrawn_cases.py.
 
 Fields of a case:
   n          the case number (kehillah_din_case)
@@ -11,17 +12,14 @@ Fields of a case:
              Say nothing about them that the docket's casting does not guarantee.
   answers    three, in the doc's order (= positions 1, 2, 3):
     line     the option: the judge's words, in quotes in the doc
-    flavor   the doc's sentence after it: what will happen
-    skill    diplomacy, learning or stewardship: what the judge argues it with, one answer of each in a case
-    way      law, reading or arrangement (2026-12-29): what kind of argument it is, and so which study counts for it.
-             docs/implementation/2026-12-29-bet-din-ways-of-arguing.md
+    flavor   the doc's sentence after it, on the answer's hover: what will happen
+    flow     what the case flow says of it (scripts/kehillah_generate_din_flow.py)
+    skill, way, outcome   of the screens before 2026-12-31. Nothing reads them now: they are kept as the doc's words
     topic    what the answer rests on, one of the TOPICS of kehillah_din_topics.py (2026-12-29): a judge who
              gives it cites books on this topic. The case's own topics are the union of its answers'. Choose it
-             by the substance of the answer, and by the tractate of its passage (kehillah_din_ruling_quotes.py):
-             a passage is shown only when the volume it stands in can be cited on the topic
+             by the substance of the answer, and by the tractate of its passage
     plus     traits that make an AI judge likelier to choose it
     minus    traits that make it less likely, and cost a judge with them stress
-    outcome  the result screen's sentence when it wins
     note     a line above the gains and costs in the answer's hover, where they alone would mislead; seldom needed
     gain     effects from kehillah_din_outcome_effects.txt (scaled by the ruling's strength)
     cost     the same

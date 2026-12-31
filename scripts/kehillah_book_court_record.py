@@ -1,7 +1,7 @@
 """A book's record at court (2026-12-29): the rulings it carried, and how many of them were exceptional.
 
 docs/implementation/2026-12-29-bet-din-answer-topics-and-sway.md. A book carries a ruling when a judge cited it,
-persuaded, and his answer won (kehillah_din_seat_carried_by_book_trigger). kehillah_din_count_argument_panel_effect
+persuaded, and his answer won (kehillah_din_seat_carried_by_book_trigger). The case flow's verdict
 counts through kehillah_din_book_records_effect (common/scripted_effects/kehillah_din_book_record_effects.txt).
 
 The library's own books are flags and cannot hold a variable, so each has two global ones; a book written in play

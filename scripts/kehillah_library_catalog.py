@@ -4702,8 +4702,6 @@ if __name__ == "__main__":
     cores = {f for f in order if is_core(f) and f in profiles_for(works, commentary_targets)}
     write_methods(ROOT, write, HEADER, profiles_for(works, commentary_targets), order, works)
     write_citation_files(order, works)
-    from kehillah_generate_argument_panel_loc import generate as generate_argument_panel_loc
-    generate_argument_panel_loc()
     write_sermon_files(order, works)
     write_minds_files(order, works)
     write_review_files(order, works)

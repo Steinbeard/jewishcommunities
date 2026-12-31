@@ -25,8 +25,7 @@ In these texts JUDGE stands for the colleague who argues, and KEEPER for the tre
 
 It writes the events, the effects that differ from case to case and from book to book, the book picker's scripted GUIs and
 values (gui/event_windows/kehillah_din_flow_event.gui), the custom localization and the texts. The rules are in common/scripted_effects/kehillah_din_flow_effects.txt and their numbers in
-common/script_values/kehillah_din_flow_values.txt, by hand. Run kehillah_generate_din_screens.py and
-kehillah_din_headings.py after it.
+common/script_values/kehillah_din_flow_values.txt, by hand. Run kehillah_generate_din_screens.py after it.
 """
 import re
 from pathlib import Path
@@ -133,7 +132,10 @@ def draw_block(c):
 def call(c):
     """The case comes before the court: the parties are cast, and every judge the game plays makes up his mind."""
     n = c["n"]
-    out = ["kehillah_bet_din_save_presiding_effect = yes", f"{cases_gen.LITIGANTS.get(n, 'kehillah_bet_din_pick_litigants_effect')} = yes", *c["cast"], f"{V}people_effect = yes", *cases_gen.extras(c), f"{V}open_effect = {{ CASE = {n} }}"]
+    topics = list(dict.fromkeys(a["topic"] for a in c["answers"])) + ["none"] * 2
+    out = ["kehillah_bet_din_save_presiding_effect = yes", f"{cases_gen.LITIGANTS.get(n, 'kehillah_bet_din_pick_litigants_effect')} = yes", *c["cast"], f"{V}people_effect = yes", *cases_gen.extras(c), f"{V}open_effect = {{ CASE = {n} }}",
+           # What each judge remembers having ruled on (kehillah_din_remember_topics_effect).
+           "kehillah_din_set_topics_effect = {{ T1 = {} T2 = {} T3 = {} }}".format(*topics)]
     for judge, seat in JUDGE_OF.items():
         out.append(f"involved_activity.var:{judge} ?= {{ if = {{ limit = {{ is_ai = yes }} {V}case{n}_lean_effect = {{ SEAT = {seat} }} }} }}")
     return out
@@ -238,7 +240,7 @@ def verdict_outcome(c):
         head_ = "if = {" if k == 1 else "else_if = {" if k == 2 else "else = {"
         out.append(head_)
         if k < 3:
-            out.append(f"\tlimit = {{ involved_activity.var:kehillah_bet_din_case{c['n']}_direction ?= {k} }}")
+            out.append(f"\tlimit = {{ involved_activity.var:kehillah_din_panel_winner ?= {k} }}")
         out += [f"\t{V}case{c['n']}_answer_{k}_effect = yes", "}"]
     return out
 
@@ -548,7 +550,7 @@ def did():
 
 def verdict(c):
     n, verdict_ = c["n"], lambda k: cases_gen.key(c["n"], f"verdict_{k}")
-    direction = f"involved_activity.var:kehillah_bet_din_case{n}_direction"
+    direction = "involved_activity.var:kehillah_din_panel_winner"
     title = ["title = {", "\tfirst_valid = {"] + [f"\t\ttriggered_desc = {{ trigger = {{ {direction} ?= {k} }} desc = {verdict_(k)} }}" for k in (1, 2)] + [f"\t\tdesc = {verdict_(3)}", "\t}", "}"]
     prices = []
     for k, a in enumerate(c["answers"], 1):
