@@ -470,7 +470,7 @@ def stands(c, seat):
     says is on its hover."""
     n = c["n"]
     other = f"NOT = {{ {with_me(seat)} }}"
-    against = [desc_if(f"{other} var:{V}speaker ?= {seat} var:{V}pos ?= {k}", f"{n}_{k}_objects_{seat}", 1) for k in (1, 2, 3)]
+    against = [desc_if(f"{other} var:{V}speaker ?= {seat} var:{V}pos ?= {k}", f"{n}_{k}_objects_by_{seat}", 1) for k in (1, 2, 3)]
     if seat == 3:
         against += [desc_if(f"{other} var:{V}pos ?= {k}", f"{n}_{k}_objects_too", 1) for k in (1, 2, 3)]
     return ["first_valid = {"] + against + [f"\tdesc = {V}empty", "}"]
@@ -925,7 +925,8 @@ def case_texts(c):
         for seat in (2, 3):
             t[f"{key}mine_{seat}"], t[f"{key}theirs_{seat}"] = f"I would {f['would']}, and so would {judge[seat]}.", f"{judge[seat]} would {f['would']}."
             t[f"says_{n}_{k}_{seat}"] = on_window(f"“{f['agrees'][seat - 2]}”")
-            t[f"{key}objects_{seat}"] = says(judge[seat], f["objects"][0])
+            # "_by_": the hash of ..._2_3_objects_2 is that of the game's fp1_yearly.2003.desc, and one would replace the other.
+            t[f"{key}objects_by_{seat}"] = says(judge[seat], f["objects"][0])
         t[key + "objects_too"] = says(judge[3], f["objects"][1])
         for x in ("won", "held", "held_hot", "held_soft"):
             t[key + x] = says(L_UP, f[x])

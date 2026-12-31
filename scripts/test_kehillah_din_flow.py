@@ -398,7 +398,7 @@ class Script(unittest.TestCase):
         for ev in re.split(r"^(?=kehillah_din_flow\.\d)", code(flow.EVENTS), flags=re.M)[1:]:
             if re.match(r"kehillah_din_flow\.\d+2 =", ev):
                 for seat in (2, 3):
-                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_objects_{seat}\b", ev)), 3)
+                    self.assertEqual(len(re.findall(rf"desc = kehillah_din_flow_\d+_\d_objects_by_{seat}\b", ev)), 3)
                     self.assertNotIn(f"_agrees_{seat}", ev)
 
     def test_the_bench_and_the_verdict_can_be_read_alone(self):
@@ -411,7 +411,7 @@ class Script(unittest.TestCase):
                 for k in (1, 2, 3):
                     for key in ("mine", "mine_2", "mine_3", "theirs", "theirs_2", "theirs_3"):
                         self.assertEqual(ev.count(f"desc = kehillah_din_flow_{n}_{k}_{key} }}"), 1, (n, k, key))
-                self.assertLess(ev.index("_theirs_3 }"), ev.index("_objects_2 }"))
+                self.assertLess(ev.index("_theirs_3 }"), ev.index("_objects_by_2 }"))
             elif at and "_told_alone" in ev:
                 for k in (1, 2, 3):
                     ruled, outcome = re.search(rf"desc = kehillah_din_flow_\d+_{k}_ruled", ev), re.search(rf"desc = kehillah_din_flow_\d+_{k}_outcome", ev)
