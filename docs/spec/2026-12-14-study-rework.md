@@ -1365,4 +1365,5 @@ are unchanged.
 | Talmud Torah followers, first Read / reread, added | 25 / 10 | 10 / 5 |
 | Reread, added | 30 | 5 |
 
-A step of depth still pays 25 x the depth (E): it costs up to 50 Piety to try, and Daniel spoke of finishing books.
+A step of depth (E) pays 15 x the depth, so 15 to 75 (was 25 x, so 25 to 125), still x1.5 in a favored reading. What a
+step costs to try, 10 to 50 Piety, is unchanged. Daniel chose this the same day.
