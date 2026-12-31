@@ -278,7 +278,7 @@ def options(settled=False):
   name = kehillah_arrival_job_{k}
   trigger = {{
    scope:kh_note_head = {{ OR = {{ {ranks} }} }}
-   NOT = {{ employs_court_position = {pos} }}
+   custom_tooltip = {{ text = kehillah_arrival_post_open_tt NOT = {{ employs_court_position = {pos} }} }}
    {'kehillah_arrival_can_admit_trigger = yes' if not settled else ''}
   }}
   custom_tooltip = kehillah_arrival_assign_{k}_tt
@@ -463,6 +463,7 @@ def loc():
         'kehillah_arrival.1.welcome': 'You have a home here. We will see about work later.',
         'kehillah_arrival.1.later': 'Give me time to think it over.',
         'kehillah_arrival_welcome_tt': 'No post is assigned. Adults without work may become a burden on the community.',
+        'kehillah_arrival_post_open_tt': 'Nobody has taken the post in the meantime',
         'kehillah_arrival_no_fitting_post_tt': 'No empty post suits [kh_note_head.GetFirstName]',
         'kehillah_arrival_joins_tt': '[kh_note_head.GetFirstName] joins your community',
         'kehillah_arrival_family_joins_tt': '[kh_note_head.GetFirstName] and [kh_note_head.GetHerHis] family join your community',

@@ -892,7 +892,7 @@ def shared_texts():
         "panel_title": "The Bench", "panel_why": "Which answer each judge stands with, and how strong his case for it is. Two votes of three decide.",
         "panel_lead": f"Majority: [Localize( Concatenate( Concatenate( '{V}side_', IntToString( FixedPointToInt( {var('ready')}.GetValue ) ) ), Concatenate( '_', IntToString( FixedPointToInt( {var('lead')}.GetValue ) ) ) ) )]",
         **{f"panel_side_{k}": f"[Localize( Concatenate( Concatenate( '{V}side_', IntToString( FixedPointToInt( {var('ready')}.GetValue ) ) ), '_{k}' ) )]" for k in (1, 2, 3)},
-        "panel_no_lead": "No answer has two votes yet", "panel_none": "Undecided", "panel_none_tt": "You have not answered yet. Your case is shown as it would be for an answer that your book covers.",
+        "panel_no_lead": "No answer has two votes", "panel_none": "Undecided", "panel_none_tt": "You have not answered yet. Your case is shown as it would be for an answer that your book covers.",
         "stand": "Stand by my answer.", "stand_tt": f"{L_UP} votes against you, and it is {strength('step_stand')}",
         "stand_out_tt": f"You are outvoted: {strength('step_stand')}, and not yours",
         "yield": f"Yield to {L_PLAIN}.", "yield_step_tt": f"It is {strength('step_yield')}: one step weaker than its votes",
